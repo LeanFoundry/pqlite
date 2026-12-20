@@ -1,0 +1,26 @@
+-- smallint, integer, bigint and oid input and output
+SELECT '0'::int2, '-32768'::int2, '32767'::int2, '+5'::int2, '  12  '::int2;
+SELECT '-2147483648'::int4, '2147483647'::int4, '0x7FFF'::int4, '0o777'::int4, '0b101'::int4, '1_000'::int4;
+SELECT '-9223372036854775808'::int8, '9223372036854775807'::int8, '0xFFFF_FFFF'::int8, '-0x8000000000000000'::int8;
+SELECT '0'::oid, '4294967295'::oid, '-1'::oid, '-2147483648'::oid, '0x10'::oid, '010'::oid, ' 7 '::oid;
+SELECT '4294967295'::oid::int4, 4294967295::int8::oid, '2147483648'::oid::int4;
+SELECT pg_typeof(1), pg_typeof(1::int2), pg_typeof(1::int8), pg_typeof(1::oid);
+SELECT int2send(258::int2), int4send(16909060), int8send(72623859790382856), oidsend('4294967295'::oid);
+SELECT '32768'::int2;
+SELECT '-32769'::int2;
+SELECT '2147483648'::int4;
+SELECT '-2147483649'::int4;
+SELECT '9223372036854775808'::int8;
+SELECT '99999999999999999999'::int8;
+SELECT ''::int4;
+SELECT ' '::int4;
+SELECT '12x'::int4;
+SELECT '1__0'::int4;
+SELECT '_1'::int4;
+SELECT '1_'::int4;
+SELECT '0x'::int4;
+SELECT '1 2'::int4;
+SELECT '4294967296'::oid;
+SELECT '-2147483649'::oid;
+SELECT '08'::oid;
+SELECT 'abc'::oid;

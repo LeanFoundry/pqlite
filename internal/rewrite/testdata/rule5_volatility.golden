@@ -1,0 +1,1 @@
+SELECT pgi(-1, r1_1."relpages" + 1) AS c1, pgv(2077, 'pqlite.x') AS c2, pgv(2078, 'pqlite.x', 'y', 0) AS c3, pgi(406, r1_1."relname") AS c4 FROM "pg_class" AS r1_1 WHERE (r1_1."relname" = 'pg_class')

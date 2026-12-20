@@ -1,0 +1,1 @@
+SELECT c1 FROM (SELECT count(DISTINCT pgi(-20, r1_1.c1)) AS c1, count(*) AS cj FROM (SELECT r2_1.c1 AS c1 FROM (SELECT column1 AS c1 FROM (VALUES ('1.0'), ('1.00'), (NULL))) AS r2_1) AS r1_1)

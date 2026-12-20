@@ -1,0 +1,1 @@
+SELECT (pgv(2078, 'pqlite.x', 'y', 0) IS NOT r1_1."relname") AS c1 FROM "pg_class" AS r1_1

@@ -1,0 +1,110 @@
+-- tablespace DDL: catalog rows only
+SET allow_in_place_tablespaces = on;
+CREATE TABLESPACE ddl_tsp_a LOCATION '';
+CREATE TABLESPACE ddl_tsp_b OWNER postgres LOCATION '' WITH (random_page_cost = 2);
+SELECT spcname, spcoptions FROM pg_tablespace WHERE spcname LIKE 'ddl_tsp%' ORDER BY 1;
+  spcname  |      spcoptions      
+-----------+----------------------
+ ddl_tsp_a | 
+ ddl_tsp_b | {random_page_cost=2}
+(2 rows)
+
+ALTER TABLESPACE ddl_tsp_b RENAME TO ddl_tsp_c;
+ALTER TABLESPACE ddl_tsp_c SET (seq_page_cost = 3);
+ALTER TABLESPACE ddl_tsp_c RESET (random_page_cost);
+SELECT spcname, spcoptions FROM pg_tablespace WHERE spcname LIKE 'ddl_tsp%' ORDER BY 1;
+  spcname  |    spcoptions     
+-----------+-------------------
+ ddl_tsp_a | 
+ ddl_tsp_c | {seq_page_cost=3}
+(2 rows)
+
+-- tables and indexes record their tablespace
+CREATE TABLE ddl_tsp_t (a integer PRIMARY KEY USING INDEX TABLESPACE ddl_tsp_c) TABLESPACE ddl_tsp_a;
+CREATE INDEX ddl_tsp_i ON ddl_tsp_t (a) TABLESPACE ddl_tsp_a;
+CREATE TABLE ddl_tsp_d (a integer) TABLESPACE pg_default;
+SELECT c.relname, t.spcname FROM pg_class c LEFT JOIN pg_tablespace t ON t.oid = c.reltablespace WHERE c.relname LIKE 'ddl_tsp%' ORDER BY 1;
+    relname     |  spcname  
+----------------+-----------
+ ddl_tsp_d      | 
+ ddl_tsp_i      | ddl_tsp_a
+ ddl_tsp_t      | ddl_tsp_a
+ ddl_tsp_t_pkey | ddl_tsp_c
+(4 rows)
+
+DROP TABLESPACE ddl_tsp_a;
+ERROR:  tablespace "ddl_tsp_a" is not empty
+DROP TABLE ddl_tsp_t, ddl_tsp_d;
+DROP TABLESPACE ddl_tsp_a;
+-- errors
+CREATE TABLESPACE ddl_tsp_c LOCATION '';
+ERROR:  tablespace "ddl_tsp_c" already exists
+CREATE TABLESPACE pg_ddl_tsp LOCATION '';
+ERROR:  unacceptable tablespace name "pg_ddl_tsp"
+DETAIL:  The prefix "pg_" is reserved for system tablespaces.
+CREATE TABLESPACE ddl_tsp_x LOCATION 'relative/dir';
+ERROR:  tablespace location must be an absolute path
+CREATE TABLESPACE ddl_tsp_x LOCATION '/a''b';
+ERROR:  tablespace location cannot contain single quotes
+CREATE TABLESPACE ddl_tsp_x LOCATION '' WITH (nosuch = 1);
+ERROR:  unrecognized parameter "nosuch"
+CREATE TABLESPACE ddl_tsp_x LOCATION '' WITH (random_page_cost = -1);
+ERROR:  value -1 out of bounds for option "random_page_cost"
+DETAIL:  Valid values are between "0.000000" and "179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368.000000".
+CREATE TABLE ddl_tsp_e (a integer) TABLESPACE ddl_tsp_nosuch;
+ERROR:  tablespace "ddl_tsp_nosuch" does not exist
+CREATE TABLE ddl_tsp_e (a integer) TABLESPACE pg_global;
+ERROR:  only shared relations can be placed in pg_global tablespace
+ALTER TABLESPACE ddl_tsp_nosuch RENAME TO ddl_tsp_y;
+ERROR:  tablespace "ddl_tsp_nosuch" does not exist
+ALTER TABLESPACE ddl_tsp_c RENAME TO pg_ddl_tsp;
+ERROR:  unacceptable tablespace name "pg_ddl_tsp"
+DETAIL:  The prefix "pg_" is reserved for system tablespaces.
+ALTER TABLESPACE ddl_tsp_c RENAME TO pg_default;
+ERROR:  unacceptable tablespace name "pg_default"
+DETAIL:  The prefix "pg_" is reserved for system tablespaces.
+ALTER TABLESPACE ddl_tsp_nosuch SET (seq_page_cost = 1);
+ERROR:  tablespace "ddl_tsp_nosuch" does not exist
+ALTER TABLESPACE ddl_tsp_c SET (nosuch = 1);
+ERROR:  unrecognized parameter "nosuch"
+DROP TABLESPACE ddl_tsp_nosuch;
+ERROR:  tablespace "ddl_tsp_nosuch" does not exist
+DROP TABLESPACE IF EXISTS ddl_tsp_nosuch;
+NOTICE:  tablespace "ddl_tsp_nosuch" does not exist, skipping
+DROP TABLESPACE pg_default;
+ERROR:  permission denied for tablespace pg_default
+DROP TABLESPACE pg_global;
+ERROR:  permission denied for tablespace pg_global
+-- inside a transaction block
+BEGIN;
+CREATE TABLESPACE ddl_tsp_x LOCATION '';
+ERROR:  CREATE TABLESPACE cannot run inside a transaction block
+ROLLBACK;
+BEGIN;
+DROP TABLESPACE ddl_tsp_c;
+ERROR:  DROP TABLESPACE cannot run inside a transaction block
+ROLLBACK;
+BEGIN;
+ALTER TABLESPACE ddl_tsp_c RENAME TO ddl_tsp_r;
+ROLLBACK;
+SELECT spcname FROM pg_tablespace ORDER BY 1;
+  spcname   
+------------
+ ddl_tsp_c
+ pg_default
+ pg_global
+(3 rows)
+
+SET allow_in_place_tablespaces = off;
+CREATE TABLESPACE ddl_tsp_x LOCATION '';
+ERROR:  tablespace location must be an absolute path
+-- clean up
+DROP TABLESPACE ddl_tsp_c;
+RESET allow_in_place_tablespaces;
+SELECT spcname FROM pg_tablespace ORDER BY 1;
+  spcname   
+------------
+ pg_default
+ pg_global
+(2 rows)
+

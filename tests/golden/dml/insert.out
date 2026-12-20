@@ -1,0 +1,156 @@
+-- INSERT: values, column lists, defaults and SELECT sources
+CREATE TABLE dml_ins_t (a integer, b text DEFAULT 'dflt', c bigint DEFAULT 7, d boolean);
+INSERT INTO dml_ins_t VALUES (1, 'one', 10, true);
+INSERT INTO dml_ins_t VALUES (2, 'two', DEFAULT, DEFAULT), (3, 'three', 30, DEFAULT), (4, 'four', 40, false);
+INSERT INTO dml_ins_t (d, a) VALUES (false, 5);
+INSERT INTO dml_ins_t (a, b) VALUES (6, DEFAULT), (7, 'seven');
+INSERT INTO dml_ins_t VALUES (8, DEFAULT, DEFAULT, DEFAULT);
+INSERT INTO dml_ins_t DEFAULT VALUES;
+INSERT INTO dml_ins_t (a) VALUES (9 + 1);
+SELECT a, b, c, d FROM dml_ins_t ORDER BY a NULLS FIRST;
+ a  |   b   | c  | d 
+----+-------+----+---
+    | dflt  |  7 | 
+  1 | one   | 10 | t
+  2 | two   |  7 | 
+  3 | three | 30 | 
+  4 | four  | 40 | f
+  5 | dflt  |  7 | f
+  6 | dflt  |  7 | 
+  7 | seven |  7 | 
+  8 | dflt  |  7 | 
+ 10 | dflt  |  7 | 
+(10 rows)
+
+-- SELECT sources
+CREATE TABLE dml_ins_u (x integer, y text);
+INSERT INTO dml_ins_u SELECT a, b FROM dml_ins_t WHERE a < 4;
+INSERT INTO dml_ins_u (y, x) SELECT 'from ' || b, a * 100 FROM dml_ins_t WHERE a = 7;
+INSERT INTO dml_ins_u SELECT * FROM (VALUES (20, 'v20'), (21, 'v21')) AS v(p, q);
+INSERT INTO dml_ins_u SELECT a, b FROM dml_ins_t WHERE false;
+SELECT x, y FROM dml_ins_u ORDER BY x;
+  x  |     y      
+-----+------------
+   1 | one
+   2 | two
+   3 | three
+  20 | v20
+  21 | v21
+ 700 | from seven
+(6 rows)
+
+-- assignment casts
+CREATE TABLE dml_ins_c (i bigint, s smallint, v varchar(5), ch char(4), f float8);
+INSERT INTO dml_ins_c VALUES (2147483648, '12', 'abc', 'ab', 1);
+INSERT INTO dml_ins_c VALUES (1, 2, 'abcde   ', 'xy  ', '2.5');
+SELECT i, s, v, length(v), ch, octet_length(ch), f FROM dml_ins_c ORDER BY i;
+     i      | s  |   v   | length |  ch  | octet_length |  f  
+------------+----+-------+--------+------+--------------+-----
+          1 |  2 | abcde |      5 | xy   |            4 | 2.5
+ 2147483648 | 12 | abc   |      3 | ab   |            4 |   1
+(2 rows)
+
+INSERT INTO dml_ins_c (s) VALUES (40000);
+ERROR:  smallint out of range
+INSERT INTO dml_ins_c (v) VALUES ('abcdef');
+ERROR:  value too long for type character varying(5)
+INSERT INTO dml_ins_c (ch) VALUES ('abcde');
+ERROR:  value too long for type character(4)
+INSERT INTO dml_ins_c (i) VALUES ('x');
+ERROR:  invalid input syntax for type bigint: "x"
+LINE 1: INSERT INTO dml_ins_c (i) VALUES ('x');
+                                          ^
+-- serial columns
+CREATE TABLE dml_ins_s (id serial, n text);
+INSERT INTO dml_ins_s (n) VALUES ('a'), ('b');
+INSERT INTO dml_ins_s VALUES (DEFAULT, 'c');
+INSERT INTO dml_ins_s (n) SELECT y FROM dml_ins_u WHERE x >= 20;
+SELECT id, n FROM dml_ins_s ORDER BY id;
+ id |     n      
+----+------------
+  1 | a
+  2 | b
+  3 | c
+  4 | from seven
+  5 | v20
+  6 | v21
+(6 rows)
+
+SELECT currval('dml_ins_s_id_seq');
+ currval 
+---------
+       6
+(1 row)
+
+-- transaction blocks
+BEGIN;
+INSERT INTO dml_ins_u VALUES (50, 'rolled back');
+SELECT count(*) FROM dml_ins_u WHERE x = 50;
+ count 
+-------
+     1
+(1 row)
+
+ROLLBACK;
+SELECT count(*) FROM dml_ins_u WHERE x = 50;
+ count 
+-------
+     0
+(1 row)
+
+BEGIN;
+INSERT INTO dml_ins_u VALUES (51, 'kept');
+COMMIT;
+SELECT x, y FROM dml_ins_u WHERE x > 50 ORDER BY x;
+  x  |     y      
+-----+------------
+  51 | kept
+ 700 | from seven
+(2 rows)
+
+-- errors
+INSERT INTO dml_ins_t VALUES (1, 'a', 2, true, 'extra');
+ERROR:  INSERT has more expressions than target columns
+LINE 1: INSERT INTO dml_ins_t VALUES (1, 'a', 2, true, 'extra');
+                                                       ^
+INSERT INTO dml_ins_t (a, b) VALUES (1);
+ERROR:  INSERT has more target columns than expressions
+LINE 1: INSERT INTO dml_ins_t (a, b) VALUES (1);
+                                  ^
+INSERT INTO dml_ins_t (a) VALUES (1, 2);
+ERROR:  INSERT has more expressions than target columns
+LINE 1: INSERT INTO dml_ins_t (a) VALUES (1, 2);
+                                             ^
+INSERT INTO dml_ins_t (nosuch) VALUES (1);
+ERROR:  column "nosuch" of relation "dml_ins_t" does not exist
+LINE 1: INSERT INTO dml_ins_t (nosuch) VALUES (1);
+                               ^
+INSERT INTO dml_ins_t (a, a) VALUES (1, 2);
+ERROR:  column "a" specified more than once
+LINE 1: INSERT INTO dml_ins_t (a, a) VALUES (1, 2);
+                                  ^
+INSERT INTO dml_ins_t (d) VALUES (3);
+ERROR:  column "d" is of type boolean but expression is of type integer
+LINE 1: INSERT INTO dml_ins_t (d) VALUES (3);
+                                          ^
+HINT:  You will need to rewrite or cast the expression.
+INSERT INTO dml_ins_nosuch VALUES (1);
+ERROR:  relation "dml_ins_nosuch" does not exist
+LINE 1: INSERT INTO dml_ins_nosuch VALUES (1);
+                    ^
+INSERT INTO dml_ins_t SELECT 1, 2, 3, 4, 5;
+ERROR:  INSERT has more expressions than target columns
+LINE 1: INSERT INTO dml_ins_t SELECT 1, 2, 3, 4, 5;
+                                                 ^
+INSERT INTO dml_ins_t VALUES (1), (2, 'b', 3, true, 5);
+ERROR:  VALUES lists must all be the same length
+LINE 1: INSERT INTO dml_ins_t VALUES (1), (2, 'b', 3, true, 5);
+                                           ^
+-- clean up
+DROP TABLE dml_ins_t, dml_ins_u, dml_ins_c, dml_ins_s;
+SELECT count(*) FROM pg_class WHERE relname LIKE 'dml_ins%';
+ count 
+-------
+     0
+(1 row)
+

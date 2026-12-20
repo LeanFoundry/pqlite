@@ -1,0 +1,117 @@
+## setup
+> Query "CREATE TABLE ext_dml_errors_p (id integer PRIMARY KEY); CREATE TABLE ext_dml_errors_t (a integer PRIMARY KEY, b text NOT NULL, c integer CHECK (c > 0), p integer REFERENCES ext_dml_errors_p (id)); INSERT INTO ext_dml_errors_p VALUES (1), (2); INSERT INTO ext_dml_errors_t VALUES (1, 'x', 1, 1)"
+< CommandComplete CREATE TABLE
+< CommandComplete CREATE TABLE
+< CommandComplete INSERT 0 2
+< CommandComplete INSERT 0 1
+< Ready I
+## prepare
+> Parse "ext_dml_errors_i" "INSERT INTO ext_dml_errors_t VALUES ($1, $2, $3, $4)" []
+> Parse "ext_dml_errors_u" "UPDATE ext_dml_errors_t SET b = $2, c = $3, p = $4 WHERE a = $1" []
+> Parse "ext_dml_errors_k" "UPDATE ext_dml_errors_t SET a = $2 WHERE a = $1" []
+> Parse "ext_dml_errors_d" "DELETE FROM ext_dml_errors_p WHERE id = $1" []
+> Parse "ext_dml_errors_s" "INSERT INTO ext_dml_errors_t SELECT a + $1, b, c, p FROM ext_dml_errors_t" []
+> Parse "ext_dml_errors_c" "INSERT INTO ext_dml_errors_t VALUES ($1, $2, $3, $4) ON CONFLICT (a) DO UPDATE SET c = $5" []
+> Sync
+< ParseComplete
+< ParseComplete
+< ParseComplete
+< ParseComplete
+< ParseComplete
+< ParseComplete
+< Ready I
+## insert
+> Bind "" "ext_dml_errors_i" pformats=[] params=["2","y","2","2"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< CommandComplete INSERT 0 1
+< Ready I
+## INSERT NOT NULL
+> Bind "" "ext_dml_errors_i" pformats=[] params=["3",NULL,"1","1"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< Error ERROR 23502 null value in column "b" of relation "ext_dml_errors_t" violates not-null constraint | Failing row contains (3, null, 1, 1). |  |  | 
+< Ready I
+## INSERT CHECK
+> Bind "" "ext_dml_errors_i" pformats=[] params=["3","z","0","1"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< Error ERROR 23514 new row for relation "ext_dml_errors_t" violates check constraint "ext_dml_errors_t_c_check" | Failing row contains (3, z, 0, 1). |  |  | 
+< Ready I
+## INSERT UNIQUE
+> Bind "" "ext_dml_errors_i" pformats=[] params=["1","z","1","1"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< Error ERROR 23505 duplicate key value violates unique constraint "ext_dml_errors_t_pkey" | Key (a)=(1) already exists. |  |  | 
+< Ready I
+## INSERT FOREIGN KEY
+> Bind "" "ext_dml_errors_i" pformats=[] params=["3","z","1","99"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< Error ERROR 23503 insert or update on table "ext_dml_errors_t" violates foreign key constraint "ext_dml_errors_t_p_fkey" | Key (p)=(99) is not present in table "ext_dml_errors_p". |  |  | 
+< Ready I
+## UPDATE NOT NULL
+> Bind "" "ext_dml_errors_u" pformats=[] params=["1",NULL,"1","1"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< Error ERROR 23502 null value in column "b" of relation "ext_dml_errors_t" violates not-null constraint | Failing row contains (1, null, 1, 1). |  |  | 
+< Ready I
+## UPDATE CHECK
+> Bind "" "ext_dml_errors_u" pformats=[] params=["1","x","0","1"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< Error ERROR 23514 new row for relation "ext_dml_errors_t" violates check constraint "ext_dml_errors_t_c_check" | Failing row contains (1, x, 0, 1). |  |  | 
+< Ready I
+## UPDATE FOREIGN KEY
+> Bind "" "ext_dml_errors_u" pformats=[] params=["1","x","1","99"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< Error ERROR 23503 insert or update on table "ext_dml_errors_t" violates foreign key constraint "ext_dml_errors_t_p_fkey" | Key (p)=(99) is not present in table "ext_dml_errors_p". |  |  | 
+< Ready I
+## UPDATE UNIQUE
+> Bind "" "ext_dml_errors_k" pformats=[] params=["2","1"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< Error ERROR 23505 duplicate key value violates unique constraint "ext_dml_errors_t_pkey" | Key (a)=(1) already exists. |  |  | 
+< Ready I
+## DELETE of a referenced row
+> Bind "" "ext_dml_errors_d" pformats=[] params=["1"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< Error ERROR 23503 update or delete on table "ext_dml_errors_p" violates foreign key constraint "ext_dml_errors_t_p_fkey" on table "ext_dml_errors_t" | Key (id)=(1) is still referenced from table "ext_dml_errors_t". |  |  | 
+< Ready I
+## INSERT SELECT
+> Bind "" "ext_dml_errors_s" pformats=[] params=["0"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< Error ERROR 23505 duplicate key value violates unique constraint "ext_dml_errors_t_pkey" | Key (a)=(1) already exists. |  |  | 
+< Ready I
+## ON CONFLICT DO UPDATE CHECK
+> Bind "" "ext_dml_errors_c" pformats=[] params=["1","x","1","1","0"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< Error ERROR 23514 new row for relation "ext_dml_errors_t" violates check constraint "ext_dml_errors_t_c_check" | Failing row contains (1, x, 0, 1). |  |  | 
+< Ready I
+## rows after the errors
+> Query "SELECT a, b, c, p FROM ext_dml_errors_t ORDER BY a"
+< RowDescription a:23:-1:0:1,b:25:-1:0:2,c:23:-1:0:3,p:23:-1:0:4
+< DataRow "1"|"x"|"1"|"1"
+< DataRow "2"|"y"|"2"|"2"
+< CommandComplete SELECT 2
+< Ready I
+## teardown
+> Query "DROP TABLE ext_dml_errors_t, ext_dml_errors_p"
+< CommandComplete DROP TABLE
+< Ready I

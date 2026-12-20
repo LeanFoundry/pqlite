@@ -1,0 +1,1 @@
+SELECT c1, c2 FROM (SELECT count(*) FILTER (WHERE (r1_1."amtype" = 't')) AS c1, max(r1_1."oid") AS c2, count(*) AS cj FROM "pg_am" AS r1_1)

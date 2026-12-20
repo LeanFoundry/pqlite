@@ -1,0 +1,1 @@
+SELECT r1_1."amname" AS c1 FROM "pg_am" AS r1_1 WHERE (r1_1."amname" IN (SELECT c1 FROM (SELECT r2_1."lanname" AS c1 FROM "pg_language" AS r2_1)))

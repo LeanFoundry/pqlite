@@ -1,0 +1,1 @@
+SELECT r1_1.c1 AS c1 FROM (SELECT r2_1."relname" AS c1 FROM "pg_class" AS r2_1) AS r1_1

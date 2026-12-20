@@ -1,0 +1,87 @@
+-- The id of .keyvalue() is the offset of the object in the binary form of the document, plus 10000000000 times the number of the base object: 0 for the document, 1 for the variables of jsonb_path_*, the place in PASSING for SQL/JSON.
+SELECT jsonb_path_query('{"a": {"b": 1}}', '$.a.keyvalue()');
+SELECT jsonb_path_query('{"a": {"b": 1}, "c": {"d": "xy", "e": [1, {"f": null}]}}', 'strict $.** ? (@.type() == "object").keyvalue()');
+SELECT jsonb_path_query('{"a": {"b": 1}, "c": {"d": "xy", "e": [1, {"f": null}]}}', '$.**.keyvalue()');
+SELECT jsonb_path_query('[{"a": 1, "b": [1, 2]}, {"c": {"a": "bbb"}}]', '$[*].keyvalue()');
+SELECT jsonb_path_query('[{"a": 1, "b": [1, 2]}, {"c": {"a": "bbb"}}]', 'strict $[*].keyvalue()');
+SELECT jsonb_path_query('[{"a": 1, "b": [1, 2]}, {"c": {"a": "bbb"}}]', '$[*].c.keyvalue()');
+SELECT jsonb_path_query('[{"a": 1, "b": [1, 2]}, {"c": {"a": "bbb"}}]', '$[*].c.keyvalue().id');
+SELECT jsonb_path_query('[{"a": 1, "b": [1, 2]}, {"c": {"a": "bbb"}}]', '$[*].c.keyvalue().key');
+SELECT jsonb_path_query('{"a": {"b": 1}}', 'strict $.a.keyvalue()');
+SELECT jsonb_path_query('{"a": {"b": 1}}', 'strict $.a.keyvalue().key');
+SELECT jsonb_path_query_array('["a", 1.5, {"a": 1}, "bcde", 12345678901234567890.5, {"b": 2}]', '$[*] ? (@.type() == "object").keyvalue().id');
+SELECT jsonb_path_query_array('[1e100, {"a": 1}, 1e300, {"b": 2}, 0.5, {"c": 3}]', '$[*] ? (@.type() == "object").keyvalue().id');
+SELECT jsonb_path_query_array('{"a": {"x": 1}, "b": {"y": "zzzzz"}, "c": {"z": 1.25}}', '$.*.keyvalue().id');
+SELECT jsonb_path_query_array('[[{"a": 1}], [[{"b": 2}]], {"c": [{"d": 3}]}]', '$[*][*].keyvalue().id');
+SELECT jsonb_path_query_array('[[{"a": 1}], [[{"b": 2}]], {"c": [{"d": 3}]}]', 'strict $[*][*].keyvalue().id');
+SELECT jsonb_path_query_array('{"é": {"語": 1}, "z": {"y": "日本語"}}', '$.*.keyvalue().id');
+-- @ in a filter, and .keyvalue() of the members of the object that it made
+SELECT jsonb_path_query('[{"a": {"b": 1}}, {"c": {"d": 2}}]', '$[*] ? (@.a.keyvalue().id == 4)');
+SELECT jsonb_path_query('[{"a": {"b": 1}}, {"c": {"d": 2}}]', '$[*] ? (exists(@.c.keyvalue()))');
+SELECT jsonb_path_query('[{"a": {"b": 1}}, {"c": {"d": 2}}]', '$[*].*.keyvalue() ? (@.id > 0)');
+SELECT jsonb_path_query('[{"a": {"b": 1}}, {"c": {"d": 2}}]', '$[*] ? (@.keyvalue().value.keyvalue().id > 0)');
+SELECT jsonb_path_query('{"a": {"b": {"c": 1}}}', '$.keyvalue().value.keyvalue()');
+SELECT jsonb_path_query('{"a": {"b": {"c": 1}}}', '$.a.keyvalue().value.keyvalue().id');
+SELECT jsonb_path_query('{"a": {"b": {"c": 1}}}', '$.keyvalue().value.keyvalue().value.keyvalue()');
+SELECT jsonb_path_query('{"a": {"b": {"c": 1}}}', '$.keyvalue().keyvalue()');
+SELECT jsonb_path_query('{"a": {"b": {"c": 1}}}', '$.keyvalue().keyvalue().key');
+SELECT jsonb_path_query('{"a": [1, {"b": 2}]}', '$.keyvalue().value[1].keyvalue()');
+SELECT jsonb_path_query('{"a": [1, {"b": 2}]}', '$.keyvalue().value[last].keyvalue().id');
+SELECT jsonb_path_query('[{"a": 1}, {"a": 2}]', '$[*] ? (@.a == 2).keyvalue()');
+SELECT jsonb_path_exists('{"a": {"b": 1}}', '$.a.keyvalue()'), jsonb_path_exists('{"a": {"b": 1}}', 'strict $.a.keyvalue()'), jsonb_path_exists('{"a": {"b": 1}}', '$.a.keyvalue().id');
+SELECT jsonb_path_match('{"a": {"b": 1}}', '$.a.keyvalue().id == 4');
+SELECT jsonb_path_match('{"a": {"b": 1}}', '$.a.keyvalue().id == 0');
+-- variables: the object of the variables is the base object 1, each variable is found in it
+SELECT jsonb_path_query('{}', '$x.keyvalue()', '{"x": {"a": 1}}');
+SELECT jsonb_path_query('{}', '$x.keyvalue()', '{"x": {"a": 1}, "y": {"b": {"c": 2}}}');
+SELECT jsonb_path_query('{}', '$y.keyvalue()', '{"x": {"a": 1}, "y": {"b": {"c": 2}}}');
+SELECT jsonb_path_query('{}', '$y.b.keyvalue()', '{"x": {"a": 1}, "y": {"b": {"c": 2}}}');
+SELECT jsonb_path_query('{}', '$y.b.keyvalue().id', '{"x": {"a": 1}, "y": {"b": {"c": 2}}}');
+SELECT jsonb_path_query('{}', '$y[*].keyvalue().id', '{"x": 12345678, "y": [{"b": {"c": 2}}, {"b": 1}]}');
+SELECT jsonb_path_query('{"a": {"q": 1}}', '$.a.keyvalue().id ? (@ == 0)', '{"x": {"a": 1}}');
+SELECT jsonb_path_query('{"a": {"q": 1}}', '$x.keyvalue().id', '{"x": {"a": 1}}');
+SELECT jsonb_path_query('{"a": {"q": 1}}', '$x.keyvalue().value.keyvalue()', '{"x": {"a": {"b": 1}}}');
+SELECT jsonb_path_query('{"a": {"q": 1}}', '$ ? (exists($x.keyvalue()))', '{"x": {"a": 1}}');
+SELECT jsonb_path_query('{"a": {"q": 1}}', '$.a ? (@.keyvalue().id != $x.keyvalue().id)', '{"x": {"a": 1}}');
+SELECT jsonb_path_query('{"a": 5}', '$.keyvalue().id', '{"x": {"a": 1}}');
+SELECT jsonb_path_query('{"a": 5}', '$x.a', '{"x": {"a": 1}}');
+-- the same through the operators and the other functions
+SELECT jsonb_path_query_first('{"a": {"b": 1}, "c": {"d": 2}}', '$.*.keyvalue().id');
+SELECT jsonb_path_query_array('{"a": {"b": 1}, "c": {"d": 2}}', '$.*.keyvalue()');
+SELECT jsonb '{"a": {"b": 1}}' @? '$.a.keyvalue() ? (@.id == 4)';
+SELECT jsonb '{"a": {"b": 1}}' @@ '$.a.keyvalue().id == 4';
+SELECT jsonb_path_query_tz('{"a": {"b": 1}}', '$.a.keyvalue()');
+SELECT jsonb_path_query_array('{"a": {"b": 1}}', '$.a.keyvalue().id', silent => true);
+-- SQL/JSON: the variable is a base object of its own, numbered by its place in PASSING
+SELECT JSON_QUERY(jsonb '{}', '$x.keyvalue()' PASSING jsonb '{"a": {"b": 1}}' AS x WITH WRAPPER);
+SELECT JSON_QUERY(jsonb '{}', '$y.a.keyvalue()' PASSING 1 AS x, jsonb '{"a": {"b": 1}}' AS y WITH WRAPPER);
+SELECT JSON_QUERY(jsonb '{}', '$x.keyvalue().id' PASSING 1 AS n, jsonb '{"a": {"b": 1}}' AS x WITH WRAPPER);
+SELECT JSON_QUERY(jsonb '{}', '$x.keyvalue().value.keyvalue()' PASSING 1 AS n, jsonb '{"a": {"b": 1}}' AS x WITH WRAPPER);
+SELECT JSON_QUERY(jsonb '{}', '$y.a.keyvalue().id' PASSING jsonb '{"a": {"b": 1}}' AS x, jsonb '{"c": {"d": [1, {"e": 1}]}}' AS y WITH WRAPPER);
+SELECT JSON_QUERY(jsonb '{}', '$y.c.d[1].keyvalue().id' PASSING jsonb '{"a": {"b": 1}}' AS x, jsonb '{"c": {"d": [1, {"e": 1}]}}' AS y WITH WRAPPER);
+SELECT JSON_QUERY(jsonb '{}', '$z.a.keyvalue().id' PASSING 1 AS x, NULL::int AS y, 'text' AS w, jsonb '{"a": {"b": 1}}' AS z WITH WRAPPER);
+SELECT JSON_QUERY(jsonb '{}', '$x.a.keyvalue().id' PASSING jsonb '{"a": {"b": 1}}' AS x, jsonb '{"c": {"d": 1}}' AS x WITH WRAPPER);
+SELECT JSON_QUERY(jsonb '{"a": {"q": 1}}', '$.a.keyvalue().id' PASSING jsonb '{"a": {"b": 1}}' AS x WITH WRAPPER);
+SELECT JSON_VALUE(jsonb '{}', '$x.a.keyvalue().id' PASSING jsonb '{"a": {"b": 1}}' AS x);
+SELECT JSON_VALUE(jsonb '{}', '$y.keyvalue().id' PASSING 1 AS x, json '{"a": {"b": "yy"}}' AS y);
+SELECT JSON_VALUE(jsonb '{}', '$x.keyvalue().id' PASSING '{"a": 1}'::json AS x);
+SELECT JSON_VALUE(jsonb '{"a": {"b": 1}}', '$.a.keyvalue().id');
+SELECT JSON_EXISTS(jsonb '{}', '$x.a.keyvalue() ? (@.id == 10000000016)' PASSING jsonb '{"a": {"b": 1}}' AS x);
+SELECT JSON_EXISTS(jsonb '{}', '$y.a.keyvalue() ? (@.id == 20000000016)' PASSING 1 AS x, jsonb '{"a": {"b": 1}}' AS y);
+SELECT JSON_QUERY(jsonb '{"a": {"q": 1}}', 'strict $.a.keyvalue()' WITH WRAPPER);
+SELECT * FROM JSON_TABLE(jsonb '{"a": {"b": 1}, "c": {"d": 2}}', '$.*' COLUMNS (id numeric PATH '$.keyvalue().id', k text PATH '$.keyvalue().key'));
+SELECT * FROM JSON_TABLE(jsonb '{}', '$' PASSING jsonb '{"a": {"b": 1}}' AS x COLUMNS (id numeric PATH '$x.a.keyvalue().id'));
+SELECT * FROM JSON_TABLE(jsonb '{}', '$' PASSING 1 AS n, jsonb '{"a": {"b": 1}}' AS x COLUMNS (id numeric PATH '$x.a.keyvalue().id', NESTED PATH '$x.a.keyvalue()' COLUMNS (k text PATH '$.key', i numeric PATH '$.id')));
+-- a document that is stored: the same bytes
+CREATE TABLE kv (j jsonb);
+INSERT INTO kv VALUES ('{"a": {"b": 1}, "c": [1, {"d": "efgh"}]}'), ('[1.5, {"a": 1}]');
+SELECT jsonb_path_query_array(j, '$.**.keyvalue().id') FROM kv;
+SELECT jsonb_path_query_array(j, '$.**.keyvalue().id', silent => true) FROM kv;
+SELECT jsonb_path_query_array(j, 'strict $.** ? (@.type() == "object").keyvalue().id') FROM kv;
+DROP TABLE kv;
+-- errors that do not change
+SELECT jsonb_path_query('{"a": 1}', '$.a.keyvalue()');
+SELECT jsonb_path_query('{"a": [1]}', '$.a.keyvalue()');
+SELECT jsonb_path_query('{"a": {}}', '$.a.keyvalue()');
+SELECT jsonb_path_query('{"a": {"b": 1}}', '$.a.keyvalue().a');
+SELECT jsonb_path_query('{"a": {"b": 1}}', 'strict $.a.keyvalue().a');

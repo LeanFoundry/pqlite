@@ -1,0 +1,155 @@
+-- MERGE statements that parse analysis refuses, in the order that parse_merge.c checks them
+CREATE TABLE mg_t (a integer, b varchar(5));
+CREATE TABLE mg_s (a integer, c text);
+CREATE SEQUENCE mg_seq;
+-- WITH RECURSIVE and WHEN clauses that cannot be reached, which have no position
+WITH RECURSIVE c AS (SELECT 1 AS a) MERGE INTO mg_t t USING c ON true WHEN MATCHED THEN DELETE;
+ERROR:  WITH RECURSIVE is not supported for MERGE statement
+MERGE INTO mg_t t USING mg_s s ON true WHEN MATCHED THEN DELETE WHEN MATCHED THEN DO NOTHING;
+ERROR:  unreachable WHEN clause specified after unconditional WHEN clause
+MERGE INTO mg_t t USING mg_s s ON true WHEN NOT MATCHED THEN DO NOTHING WHEN NOT MATCHED THEN INSERT DEFAULT VALUES;
+ERROR:  unreachable WHEN clause specified after unconditional WHEN clause
+MERGE INTO mg_t t USING mg_s s ON true WHEN NOT MATCHED BY SOURCE THEN DELETE WHEN NOT MATCHED BY SOURCE AND t.a > 1 THEN DELETE;
+ERROR:  unreachable WHEN clause specified after unconditional WHEN clause
+-- the target and the source
+MERGE INTO mg_seq t USING mg_s s ON true WHEN MATCHED THEN DELETE;
+ERROR:  cannot execute MERGE on relation "mg_seq"
+DETAIL:  This operation is not supported for sequences.
+MERGE INTO nosuch t USING mg_s s ON true WHEN MATCHED THEN DELETE;
+ERROR:  relation "nosuch" does not exist
+LINE 1: MERGE INTO nosuch t USING mg_s s ON true WHEN MATCHED THEN D...
+                   ^
+MERGE INTO mg_t t USING nosuch s ON true WHEN MATCHED THEN DELETE;
+ERROR:  relation "nosuch" does not exist
+LINE 1: MERGE INTO mg_t t USING nosuch s ON true WHEN MATCHED THEN D...
+                                ^
+MERGE INTO mg_t t USING mg_t t ON true WHEN MATCHED THEN DELETE;
+ERROR:  name "t" specified more than once
+DETAIL:  The name is used both as MERGE target table and data source.
+MERGE INTO mg_t USING mg_t ON true WHEN MATCHED THEN DELETE;
+ERROR:  name "mg_t" specified more than once
+DETAIL:  The name is used both as MERGE target table and data source.
+MERGE INTO mg_t t USING (SELECT t.a) s ON true WHEN MATCHED THEN DELETE;
+ERROR:  invalid reference to FROM-clause entry for table "t"
+LINE 1: MERGE INTO mg_t t USING (SELECT t.a) s ON true WHEN MATCHED ...
+                                        ^
+DETAIL:  There is an entry for table "t", but it cannot be referenced from this part of the query.
+-- the join condition
+MERGE INTO mg_t t USING mg_s s ON t.nosuch = 1 WHEN MATCHED THEN DELETE;
+ERROR:  column t.nosuch does not exist
+LINE 1: MERGE INTO mg_t t USING mg_s s ON t.nosuch = 1 WHEN MATCHED ...
+                                          ^
+MERGE INTO mg_t t USING mg_s s ON a = a WHEN MATCHED THEN DELETE;
+ERROR:  column reference "a" is ambiguous
+LINE 1: MERGE INTO mg_t t USING mg_s s ON a = a WHEN MATCHED THEN DE...
+                                          ^
+MERGE INTO mg_t t USING mg_s s ON count(*) > 0 WHEN MATCHED THEN DELETE;
+ERROR:  aggregate functions are not allowed in JOIN conditions
+LINE 1: MERGE INTO mg_t t USING mg_s s ON count(*) > 0 WHEN MATCHED ...
+                                          ^
+-- RETURNING and merge_action()
+MERGE INTO mg_t t USING mg_s s ON true WHEN MATCHED THEN DELETE RETURNING nosuch;
+ERROR:  column "nosuch" does not exist
+LINE 1: ...NG mg_s s ON true WHEN MATCHED THEN DELETE RETURNING nosuch;
+                                                                ^
+MERGE INTO mg_t t USING mg_s s ON true WHEN MATCHED THEN DELETE RETURNING count(*);
+ERROR:  aggregate functions are not allowed in RETURNING
+LINE 1: ... mg_s s ON true WHEN MATCHED THEN DELETE RETURNING count(*);
+                                                              ^
+MERGE INTO mg_t t USING mg_s s ON true WHEN MATCHED THEN DELETE RETURNING generate_series(1, 2);
+ERROR:  set-returning functions are not allowed in RETURNING
+LINE 1: ...mg_s s ON true WHEN MATCHED THEN DELETE RETURNING generate_s...
+                                                             ^
+MERGE INTO mg_t t USING mg_s s ON true WHEN MATCHED THEN UPDATE SET a = merge_action()::integer;
+ERROR:  MERGE_ACTION() can only be used in the RETURNING list of a MERGE command
+LINE 1: ...G mg_s s ON true WHEN MATCHED THEN UPDATE SET a = merge_acti...
+                                                             ^
+SELECT merge_action();
+ERROR:  MERGE_ACTION() can only be used in the RETURNING list of a MERGE command
+LINE 1: SELECT merge_action();
+               ^
+SELECT merge_action() FROM mg_t;
+ERROR:  MERGE_ACTION() can only be used in the RETURNING list of a MERGE command
+LINE 1: SELECT merge_action() FROM mg_t;
+               ^
+-- what each WHEN clause sees
+MERGE INTO mg_t t USING mg_s s ON true WHEN NOT MATCHED BY SOURCE THEN UPDATE SET a = s.a;
+ERROR:  invalid reference to FROM-clause entry for table "s"
+LINE 1: ... ON true WHEN NOT MATCHED BY SOURCE THEN UPDATE SET a = s.a;
+                                                                   ^
+DETAIL:  There is an entry for table "s", but it cannot be referenced from this part of the query.
+MERGE INTO mg_t t USING mg_s s ON true WHEN NOT MATCHED BY SOURCE AND s.a > 0 THEN DELETE;
+ERROR:  invalid reference to FROM-clause entry for table "s"
+LINE 1: ...ING mg_s s ON true WHEN NOT MATCHED BY SOURCE AND s.a > 0 TH...
+                                                             ^
+DETAIL:  There is an entry for table "s", but it cannot be referenced from this part of the query.
+MERGE INTO mg_t t USING mg_s s ON true WHEN NOT MATCHED THEN INSERT (a) VALUES (t.a);
+ERROR:  invalid reference to FROM-clause entry for table "t"
+LINE 1: ...g_s s ON true WHEN NOT MATCHED THEN INSERT (a) VALUES (t.a);
+                                                                  ^
+DETAIL:  There is an entry for table "t", but it cannot be referenced from this part of the query.
+MERGE INTO mg_t t USING mg_s s ON true WHEN NOT MATCHED AND t.a > 0 THEN DO NOTHING;
+ERROR:  invalid reference to FROM-clause entry for table "t"
+LINE 1: ... mg_t t USING mg_s s ON true WHEN NOT MATCHED AND t.a > 0 TH...
+                                                             ^
+DETAIL:  There is an entry for table "t", but it cannot be referenced from this part of the query.
+MERGE INTO mg_t t USING mg_s s ON true WHEN MATCHED AND count(*) > 0 THEN DELETE;
+ERROR:  aggregate functions are not allowed in MERGE WHEN conditions
+LINE 1: ...INTO mg_t t USING mg_s s ON true WHEN MATCHED AND count(*) >...
+                                                             ^
+MERGE INTO mg_t t USING mg_s s ON true WHEN MATCHED AND sum(t.a) OVER () > 0 THEN DELETE;
+ERROR:  window functions are not allowed in MERGE WHEN conditions
+LINE 1: ...INTO mg_t t USING mg_s s ON true WHEN MATCHED AND sum(t.a) O...
+                                                             ^
+MERGE INTO mg_t t USING mg_s s ON true WHEN MATCHED AND generate_series(1, 2) > 0 THEN DELETE;
+ERROR:  set-returning functions are not allowed in MERGE WHEN conditions
+LINE 1: ...INTO mg_t t USING mg_s s ON true WHEN MATCHED AND generate_s...
+                                                             ^
+MERGE INTO mg_t t USING mg_s s ON true WHEN MATCHED AND t.xmin::text = '1' THEN DELETE;
+ERROR:  cannot use system column "xmin" in MERGE WHEN condition
+LINE 1: ...INTO mg_t t USING mg_s s ON true WHEN MATCHED AND t.xmin::te...
+                                                             ^
+MERGE INTO mg_t t USING mg_s s ON true WHEN MATCHED THEN UPDATE SET a = t.xmin;
+ERROR:  column "a" is of type integer but expression is of type xid
+LINE 1: ...SING mg_s s ON true WHEN MATCHED THEN UPDATE SET a = t.xmin;
+                                                                ^
+HINT:  You will need to rewrite or cast the expression.
+-- INSERT and UPDATE actions
+MERGE INTO mg_t t USING mg_s s ON true WHEN NOT MATCHED THEN INSERT (a) VALUES (1, 2);
+ERROR:  INSERT has more expressions than target columns
+LINE 1: ..._s s ON true WHEN NOT MATCHED THEN INSERT (a) VALUES (1, 2);
+                                                                    ^
+MERGE INTO mg_t t USING mg_s s ON true WHEN NOT MATCHED THEN INSERT (a, a) VALUES (1, 2);
+ERROR:  column "a" specified more than once
+LINE 1: ...G mg_s s ON true WHEN NOT MATCHED THEN INSERT (a, a) VALUES ...
+                                                             ^
+MERGE INTO mg_t t USING mg_s s ON true WHEN NOT MATCHED THEN INSERT (nosuch) VALUES (1);
+ERROR:  column "nosuch" of relation "mg_t" does not exist
+LINE 1: ...SING mg_s s ON true WHEN NOT MATCHED THEN INSERT (nosuch) VA...
+                                                             ^
+MERGE INTO mg_t t USING mg_s s ON true WHEN NOT MATCHED THEN INSERT VALUES (1, 'x', 3);
+ERROR:  INSERT has more expressions than target columns
+LINE 1: ...s s ON true WHEN NOT MATCHED THEN INSERT VALUES (1, 'x', 3);
+                                                                    ^
+MERGE INTO mg_t t USING mg_s s ON true WHEN NOT MATCHED THEN INSERT (a) VALUES ('x');
+ERROR:  invalid input syntax for type integer: "x"
+LINE 1: ...g_s s ON true WHEN NOT MATCHED THEN INSERT (a) VALUES ('x');
+                                                                  ^
+MERGE INTO mg_t t USING mg_s s ON true WHEN MATCHED THEN UPDATE SET a = 1, a = 2;
+ERROR:  multiple assignments to same column "a"
+MERGE INTO mg_t t USING mg_s s ON true WHEN MATCHED THEN UPDATE SET nosuch = 1;
+ERROR:  column "nosuch" of relation "mg_t" does not exist
+LINE 1: ...USING mg_s s ON true WHEN MATCHED THEN UPDATE SET nosuch = 1...
+                                                             ^
+MERGE INTO mg_t t USING mg_s s ON true WHEN MATCHED THEN UPDATE SET a = 'x';
+ERROR:  invalid input syntax for type integer: "x"
+LINE 1: ...t USING mg_s s ON true WHEN MATCHED THEN UPDATE SET a = 'x';
+                                                                   ^
+MERGE INTO mg_t t USING mg_s s ON t.a = s.a WHEN MATCHED THEN UPDATE SET a = a;
+ERROR:  column reference "a" is ambiguous
+LINE 1: ...SING mg_s s ON t.a = s.a WHEN MATCHED THEN UPDATE SET a = a;
+                                                                     ^
+MERGE INTO mg_t t USING mg_s s ON t.a = s.a WHEN MATCHED THEN UPDATE SET a = $1;
+ERROR:  there is no parameter $1
+LINE 1: ...ING mg_s s ON t.a = s.a WHEN MATCHED THEN UPDATE SET a = $1;
+                                                                    ^

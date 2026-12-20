@@ -1,0 +1,95 @@
+-- PL/pgSQL RAISE (WP6 Part 5)
+-- Levels, % and %%
+CREATE FUNCTION pl_raise_levels() RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE DEBUG 'debug msg';
+    RAISE LOG 'log msg';
+    RAISE INFO 'info msg: %', 1;
+    RAISE NOTICE 'notice: % and %% and %', 'a', NULL;
+    RAISE WARNING 'warn: %', 42;
+END;
+$$;
+SELECT pl_raise_levels();
+INFO:  info msg: 1
+NOTICE:  notice: a and % and <NULL>
+WARNING:  warn: 42
+ pl_raise_levels 
+-----------------
+ 
+(1 row)
+
+-- client_min_messages filtering
+SET client_min_messages = warning;
+SELECT pl_raise_levels();
+INFO:  info msg: 1
+WARNING:  warn: 42
+ pl_raise_levels 
+-----------------
+ 
+(1 row)
+
+RESET client_min_messages;
+-- Compile-time parameter count errors (42601)
+CREATE FUNCTION pl_raise_few() RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE NOTICE 'two: % %', 1;
+END;
+$$;
+ERROR:  too few parameters specified for RAISE
+CONTEXT:  compilation of PL/pgSQL function "pl_raise_few" near line 3
+CREATE FUNCTION pl_raise_many() RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE NOTICE 'one: %', 1, 2;
+END;
+$$;
+ERROR:  too many parameters specified for RAISE
+CONTEXT:  compilation of PL/pgSQL function "pl_raise_many" near line 3
+-- RAISE EXCEPTION default (P0001) and USING options
+CREATE FUNCTION pl_raise_exc(mode int) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+    IF mode = 1 THEN
+        RAISE EXCEPTION 'boom %', mode;
+    ELSIF mode = 2 THEN
+        RAISE EXCEPTION 'custom err' USING ERRCODE = 'unique_violation', DETAIL = 'dup key', HINT = 'try another';
+    ELSIF mode = 3 THEN
+        RAISE EXCEPTION USING ERRCODE = '22012', MESSAGE = 'my div0', DETAIL = 'd', HINT = 'h';
+    ELSIF mode = 4 THEN
+        RAISE unique_violation;
+    ELSIF mode = 5 THEN
+        RAISE SQLSTATE '22012';
+    END IF;
+END;
+$$;
+SELECT pl_raise_exc(1);
+ERROR:  boom 1
+CONTEXT:  PL/pgSQL function pl_raise_exc(integer) line 4 at RAISE
+SELECT pl_raise_exc(2);
+ERROR:  custom err
+DETAIL:  dup key
+HINT:  try another
+CONTEXT:  PL/pgSQL function pl_raise_exc(integer) line 6 at RAISE
+SELECT pl_raise_exc(3);
+ERROR:  my div0
+DETAIL:  d
+HINT:  h
+CONTEXT:  PL/pgSQL function pl_raise_exc(integer) line 8 at RAISE
+SELECT pl_raise_exc(4);
+ERROR:  unique_violation
+CONTEXT:  PL/pgSQL function pl_raise_exc(integer) line 10 at RAISE
+SELECT pl_raise_exc(5);
+ERROR:  22012
+CONTEXT:  PL/pgSQL function pl_raise_exc(integer) line 12 at RAISE
+\set VERBOSITY sqlstate
+SELECT pl_raise_exc(1);
+ERROR:  P0001
+SELECT pl_raise_exc(2);
+ERROR:  23505
+SELECT pl_raise_exc(3);
+ERROR:  22012
+SELECT pl_raise_exc(4);
+ERROR:  23505
+SELECT pl_raise_exc(5);
+ERROR:  22012
+\set VERBOSITY default
+DROP FUNCTION pl_raise_levels();
+DROP FUNCTION pl_raise_exc(int);

@@ -1,0 +1,90 @@
+-- temp tables in transactions: rollback, savepoints, aborted blocks
+\c
+BEGIN;
+CREATE TEMP TABLE tmp_t1 (id int);
+INSERT INTO tmp_t1 VALUES (1);
+ROLLBACK;
+SELECT * FROM tmp_t1;
+ERROR:  relation "tmp_t1" does not exist
+LINE 1: SELECT * FROM tmp_t1;
+                      ^
+SELECT pg_my_temp_schema() = 0 AS no_temp_schema;
+ no_temp_schema 
+----------------
+ t
+(1 row)
+
+-- ROLLBACK TO removes a table created after the savepoint, COMMIT keeps one created later
+BEGIN;
+SAVEPOINT s1;
+CREATE TEMP TABLE tmp_t2 (id int);
+INSERT INTO tmp_t2 VALUES (1);
+SELECT count(*) FROM tmp_t2;
+ count 
+-------
+     1
+(1 row)
+
+ROLLBACK TO s1;
+SELECT count(*) FROM pg_class WHERE relname = 'tmp_t2';
+ count 
+-------
+     0
+(1 row)
+
+SAVEPOINT s2;
+SELECT * FROM tmp_t2;
+ERROR:  relation "tmp_t2" does not exist
+LINE 1: SELECT * FROM tmp_t2;
+                      ^
+ROLLBACK TO s2;
+CREATE TEMP TABLE tmp_t3 (id int);
+INSERT INTO tmp_t3 VALUES (3);
+COMMIT;
+SELECT * FROM tmp_t3;
+ id 
+----
+  3
+(1 row)
+
+SELECT count(*) FROM pg_class WHERE relname = 'tmp_t2';
+ count 
+-------
+     0
+(1 row)
+
+-- rows survive a rolled-back DROP
+CREATE TEMP TABLE tmp_t4 (id int);
+INSERT INTO tmp_t4 VALUES (1), (2), (3);
+BEGIN;
+DROP TABLE tmp_t4;
+SELECT count(*) FROM pg_class WHERE relname = 'tmp_t4';
+ count 
+-------
+     0
+(1 row)
+
+ROLLBACK;
+SELECT count(*) FROM tmp_t4;
+ count 
+-------
+     3
+(1 row)
+
+-- an error inside the block: everything created in it goes with ROLLBACK
+BEGIN;
+CREATE TEMP TABLE tmp_t5 (id int);
+INSERT INTO tmp_t5 VALUES (1);
+SELECT * FROM tmp_nope;
+ERROR:  relation "tmp_nope" does not exist
+LINE 1: SELECT * FROM tmp_nope;
+                      ^
+SELECT * FROM tmp_t5;
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK;
+SELECT * FROM tmp_t5;
+ERROR:  relation "tmp_t5" does not exist
+LINE 1: SELECT * FROM tmp_t5;
+                      ^
+DROP TABLE tmp_t3;
+DROP TABLE tmp_t4;

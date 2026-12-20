@@ -1,0 +1,503 @@
+-- jsonb comparison and sort order, DISTINCT, GROUP BY, btree and unique indexes.
+SELECT '1'::jsonb = '1.0'::jsonb, '1'::jsonb = '1.00'::jsonb, '{"a":1,"b":2}'::jsonb = '{"b":2,"a":1}'::jsonb;
+ ?column? | ?column? | ?column? 
+----------+----------+----------
+ t        | t        | t
+(1 row)
+
+SELECT '[1,2]'::jsonb = '[2,1]'::jsonb, '"a"'::jsonb = '"a"'::jsonb, 'null'::jsonb = 'null'::jsonb;
+ ?column? | ?column? | ?column? 
+----------+----------+----------
+ f        | t        | t
+(1 row)
+
+SELECT '1'::jsonb <> '2'::jsonb, '1'::jsonb < '2'::jsonb, '10'::jsonb > '9'::jsonb, '"10"'::jsonb > '"9"'::jsonb;
+ ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------
+ t        | t        | t        | f
+(1 row)
+
+SELECT 'null'::jsonb < '"a"'::jsonb, '"a"'::jsonb < '1'::jsonb, '1'::jsonb < 'false'::jsonb, 'false'::jsonb < 'true'::jsonb;
+ ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------
+ t        | t        | t        | t
+(1 row)
+
+SELECT 'true'::jsonb < '[1]'::jsonb, '[1]'::jsonb < '{"a":1}'::jsonb, '[]'::jsonb < 'null'::jsonb, '{}'::jsonb < '[]'::jsonb;
+ ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------
+ t        | t        | t        | f
+(1 row)
+
+SELECT '[1,2]'::jsonb < '[3]'::jsonb, '[3]'::jsonb < '[1,2]'::jsonb, '[1]'::jsonb < '1'::jsonb, '1'::jsonb < '[1]'::jsonb;
+ ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------
+ f        | t        | f        | t
+(1 row)
+
+SELECT '{"a":1}'::jsonb < '{"b":0}'::jsonb, '{"b":0}'::jsonb < '{"a":1,"c":0}'::jsonb, '{"aa":1}'::jsonb < '{"b":1}'::jsonb;
+ ?column? | ?column? | ?column? 
+----------+----------+----------
+ t        | t        | t
+(1 row)
+
+SELECT '{"a":1}'::jsonb < '{"a":"x"}'::jsonb, '{"a":[1]}'::jsonb < '{"a":{"b":1}}'::jsonb, '{"a":null}'::jsonb <= '{"a":null}'::jsonb;
+ ?column? | ?column? | ?column? 
+----------+----------+----------
+ f        | t        | t
+(1 row)
+
+SELECT '"abc"'::jsonb < '"abd"'::jsonb, '"ab"'::jsonb < '"abc"'::jsonb, '"B"'::jsonb < '"a"'::jsonb, '""'::jsonb < '"a"'::jsonb;
+ ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------
+ t        | t        | t        | t
+(1 row)
+
+SELECT '-1'::jsonb < '0'::jsonb, '0.1'::jsonb < '0.10001'::jsonb, '1e2'::jsonb >= '100'::jsonb, '-0'::jsonb = '0'::jsonb;
+ ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------
+ t        | t        | t        | t
+(1 row)
+
+SELECT '[1,[2]]'::jsonb < '[1,[3]]'::jsonb, '[1,[2,3]]'::jsonb < '[1,[4]]'::jsonb, '[1,"a"]'::jsonb < '[1,2]'::jsonb, '[[]]'::jsonb < '[null]'::jsonb;
+ ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------
+ t        | f        | t        | f
+(1 row)
+
+SELECT NULL::jsonb = '1'::jsonb, '1'::jsonb IS DISTINCT FROM '1.0'::jsonb, NULL::jsonb IS DISTINCT FROM 'null'::jsonb;
+ ?column? | ?column? | ?column? 
+----------+----------+----------
+          | f        | t
+(1 row)
+
+SELECT GREATEST('1'::jsonb, '"z"'::jsonb), LEAST('[]'::jsonb, 'null'::jsonb);
+ greatest | least 
+----------+-------
+ 1        | []
+(1 row)
+
+SELECT CASE '2.0'::jsonb WHEN '2' THEN 'eq' ELSE 'ne' END, NULLIF('1'::jsonb, '1.0'::jsonb);
+ case | nullif 
+------+--------
+ eq   | 
+(1 row)
+
+CREATE TABLE jb_cmp (id int PRIMARY KEY, j jsonb);
+INSERT INTO jb_cmp VALUES (1,'null'),(2,'"a"'),(3,'"b"'),(4,'"ab"'),(5,'1'),(6,'1.0'),(7,'-5'),(8,'100'),(9,'true'),(10,'false'),(11,'[]'),(12,'[1]'),(13,'[1,2]'),(14,'[2]'),(15,'["a"]'),(16,'[null]'),(17,'[[1]]'),(18,'[{"a":1}]'),(19,'{}'),(20,'{"a":1}'),(21,'{"a":2}'),(22,'{"b":1}'),(23,'{"a":1,"b":2}'),(24,'{"b":2,"a":1}'),(25,'{"aa":0}'),(26,'{"a":[1,2]}'),(27,'{"a":{"x":1}}'),(28,NULL),(29,'"A"'),(30,'1.00'),(31,'[1.0]'),(32,'{"a":1.0}'),(33,'""'),(34,'[true,false]'),(35,'[1,"a",null]'),(36,'12345678901234567890.5');
+SELECT id, j FROM jb_cmp ORDER BY j, id;
+ id |           j            
+----+------------------------
+ 11 | []
+  1 | null
+ 33 | ""
+ 29 | "A"
+  2 | "a"
+  4 | "ab"
+  3 | "b"
+  7 | -5
+  5 | 1
+  6 | 1.0
+ 30 | 1.00
+  8 | 100
+ 36 | 12345678901234567890.5
+ 10 | false
+  9 | true
+ 16 | [null]
+ 15 | ["a"]
+ 12 | [1]
+ 31 | [1.0]
+ 14 | [2]
+ 17 | [[1]]
+ 18 | [{"a": 1}]
+ 13 | [1, 2]
+ 34 | [true, false]
+ 35 | [1, "a", null]
+ 19 | {}
+ 20 | {"a": 1}
+ 32 | {"a": 1.0}
+ 21 | {"a": 2}
+ 26 | {"a": [1, 2]}
+ 27 | {"a": {"x": 1}}
+ 25 | {"aa": 0}
+ 22 | {"b": 1}
+ 23 | {"a": 1, "b": 2}
+ 24 | {"a": 1, "b": 2}
+ 28 | 
+(36 rows)
+
+SELECT id, j FROM jb_cmp ORDER BY j DESC NULLS LAST, id DESC;
+ id |           j            
+----+------------------------
+ 24 | {"a": 1, "b": 2}
+ 23 | {"a": 1, "b": 2}
+ 22 | {"b": 1}
+ 25 | {"aa": 0}
+ 27 | {"a": {"x": 1}}
+ 26 | {"a": [1, 2]}
+ 21 | {"a": 2}
+ 32 | {"a": 1.0}
+ 20 | {"a": 1}
+ 19 | {}
+ 35 | [1, "a", null]
+ 34 | [true, false]
+ 13 | [1, 2]
+ 18 | [{"a": 1}]
+ 17 | [[1]]
+ 14 | [2]
+ 31 | [1.0]
+ 12 | [1]
+ 15 | ["a"]
+ 16 | [null]
+  9 | true
+ 10 | false
+ 36 | 12345678901234567890.5
+  8 | 100
+ 30 | 1.00
+  6 | 1.0
+  5 | 1
+  7 | -5
+  3 | "b"
+  4 | "ab"
+  2 | "a"
+ 29 | "A"
+ 33 | ""
+  1 | null
+ 11 | []
+ 28 | 
+(36 rows)
+
+SELECT id, j FROM jb_cmp ORDER BY j NULLS FIRST, id LIMIT 5;
+ id |  j   
+----+------
+ 28 | 
+ 11 | []
+  1 | null
+ 33 | ""
+ 29 | "A"
+(5 rows)
+
+SELECT count(DISTINCT j) FROM jb_cmp;
+ count 
+-------
+    30
+(1 row)
+
+SELECT count(*), min(id), max(id) FROM jb_cmp GROUP BY j ORDER BY min(id);
+ count | min | max 
+-------+-----+-----
+     1 |   1 |   1
+     1 |   2 |   2
+     1 |   3 |   3
+     1 |   4 |   4
+     3 |   5 |  30
+     1 |   7 |   7
+     1 |   8 |   8
+     1 |   9 |   9
+     1 |  10 |  10
+     1 |  11 |  11
+     2 |  12 |  31
+     1 |  13 |  13
+     1 |  14 |  14
+     1 |  15 |  15
+     1 |  16 |  16
+     1 |  17 |  17
+     1 |  18 |  18
+     1 |  19 |  19
+     2 |  20 |  32
+     1 |  21 |  21
+     1 |  22 |  22
+     2 |  23 |  24
+     1 |  25 |  25
+     1 |  26 |  26
+     1 |  27 |  27
+     1 |  28 |  28
+     1 |  29 |  29
+     1 |  33 |  33
+     1 |  34 |  34
+     1 |  35 |  35
+     1 |  36 |  36
+(31 rows)
+
+SELECT count(*) FROM (SELECT DISTINCT j FROM jb_cmp) s;
+ count 
+-------
+    31
+(1 row)
+
+SELECT DISTINCT j FROM jb_cmp WHERE id IN (2,3,4,9,10,11,19,21) ORDER BY j;
+    j     
+----------
+ []
+ "a"
+ "ab"
+ "b"
+ false
+ true
+ {}
+ {"a": 2}
+(8 rows)
+
+SELECT j, array_agg(id ORDER BY id) FROM jb_cmp WHERE id NOT IN (5,6,30,12,31,20,32,23,24) GROUP BY j ORDER BY j;
+           j            | array_agg 
+------------------------+-----------
+ []                     | {11}
+ null                   | {1}
+ ""                     | {33}
+ "A"                    | {29}
+ "a"                    | {2}
+ "ab"                   | {4}
+ "b"                    | {3}
+ -5                     | {7}
+ 100                    | {8}
+ 12345678901234567890.5 | {36}
+ false                  | {10}
+ true                   | {9}
+ [null]                 | {16}
+ ["a"]                  | {15}
+ [2]                    | {14}
+ [[1]]                  | {17}
+ [{"a": 1}]             | {18}
+ [1, 2]                 | {13}
+ [true, false]          | {34}
+ [1, "a", null]         | {35}
+ {}                     | {19}
+ {"a": 2}               | {21}
+ {"a": [1, 2]}          | {26}
+ {"a": {"x": 1}}        | {27}
+ {"aa": 0}              | {25}
+ {"b": 1}               | {22}
+                        | {28}
+(27 rows)
+
+SELECT id FROM jb_cmp WHERE j = '1' ORDER BY id;
+ id 
+----
+  5
+  6
+ 30
+(3 rows)
+
+SELECT id FROM jb_cmp WHERE j = '{"b":2,"a":1}' ORDER BY id;
+ id 
+----
+ 23
+ 24
+(2 rows)
+
+SELECT id FROM jb_cmp WHERE j > '[1]' AND j < '{"a":1}' ORDER BY j, id;
+ id 
+----
+ 14
+ 17
+ 18
+ 13
+ 34
+ 35
+ 19
+(7 rows)
+
+SELECT id FROM jb_cmp WHERE j >= '{"a":1}' ORDER BY j, id;
+ id 
+----
+ 20
+ 32
+ 21
+ 26
+ 27
+ 25
+ 22
+ 23
+ 24
+(9 rows)
+
+SELECT id FROM jb_cmp WHERE j IN ('true', '[1.00]', '"a"') ORDER BY id;
+ id 
+----
+  2
+  9
+ 12
+ 31
+(4 rows)
+
+SELECT id FROM jb_cmp WHERE j <> '1' AND j < '"b"' ORDER BY id;
+ id 
+----
+  1
+  2
+  4
+ 11
+ 29
+ 33
+(6 rows)
+
+SELECT id FROM jb_cmp WHERE j BETWEEN '"a"' AND '5' ORDER BY j, id;
+ id 
+----
+  2
+  4
+  3
+  7
+  5
+  6
+ 30
+(7 rows)
+
+SELECT id FROM jb_cmp WHERE j IS NOT DISTINCT FROM NULL;
+ id 
+----
+ 28
+(1 row)
+
+SELECT a.id, b.id FROM jb_cmp a JOIN jb_cmp b ON a.j = b.j AND a.id < b.id ORDER BY 1, 2;
+ id | id 
+----+----
+  5 |  6
+  5 | 30
+  6 | 30
+ 12 | 31
+ 20 | 32
+ 23 | 24
+(6 rows)
+
+SELECT j FROM jb_cmp WHERE id IN (7,12) UNION SELECT j FROM jb_cmp WHERE id IN (7,14) ORDER BY 1;
+  j  
+-----
+ -5
+ [1]
+ [2]
+(3 rows)
+
+SELECT id FROM jb_cmp a WHERE EXISTS (SELECT 1 FROM jb_cmp b WHERE b.j = a.j AND b.id <> a.id) ORDER BY id;
+ id 
+----
+  5
+  6
+ 12
+ 20
+ 23
+ 24
+ 30
+ 31
+ 32
+(9 rows)
+
+SELECT id, rank() OVER (ORDER BY j), dense_rank() OVER (ORDER BY j) FROM jb_cmp WHERE j IS NOT NULL ORDER BY j, id;
+ id | rank | dense_rank 
+----+------+------------
+ 11 |    1 |          1
+  1 |    2 |          2
+ 33 |    3 |          3
+ 29 |    4 |          4
+  2 |    5 |          5
+  4 |    6 |          6
+  3 |    7 |          7
+  7 |    8 |          8
+  5 |    9 |          9
+  6 |    9 |          9
+ 30 |    9 |          9
+  8 |   12 |         10
+ 36 |   13 |         11
+ 10 |   14 |         12
+  9 |   15 |         13
+ 16 |   16 |         14
+ 15 |   17 |         15
+ 12 |   18 |         16
+ 31 |   18 |         16
+ 14 |   20 |         17
+ 17 |   21 |         18
+ 18 |   22 |         19
+ 13 |   23 |         20
+ 34 |   24 |         21
+ 35 |   25 |         22
+ 19 |   26 |         23
+ 20 |   27 |         24
+ 32 |   27 |         24
+ 21 |   29 |         25
+ 26 |   30 |         26
+ 27 |   31 |         27
+ 25 |   32 |         28
+ 22 |   33 |         29
+ 23 |   34 |         30
+ 24 |   34 |         30
+(35 rows)
+
+CREATE INDEX jb_cmp_j ON jb_cmp (j);
+SELECT id FROM jb_cmp WHERE j = '[1]' ORDER BY id;
+ id 
+----
+ 12
+ 31
+(2 rows)
+
+SELECT id FROM jb_cmp WHERE j < '"a"' ORDER BY j, id;
+ id 
+----
+ 11
+  1
+ 33
+ 29
+(4 rows)
+
+CREATE TABLE jb_u (j jsonb PRIMARY KEY, n int);
+INSERT INTO jb_u VALUES ('{"a":1}', 1), ('[1]', 2), ('1', 3);
+INSERT INTO jb_u VALUES ('1.00', 5) ON CONFLICT (j) DO UPDATE SET n = jb_u.n + 100 RETURNING j, n;
+ j |  n  
+---+-----
+ 1 | 103
+(1 row)
+
+INSERT INTO jb_u VALUES ('[1.0]', 6) ON CONFLICT DO NOTHING;
+SELECT * FROM jb_u ORDER BY j;
+    j     |  n  
+----------+-----
+ 1        | 103
+ [1]      |   2
+ {"a": 1} |   1
+(3 rows)
+
+CREATE TABLE jb_u2 (a int, j jsonb, UNIQUE (a, j));
+INSERT INTO jb_u2 VALUES (1, '{"k":[1,2]}'), (2, '{"k":[1,2]}'), (1, NULL), (1, NULL);
+SELECT a, j FROM jb_u2 ORDER BY a, j;
+ a |       j       
+---+---------------
+ 1 | {"k": [1, 2]}
+ 1 | 
+ 1 | 
+ 2 | {"k": [1, 2]}
+(4 rows)
+
+-- Errors.
+INSERT INTO jb_u VALUES ('{"a":1.0}', 4);
+ERROR:  duplicate key value violates unique constraint "jb_u_pkey"
+DETAIL:  Key (j)=({"a": 1.0}) already exists.
+INSERT INTO jb_u2 VALUES (2, '{"k":[1.0,2]}');
+ERROR:  duplicate key value violates unique constraint "jb_u2_a_j_key"
+DETAIL:  Key (a, j)=(2, {"k": [1.0, 2]}) already exists.
+INSERT INTO jb_u VALUES (NULL, 7);
+ERROR:  null value in column "j" of relation "jb_u" violates not-null constraint
+DETAIL:  Failing row contains (null, 7).
+SELECT '1'::jsonb < 1;
+ERROR:  operator does not exist: jsonb < integer
+LINE 1: SELECT '1'::jsonb < 1;
+                          ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+SELECT '1'::jsonb = '1'::json;
+ERROR:  operator does not exist: jsonb = json
+LINE 1: SELECT '1'::jsonb = '1'::json;
+                          ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+SELECT min(j) FROM jb_cmp;
+ERROR:  function min(jsonb) does not exist
+LINE 1: SELECT min(j) FROM jb_cmp;
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT '{"a":1}'::jsonb = '{bad';
+ERROR:  invalid input syntax for type json
+LINE 1: SELECT '{"a":1}'::jsonb = '{bad';
+                                  ^
+DETAIL:  Token "bad" is invalid.
+CONTEXT:  JSON data, line 1: {bad
+DROP TABLE jb_u2;
+DROP TABLE jb_u;
+DROP TABLE jb_cmp;

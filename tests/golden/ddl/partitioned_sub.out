@@ -1,0 +1,582 @@
+-- Sub-partitioning: a partition that is partitioned itself, at two and three levels
+CREATE TABLE sp (a int NOT NULL, b int NOT NULL, c text, PRIMARY KEY (a, b)) PARTITION BY RANGE (a);
+CREATE TABLE sp1 PARTITION OF sp FOR VALUES FROM (0) TO (100) PARTITION BY LIST (b);
+CREATE TABLE sp1a PARTITION OF sp1 FOR VALUES IN (1, 2);
+CREATE TABLE sp1b PARTITION OF sp1 FOR VALUES IN (3);
+CREATE TABLE sp2 PARTITION OF sp FOR VALUES FROM (100) TO (200);
+CREATE TABLE sp3 PARTITION OF sp DEFAULT PARTITION BY RANGE (b, a);
+CREATE TABLE sp3a PARTITION OF sp3 FOR VALUES FROM (MINVALUE, MINVALUE) TO (0, MINVALUE);
+CREATE TABLE sp3b PARTITION OF sp3 FOR VALUES FROM (0, MINVALUE) TO (10, MINVALUE);
+SELECT relname, relkind, relispartition, relhassubclass FROM pg_class WHERE relname LIKE 'sp%' AND relkind IN ('r', 'p') ORDER BY relname;
+ relname | relkind | relispartition | relhassubclass 
+---------+---------+----------------+----------------
+ sp      | p       | f              | t
+ sp1     | p       | t              | t
+ sp1a    | r       | t              | f
+ sp1b    | r       | t              | f
+ sp2     | r       | t              | f
+ sp3     | p       | t              | t
+ sp3a    | r       | t              | f
+ sp3b    | r       | t              | f
+(8 rows)
+
+SELECT partrelid::regclass, partstrat, partnatts, partdefid::regclass, partattrs, partclass, partcollation, partexprs FROM pg_partitioned_table WHERE partrelid::regclass::text LIKE 'sp%' ORDER BY 1;
+ partrelid | partstrat | partnatts | partdefid | partattrs | partclass | partcollation | partexprs 
+-----------+-----------+-----------+-----------+-----------+-----------+---------------+-----------
+ sp        | r         |         1 | sp3       | 1         | 1978      | 0             | 
+ sp1       | l         |         1 | -         | 2         | 1978      | 0             | 
+ sp3       | r         |         2 | -         | 2 1       | 1978 1978 | 0 0           | 
+(3 rows)
+
+SELECT c.relname, p.relname AS parent, inhseqno FROM pg_inherits JOIN pg_class c ON c.oid = inhrelid JOIN pg_class p ON p.oid = inhparent WHERE c.relname LIKE 'sp%' AND c.relkind IN ('r', 'p') ORDER BY 1;
+ relname | parent | inhseqno 
+---------+--------+----------
+ sp1     | sp     |        1
+ sp1a    | sp1    |        1
+ sp1b    | sp1    |        1
+ sp2     | sp     |        1
+ sp3     | sp     |        1
+ sp3a    | sp3    |        1
+ sp3b    | sp3    |        1
+(7 rows)
+
+SELECT relname, pg_get_partkeydef(oid) FROM pg_class WHERE relname LIKE 'sp%' AND relkind = 'p' ORDER BY 1;
+ relname | pg_get_partkeydef 
+---------+-------------------
+ sp      | RANGE (a)
+ sp1     | LIST (b)
+ sp3     | RANGE (b, a)
+(3 rows)
+
+SELECT relname, pg_get_expr(relpartbound, oid) FROM pg_class WHERE relname LIKE 'sp%' AND relkind IN ('r', 'p') ORDER BY 1;
+ relname |                      pg_get_expr                      
+---------+-------------------------------------------------------
+ sp      | 
+ sp1     | FOR VALUES FROM (0) TO (100)
+ sp1a    | FOR VALUES IN (1, 2)
+ sp1b    | FOR VALUES IN (3)
+ sp2     | FOR VALUES FROM (100) TO (200)
+ sp3     | DEFAULT
+ sp3a    | FOR VALUES FROM (MINVALUE, MINVALUE) TO (0, MINVALUE)
+ sp3b    | FOR VALUES FROM (0, MINVALUE) TO (10, MINVALUE)
+(8 rows)
+
+SELECT objid::regclass, objsubid, refclassid::regclass, refobjsubid, deptype FROM pg_depend WHERE classid = 'pg_class'::regclass AND objid IN ('sp1'::regclass, 'sp3'::regclass) AND refclassid <> 'pg_namespace'::regclass ORDER BY 1, 2, 3, 4;
+ objid | objsubid | refclassid | refobjsubid | deptype 
+-------+----------+------------+-------------+---------
+ sp1   |        0 | pg_class   |           0 | a
+ sp1   |        2 | pg_class   |           0 | i
+ sp3   |        0 | pg_class   |           0 | a
+ sp3   |        1 | pg_class   |           0 | i
+ sp3   |        2 | pg_class   |           0 | i
+(5 rows)
+
+-- a row goes down one partitioned table after the other
+INSERT INTO sp VALUES (5, 1, 'a'), (5, 2, 'b'), (5, 3, 'c'), (99, 1, 'd'), (100, 7, 'e'), (199, -1, 'f'), (300, -5, 'g'), (-4, -1, 'h'), (200, 0, 'i'), (250, 9, 'j');
+SELECT * FROM sp ORDER BY a, b;
+  a  | b  | c 
+-----+----+---
+  -4 | -1 | h
+   5 |  1 | a
+   5 |  2 | b
+   5 |  3 | c
+  99 |  1 | d
+ 100 |  7 | e
+ 199 | -1 | f
+ 200 |  0 | i
+ 250 |  9 | j
+ 300 | -5 | g
+(10 rows)
+
+SELECT * FROM sp1 ORDER BY a, b;
+ a  | b | c 
+----+---+---
+  5 | 1 | a
+  5 | 2 | b
+  5 | 3 | c
+ 99 | 1 | d
+(4 rows)
+
+SELECT * FROM sp1a ORDER BY a, b;
+ a  | b | c 
+----+---+---
+  5 | 1 | a
+  5 | 2 | b
+ 99 | 1 | d
+(3 rows)
+
+SELECT * FROM sp1b ORDER BY a, b;
+ a | b | c 
+---+---+---
+ 5 | 3 | c
+(1 row)
+
+SELECT * FROM sp2 ORDER BY a, b;
+  a  | b  | c 
+-----+----+---
+ 100 |  7 | e
+ 199 | -1 | f
+(2 rows)
+
+SELECT * FROM sp3 ORDER BY a, b;
+  a  | b  | c 
+-----+----+---
+  -4 | -1 | h
+ 200 |  0 | i
+ 250 |  9 | j
+ 300 | -5 | g
+(4 rows)
+
+SELECT * FROM sp3a ORDER BY a, b;
+  a  | b  | c 
+-----+----+---
+  -4 | -1 | h
+ 300 | -5 | g
+(2 rows)
+
+SELECT * FROM sp3b ORDER BY a, b;
+  a  | b | c 
+-----+---+---
+ 200 | 0 | i
+ 250 | 9 | j
+(2 rows)
+
+-- a row that no partition of a level takes names that level
+INSERT INTO sp VALUES (5, 4, 'x');
+ERROR:  no partition of relation "sp1" found for row
+DETAIL:  Partition key of the failing row contains (b) = (4).
+INSERT INTO sp VALUES (5, 0, 'x');
+ERROR:  no partition of relation "sp1" found for row
+DETAIL:  Partition key of the failing row contains (b) = (0).
+INSERT INTO sp VALUES (500, 20, 'x');
+ERROR:  no partition of relation "sp3" found for row
+DETAIL:  Partition key of the failing row contains (b, a) = (20, 500).
+INSERT INTO sp VALUES (500, 10, 'x');
+ERROR:  no partition of relation "sp3" found for row
+DETAIL:  Partition key of the failing row contains (b, a) = (10, 500).
+INSERT INTO sp VALUES (-1, 30, 'x');
+ERROR:  no partition of relation "sp3" found for row
+DETAIL:  Partition key of the failing row contains (b, a) = (30, -1).
+INSERT INTO sp VALUES (6, 1, 'ok'), (7, 2, 'ok'), (8, 4, 'x');
+ERROR:  no partition of relation "sp1" found for row
+DETAIL:  Partition key of the failing row contains (b) = (4).
+SELECT count(*) FROM sp;
+ count 
+-------
+    10
+(1 row)
+
+SELECT count(*) FROM sp1;
+ count 
+-------
+     4
+(1 row)
+
+SELECT count(*) FROM sp3;
+ count 
+-------
+     4
+(1 row)
+
+-- an update that changes a key moves the row down another path
+UPDATE sp SET b = 3 WHERE a = 99 AND b = 1 RETURNING *;
+ a  | b | c 
+----+---+---
+ 99 | 3 | d
+(1 row)
+
+UPDATE sp SET a = 150 WHERE a = 99 RETURNING *;
+  a  | b | c 
+-----+---+---
+ 150 | 3 | d
+(1 row)
+
+UPDATE sp SET a = 5, b = 100 WHERE a = 100 RETURNING *;
+ERROR:  no partition of relation "sp1" found for row
+DETAIL:  Partition key of the failing row contains (b) = (100).
+UPDATE sp SET b = 4 WHERE a = 5 AND b = 2;
+ERROR:  no partition of relation "sp1" found for row
+DETAIL:  Partition key of the failing row contains (b) = (4).
+UPDATE sp SET a = 300 WHERE a = 5 AND b = 3;
+UPDATE sp SET c = c || '!' WHERE a < 10;
+SELECT * FROM sp ORDER BY a, b;
+  a  | b  | c  
+-----+----+----
+  -4 | -1 | h!
+   5 |  1 | a!
+   5 |  2 | b!
+ 100 |  7 | e
+ 150 |  3 | d
+ 199 | -1 | f
+ 200 |  0 | i
+ 250 |  9 | j
+ 300 | -5 | g
+ 300 |  3 | c
+(10 rows)
+
+SELECT * FROM sp1 ORDER BY a, b;
+ a | b | c  
+---+---+----
+ 5 | 1 | a!
+ 5 | 2 | b!
+(2 rows)
+
+SELECT * FROM sp2 ORDER BY a, b;
+  a  | b  | c 
+-----+----+---
+ 100 |  7 | e
+ 150 |  3 | d
+ 199 | -1 | f
+(3 rows)
+
+SELECT * FROM sp3 ORDER BY a, b;
+  a  | b  | c  
+-----+----+----
+  -4 | -1 | h!
+ 200 |  0 | i
+ 250 |  9 | j
+ 300 | -5 | g
+ 300 |  3 | c
+(5 rows)
+
+-- UPDATE and DELETE on a partitioned partition and on a partition below it
+UPDATE sp1 SET c = 'p1' WHERE b = 3 RETURNING *;
+ a | b | c 
+---+---+---
+(0 rows)
+
+UPDATE sp1 SET c = 'p1' WHERE b = 2 RETURNING *;
+ a | b | c  
+---+---+----
+ 5 | 2 | p1
+(1 row)
+
+UPDATE sp1a SET c = 'p1a' RETURNING *;
+ a | b |  c  
+---+---+-----
+ 5 | 1 | p1a
+ 5 | 2 | p1a
+(2 rows)
+
+UPDATE sp3 SET c = 'p3' WHERE a > 0;
+DELETE FROM sp3a WHERE a = 300 RETURNING *;
+  a  | b  | c  
+-----+----+----
+ 300 | -5 | p3
+(1 row)
+
+DELETE FROM sp1 WHERE b = 1 RETURNING *;
+ a | b |  c  
+---+---+-----
+ 5 | 1 | p1a
+(1 row)
+
+SELECT * FROM sp ORDER BY a, b;
+  a  | b  |  c  
+-----+----+-----
+  -4 | -1 | h!
+   5 |  2 | p1a
+ 100 |  7 | e
+ 150 |  3 | d
+ 199 | -1 | f
+ 200 |  0 | p3
+ 250 |  9 | p3
+ 300 |  3 | p3
+(8 rows)
+
+-- unique keys must include the key of every level
+CREATE TABLE sp4 PARTITION OF sp FOR VALUES FROM (400) TO (500) PARTITION BY LIST (c);
+ERROR:  unique constraint on partitioned table must include all partitioning columns
+DETAIL:  PRIMARY KEY constraint on table "sp4" lacks column "c" which is part of the partition key.
+CREATE TABLE sp4 PARTITION OF sp FOR VALUES FROM (400) TO (500) PARTITION BY RANGE (b, a);
+CREATE TABLE su (a int, b int, c int) PARTITION BY RANGE (a);
+CREATE TABLE su1 PARTITION OF su FOR VALUES FROM (0) TO (10) PARTITION BY LIST (b);
+CREATE UNIQUE INDEX su_i ON su (a, c);
+ERROR:  unique constraint on partitioned table must include all partitioning columns
+DETAIL:  UNIQUE constraint on table "su1" lacks column "b" which is part of the partition key.
+CREATE UNIQUE INDEX su_i ON su (c);
+ERROR:  unique constraint on partitioned table must include all partitioning columns
+DETAIL:  UNIQUE constraint on table "su" lacks column "a" which is part of the partition key.
+CREATE UNIQUE INDEX su_i ON su (b, a);
+-- bounds at a level only look at its own siblings
+CREATE TABLE sp1x PARTITION OF sp1 FOR VALUES IN (2);
+ERROR:  partition "sp1x" would overlap partition "sp1a"
+LINE 1: CREATE TABLE sp1x PARTITION OF sp1 FOR VALUES IN (2);
+                                                          ^
+CREATE TABLE sp1x PARTITION OF sp1 FOR VALUES IN (5, 3);
+ERROR:  partition "sp1x" would overlap partition "sp1b"
+LINE 1: CREATE TABLE sp1x PARTITION OF sp1 FOR VALUES IN (5, 3);
+                                                             ^
+CREATE TABLE sp1x PARTITION OF sp1 FOR VALUES FROM (1) TO (2);
+ERROR:  invalid bound specification for a list partition
+LINE 1: CREATE TABLE sp1x PARTITION OF sp1 FOR VALUES FROM (1) TO (2...
+                                                      ^
+CREATE TABLE sp1d PARTITION OF sp1 DEFAULT;
+CREATE TABLE sp1e PARTITION OF sp1 DEFAULT;
+ERROR:  partition "sp1e" conflicts with existing default partition "sp1d"
+LINE 1: CREATE TABLE sp1e PARTITION OF sp1 DEFAULT;
+                                           ^
+INSERT INTO sp VALUES (6, 50, 'dflt');
+SELECT * FROM sp1d ORDER BY a, b;
+ a | b  |  c   
+---+----+------
+ 6 | 50 | dflt
+(1 row)
+
+CREATE TABLE sp1f PARTITION OF sp1 FOR VALUES IN (50);
+ERROR:  updated partition constraint for default partition "sp1d" would be violated by some row
+SELECT relname, pg_get_expr(relpartbound, oid) FROM pg_class WHERE relname LIKE 'sp1%' AND relkind IN ('r', 'p') ORDER BY 1;
+ relname |         pg_get_expr          
+---------+------------------------------
+ sp1     | FOR VALUES FROM (0) TO (100)
+ sp1a    | FOR VALUES IN (1, 2)
+ sp1b    | FOR VALUES IN (3)
+ sp1d    | DEFAULT
+(4 rows)
+
+-- a sub-partition may have a bound beyond that of its parent: its rows are those that meet both
+CREATE TABLE sr (a int, b int) PARTITION BY RANGE (a);
+CREATE TABLE sr1 PARTITION OF sr FOR VALUES FROM (0) TO (10) PARTITION BY RANGE (a);
+CREATE TABLE sr1a PARTITION OF sr1 FOR VALUES FROM (5) TO (20);
+CREATE TABLE sr1b PARTITION OF sr1 FOR VALUES FROM (-5) TO (5);
+INSERT INTO sr VALUES (7, 1), (12, 2);
+ERROR:  no partition of relation "sr" found for row
+DETAIL:  Partition key of the failing row contains (a) = (12).
+INSERT INTO sr VALUES (3, 3);
+INSERT INTO sr VALUES (-3, 3);
+ERROR:  no partition of relation "sr" found for row
+DETAIL:  Partition key of the failing row contains (a) = (-3).
+SELECT * FROM sr ORDER BY a;
+ a | b 
+---+---
+ 3 | 3
+(1 row)
+
+SELECT * FROM sr1a ORDER BY a;
+ a | b 
+---+---
+(0 rows)
+
+SELECT * FROM sr1b ORDER BY a;
+ a | b 
+---+---
+ 3 | 3
+(1 row)
+
+-- a tree whose every level has a default takes every row
+CREATE TABLE sd (a int, b int) PARTITION BY LIST (a);
+CREATE TABLE sd1 PARTITION OF sd DEFAULT PARTITION BY LIST (b);
+CREATE TABLE sd1d PARTITION OF sd1 DEFAULT;
+INSERT INTO sd VALUES (1, 1), (NULL, NULL), (2, NULL);
+SELECT * FROM sd1d ORDER BY a, b;
+ a | b 
+---+---
+ 1 | 1
+ 2 |  
+   |  
+(3 rows)
+
+CREATE TABLE sd1a PARTITION OF sd1 FOR VALUES IN (1);
+ERROR:  updated partition constraint for default partition "sd1d" would be violated by some row
+SELECT * FROM sd1d ORDER BY a, b;
+ a | b 
+---+---
+ 1 | 1
+ 2 |  
+   |  
+(3 rows)
+
+-- a tree of three levels
+CREATE TABLE sx (a int, b int, c int) PARTITION BY LIST (a);
+CREATE TABLE sx1 PARTITION OF sx FOR VALUES IN (1, 2) PARTITION BY LIST (b);
+CREATE TABLE sx11 PARTITION OF sx1 FOR VALUES IN (10) PARTITION BY RANGE (c);
+CREATE TABLE sx111 PARTITION OF sx11 FOR VALUES FROM (0) TO (100);
+CREATE TABLE sx112 PARTITION OF sx11 FOR VALUES FROM (100) TO (200);
+CREATE TABLE sx12 PARTITION OF sx1 FOR VALUES IN (20);
+CREATE TABLE sx2 PARTITION OF sx FOR VALUES IN (3);
+INSERT INTO sx VALUES (1, 10, 5), (1, 10, 150), (2, 10, 99), (1, 20, 1), (3, 1, 1);
+SELECT * FROM sx ORDER BY a, b, c;
+ a | b  |  c  
+---+----+-----
+ 1 | 10 |   5
+ 1 | 10 | 150
+ 1 | 20 |   1
+ 2 | 10 |  99
+ 3 |  1 |   1
+(5 rows)
+
+SELECT * FROM sx11 ORDER BY a, b, c;
+ a | b  |  c  
+---+----+-----
+ 1 | 10 |   5
+ 1 | 10 | 150
+ 2 | 10 |  99
+(3 rows)
+
+SELECT * FROM sx112 ORDER BY a, b, c;
+ a | b  |  c  
+---+----+-----
+ 1 | 10 | 150
+(1 row)
+
+INSERT INTO sx VALUES (1, 10, 200);
+ERROR:  no partition of relation "sx11" found for row
+DETAIL:  Partition key of the failing row contains (c) = (200).
+INSERT INTO sx VALUES (1, 11, 1);
+ERROR:  no partition of relation "sx1" found for row
+DETAIL:  Partition key of the failing row contains (b) = (11).
+INSERT INTO sx VALUES (4, 10, 1);
+ERROR:  no partition of relation "sx" found for row
+DETAIL:  Partition key of the failing row contains (a) = (4).
+UPDATE sx SET c = c + 100 WHERE c = 5 RETURNING *;
+ a | b  |  c  
+---+----+-----
+ 1 | 10 | 105
+(1 row)
+
+UPDATE sx SET b = 20 WHERE c = 150 RETURNING *;
+ a | b  |  c  
+---+----+-----
+ 1 | 20 | 150
+(1 row)
+
+UPDATE sx SET a = 3 WHERE a = 2 RETURNING *;
+ a | b  | c  
+---+----+----
+ 3 | 10 | 99
+(1 row)
+
+SELECT * FROM sx ORDER BY a, b, c;
+ a | b  |  c  
+---+----+-----
+ 1 | 10 | 105
+ 1 | 20 |   1
+ 1 | 20 | 150
+ 3 |  1 |   1
+ 3 | 10 |  99
+(5 rows)
+
+SELECT * FROM sx12 ORDER BY a, b, c;
+ a | b  |  c  
+---+----+-----
+ 1 | 20 |   1
+ 1 | 20 | 150
+(2 rows)
+
+TRUNCATE sx11;
+SELECT * FROM sx ORDER BY a, b, c;
+ a | b  |  c  
+---+----+-----
+ 1 | 20 |   1
+ 1 | 20 | 150
+ 3 |  1 |   1
+ 3 | 10 |  99
+(4 rows)
+
+TRUNCATE sx111;
+TRUNCATE sx1;
+SELECT * FROM sx ORDER BY a, b, c;
+ a | b  | c  
+---+----+----
+ 3 |  1 |  1
+ 3 | 10 | 99
+(2 rows)
+
+TRUNCATE sx;
+SELECT count(*) FROM sx;
+ count 
+-------
+     0
+(1 row)
+
+-- DROP of a partitioned partition takes its partitions, and of its default frees the default
+CREATE TABLE sx3 PARTITION OF sx DEFAULT PARTITION BY LIST (b);
+CREATE TABLE sx3a PARTITION OF sx3 DEFAULT;
+SELECT partrelid::regclass, partdefid::regclass FROM pg_partitioned_table WHERE partrelid::regclass::text LIKE 'sx%' ORDER BY 1;
+ partrelid | partdefid 
+-----------+-----------
+ sx        | sx3
+ sx1       | -
+ sx11      | -
+ sx3       | sx3a
+(4 rows)
+
+INSERT INTO sx VALUES (9, 9, 9);
+SELECT * FROM sx3a;
+ a | b | c 
+---+---+---
+ 9 | 9 | 9
+(1 row)
+
+DROP TABLE sx3;
+SELECT partrelid::regclass, partdefid::regclass FROM pg_partitioned_table WHERE partrelid::regclass::text LIKE 'sx%' ORDER BY 1;
+ partrelid | partdefid 
+-----------+-----------
+ sx        | -
+ sx1       | -
+ sx11      | -
+(3 rows)
+
+SELECT count(*) FROM sx;
+ count 
+-------
+     0
+(1 row)
+
+SELECT relname FROM pg_class WHERE relname LIKE 'sx%' AND relkind IN ('r', 'p') ORDER BY 1;
+ relname 
+---------
+ sx
+ sx1
+ sx11
+ sx111
+ sx112
+ sx12
+ sx2
+(7 rows)
+
+INSERT INTO sx VALUES (9, 9, 9);
+ERROR:  no partition of relation "sx" found for row
+DETAIL:  Partition key of the failing row contains (a) = (9).
+DROP TABLE sx1;
+SELECT relname FROM pg_class WHERE relname LIKE 'sx%' AND relkind IN ('r', 'p') ORDER BY 1;
+ relname 
+---------
+ sx
+ sx2
+(2 rows)
+
+SELECT * FROM sx ORDER BY a, b, c;
+ a | b | c 
+---+---+---
+(0 rows)
+
+DROP TABLE sp, su, sr, sd, sx;
+SELECT relname FROM pg_class WHERE (relname LIKE 'sp%' OR relname LIKE 'su%' OR relname LIKE 'sr%' OR relname LIKE 'sd%' OR relname LIKE 'sx%') AND relkind IN ('r', 'p', 'i', 'I') ORDER BY 1;
+ relname 
+---------
+(0 rows)
+
+-- the table that a unique index is refused for is the first in the order of the partitions, not of their making
+CREATE TABLE io (a int, b int, c int) PARTITION BY LIST (a);
+CREATE TABLE io_x PARTITION OF io DEFAULT PARTITION BY LIST (c);
+CREATE TABLE io_n PARTITION OF io FOR VALUES IN (NULL) PARTITION BY LIST (c);
+CREATE TABLE io_b PARTITION OF io FOR VALUES IN (7, 2) PARTITION BY LIST (b);
+CREATE TABLE io_c PARTITION OF io FOR VALUES IN (1, 9) PARTITION BY LIST (c);
+CREATE UNIQUE INDEX io_i ON io (a);
+ERROR:  unique constraint on partitioned table must include all partitioning columns
+DETAIL:  UNIQUE constraint on table "io_c" lacks column "c" which is part of the partition key.
+CREATE UNIQUE INDEX io_i ON io (a, c);
+ERROR:  unique constraint on partitioned table must include all partitioning columns
+DETAIL:  UNIQUE constraint on table "io_b" lacks column "b" which is part of the partition key.
+CREATE UNIQUE INDEX io_i ON io (a, b);
+ERROR:  unique constraint on partitioned table must include all partitioning columns
+DETAIL:  UNIQUE constraint on table "io_c" lacks column "c" which is part of the partition key.
+CREATE TABLE ir (a int, b int, c int) PARTITION BY RANGE (a);
+CREATE TABLE ir_d PARTITION OF ir DEFAULT PARTITION BY LIST (c);
+CREATE TABLE ir_2 PARTITION OF ir FOR VALUES FROM (10) TO (20) PARTITION BY LIST (b);
+CREATE TABLE ir_1 PARTITION OF ir FOR VALUES FROM (0) TO (10) PARTITION BY LIST (c);
+CREATE UNIQUE INDEX ir_i ON ir (a);
+ERROR:  unique constraint on partitioned table must include all partitioning columns
+DETAIL:  UNIQUE constraint on table "ir_1" lacks column "c" which is part of the partition key.
+DROP TABLE io, ir;

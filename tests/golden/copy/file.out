@@ -1,0 +1,376 @@
+-- COPY to and from server files; the directory comes from PG_COPY_DIR and never appears in the output
+\getenv dir PG_COPY_DIR
+\set f :dir '/copy_file_rt.data'
+-- round trip of a table with escapes, NULL, an empty string, multibyte text
+CREATE TABLE cpf_src (id int, name text, note text);
+INSERT INTO cpf_src VALUES
+  (1, 'plain', 'x'), (2, E'tab\there', NULL), (3, E'new\nline', E'back\\slash'),
+  (4, '', 'é☃'), (5, '\N', 'literal'), (6, E'cr\rhere', E'\b\f\v');
+\set QUIET off
+COPY cpf_src TO :'f';
+COPY 6
+CREATE TABLE cpf_dst (id int, name text, note text);
+CREATE TABLE
+COPY cpf_dst FROM :'f';
+COPY 6
+\set QUIET on
+SELECT count(*) AS only_in_src FROM (SELECT * FROM cpf_src EXCEPT SELECT * FROM cpf_dst) x;
+ only_in_src 
+-------------
+           0
+(1 row)
+
+SELECT count(*) AS only_in_dst FROM (SELECT * FROM cpf_dst EXCEPT SELECT * FROM cpf_src) x;
+ only_in_dst 
+-------------
+           0
+(1 row)
+
+SELECT id, name, note, name IS NULL AS name_null, note IS NULL AS note_null FROM cpf_dst ORDER BY id;
+ id |     name     |     note     | name_null | note_null 
+----+--------------+--------------+-----------+-----------
+  1 | plain        | x            | f         | f
+  2 | tab     here |              | f         | t
+  3 | new         +| back\slash   | f         | f
+    | line         |              |           | 
+  4 |              | é☃           | f         | f
+  5 | \N           | literal      | f         | f
+  6 | cr\rhere     | \x08\x0C\x0B | f         | f
+(6 rows)
+
+-- options, a column list and a query on files
+COPY cpf_src (id, note) TO :'f' (DELIMITER '|', NULL 'nil', HEADER);
+CREATE TABLE cpf_opt (id int, note text);
+COPY cpf_opt FROM :'f' (DELIMITER '|', NULL 'nil', HEADER match);
+SELECT id, note FROM cpf_opt ORDER BY id;
+ id |     note     
+----+--------------
+  1 | x
+  2 | 
+  3 | back\slash
+  4 | é☃
+  5 | literal
+  6 | \x08\x0C\x0B
+(6 rows)
+
+COPY (SELECT id * 10, upper(name) FROM cpf_src WHERE id < 3 ORDER BY id) TO :'f';
+CREATE TABLE cpf_q (a int, b text);
+COPY cpf_q FROM :'f';
+SELECT a, b FROM cpf_q ORDER BY a;
+ a  |      b       
+----+--------------
+ 10 | PLAIN
+ 20 | TAB     HERE
+(2 rows)
+
+-- COPY TO replaces the file: a shorter write leaves nothing of the earlier one
+COPY (SELECT 1, 'only') TO :'f';
+DELETE FROM cpf_q;
+COPY cpf_q FROM :'f';
+SELECT a, b FROM cpf_q ORDER BY a;
+ a |  b   
+---+------
+ 1 | only
+(1 row)
+
+-- an empty file
+COPY (SELECT 1 WHERE false) TO :'f';
+DELETE FROM cpf_q;
+\set QUIET off
+COPY cpf_q FROM :'f';
+COPY 0
+\set QUIET on
+-- COPY (... RETURNING) TO a file applies the change
+CREATE TABLE cpf_ret (id int PRIMARY KEY, v text);
+COPY (INSERT INTO cpf_ret VALUES (1, 'one'), (2, 'two') RETURNING id, v) TO :'f';
+CREATE TABLE cpf_ret2 (id int, v text);
+COPY cpf_ret2 FROM :'f';
+SELECT id, v FROM cpf_ret ORDER BY id;
+ id |  v  
+----+-----
+  1 | one
+  2 | two
+(2 rows)
+
+SELECT id, v FROM cpf_ret2 ORDER BY id;
+ id |  v  
+----+-----
+  1 | one
+  2 | two
+(2 rows)
+
+-- a file whose data does not fit the table: the error has the CONTEXT line, nothing is loaded
+CREATE TABLE cpf_int (a int);
+COPY cpf_int FROM :'f';
+ERROR:  extra data after last expected column
+CONTEXT:  COPY cpf_int, line 1: "1	one"
+SELECT count(*) FROM cpf_int;
+ count 
+-------
+     0
+(1 row)
+
+-- the numbers 1 to 10000 for the generated files (a cross join of the digits)
+CREATE TABLE cpf_d (n int);
+INSERT INTO cpf_d VALUES (0), (1), (2), (3), (4), (5), (6), (7), (8), (9);
+CREATE VIEW cpf_g AS SELECT a.n * 1000 + b.n * 100 + c.n * 10 + d.n + 1 AS g FROM cpf_d a, cpf_d b, cpf_d c, cpf_d d;
+-- the COPY n tag for batch sizes around 500 rows
+CREATE TABLE cpf_n (id int, label text, m int);
+\set QUIET off
+COPY (SELECT g, 'row ' || g, g % 7 FROM cpf_g WHERE g <= 1 ORDER BY cpf_g.g) TO :'f';
+COPY 1
+COPY cpf_n FROM :'f';
+COPY 1
+DELETE FROM cpf_n;
+DELETE 1
+COPY (SELECT g, 'row ' || g, g % 7 FROM cpf_g WHERE g <= 499 ORDER BY cpf_g.g) TO :'f';
+COPY 499
+COPY cpf_n FROM :'f';
+COPY 499
+DELETE FROM cpf_n;
+DELETE 499
+COPY (SELECT g, 'row ' || g, g % 7 FROM cpf_g WHERE g <= 500 ORDER BY cpf_g.g) TO :'f';
+COPY 500
+COPY cpf_n FROM :'f';
+COPY 500
+DELETE FROM cpf_n;
+DELETE 500
+COPY (SELECT g, 'row ' || g, g % 7 FROM cpf_g WHERE g <= 501 ORDER BY cpf_g.g) TO :'f';
+COPY 501
+COPY cpf_n FROM :'f';
+COPY 501
+DELETE FROM cpf_n;
+DELETE 501
+COPY (SELECT g, 'row ' || g, g % 7 FROM cpf_g WHERE g <= 1000 ORDER BY cpf_g.g) TO :'f';
+COPY 1000
+COPY cpf_n FROM :'f';
+COPY 1000
+DELETE FROM cpf_n;
+DELETE 1000
+COPY (SELECT g, 'row ' || g, g % 7 FROM cpf_g WHERE g <= 1001 ORDER BY cpf_g.g) TO :'f';
+COPY 1001
+COPY cpf_n FROM :'f';
+COPY 1001
+\set QUIET on
+SELECT count(*), sum(id), min(id), max(id) FROM cpf_n;
+ count |  sum   | min | max  
+-------+--------+-----+------
+  1001 | 501501 |   1 | 1001
+(1 row)
+
+-- 1200 rows in one COPY, across the batches of 500 rows
+CREATE TABLE cpf_big (id int PRIMARY KEY, label text, m int);
+\set QUIET off
+COPY (SELECT g, 'row ' || g, g % 7 FROM cpf_g WHERE g <= 1200 ORDER BY cpf_g.g) TO :'f';
+COPY 1200
+COPY cpf_big FROM :'f';
+COPY 1200
+\set QUIET on
+SELECT count(*), sum(id), min(id), max(id), count(DISTINCT m) AS ms FROM cpf_big;
+ count |  sum   | min | max  | ms 
+-------+--------+-----+------+----
+  1200 | 720600 |   1 | 1200 |  7
+(1 row)
+
+SELECT id, label, m FROM cpf_big WHERE id IN (1, 499, 500, 501, 999, 1000, 1001, 1199, 1200) ORDER BY id;
+  id  |  label   | m 
+------+----------+---
+    1 | row 1    | 1
+  499 | row 499  | 2
+  500 | row 500  | 3
+  501 | row 501  | 4
+  999 | row 999  | 5
+ 1000 | row 1000 | 6
+ 1001 | row 1001 | 0
+ 1199 | row 1199 | 2
+ 1200 | row 1200 | 3
+(9 rows)
+
+-- a second load of the same file: the unique violation is at the first row, line 1
+COPY cpf_big FROM :'f';
+ERROR:  duplicate key value violates unique constraint "cpf_big_pkey"
+DETAIL:  Key (id)=(1) already exists.
+CONTEXT:  COPY cpf_big, line 1
+SELECT count(*) FROM cpf_big;
+ count 
+-------
+  1200
+(1 row)
+
+-- error at row 1100 (the third batch): conversion error, the CONTEXT has the line and the column
+CREATE TABLE cpf_err (id int PRIMARY KEY, label text, m int);
+COPY (SELECT g, 'row ' || g, CASE WHEN g = 1100 THEN 'oops' ELSE g::text END FROM cpf_g WHERE g <= 1200 ORDER BY cpf_g.g) TO :'f';
+COPY cpf_err FROM :'f';
+ERROR:  invalid input syntax for type integer: "oops"
+CONTEXT:  COPY cpf_err, line 1100, column m: "oops"
+SELECT count(*) FROM cpf_err;
+ count 
+-------
+     0
+(1 row)
+
+-- the same near the batch limits
+\set bad 500
+COPY (SELECT g, 'row ' || g, CASE WHEN g = :bad THEN 'oops' ELSE g::text END FROM cpf_g WHERE g <= 1200 ORDER BY cpf_g.g) TO :'f';
+COPY cpf_err FROM :'f';
+ERROR:  invalid input syntax for type integer: "oops"
+CONTEXT:  COPY cpf_err, line 500, column m: "oops"
+\set bad 501
+COPY (SELECT g, 'row ' || g, CASE WHEN g = :bad THEN 'oops' ELSE g::text END FROM cpf_g WHERE g <= 1200 ORDER BY cpf_g.g) TO :'f';
+COPY cpf_err FROM :'f';
+ERROR:  invalid input syntax for type integer: "oops"
+CONTEXT:  COPY cpf_err, line 501, column m: "oops"
+\set bad 1000
+COPY (SELECT g, 'row ' || g, CASE WHEN g = :bad THEN 'oops' ELSE g::text END FROM cpf_g WHERE g <= 1200 ORDER BY cpf_g.g) TO :'f';
+COPY cpf_err FROM :'f';
+ERROR:  invalid input syntax for type integer: "oops"
+CONTEXT:  COPY cpf_err, line 1000, column m: "oops"
+\set bad 1001
+COPY (SELECT g, 'row ' || g, CASE WHEN g = :bad THEN 'oops' ELSE g::text END FROM cpf_g WHERE g <= 1200 ORDER BY cpf_g.g) TO :'f';
+COPY cpf_err FROM :'f';
+ERROR:  invalid input syntax for type integer: "oops"
+CONTEXT:  COPY cpf_err, line 1001, column m: "oops"
+\set bad 1200
+COPY (SELECT g, 'row ' || g, CASE WHEN g = :bad THEN 'oops' ELSE g::text END FROM cpf_g WHERE g <= 1200 ORDER BY cpf_g.g) TO :'f';
+COPY cpf_err FROM :'f';
+ERROR:  invalid input syntax for type integer: "oops"
+CONTEXT:  COPY cpf_err, line 1200, column m: "oops"
+\set bad 1
+COPY (SELECT g, 'row ' || g, CASE WHEN g = :bad THEN 'oops' ELSE g::text END FROM cpf_g WHERE g <= 1200 ORDER BY cpf_g.g) TO :'f';
+COPY cpf_err FROM :'f';
+ERROR:  invalid input syntax for type integer: "oops"
+CONTEXT:  COPY cpf_err, line 1, column m: "oops"
+SELECT count(*) FROM cpf_err;
+ count 
+-------
+     0
+(1 row)
+
+-- error at row 1100: unique violation of a key loaded in the first batch, the CONTEXT has only the line
+COPY (SELECT CASE WHEN g = 1100 THEN 5 ELSE g END, 'row ' || g, g FROM cpf_g WHERE g <= 1200 ORDER BY cpf_g.g) TO :'f';
+COPY cpf_err FROM :'f';
+ERROR:  duplicate key value violates unique constraint "cpf_err_pkey"
+DETAIL:  Key (id)=(5) already exists.
+CONTEXT:  COPY cpf_err, line 1100
+SELECT count(*) FROM cpf_err;
+ count 
+-------
+     0
+(1 row)
+
+-- unique violation inside the second batch, and a duplicate of a row already in the table
+COPY (SELECT CASE WHEN g = 1100 THEN 1050 ELSE g END, 'row ' || g, g FROM cpf_g WHERE g <= 1200 ORDER BY cpf_g.g) TO :'f';
+COPY cpf_err FROM :'f';
+ERROR:  duplicate key value violates unique constraint "cpf_err_pkey"
+DETAIL:  Key (id)=(1050) already exists.
+CONTEXT:  COPY cpf_err, line 1100
+INSERT INTO cpf_err VALUES (1100, 'existing', 0);
+COPY (SELECT g, 'row ' || g, g FROM cpf_g WHERE g <= 1200 ORDER BY cpf_g.g) TO :'f';
+COPY cpf_err FROM :'f';
+ERROR:  duplicate key value violates unique constraint "cpf_err_pkey"
+DETAIL:  Key (id)=(1100) already exists.
+CONTEXT:  COPY cpf_err, line 1100
+SELECT id, label, m FROM cpf_err;
+  id  |  label   | m 
+------+----------+---
+ 1100 | existing | 0
+(1 row)
+
+-- error at row 1100: check violation, the CONTEXT has the line text
+CREATE TABLE cpf_chk (id int, label text, m int CHECK (m >= 0));
+COPY (SELECT g, 'row ' || g, CASE WHEN g = 1100 THEN -1 ELSE g END FROM cpf_g WHERE g <= 1200 ORDER BY cpf_g.g) TO :'f';
+COPY cpf_chk FROM :'f';
+ERROR:  new row for relation "cpf_chk" violates check constraint "cpf_chk_m_check"
+DETAIL:  Failing row contains (1100, row 1100, -1).
+CONTEXT:  COPY cpf_chk, line 1100: "1100	row 1100	-1"
+SELECT count(*) FROM cpf_chk;
+ count 
+-------
+     0
+(1 row)
+
+-- error at row 1100: NULL into a NOT NULL column
+CREATE TABLE cpf_nn (id int, label text, m int NOT NULL);
+COPY (SELECT g, 'row ' || g, CASE WHEN g = 1100 THEN NULL ELSE g END FROM cpf_g WHERE g <= 1200 ORDER BY cpf_g.g) TO :'f';
+COPY cpf_nn FROM :'f';
+ERROR:  null value in column "m" of relation "cpf_nn" violates not-null constraint
+DETAIL:  Failing row contains (1100, row 1100, null).
+CONTEXT:  COPY cpf_nn, line 1100: "1100	row 1100	\N"
+SELECT count(*) FROM cpf_nn;
+ count 
+-------
+     0
+(1 row)
+
+-- a failed COPY of 1200 rows in a block with a savepoint: ROLLBACK TO keeps the rows loaded before
+BEGIN;
+COPY (SELECT g, 'row ' || g, g FROM cpf_g WHERE g <= 1200 ORDER BY cpf_g.g) TO :'f';
+COPY cpf_nn FROM :'f';
+SAVEPOINT s;
+COPY (SELECT g + 2000, 'row ' || g, CASE WHEN g = 1100 THEN NULL ELSE g END FROM cpf_g WHERE g <= 1200 ORDER BY cpf_g.g) TO :'f';
+COPY cpf_nn FROM :'f';
+ERROR:  null value in column "m" of relation "cpf_nn" violates not-null constraint
+DETAIL:  Failing row contains (3100, row 1100, null).
+CONTEXT:  COPY cpf_nn, line 1100: "3100	row 1100	\N"
+ROLLBACK TO s;
+SELECT count(*), min(id), max(id) FROM cpf_nn;
+ count | min | max  
+-------+-----+------
+  1200 |   1 | 1200
+(1 row)
+
+COMMIT;
+SELECT count(*), min(id), max(id) FROM cpf_nn;
+ count | min | max  
+-------+-----+------
+  1200 |   1 | 1200
+(1 row)
+
+-- relative paths: COPY TO refuses them (42602), COPY FROM opens them relative to the server's directory
+COPY cpf_src TO 'copy_rel.data';
+ERROR:  relative path not allowed for COPY to file
+COPY cpf_src TO './copy_rel.data';
+ERROR:  relative path not allowed for COPY to file
+COPY (SELECT 1) TO 'copy_rel.data';
+ERROR:  relative path not allowed for COPY to file
+COPY (INSERT INTO cpf_ret VALUES (3, 'three') RETURNING id) TO 'copy_rel.data';
+ERROR:  relative path not allowed for COPY to file
+SELECT count(*) FROM cpf_ret;
+ count 
+-------
+     2
+(1 row)
+
+COPY cpf_dst FROM 'copy_nosuch_rel.data';
+ERROR:  could not open file "copy_nosuch_rel.data" for reading: No such file or directory
+HINT:  COPY FROM instructs the PostgreSQL server process to read a file. You may want a client-side facility such as psql's \copy.
+-- files that cannot be opened: only the SQLSTATE is shown, the message has the path
+\set VERBOSITY sqlstate
+\set nofile :dir '/copy_nosuch.data'
+COPY cpf_dst FROM :'nofile';
+ERROR:  58P01
+\set nodir :dir '/copy_nosuch_dir/x.data'
+COPY cpf_src TO :'nodir';
+ERROR:  58P01
+COPY (SELECT 1) TO :'nodir';
+ERROR:  58P01
+COPY cpf_dst FROM :'nodir';
+ERROR:  58P01
+\set VERBOSITY default
+-- a directory
+COPY cpf_dst FROM '/';
+ERROR:  "/" is a directory
+-- a view is not a target of COPY with a file either
+CREATE VIEW cpf_view AS SELECT id, name FROM cpf_src;
+COPY cpf_view TO :'f';
+ERROR:  cannot copy from view "cpf_view"
+HINT:  Try the COPY (SELECT ...) TO variant.
+COPY cpf_view FROM :'f';
+ERROR:  cannot copy to view "cpf_view"
+HINT:  To enable copying to a view, provide an INSTEAD OF INSERT trigger.
+SELECT count(*) FROM cpf_dst;
+ count 
+-------
+     6
+(1 row)
+

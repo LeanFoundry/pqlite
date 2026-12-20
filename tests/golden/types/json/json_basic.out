@@ -1,0 +1,141 @@
+-- json (not jsonb): input and output, columns, to_json of scalar types and arrays, constructors, json_agg and json_object_agg, operators and simple functions.
+SELECT '{"a": 1, "b": [true, null, "x"]}'::json, '  [1, 2.50, -3e2]  '::json, '"stré\n"'::json, 'null'::json, pg_typeof('1'::json);
+               json               |        json         |   json   | json | pg_typeof 
+----------------------------------+---------------------+----------+------+-----------
+ {"a": 1, "b": [true, null, "x"]} |   [1, 2.50, -3e2]   | "stré\n" | null | json
+(1 row)
+
+SELECT '{"a":1}'::json::text, '[1,2]'::text::json;
+  text   | json  
+---------+-------
+ {"a":1} | [1,2]
+(1 row)
+
+CREATE TABLE doc (id int PRIMARY KEY, j json, t text, n numeric(6,2), d date, ts timestamp, b bool, arr int[]);
+INSERT INTO doc VALUES
+ (1, '{"name": "ann", "tags": ["a", "b"], "age": 30}', 'he said "hi"', 1.50, '2024-02-29', '2024-02-29 13:45:00.5', true, '{1,2}'),
+ (2, '{"name": "bob", "tags": [], "age": null}', E'tab\there', -2.00, '1999-12-31', '1999-12-31 23:59:59', false, '{}'),
+ (3, '[1, {"k": "v"}]', NULL, NULL, NULL, NULL, NULL, NULL);
+SELECT id, j FROM doc ORDER BY id;
+ id |                       j                        
+----+------------------------------------------------
+  1 | {"name": "ann", "tags": ["a", "b"], "age": 30}
+  2 | {"name": "bob", "tags": [], "age": null}
+  3 | [1, {"k": "v"}]
+(3 rows)
+
+SELECT to_json(t), to_json(n), to_json(d), to_json(ts), to_json(b), to_json(arr), to_json(id) FROM doc ORDER BY id;
+     to_json      | to_json |   to_json    |         to_json         | to_json | to_json | to_json 
+------------------+---------+--------------+-------------------------+---------+---------+---------
+ "he said \"hi\"" | 1.50    | "2024-02-29" | "2024-02-29T13:45:00.5" | true    | [1,2]   | 1
+ "tab\there"      | -2.00   | "1999-12-31" | "1999-12-31T23:59:59"   | false   | []      | 2
+                  |         |              |                         |         |         | 3
+(3 rows)
+
+SELECT to_json('x'::text), to_json(NULL::text), to_json(1.0::float8), to_json('NaN'::float8), to_json(ARRAY['a', NULL]), to_json('{"x":1}'::json);
+ to_json | to_json | to_json | to_json |  to_json   | to_json 
+---------+---------+---------+---------+------------+---------
+ "x"     |         | 1       | "NaN"   | ["a",null] | {"x":1}
+(1 row)
+
+SELECT json_build_object('id', id, 'name', t, 'n', n, 'ok', b), json_build_array(id, t, NULL, arr) FROM doc ORDER BY id;
+                       json_build_object                        |          json_build_array          
+----------------------------------------------------------------+------------------------------------
+ {"id" : 1, "name" : "he said \"hi\"", "n" : 1.50, "ok" : true} | [1, "he said \"hi\"", null, [1,2]]
+ {"id" : 2, "name" : "tab\there", "n" : -2.00, "ok" : false}    | [2, "tab\there", null, []]
+ {"id" : 3, "name" : null, "n" : null, "ok" : null}             | [3, null, null, null]
+(3 rows)
+
+SELECT json_build_object(), json_build_array(), json_object('{a,1,b,2}'::text[]), json_object('{a,b}'::text[], '{1,2}'::text[]);
+ json_build_object | json_build_array |      json_object       |      json_object       
+-------------------+------------------+------------------------+------------------------
+ {}                | []               | {"a" : "1", "b" : "2"} | {"a" : "1", "b" : "2"}
+(1 row)
+
+SELECT json_agg(id ORDER BY id DESC), json_agg(t ORDER BY id), json_agg(n ORDER BY id) FILTER (WHERE n > 0), json_object_agg(id, t ORDER BY id) FROM doc;
+ json_agg  |               json_agg                | json_agg |                      json_object_agg                      
+-----------+---------------------------------------+----------+-----------------------------------------------------------
+ [3, 2, 1] | ["he said \"hi\"", "tab\there", null] | [1.50]   | { "1" : "he said \"hi\"", "2" : "tab\there", "3" : null }
+(1 row)
+
+SELECT json_agg(j ORDER BY id) FROM doc;
+                                                  json_agg                                                   
+-------------------------------------------------------------------------------------------------------------
+ [{"name": "ann", "tags": ["a", "b"], "age": 30}, {"name": "bob", "tags": [], "age": null}, [1, {"k": "v"}]]
+(1 row)
+
+SELECT json_agg(x) FROM (SELECT 1 AS x WHERE false) s;
+ json_agg 
+----------
+ 
+(1 row)
+
+SELECT b, json_agg(id ORDER BY id) FROM doc GROUP BY b ORDER BY b;
+ b | json_agg 
+---+----------
+ f | [2]
+ t | [1]
+   | [3]
+(3 rows)
+
+SELECT id, j -> 'name', j ->> 'name', j -> 'tags' -> 0, j #> '{tags,1}', j #>> '{tags,1}', j -> 1, j ->> 'missing' FROM doc ORDER BY id;
+ id | ?column? | ?column? | ?column? | ?column? | ?column? |  ?column?  | ?column? 
+----+----------+----------+----------+----------+----------+------------+----------
+  1 | "ann"    | ann      | "a"      | "b"      | b        |            | 
+  2 | "bob"    | bob      |          |          |          |            | 
+  3 |          |          |          |          |          | {"k": "v"} | 
+(3 rows)
+
+SELECT id, json_typeof(j), json_typeof(j -> 'age'), json_array_length(j -> 'tags') FROM doc WHERE id < 3 ORDER BY id;
+ id | json_typeof | json_typeof | json_array_length 
+----+-------------+-------------+-------------------
+  1 | object      | number      |                 2
+  2 | object      | null        |                 0
+(2 rows)
+
+SELECT json_array_length('[1,[2,3],{}]'), json_typeof('1.5'), json_typeof('"s"'), json_typeof('false'), json_typeof('null');
+ json_array_length | json_typeof | json_typeof | json_typeof | json_typeof 
+-------------------+-------------+-------------+-------------+-------------
+                 3 | number      | string      | boolean     | null
+(1 row)
+
+SELECT id FROM doc WHERE j ->> 'name' = 'ann';
+ id 
+----
+  1
+(1 row)
+
+SELECT json_strip_nulls('{"a":null,"b":{"c":null,"d":1},"e":[null]}');
+     json_strip_nulls     
+--------------------------
+ {"b":{"d":1},"e":[null]}
+(1 row)
+
+-- Errors.
+SELECT '{"a":'::json;
+ERROR:  invalid input syntax for type json
+LINE 1: SELECT '{"a":'::json;
+               ^
+DETAIL:  The input string ended unexpectedly.
+CONTEXT:  JSON data, line 1: {"a":
+SELECT '{a:1}'::json;
+ERROR:  invalid input syntax for type json
+LINE 1: SELECT '{a:1}'::json;
+               ^
+DETAIL:  Token "a" is invalid.
+CONTEXT:  JSON data, line 1: {a...
+SELECT json_build_object('a');
+ERROR:  argument list must have even number of elements
+HINT:  The arguments of json_build_object() must consist of alternating keys and values.
+SELECT json_build_object(NULL, 1);
+ERROR:  null value not allowed for object key
+SELECT json_array_length('{}');
+ERROR:  cannot get array length of a non-array
+SELECT json_object('{a}'::text[]);
+ERROR:  array must have even number of elements
+SELECT '1'::json = '1'::json;
+ERROR:  operator does not exist: json = json
+LINE 1: SELECT '1'::json = '1'::json;
+                         ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+DROP TABLE doc;

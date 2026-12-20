@@ -1,0 +1,1 @@
+SELECT pgi(-1, r1_1."relpages" + 1) AS c1 FROM "pg_class" AS r1_1 GROUP BY r1_1."relpages"

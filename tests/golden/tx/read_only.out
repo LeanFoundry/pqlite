@@ -1,0 +1,277 @@
+-- READ ONLY transactions: what is refused, what is allowed, how the mode is set
+CREATE TABLE tx_ro (id int, note text);
+CREATE SEQUENCE tx_ro_seq;
+INSERT INTO tx_ro VALUES (1, 'one');
+-- writes are refused with 25006, one error per block
+BEGIN READ ONLY;
+INSERT INTO tx_ro VALUES (2, 'two');
+ERROR:  cannot execute INSERT in a read-only transaction
+SELECT 1 AS one;
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK;
+BEGIN READ ONLY;
+UPDATE tx_ro SET note = 'changed';
+ERROR:  cannot execute UPDATE in a read-only transaction
+ROLLBACK;
+BEGIN READ ONLY;
+DELETE FROM tx_ro;
+ERROR:  cannot execute DELETE in a read-only transaction
+ROLLBACK;
+BEGIN READ ONLY;
+CREATE TABLE tx_ro_new (a int);
+ERROR:  cannot execute CREATE TABLE in a read-only transaction
+ROLLBACK;
+BEGIN READ ONLY;
+SELECT nextval('tx_ro_seq');
+ERROR:  cannot execute nextval() in a read-only transaction
+ROLLBACK;
+SELECT id, note FROM tx_ro ORDER BY id;
+ id | note 
+----+------
+  1 | one
+(1 row)
+
+-- reads, SHOW and SAVEPOINT are allowed
+BEGIN READ ONLY;
+SELECT id, note FROM tx_ro ORDER BY id;
+ id | note 
+----+------
+  1 | one
+(1 row)
+
+SHOW transaction_read_only;
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+SAVEPOINT a;
+SELECT count(*) FROM tx_ro;
+ count 
+-------
+     1
+(1 row)
+
+ROLLBACK TO a;
+RELEASE a;
+COMMIT;
+-- START TRANSACTION and READ WRITE
+START TRANSACTION READ ONLY;
+SHOW transaction_read_only;
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+INSERT INTO tx_ro VALUES (2, 'refused');
+ERROR:  cannot execute INSERT in a read-only transaction
+ROLLBACK;
+START TRANSACTION READ WRITE;
+SHOW transaction_read_only;
+ transaction_read_only 
+-----------------------
+ off
+(1 row)
+
+INSERT INTO tx_ro VALUES (2, 'two');
+COMMIT;
+BEGIN READ WRITE;
+SHOW transaction_read_only;
+ transaction_read_only 
+-----------------------
+ off
+(1 row)
+
+COMMIT;
+SHOW transaction_read_only;
+ transaction_read_only 
+-----------------------
+ off
+(1 row)
+
+SELECT id, note FROM tx_ro ORDER BY id;
+ id | note 
+----+------
+  1 | one
+  2 | two
+(2 rows)
+
+-- the mode ends with the transaction
+BEGIN READ ONLY;
+COMMIT;
+SHOW transaction_read_only;
+ transaction_read_only 
+-----------------------
+ off
+(1 row)
+
+BEGIN READ ONLY;
+ROLLBACK;
+BEGIN;
+SHOW transaction_read_only;
+ transaction_read_only 
+-----------------------
+ off
+(1 row)
+
+INSERT INTO tx_ro VALUES (3, 'three');
+COMMIT;
+-- SET TRANSACTION READ WRITE before any query
+BEGIN READ ONLY;
+SET TRANSACTION READ WRITE;
+SHOW transaction_read_only;
+ transaction_read_only 
+-----------------------
+ off
+(1 row)
+
+INSERT INTO tx_ro VALUES (4, 'four');
+COMMIT;
+-- SET TRANSACTION READ WRITE after a query
+BEGIN READ ONLY;
+SELECT count(*) FROM tx_ro;
+ count 
+-------
+     4
+(1 row)
+
+SET TRANSACTION READ WRITE;
+ERROR:  transaction read-write mode must be set before any query
+ROLLBACK;
+BEGIN READ ONLY;
+SELECT count(*) FROM tx_ro;
+ count 
+-------
+     4
+(1 row)
+
+SET TRANSACTION READ ONLY;
+SHOW transaction_read_only;
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+COMMIT;
+-- SET TRANSACTION READ ONLY after a query is allowed
+BEGIN;
+SELECT count(*) FROM tx_ro;
+ count 
+-------
+     4
+(1 row)
+
+SET TRANSACTION READ ONLY;
+SHOW transaction_read_only;
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+INSERT INTO tx_ro VALUES (5, 'five');
+ERROR:  cannot execute INSERT in a read-only transaction
+ROLLBACK;
+BEGIN;
+SELECT count(*) FROM tx_ro;
+ count 
+-------
+     4
+(1 row)
+
+SET TRANSACTION READ WRITE;
+SHOW transaction_read_only;
+ transaction_read_only 
+-----------------------
+ off
+(1 row)
+
+COMMIT;
+-- SET TRANSACTION READ WRITE inside a savepoint of a read-only transaction: 25001
+BEGIN READ ONLY;
+SAVEPOINT a;
+SET TRANSACTION READ WRITE;
+ERROR:  cannot set transaction read-write mode inside a read-only transaction
+ROLLBACK TO a;
+SHOW transaction_read_only;
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+COMMIT;
+BEGIN READ ONLY;
+SAVEPOINT a;
+SET TRANSACTION READ ONLY;
+SHOW transaction_read_only;
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+COMMIT;
+-- SET SESSION CHARACTERISTICS: the default for later transactions
+SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY;
+SHOW default_transaction_read_only;
+ default_transaction_read_only 
+-------------------------------
+ on
+(1 row)
+
+SHOW transaction_read_only;
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+INSERT INTO tx_ro VALUES (6, 'six');
+ERROR:  cannot execute INSERT in a read-only transaction
+BEGIN;
+SHOW transaction_read_only;
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+INSERT INTO tx_ro VALUES (6, 'six');
+ERROR:  cannot execute INSERT in a read-only transaction
+ROLLBACK;
+BEGIN READ WRITE;
+INSERT INTO tx_ro VALUES (6, 'six');
+COMMIT;
+SELECT id, note FROM tx_ro ORDER BY id;
+ id | note  
+----+-------
+  1 | one
+  2 | two
+  3 | three
+  4 | four
+  6 | six
+(5 rows)
+
+SET SESSION CHARACTERISTICS AS TRANSACTION READ WRITE;
+SHOW default_transaction_read_only;
+ default_transaction_read_only 
+-------------------------------
+ off
+(1 row)
+
+INSERT INTO tx_ro VALUES (7, 'seven');
+SET default_transaction_read_only = on;
+INSERT INTO tx_ro VALUES (8, 'eight');
+ERROR:  cannot execute INSERT in a read-only transaction
+RESET default_transaction_read_only;
+INSERT INTO tx_ro VALUES (8, 'eight');
+SELECT id, note FROM tx_ro ORDER BY id;
+ id | note  
+----+-------
+  1 | one
+  2 | two
+  3 | three
+  4 | four
+  6 | six
+  7 | seven
+  8 | eight
+(7 rows)
+
+DROP TABLE tx_ro;
+DROP SEQUENCE tx_ro_seq;

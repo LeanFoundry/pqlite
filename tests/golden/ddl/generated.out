@@ -1,0 +1,379 @@
+-- md5
+SELECT md5(''), md5('abc'), md5('\x00'::bytea);
+               md5                |               md5                |               md5                
+----------------------------------+----------------------------------+----------------------------------
+ d41d8cd98f00b204e9800998ecf8427e | 900150983cd24fb0d6963f7d28e17f72 | 93b885adfe0da089cdf634904fd59f71
+(1 row)
+
+SELECT md5(NULL::text) IS NULL, md5(NULL::bytea) IS NULL;
+ ?column? | ?column? 
+----------+----------
+ t        | t
+(1 row)
+
+SELECT md5('é'), md5('abc'::bytea);
+               md5                |               md5                
+----------------------------------+----------------------------------
+ 66ddcd97cfdeabb2f6fb8a999b4bc76f | 900150983cd24fb0d6963f7d28e17f72
+(1 row)
+
+-- sha224, sha256, sha384, sha512
+SELECT sha224('abc'), sha256('abc'), sha384('abc'), sha512('abc');
+                           sha224                           |                               sha256                               |                                               sha384                                               |                                                               sha512                                                               
+------------------------------------------------------------+--------------------------------------------------------------------+----------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------
+ \x23097d223405d8228642a477bda255b32aadbce4bda0b3f7e36c9da7 | \xba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad | \xcb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7 | \xddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f
+(1 row)
+
+SELECT sha256(''::bytea), sha256('\x00'::bytea), sha224(''), sha384('\x00'), sha512('');
+                               sha256                               |                               sha256                               |                           sha224                           |                                               sha384                                               |                                                               sha512                                                               
+--------------------------------------------------------------------+--------------------------------------------------------------------+------------------------------------------------------------+----------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------
+ \xe3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | \x6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d | \xd14a028c2a3a2bc9476102bb288234c415a2b01f828ea62ac5b3e42f | \xbec021b4f368e3069134e012c2b4307083d3a9bdd206e24e5f0d86e13d6636655933ec2b413465966817a9c208a11717 | \xcf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e
+(1 row)
+
+SELECT sha256(NULL::bytea) IS NULL, sha256(NULL) IS NULL;
+ ?column? | ?column? 
+----------+----------
+ t        | t
+(1 row)
+
+SELECT encode(sha256('é'), 'hex'), pg_typeof(sha512('abc'));
+                              encode                              | pg_typeof 
+------------------------------------------------------------------+-----------
+ 4a99557e4033c3539de2eb65472017cad5f9557f7a0625a09f1c3f6e2ba69c4c | bytea
+(1 row)
+
+SELECT sha256('abc'::text);
+ERROR:  function sha256(text) does not exist
+LINE 1: SELECT sha256('abc'::text);
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT sha256(1);
+ERROR:  function sha256(integer) does not exist
+LINE 1: SELECT sha256(1);
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+CREATE TABLE gen_sha (a bytea, g bytea GENERATED ALWAYS AS (sha256(a)) STORED);
+INSERT INTO gen_sha (a) VALUES ('abc'), (NULL);
+SELECT * FROM gen_sha;
+    a     |                                 g                                  
+----------+--------------------------------------------------------------------
+ \x616263 | \xba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+          | 
+(2 rows)
+
+-- create
+CREATE TABLE gen_t1 (id int, data text, hash text GENERATED ALWAYS AS (md5(data)) STORED, low text GENERATED ALWAYS AS (lower(data)) STORED NOT NULL);
+CREATE TABLE gen_t2 (id int PRIMARY KEY, a int, b int GENERATED ALWAYS AS (a * 2) STORED, c text GENERATED ALWAYS AS (a::text) STORED);
+CREATE TABLE gen_t3 (id int, a int, b int GENERATED ALWAYS AS (a * 2) STORED, c int GENERATED ALWAYS AS (b + 1) STORED);
+ERROR:  cannot use generated column "b" in column generation expression
+LINE 1: ...AYS AS (a * 2) STORED, c int GENERATED ALWAYS AS (b + 1) STO...
+                                                             ^
+DETAIL:  A generated column cannot reference another generated column.
+CREATE TABLE gen_t3 (id int, c int GENERATED ALWAYS AS (c + 1) STORED);
+ERROR:  cannot use generated column "c" in column generation expression
+LINE 1: ... TABLE gen_t3 (id int, c int GENERATED ALWAYS AS (c + 1) STO...
+                                                             ^
+DETAIL:  A generated column cannot reference another generated column.
+CREATE TABLE gen_t3 (id int, c int GENERATED ALWAYS AS (gen_t3) STORED);
+ERROR:  cannot use whole-row variable in column generation expression
+LINE 1: ... TABLE gen_t3 (id int, c int GENERATED ALWAYS AS (gen_t3) ST...
+                                                             ^
+DETAIL:  This would cause the generated column to depend on its own value.
+CREATE TABLE gen_t3 (id int, c int GENERATED ALWAYS AS (random()::int) STORED);
+ERROR:  generation expression is not immutable
+CREATE TABLE gen_t3 (id int, c int GENERATED ALWAYS AS ((SELECT 1)) STORED);
+ERROR:  cannot use subquery in column generation expression
+LINE 1: ... TABLE gen_t3 (id int, c int GENERATED ALWAYS AS ((SELECT 1)...
+                                                             ^
+CREATE TABLE gen_t3 (id int, c int GENERATED ALWAYS AS (sum(id)) STORED);
+ERROR:  aggregate functions are not allowed in column generation expressions
+LINE 1: ... TABLE gen_t3 (id int, c int GENERATED ALWAYS AS (sum(id)) S...
+                                                             ^
+CREATE TABLE gen_t3 (id int, c int GENERATED ALWAYS AS (xmin::text::int) STORED);
+ERROR:  cannot use system column "xmin" in column generation expression
+LINE 1: ... TABLE gen_t3 (id int, c int GENERATED ALWAYS AS (xmin::text...
+                                                             ^
+CREATE TABLE gen_t3 (id int, c int GENERATED ALWAYS AS (row_number() OVER ()) STORED);
+ERROR:  window functions are not allowed in column generation expressions
+LINE 1: ... TABLE gen_t3 (id int, c int GENERATED ALWAYS AS (row_number...
+                                                             ^
+CREATE TABLE gen_t3 (id int, c int GENERATED ALWAYS AS (generate_series(1, 2)) STORED);
+ERROR:  set-returning functions are not allowed in column generation expressions
+LINE 1: ... TABLE gen_t3 (id int, c int GENERATED ALWAYS AS (generate_s...
+                                                             ^
+CREATE TABLE gen_t3 (id int, c int GENERATED ALWAYS AS (id) STORED GENERATED ALWAYS AS (id) STORED);
+ERROR:  multiple generation clauses specified for column "c" of table "gen_t3"
+LINE 1: ...t3 (id int, c int GENERATED ALWAYS AS (id) STORED GENERATED ...
+                                                             ^
+CREATE TABLE gen_t3 (id int, c int DEFAULT 1 GENERATED ALWAYS AS (id) STORED);
+ERROR:  both default and generation expression specified for column "c" of table "gen_t3"
+LINE 1: CREATE TABLE gen_t3 (id int, c int DEFAULT 1 GENERATED ALWAY...
+                                                     ^
+CREATE TABLE gen_t3 (id int, c int GENERATED ALWAYS AS (id) STORED DEFAULT 1);
+ERROR:  both default and generation expression specified for column "c" of table "gen_t3"
+LINE 1: ...t3 (id int, c int GENERATED ALWAYS AS (id) STORED DEFAULT 1)...
+                                                             ^
+CREATE TABLE gen_t3 (id int, c int GENERATED ALWAYS AS IDENTITY GENERATED ALWAYS AS (id) STORED);
+ERROR:  both identity and generation expression specified for column "c" of table "gen_t3"
+LINE 1: ...en_t3 (id int, c int GENERATED ALWAYS AS IDENTITY GENERATED ...
+                                                             ^
+CREATE TABLE gen_t3 (id int, c int GENERATED ALWAYS AS (id) STORED GENERATED ALWAYS AS IDENTITY);
+ERROR:  both identity and generation expression specified for column "c" of table "gen_t3"
+LINE 1: ...t3 (id int, c int GENERATED ALWAYS AS (id) STORED GENERATED ...
+                                                             ^
+CREATE TABLE gen_t3 (id int, c int GENERATED ALWAYS AS ('x'::text) STORED);
+ERROR:  column "c" is of type integer but default expression is of type text
+HINT:  You will need to rewrite or cast the expression.
+CREATE TABLE gen_t3 (id int, c int GENERATED ALWAYS AS (nosuch) STORED);
+ERROR:  column "nosuch" does not exist
+LINE 1: ... TABLE gen_t3 (id int, c int GENERATED ALWAYS AS (nosuch) ST...
+                                                             ^
+CREATE TABLE gen_t3 (id int, c int GENERATED ALWAYS AS (now()) STORED);
+ERROR:  generation expression is not immutable
+CREATE TABLE gen_t3 (id int, c timestamptz GENERATED ALWAYS AS (now()) STORED);
+ERROR:  generation expression is not immutable
+CREATE TABLE gen_t3 (id int, c int GENERATED BY DEFAULT AS (id) STORED);
+ERROR:  for a generated column, GENERATED ALWAYS must be specified
+LINE 1: CREATE TABLE gen_t3 (id int, c int GENERATED BY DEFAULT AS (...
+                                                     ^
+CREATE TABLE gen_t4 (id int, j jsonb, k text GENERATED ALWAYS AS (CASE WHEN jsonb_typeof(j) = 'object' THEN j #>> '{a}' ELSE NULL END) STORED, n numeric GENERATED ALWAYS AS (id::numeric / 3) STORED);
+CREATE TABLE gen_t5 (id int, a int GENERATED ALWAYS AS (id) STORED CHECK (a > 0), PRIMARY KEY (id), UNIQUE (a));
+SELECT c.relname, a.attname, a.attgenerated, a.atthasdef, a.attnotnull FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname IN ('gen_t1', 'gen_t2', 'gen_t4', 'gen_t5') AND a.attnum > 0 ORDER BY 1, a.attnum;
+ relname | attname | attgenerated | atthasdef | attnotnull 
+---------+---------+--------------+-----------+------------
+ gen_t1  | id      |              | f         | f
+ gen_t1  | data    |              | f         | f
+ gen_t1  | hash    | s            | t         | f
+ gen_t1  | low     | s            | t         | t
+ gen_t2  | id      |              | f         | t
+ gen_t2  | a       |              | f         | f
+ gen_t2  | b       | s            | t         | f
+ gen_t2  | c       | s            | t         | f
+ gen_t4  | id      |              | f         | f
+ gen_t4  | j       |              | f         | f
+ gen_t4  | k       | s            | t         | f
+ gen_t4  | n       | s            | t         | f
+ gen_t5  | id      |              | f         | t
+ gen_t5  | a       | s            | t         | f
+(14 rows)
+
+SELECT c.relname, d.adnum, pg_get_expr(d.adbin, d.adrelid) FROM pg_attrdef d JOIN pg_class c ON c.oid = d.adrelid WHERE c.relname IN ('gen_t1', 'gen_t2', 'gen_t4', 'gen_t5') ORDER BY 1, 2;
+ relname | adnum |                              pg_get_expr                               
+---------+-------+------------------------------------------------------------------------
+ gen_t1  |     3 | md5(data)
+ gen_t1  |     4 | lower(data)
+ gen_t2  |     3 | (a * 2)
+ gen_t2  |     4 | (a)::text
+ gen_t4  |     3 |                                                                       +
+         |       | CASE                                                                  +
+         |       |     WHEN (jsonb_typeof(j) = 'object'::text) THEN (j #>> '{a}'::text[])+
+         |       |     ELSE NULL::text                                                   +
+         |       | END
+ gen_t4  |     4 | ((id)::numeric / (3)::numeric)
+ gen_t5  |     2 | id
+(7 rows)
+
+SELECT table_name, column_name, column_default, is_generated, generation_expression FROM information_schema.columns WHERE table_name IN ('gen_t1', 'gen_t2') ORDER BY 1, ordinal_position;
+ table_name | column_name | column_default | is_generated | generation_expression 
+------------+-------------+----------------+--------------+-----------------------
+ gen_t1     | id          |                | NEVER        | 
+ gen_t1     | data        |                | NEVER        | 
+ gen_t1     | hash        |                | ALWAYS       | md5(data)
+ gen_t1     | low         |                | ALWAYS       | lower(data)
+ gen_t2     | id          |                | NEVER        | 
+ gen_t2     | a           |                | NEVER        | 
+ gen_t2     | b           |                | ALWAYS       | (a * 2)
+ gen_t2     | c           |                | ALWAYS       | (a)::text
+(8 rows)
+
+SELECT c.relname, d.adnum, dp.refobjsubid, dp.deptype FROM pg_depend dp JOIN pg_attrdef d ON d.oid = dp.objid JOIN pg_class c ON c.oid = d.adrelid WHERE dp.classid = 'pg_attrdef'::regclass AND dp.refclassid = 'pg_class'::regclass AND c.relname IN ('gen_t1', 'gen_t2') ORDER BY 1, 2, 3, 4;
+ relname | adnum | refobjsubid | deptype 
+---------+-------+-------------+---------
+ gen_t1  |     3 |           2 | n
+ gen_t1  |     3 |           3 | i
+ gen_t1  |     4 |           2 | n
+ gen_t1  |     4 |           4 | i
+ gen_t2  |     3 |           2 | n
+ gen_t2  |     3 |           3 | i
+ gen_t2  |     4 |           2 | n
+ gen_t2  |     4 |           4 | i
+(8 rows)
+
+SELECT relname, conname, contype FROM pg_constraint JOIN pg_class ON pg_class.oid = conrelid WHERE relname = 'gen_t5' ORDER BY 2;
+ relname |      conname       | contype 
+---------+--------------------+---------
+ gen_t5  | gen_t5_a_check     | c
+ gen_t5  | gen_t5_a_key       | u
+ gen_t5  | gen_t5_id_not_null | n
+ gen_t5  | gen_t5_pkey        | p
+(4 rows)
+
+-- alter
+CREATE TABLE gen_a1 (a int, b int);
+INSERT INTO gen_a1 VALUES (1, 10), (2, NULL);
+ALTER TABLE gen_a1 ADD COLUMN c int GENERATED ALWAYS AS (a * 2) STORED;
+ALTER TABLE gen_a1 ADD COLUMN d text GENERATED ALWAYS AS (coalesce(b, a)::text || 'x') STORED NOT NULL;
+SELECT * FROM gen_a1 ORDER BY a;
+ a | b  | c |  d  
+---+----+---+-----
+ 1 | 10 | 2 | 10x
+ 2 |    | 4 | 2x
+(2 rows)
+
+ALTER TABLE gen_a1 ADD COLUMN IF NOT EXISTS c int GENERATED ALWAYS AS (a * 3) STORED;
+NOTICE:  column "c" of relation "gen_a1" already exists, skipping
+ALTER TABLE gen_a1 ADD COLUMN e int GENERATED ALWAYS AS (c + 1) STORED;
+ERROR:  cannot use generated column "c" in column generation expression
+DETAIL:  A generated column cannot reference another generated column.
+ALTER TABLE gen_a1 ADD COLUMN e int GENERATED ALWAYS AS (e + 1) STORED;
+ERROR:  cannot use generated column "e" in column generation expression
+DETAIL:  A generated column cannot reference another generated column.
+ALTER TABLE gen_a1 ADD COLUMN e timestamptz GENERATED ALWAYS AS (now()) STORED;
+ERROR:  generation expression is not immutable
+ALTER TABLE gen_a1 ADD COLUMN e int GENERATED ALWAYS AS (a) STORED DEFAULT 1;
+ERROR:  both default and generation expression specified for column "e" of table "gen_a1"
+LINE 1: ...1 ADD COLUMN e int GENERATED ALWAYS AS (a) STORED DEFAULT 1;
+                                                             ^
+ALTER TABLE gen_a1 ADD COLUMN e int GENERATED ALWAYS AS (sum(a)) STORED;
+ERROR:  aggregate functions are not allowed in column generation expressions
+ALTER TABLE gen_a1 ADD COLUMN e int GENERATED ALWAYS AS (nosuch) STORED;
+ERROR:  column "nosuch" does not exist
+SELECT a.attnum, a.attname, a.attgenerated, a.atthasdef, a.attnotnull FROM pg_attribute a WHERE a.attrelid = 'gen_a1'::regclass AND a.attnum > 0 ORDER BY 1;
+ attnum | attname | attgenerated | atthasdef | attnotnull 
+--------+---------+--------------+-----------+------------
+      1 | a       |              | f         | f
+      2 | b       |              | f         | f
+      3 | c       | s            | t         | f
+      4 | d       | s            | t         | t
+(4 rows)
+
+SELECT d.adnum, pg_get_expr(d.adbin, d.adrelid) FROM pg_attrdef d WHERE d.adrelid = 'gen_a1'::regclass ORDER BY 1;
+ adnum |              pg_get_expr              
+-------+---------------------------------------
+     3 | (a * 2)
+     4 | ((COALESCE(b, a))::text || 'x'::text)
+(2 rows)
+
+SELECT d.adnum, dp.refobjsubid, dp.deptype FROM pg_depend dp JOIN pg_attrdef d ON d.oid = dp.objid WHERE dp.classid = 'pg_attrdef'::regclass AND dp.refclassid = 'pg_class'::regclass AND d.adrelid = 'gen_a1'::regclass ORDER BY 1, 2, 3;
+ adnum | refobjsubid | deptype 
+-------+-------------+---------
+     3 |           1 | n
+     3 |           3 | i
+     4 |           1 | n
+     4 |           2 | n
+     4 |           4 | i
+(5 rows)
+
+ALTER TABLE gen_a1 ALTER COLUMN c SET DEFAULT 1;
+ERROR:  column "c" of relation "gen_a1" is a generated column
+HINT:  Use ALTER TABLE ... ALTER COLUMN ... SET EXPRESSION instead.
+ALTER TABLE gen_a1 ALTER COLUMN c DROP DEFAULT;
+ERROR:  column "c" of relation "gen_a1" is a generated column
+HINT:  Use ALTER TABLE ... ALTER COLUMN ... DROP EXPRESSION instead.
+ALTER TABLE gen_a1 ALTER COLUMN c TYPE bigint USING c::bigint;
+ERROR:  cannot specify USING when altering type of generated column
+LINE 1: ALTER TABLE gen_a1 ALTER COLUMN c TYPE bigint USING c::bigin...
+                                        ^
+DETAIL:  Column "c" is a generated column.
+ALTER TABLE gen_a1 ALTER COLUMN a TYPE bigint;
+ERROR:  cannot alter type of a column used by a generated column
+DETAIL:  Column "a" is used by generated column "c".
+ALTER TABLE gen_a1 DROP COLUMN a;
+ERROR:  cannot drop column a of table gen_a1 because other objects depend on it
+DETAIL:  column c of table gen_a1 depends on column a of table gen_a1
+column d of table gen_a1 depends on column a of table gen_a1
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+ALTER TABLE gen_a1 DROP COLUMN c;
+SELECT count(*) FROM pg_attrdef WHERE adrelid = 'gen_a1'::regclass;
+ count 
+-------
+     1
+(1 row)
+
+ALTER TABLE gen_a1 DROP COLUMN b CASCADE;
+NOTICE:  drop cascades to column d of table gen_a1
+SELECT * FROM gen_a1 ORDER BY a;
+ a 
+---
+ 1
+ 2
+(2 rows)
+
+SELECT a.attnum, a.attname, a.attisdropped FROM pg_attribute a WHERE a.attrelid = 'gen_a1'::regclass AND a.attnum > 0 ORDER BY 1;
+ attnum |           attname            | attisdropped 
+--------+------------------------------+--------------
+      1 | a                            | f
+      2 | ........pg.dropped.2........ | t
+      3 | ........pg.dropped.3........ | t
+      4 | ........pg.dropped.4........ | t
+(4 rows)
+
+SELECT count(*) FROM pg_attrdef WHERE adrelid = 'gen_a1'::regclass;
+ count 
+-------
+     0
+(1 row)
+
+CREATE TABLE gen_a2 (a int, b int);
+ALTER TABLE gen_a2 ADD COLUMN c int GENERATED ALWAYS AS (a + b) STORED, ADD COLUMN d int GENERATED ALWAYS AS (a - b) STORED;
+SELECT * FROM gen_a2;
+ a | b | c | d 
+---+---+---+---
+(0 rows)
+
+ALTER TABLE gen_a2 DROP COLUMN b;
+ERROR:  cannot drop column b of table gen_a2 because other objects depend on it
+DETAIL:  column c of table gen_a2 depends on column b of table gen_a2
+column d of table gen_a2 depends on column b of table gen_a2
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+ALTER TABLE gen_a2 DROP COLUMN b CASCADE;
+NOTICE:  drop cascades to 2 other objects
+DETAIL:  drop cascades to column c of table gen_a2
+drop cascades to column d of table gen_a2
+SELECT a.attnum, a.attname, a.attisdropped FROM pg_attribute a WHERE a.attrelid = 'gen_a2'::regclass AND a.attnum > 0 ORDER BY 1;
+ attnum |           attname            | attisdropped 
+--------+------------------------------+--------------
+      1 | a                            | f
+      2 | ........pg.dropped.2........ | t
+      3 | ........pg.dropped.3........ | t
+      4 | ........pg.dropped.4........ | t
+(4 rows)
+
+-- a foreign key with a generated column: the actions that SQL refuses
+CREATE TABLE gen_fp (a int PRIMARY KEY, b int);
+CREATE TABLE gen_f1 (a int, g int GENERATED ALWAYS AS (a + 1) STORED, FOREIGN KEY (g) REFERENCES gen_fp (a) ON DELETE SET NULL);
+ERROR:  invalid ON DELETE action for foreign key constraint containing generated column
+CREATE TABLE gen_f2 (a int, g int GENERATED ALWAYS AS (a + 1) STORED, FOREIGN KEY (g) REFERENCES gen_fp (a) ON UPDATE CASCADE);
+ERROR:  invalid ON UPDATE action for foreign key constraint containing generated column
+CREATE TABLE gen_f3 (a int, g int GENERATED ALWAYS AS (a + 1) STORED, FOREIGN KEY (g) REFERENCES gen_fp (a) ON UPDATE SET NULL);
+ERROR:  invalid ON UPDATE action for foreign key constraint containing generated column
+CREATE TABLE gen_f4 (a int, g int GENERATED ALWAYS AS (a + 1) STORED, FOREIGN KEY (g) REFERENCES gen_fp (a) ON DELETE CASCADE ON UPDATE RESTRICT);
+CREATE TABLE gen_f6 (a int, g int GENERATED ALWAYS AS (a + 1) STORED, FOREIGN KEY (a) REFERENCES gen_fp (a) ON DELETE SET NULL ON UPDATE CASCADE);
+CREATE TABLE gen_f7 (a int, g int GENERATED ALWAYS AS (a + 1) STORED);
+ALTER TABLE gen_f7 ADD FOREIGN KEY (g) REFERENCES gen_fp (a) ON DELETE SET NULL;
+ERROR:  invalid ON DELETE action for foreign key constraint containing generated column
+ALTER TABLE gen_f7 ADD FOREIGN KEY (g) REFERENCES gen_fp (a) ON UPDATE CASCADE;
+ERROR:  invalid ON UPDATE action for foreign key constraint containing generated column
+ALTER TABLE gen_f7 ADD FOREIGN KEY (g) REFERENCES gen_fp (a) ON UPDATE NO ACTION ON DELETE CASCADE;
+INSERT INTO gen_fp VALUES (1), (2), (3);
+INSERT INTO gen_f4 (a) VALUES (0), (1);
+DELETE FROM gen_fp WHERE a = 1;
+SELECT * FROM gen_f4;
+ a | g 
+---+---
+ 1 | 2
+(1 row)
+
+-- a stable function that inlines to an immutable expression
+CREATE TABLE gen_in1 (a int, b text, g text GENERATED ALWAYS AS (b || a) STORED, h text GENERATED ALWAYS AS (a || b) STORED);
+INSERT INTO gen_in1 (a, b) VALUES (1, 'x');
+SELECT * FROM gen_in1;
+ a | b | g  | h  
+---+---+----+----
+ 1 | x | x1 | 1x
+(1 row)
+
+CREATE TABLE gen_in2 (a int, b timestamptz, g text GENERATED ALWAYS AS (b::text) STORED);
+ERROR:  generation expression is not immutable
+CREATE TABLE gen_in3 (a int, g text GENERATED ALWAYS AS (a::text || now()) STORED);
+ERROR:  generation expression is not immutable

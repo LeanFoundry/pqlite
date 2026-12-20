@@ -1,0 +1,68 @@
+-- SELECT 1::int2 + 1::int8 AS x
+OpExpr opno=822 opfuncid=841 opresulttype=20 opcollid=0 inputcollid=0 | vol=i loc=15
+  FuncExpr funcid=314 funcresulttype=21 funcretset=false funcvariadic=false funcformat=1 funccollid=0 inputcollid=0 | vol=i loc=8
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+  FuncExpr funcid=481 funcresulttype=20 funcretset=false funcvariadic=false funcformat=1 funccollid=0 inputcollid=0 | vol=i loc=18
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=17
+
+-- SELECT 1::int4 + 1::float8 AS x
+OpExpr opno=591 opfuncid=218 opresulttype=701 opcollid=0 inputcollid=0 | vol=i loc=15
+  FuncExpr funcid=316 funcresulttype=701 funcretset=false funcvariadic=false funcformat=2 funccollid=0 inputcollid=0 | vol=i loc=-1
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+  FuncExpr funcid=316 funcresulttype=701 funcretset=false funcvariadic=false funcformat=1 funccollid=0 inputcollid=0 | vol=i loc=18
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=17
+
+-- SELECT 1::oid + 1::int4 AS x
+ERROR 42883 pos=15: operator does not exist: oid + integer
+HINT: No operator matches the given name and argument types. You might need to add explicit type casts.
+
+-- SELECT '1' + '2' AS x
+ERROR 42725 pos=12: operator is not unique: unknown + unknown
+HINT: Could not choose a best candidate operator. You might need to add explicit type casts.
+
+-- SELECT - 1 AS x
+Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=-1 loc=7
+
+-- SELECT 1 + 2 * 3 AS x
+OpExpr opno=551 opfuncid=177 opresulttype=23 opcollid=0 inputcollid=0 | vol=i loc=9
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+  OpExpr opno=514 opfuncid=141 opresulttype=23 opcollid=0 inputcollid=0 | vol=i loc=13
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=11
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=3 loc=15
+
+-- SELECT 'a' || 1 AS x
+OpExpr opno=2779 opfuncid=2003 opresulttype=25 opcollid=100 inputcollid=100 | vol=s loc=11
+  Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="a" loc=7
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=14
+
+-- SELECT 'a' < 1 AS x
+ERROR 22P02 pos=8: invalid input syntax for type integer: "a"
+
+-- SELECT 1 OPERATOR(pg_catalog.+) 2 AS x
+OpExpr opno=551 opfuncid=177 opresulttype=23 opcollid=0 inputcollid=0 | vol=i loc=9
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=32
+
+-- SELECT 1 !!! 2 AS x
+ERROR 42883 pos=10: operator does not exist: integer !!! integer
+HINT: No operator matches the given name and argument types. You might need to add explicit type casts.
+
+-- SELECT relname || 'x' AS x FROM pg_class
+OpExpr opno=654 opfuncid=1258 opresulttype=25 opcollid=950 inputcollid=950 | vol=i loc=15
+  FuncExpr funcid=406 funcresulttype=25 funcretset=false funcvariadic=false funcformat=2 funccollid=950 inputcollid=950 | vol=i loc=-1
+    Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+  Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="x" loc=18
+
+-- SELECT relpages + '1' AS x FROM pg_class
+OpExpr opno=551 opfuncid=177 opresulttype=23 opcollid=0 inputcollid=0 | vol=i loc=16
+  Var varno=1 varattno=10 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=18
+
+-- SELECT relname = 'pg_class' AS x FROM pg_class
+OpExpr opno=93 opfuncid=62 opresulttype=16 opcollid=0 inputcollid=950 | vol=i loc=15
+  Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+  Const consttype=19 consttypmod=-1 constcollid=950 constisnull=false | val="pg_class" loc=17
+
+-- SELECT relfrozenxid < relfrozenxid AS x FROM pg_class
+ERROR 42883 pos=21: operator does not exist: xid < xid
+HINT: No operator matches the given name and argument types. You might need to add explicit type casts.

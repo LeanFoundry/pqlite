@@ -1,0 +1,246 @@
+-- the aborted state: which statements are refused and which leave it
+CREATE TABLE tx_ab (id int PRIMARY KEY, note text);
+INSERT INTO tx_ab VALUES (1, 'one');
+-- every statement but ROLLBACK, COMMIT and ROLLBACK TO gives 25P02
+BEGIN;
+INSERT INTO tx_ab VALUES (1, 'duplicate');
+ERROR:  duplicate key value violates unique constraint "tx_ab_pkey"
+DETAIL:  Key (id)=(1) already exists.
+SELECT 1 AS one;
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+INSERT INTO tx_ab VALUES (2, 'two');
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+SAVEPOINT x;
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+RELEASE x;
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+BEGIN;
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+SET work_mem = '8MB';
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+SHOW work_mem;
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK;
+SELECT id, note FROM tx_ab ORDER BY id;
+ id | note 
+----+------
+  1 | one
+(1 row)
+
+-- BEGIN inside a healthy block only warns
+BEGIN;
+BEGIN;
+WARNING:  there is already a transaction in progress
+INSERT INTO tx_ab VALUES (2, 'two');
+COMMIT;
+SELECT id, note FROM tx_ab ORDER BY id;
+ id | note 
+----+------
+  1 | one
+  2 | two
+(2 rows)
+
+DELETE FROM tx_ab WHERE id = 2;
+-- ROLLBACK TO an unknown name in the aborted state: 3B001, still aborted
+BEGIN;
+INSERT INTO tx_ab VALUES (1, 'duplicate');
+ERROR:  duplicate key value violates unique constraint "tx_ab_pkey"
+DETAIL:  Key (id)=(1) already exists.
+ROLLBACK TO nope;
+ERROR:  savepoint "nope" does not exist
+SELECT 1 AS one;
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK;
+-- recovery with ROLLBACK TO: earlier rows stay
+BEGIN;
+INSERT INTO tx_ab VALUES (2, 'two');
+SAVEPOINT a;
+INSERT INTO tx_ab VALUES (3, 'three');
+INSERT INTO tx_ab VALUES (1, 'duplicate');
+ERROR:  duplicate key value violates unique constraint "tx_ab_pkey"
+DETAIL:  Key (id)=(1) already exists.
+SELECT id, note FROM tx_ab ORDER BY id;
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK TO a;
+SELECT id, note FROM tx_ab ORDER BY id;
+ id | note 
+----+------
+  1 | one
+  2 | two
+(2 rows)
+
+INSERT INTO tx_ab VALUES (4, 'four');
+COMMIT;
+SELECT id, note FROM tx_ab ORDER BY id;
+ id | note 
+----+------
+  1 | one
+  2 | two
+  4 | four
+(3 rows)
+
+DELETE FROM tx_ab WHERE id > 1;
+-- two errors and two recoveries in one block
+BEGIN;
+SAVEPOINT a;
+INSERT INTO tx_ab VALUES (2, 'two');
+INSERT INTO tx_ab VALUES (1, 'duplicate');
+ERROR:  duplicate key value violates unique constraint "tx_ab_pkey"
+DETAIL:  Key (id)=(1) already exists.
+ROLLBACK TO a;
+SELECT id, note FROM tx_ab ORDER BY id;
+ id | note 
+----+------
+  1 | one
+(1 row)
+
+INSERT INTO tx_ab VALUES (3, 'three');
+INSERT INTO tx_ab VALUES (3, 'duplicate');
+ERROR:  duplicate key value violates unique constraint "tx_ab_pkey"
+DETAIL:  Key (id)=(3) already exists.
+ROLLBACK TO a;
+SELECT id, note FROM tx_ab ORDER BY id;
+ id | note 
+----+------
+  1 | one
+(1 row)
+
+INSERT INTO tx_ab VALUES (4, 'four');
+COMMIT;
+SELECT id, note FROM tx_ab ORDER BY id;
+ id | note 
+----+------
+  1 | one
+  4 | four
+(2 rows)
+
+DELETE FROM tx_ab WHERE id > 1;
+-- the same savepoint after two failures, then a second savepoint
+BEGIN;
+SAVEPOINT a;
+SELECT 1 / 0;
+ERROR:  division by zero
+ROLLBACK TO a;
+SAVEPOINT b;
+INSERT INTO tx_ab VALUES (2, 'two');
+INSERT INTO tx_ab VALUES (2, 'duplicate');
+ERROR:  duplicate key value violates unique constraint "tx_ab_pkey"
+DETAIL:  Key (id)=(2) already exists.
+ROLLBACK TO b;
+SELECT id, note FROM tx_ab ORDER BY id;
+ id | note 
+----+------
+  1 | one
+(1 row)
+
+COMMIT;
+-- COMMIT of a failed block rolls back, and its tag says ROLLBACK
+\set QUIET off
+BEGIN;
+BEGIN
+INSERT INTO tx_ab VALUES (5, 'five');
+INSERT 0 1
+INSERT INTO tx_ab VALUES (1, 'duplicate');
+ERROR:  duplicate key value violates unique constraint "tx_ab_pkey"
+DETAIL:  Key (id)=(1) already exists.
+COMMIT;
+ROLLBACK
+\set QUIET on
+SELECT id, note FROM tx_ab ORDER BY id;
+ id | note 
+----+------
+  1 | one
+(1 row)
+
+-- COMMIT of a block whose current savepoint failed also rolls back everything
+\set QUIET off
+BEGIN;
+BEGIN
+INSERT INTO tx_ab VALUES (6, 'six');
+INSERT 0 1
+SAVEPOINT a;
+SAVEPOINT
+INSERT INTO tx_ab VALUES (1, 'duplicate');
+ERROR:  duplicate key value violates unique constraint "tx_ab_pkey"
+DETAIL:  Key (id)=(1) already exists.
+COMMIT;
+ROLLBACK
+\set QUIET on
+SELECT id, note FROM tx_ab ORDER BY id;
+ id | note 
+----+------
+  1 | one
+(1 row)
+
+-- ROLLBACK of a failed block
+BEGIN;
+INSERT INTO tx_ab VALUES (7, 'seven');
+SAVEPOINT a;
+INSERT INTO tx_ab VALUES (1, 'duplicate');
+ERROR:  duplicate key value violates unique constraint "tx_ab_pkey"
+DETAIL:  Key (id)=(1) already exists.
+ROLLBACK;
+SELECT id, note FROM tx_ab ORDER BY id;
+ id | note 
+----+------
+  1 | one
+(1 row)
+
+-- an error at depth 2, rolled back to depth 1
+BEGIN;
+INSERT INTO tx_ab VALUES (2, 'two');
+SAVEPOINT a;
+INSERT INTO tx_ab VALUES (3, 'three');
+SAVEPOINT b;
+INSERT INTO tx_ab VALUES (4, 'four');
+INSERT INTO tx_ab VALUES (1, 'duplicate');
+ERROR:  duplicate key value violates unique constraint "tx_ab_pkey"
+DETAIL:  Key (id)=(1) already exists.
+ROLLBACK TO a;
+SELECT id, note FROM tx_ab ORDER BY id;
+ id | note 
+----+------
+  1 | one
+  2 | two
+(2 rows)
+
+INSERT INTO tx_ab VALUES (5, 'five');
+COMMIT;
+SELECT id, note FROM tx_ab ORDER BY id;
+ id | note 
+----+------
+  1 | one
+  2 | two
+  5 | five
+(3 rows)
+
+DELETE FROM tx_ab WHERE id > 1;
+-- an error at depth 2, rolled back to depth 2
+BEGIN;
+SAVEPOINT a;
+SAVEPOINT b;
+INSERT INTO tx_ab VALUES (2, 'two');
+INSERT INTO tx_ab VALUES (1, 'duplicate');
+ERROR:  duplicate key value violates unique constraint "tx_ab_pkey"
+DETAIL:  Key (id)=(1) already exists.
+ROLLBACK TO b;
+SELECT id, note FROM tx_ab ORDER BY id;
+ id | note 
+----+------
+  1 | one
+(1 row)
+
+RELEASE b;
+RELEASE a;
+COMMIT;
+-- a failed statement outside a block changes nothing
+INSERT INTO tx_ab VALUES (1, 'duplicate');
+ERROR:  duplicate key value violates unique constraint "tx_ab_pkey"
+DETAIL:  Key (id)=(1) already exists.
+SELECT id, note FROM tx_ab ORDER BY id;
+ id | note 
+----+------
+  1 | one
+(1 row)
+
+DROP TABLE tx_ab;

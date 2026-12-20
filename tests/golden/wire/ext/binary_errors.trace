@@ -1,0 +1,63 @@
+## int4 with three bytes
+> Parse "" "SELECT $1" [23]
+> Bind "" "" pformats=[1] params=[0x000001] rformats=[]
+> Sync
+< ParseComplete
+< Error ERROR 08P01 insufficient data left in message |  |  | unnamed portal parameter $1 | 
+< Ready I
+## int4 with five bytes
+> Parse "" "SELECT $1" [23]
+> Bind "" "" pformats=[1] params=[0x0000000102] rformats=[]
+> Sync
+< ParseComplete
+< Error ERROR 22P03 incorrect binary data format in bind parameter 1 |  |  | unnamed portal parameter $1 | 
+< Ready I
+## second parameter has leftover bytes
+> Parse "" "SELECT $1, $2" [25,23]
+> Bind "" "" pformats=[0,1] params=["a",0x0000000102] rformats=[]
+> Sync
+< ParseComplete
+< Error ERROR 22P03 incorrect binary data format in bind parameter 2 |  |  | unnamed portal parameter $2 | 
+< Ready I
+## bool with two bytes
+> Parse "" "SELECT $1" [16]
+> Bind "" "" pformats=[1] params=[0x0101] rformats=[]
+> Sync
+< ParseComplete
+< Error ERROR 22P03 incorrect binary data format in bind parameter 1 |  |  | unnamed portal parameter $1 | 
+< Ready I
+## empty int8
+> Parse "" "SELECT $1" [20]
+> Bind "" "" pformats=[1] params=[0x] rformats=[]
+> Sync
+< ParseComplete
+< Error ERROR 08P01 insufficient data left in message |  |  | unnamed portal parameter $1 | 
+< Ready I
+## invalid UTF-8 in a binary text value
+> Parse "" "SELECT $1" [25]
+> Bind "" "" pformats=[1] params=[0x61ff62] rformats=[]
+> Sync
+< ParseComplete
+< Error ERROR 22021 invalid byte sequence for encoding "UTF8": 0xff |  |  | unnamed portal parameter $1 | 
+< Ready I
+## array of the wrong element type
+> Parse "" "SELECT $1" [1007]
+> Bind "" "" pformats=[1] params=[0x00000001000000000000001900000001000000010000000161] rformats=[]
+> Sync
+< ParseComplete
+< Error ERROR 42804 binary data has array element type 25 (text) instead of expected 23 (integer) |  |  | unnamed portal parameter $1 | 
+< Ready I
+## array with a short element
+> Parse "" "SELECT $1" [1007]
+> Bind "" "" pformats=[1] params=[0x0000000100000000000000170000000100000001000000020001] rformats=[]
+> Sync
+< ParseComplete
+< Error ERROR 08P01 insufficient data left in message |  |  | unnamed portal parameter $1 | 
+< Ready I
+## binary parameter in a named portal
+> Parse "" "SELECT $1" [23]
+> Bind "ext_binary_errors_p" "" pformats=[1] params=[0x01] rformats=[]
+> Sync
+< ParseComplete
+< Error ERROR 08P01 insufficient data left in message |  |  | portal "ext_binary_errors_p" parameter $1 | 
+< Ready I

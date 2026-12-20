@@ -1,0 +1,93 @@
+-- SQL-level PREPARE and EXECUTE, as poolers and scripts send them.
+CREATE TABLE ex (id int PRIMARY KEY, t text, n numeric);
+PREPARE ins (int, text, numeric) AS INSERT INTO ex VALUES ($1, $2, $3) RETURNING id;
+EXECUTE ins(1, 'a', 1.5);
+ id 
+----
+  1
+(1 row)
+
+EXECUTE ins(2, NULL, 2);
+ id 
+----
+  2
+(1 row)
+
+EXECUTE ins (3, 'c', '3.25');
+ id 
+----
+  3
+(1 row)
+
+PREPARE sel (int) AS SELECT id, t, n FROM ex WHERE id >= $1 ORDER BY id;
+EXECUTE sel(2);
+ id | t |  n   
+----+---+------
+  2 |   |    2
+  3 | c | 3.25
+(2 rows)
+
+EXECUTE sel(1 + 1);
+ id | t |  n   
+----+---+------
+  2 |   |    2
+  3 | c | 3.25
+(2 rows)
+
+PREPARE upd AS UPDATE ex SET n = n * 2 WHERE id = 1;
+EXECUTE upd;
+SELECT n FROM ex WHERE id = 1;
+  n  
+-----
+ 3.0
+(1 row)
+
+PREPARE noargs AS SELECT count(*) FROM ex;
+EXECUTE noargs;
+ count 
+-------
+     3
+(1 row)
+
+EXECUTE noargs();
+ERROR:  syntax error at or near ")"
+LINE 1: EXECUTE noargs();
+                       ^
+EXECUTE sel('2');
+ id | t |  n   
+----+---+------
+  2 |   |    2
+  3 | c | 3.25
+(2 rows)
+
+EXECUTE sel(2, 3);
+ERROR:  wrong number of parameters for prepared statement "sel"
+DETAIL:  Expected 1 parameters but got 2.
+EXECUTE sel;
+ERROR:  wrong number of parameters for prepared statement "sel"
+DETAIL:  Expected 1 parameters but got 0.
+EXECUTE nosuch(1);
+ERROR:  prepared statement "nosuch" does not exist
+EXECUTE sel('x');
+ERROR:  invalid input syntax for type integer: "x"
+LINE 1: EXECUTE sel('x');
+                    ^
+EXECUTE ins(1, 'dup', 0);
+ERROR:  duplicate key value violates unique constraint "ex_pkey"
+DETAIL:  Key (id)=(1) already exists.
+BEGIN;
+EXECUTE ins(4, 'd', 4);
+ id 
+----
+  4
+(1 row)
+
+ROLLBACK;
+SELECT count(*) FROM ex;
+ count 
+-------
+     3
+(1 row)
+
+DEALLOCATE ALL;
+DROP TABLE ex;

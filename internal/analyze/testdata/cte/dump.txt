@@ -1,0 +1,1058 @@
+-- WITH t AS (SELECT oid, relname FROM pg_class WHERE relpages > 150) SELECT * FROM t ORDER BY oid
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 hasrecursive=false hasmodifyingcte=false
+  ctelist:
+    CommonTableExpr ctename="t" aliascolnames=[] ctematerialized=0 cterecursive=false cterefcount=1 ctecolnames=["oid" "relname"] ctecoltypes=[26 19] ctecoltypmods=[-1 -1] ctecolcollations=[0 950]
+      ctequery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          rtable:
+            RangeTblEntry eref="pg_class" erefcols=["oid" "relname" "relnamespace" "reltype" "reloftype" "relowner" "relam" "relfilenode" "reltablespace" "relpages" "reltuples" "relallvisible" "relallfrozen" "reltoastrelid" "relhasindex" "relisshared" "relpersistence" "relkind" "relnatts" "relchecks" "relhasrules" "relhastriggers" "relhassubclass" "relrowsecurity" "relforcerowsecurity" "relispopulated" "relreplident" "relispartition" "relrewrite" "relfrozenxid" "relminmxid" "relacl" "reloptions" "relpartbound"] rtekind=0 relid=1259 inh=true relkind=r lateral=false infromcl=true
+          jointree:
+            FromExpr
+              fromlist:
+                RangeTblRef rtindex=1
+              quals:
+                OpExpr opno=521 opfuncid=147 opresulttype=16 opcollid=0 inputcollid=0
+                  Var varno=1 varattno=10 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+                  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+          targetlist:
+            TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=1259 resorigcol=1 resjunk=false
+              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+            TargetEntry resno=2 resname="relname" ressortgroupref=0 resorigtbl=1259 resorigcol=2 resjunk=false
+              Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0
+  rtable:
+    RangeTblEntry eref="t" erefcols=["oid" "relname"] rtekind=6 ctename="t" ctelevelsup=0 self_reference=false coltypes=[26 19] coltypmods=[-1 -1] colcollations=[0 950] lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="oid" ressortgroupref=1 resorigtbl=1259 resorigcol=1 resjunk=false
+      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+    TargetEntry resno=2 resname="relname" ressortgroupref=0 resorigtbl=1259 resorigcol=2 resjunk=false
+      Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0
+  sortclause:
+    SortGroupClause tlesortgroupref=1 eqop=607 sortop=609 reverse_sort=false nulls_first=false hashable=true
+-- WITH a AS (SELECT 1 AS x), b AS (SELECT x + 1 AS y FROM a) SELECT * FROM a, b
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 hasrecursive=false hasmodifyingcte=false
+  ctelist:
+    CommonTableExpr ctename="a" aliascolnames=[] ctematerialized=0 cterecursive=false cterefcount=2 ctecolnames=["x"] ctecoltypes=[23] ctecoltypmods=[-1] ctecolcollations=[0]
+      ctequery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          jointree:
+            FromExpr
+          targetlist:
+            TargetEntry resno=1 resname="x" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+    CommonTableExpr ctename="b" aliascolnames=[] ctematerialized=0 cterecursive=false cterefcount=1 ctecolnames=["y"] ctecoltypes=[23] ctecoltypmods=[-1] ctecolcollations=[0]
+      ctequery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          rtable:
+            RangeTblEntry eref="a" erefcols=["x"] rtekind=6 ctename="a" ctelevelsup=1 self_reference=false coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+          jointree:
+            FromExpr
+              fromlist:
+                RangeTblRef rtindex=1
+          targetlist:
+            TargetEntry resno=1 resname="y" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              OpExpr opno=551 opfuncid=177 opresulttype=23 opcollid=0 inputcollid=0
+                Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+                Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+  rtable:
+    RangeTblEntry eref="a" erefcols=["x"] rtekind=6 ctename="a" ctelevelsup=0 self_reference=false coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+    RangeTblEntry eref="b" erefcols=["y"] rtekind=6 ctename="b" ctelevelsup=0 self_reference=false coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+        RangeTblRef rtindex=2
+  targetlist:
+    TargetEntry resno=1 resname="x" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+    TargetEntry resno=2 resname="y" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=2 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+-- WITH t(n, s) AS (SELECT relname, relpages FROM pg_class) SELECT n FROM t WHERE s < 100 ORDER BY 1
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 hasrecursive=false hasmodifyingcte=false
+  ctelist:
+    CommonTableExpr ctename="t" aliascolnames=["n" "s"] ctematerialized=0 cterecursive=false cterefcount=1 ctecolnames=["n" "s"] ctecoltypes=[19 23] ctecoltypmods=[-1 -1] ctecolcollations=[950 0]
+      ctequery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          rtable:
+            RangeTblEntry eref="pg_class" erefcols=["oid" "relname" "relnamespace" "reltype" "reloftype" "relowner" "relam" "relfilenode" "reltablespace" "relpages" "reltuples" "relallvisible" "relallfrozen" "reltoastrelid" "relhasindex" "relisshared" "relpersistence" "relkind" "relnatts" "relchecks" "relhasrules" "relhastriggers" "relhassubclass" "relrowsecurity" "relforcerowsecurity" "relispopulated" "relreplident" "relispartition" "relrewrite" "relfrozenxid" "relminmxid" "relacl" "reloptions" "relpartbound"] rtekind=0 relid=1259 inh=true relkind=r lateral=false infromcl=true
+          jointree:
+            FromExpr
+              fromlist:
+                RangeTblRef rtindex=1
+          targetlist:
+            TargetEntry resno=1 resname="relname" ressortgroupref=0 resorigtbl=1259 resorigcol=2 resjunk=false
+              Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0
+            TargetEntry resno=2 resname="relpages" ressortgroupref=0 resorigtbl=1259 resorigcol=10 resjunk=false
+              Var varno=1 varattno=10 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+  rtable:
+    RangeTblEntry eref="t" erefcols=["n" "s"] rtekind=6 ctename="t" ctelevelsup=0 self_reference=false coltypes=[19 23] coltypmods=[-1 -1] colcollations=[950 0] lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+      quals:
+        OpExpr opno=97 opfuncid=66 opresulttype=16 opcollid=0 inputcollid=0
+          Var varno=1 varattno=2 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+          Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+  targetlist:
+    TargetEntry resno=1 resname="n" ressortgroupref=1 resorigtbl=1259 resorigcol=2 resjunk=false
+      Var varno=1 varattno=1 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0
+  sortclause:
+    SortGroupClause tlesortgroupref=1 eqop=93 sortop=660 reverse_sort=false nulls_first=false hashable=true
+-- WITH t AS MATERIALIZED (SELECT oid FROM pg_am) SELECT count(*) FROM t
+Query commandtype=1 hasaggs=true haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 hasrecursive=false hasmodifyingcte=false
+  ctelist:
+    CommonTableExpr ctename="t" aliascolnames=[] ctematerialized=1 cterecursive=false cterefcount=1 ctecolnames=["oid"] ctecoltypes=[26] ctecoltypmods=[-1] ctecolcollations=[0]
+      ctequery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          rtable:
+            RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+          jointree:
+            FromExpr
+              fromlist:
+                RangeTblRef rtindex=1
+          targetlist:
+            TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+  rtable:
+    RangeTblEntry eref="t" erefcols=["oid"] rtekind=6 ctename="t" ctelevelsup=0 self_reference=false coltypes=[26] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="count" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Aggref aggfnoid=2803 aggtype=20 aggcollid=0 inputcollid=0 aggargtypes=[] aggstar=true aggvariadic=false aggkind=n agglevelsup=0
+-- WITH t AS NOT MATERIALIZED (SELECT oid FROM pg_am) SELECT count(*) FROM t WHERE oid > 2
+Query commandtype=1 hasaggs=true haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 hasrecursive=false hasmodifyingcte=false
+  ctelist:
+    CommonTableExpr ctename="t" aliascolnames=[] ctematerialized=2 cterecursive=false cterefcount=1 ctecolnames=["oid"] ctecoltypes=[26] ctecoltypmods=[-1] ctecolcollations=[0]
+      ctequery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          rtable:
+            RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+          jointree:
+            FromExpr
+              fromlist:
+                RangeTblRef rtindex=1
+          targetlist:
+            TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+  rtable:
+    RangeTblEntry eref="t" erefcols=["oid"] rtekind=6 ctename="t" ctelevelsup=0 self_reference=false coltypes=[26] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+      quals:
+        OpExpr opno=610 opfuncid=1638 opresulttype=16 opcollid=0 inputcollid=0
+          Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+          RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2
+            Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+  targetlist:
+    TargetEntry resno=1 resname="count" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Aggref aggfnoid=2803 aggtype=20 aggcollid=0 inputcollid=0 aggargtypes=[] aggstar=true aggvariadic=false aggkind=n agglevelsup=0
+-- SELECT * FROM (WITH q AS (SELECT 42 AS v) SELECT v FROM q) s
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry alias="s" eref="s" erefcols=["v"] rtekind=1 lateral=false infromcl=true
+      subquery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 hasrecursive=false hasmodifyingcte=false
+          ctelist:
+            CommonTableExpr ctename="q" aliascolnames=[] ctematerialized=0 cterecursive=false cterefcount=1 ctecolnames=["v"] ctecoltypes=[23] ctecoltypmods=[-1] ctecolcollations=[0]
+              ctequery:
+                Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+                  jointree:
+                    FromExpr
+                  targetlist:
+                    TargetEntry resno=1 resname="v" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+                      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+          rtable:
+            RangeTblEntry eref="q" erefcols=["v"] rtekind=6 ctename="q" ctelevelsup=0 self_reference=false coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+          jointree:
+            FromExpr
+              fromlist:
+                RangeTblRef rtindex=1
+          targetlist:
+            TargetEntry resno=1 resname="v" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="v" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+-- SELECT amname FROM pg_am WHERE oid IN (WITH b AS (SELECT amhandler FROM pg_am) SELECT amhandler FROM b)
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=true hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+      quals:
+        SubLink sublinktype=2 opername=["="]
+          testexpr:
+            OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0
+              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+              RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2
+                Param paramid=1 paramtype=24 paramtypmod=-1 paramcollid=0 paramkind=2
+          subselect:
+            Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 hasrecursive=false hasmodifyingcte=false
+              ctelist:
+                CommonTableExpr ctename="b" aliascolnames=[] ctematerialized=0 cterecursive=false cterefcount=1 ctecolnames=["amhandler"] ctecoltypes=[24] ctecoltypmods=[-1] ctecolcollations=[0]
+                  ctequery:
+                    Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+                      rtable:
+                        RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+                      jointree:
+                        FromExpr
+                          fromlist:
+                            RangeTblRef rtindex=1
+                      targetlist:
+                        TargetEntry resno=1 resname="amhandler" ressortgroupref=0 resorigtbl=2601 resorigcol=3 resjunk=false
+                          Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0
+              rtable:
+                RangeTblEntry eref="b" erefcols=["amhandler"] rtekind=6 ctename="b" ctelevelsup=0 self_reference=false coltypes=[24] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+              jointree:
+                FromExpr
+                  fromlist:
+                    RangeTblRef rtindex=1
+              targetlist:
+                TargetEntry resno=1 resname="amhandler" ressortgroupref=0 resorigtbl=2601 resorigcol=3 resjunk=false
+                  Var varno=1 varattno=1 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0
+  targetlist:
+    TargetEntry resno=1 resname="amname" ressortgroupref=0 resorigtbl=2601 resorigcol=2 resjunk=false
+      Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0
+-- WITH t AS (SELECT 1 AS x) SELECT * FROM t UNION ALL SELECT 2 ORDER BY 1
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 hasrecursive=false hasmodifyingcte=false
+  ctelist:
+    CommonTableExpr ctename="t" aliascolnames=[] ctematerialized=0 cterecursive=false cterefcount=1 ctecolnames=["x"] ctecoltypes=[23] ctecoltypmods=[-1] ctecolcollations=[0]
+      ctequery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          jointree:
+            FromExpr
+          targetlist:
+            TargetEntry resno=1 resname="x" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+  rtable:
+    RangeTblEntry alias="*SELECT* 1" eref="*SELECT* 1" erefcols=["x"] rtekind=1 lateral=false infromcl=false
+      subquery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          rtable:
+            RangeTblEntry eref="t" erefcols=["x"] rtekind=6 ctename="t" ctelevelsup=1 self_reference=false coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+          jointree:
+            FromExpr
+              fromlist:
+                RangeTblRef rtindex=1
+          targetlist:
+            TargetEntry resno=1 resname="x" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+    RangeTblEntry alias="*SELECT* 2" eref="*SELECT* 2" erefcols=["?column?"] rtekind=1 lateral=false infromcl=false
+      subquery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          jointree:
+            FromExpr
+          targetlist:
+            TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+  jointree:
+    FromExpr
+  targetlist:
+    TargetEntry resno=1 resname="x" ressortgroupref=1 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+  sortclause:
+    SortGroupClause tlesortgroupref=1 eqop=96 sortop=97 reverse_sort=false nulls_first=false hashable=true
+  setoperations:
+    SetOperationStmt op=1 all=true coltypes=[23] coltypmods=[-1] colcollations=[0]
+      larg:
+        RangeTblRef rtindex=1
+      rarg:
+        RangeTblRef rtindex=2
+-- WITH t AS (SELECT 1 AS x) SELECT * FROM t t1, t t2
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 hasrecursive=false hasmodifyingcte=false
+  ctelist:
+    CommonTableExpr ctename="t" aliascolnames=[] ctematerialized=0 cterecursive=false cterefcount=2 ctecolnames=["x"] ctecoltypes=[23] ctecoltypmods=[-1] ctecolcollations=[0]
+      ctequery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          jointree:
+            FromExpr
+          targetlist:
+            TargetEntry resno=1 resname="x" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+  rtable:
+    RangeTblEntry alias="t1" eref="t1" erefcols=["x"] rtekind=6 ctename="t" ctelevelsup=0 self_reference=false coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+    RangeTblEntry alias="t2" eref="t2" erefcols=["x"] rtekind=6 ctename="t" ctelevelsup=0 self_reference=false coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+        RangeTblRef rtindex=2
+  targetlist:
+    TargetEntry resno=1 resname="x" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+    TargetEntry resno=2 resname="x" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=2 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+-- WITH t AS (SELECT 1 AS x) SELECT (SELECT max(x) FROM t) FROM pg_am
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=true hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 hasrecursive=false hasmodifyingcte=false
+  ctelist:
+    CommonTableExpr ctename="t" aliascolnames=[] ctematerialized=0 cterecursive=false cterefcount=1 ctecolnames=["x"] ctecoltypes=[23] ctecoltypmods=[-1] ctecolcollations=[0]
+      ctequery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          jointree:
+            FromExpr
+          targetlist:
+            TargetEntry resno=1 resname="x" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+  rtable:
+    RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="max" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      SubLink sublinktype=4 opername=[]
+        subselect:
+          Query commandtype=1 hasaggs=true haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+            rtable:
+              RangeTblEntry eref="t" erefcols=["x"] rtekind=6 ctename="t" ctelevelsup=1 self_reference=false coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+            jointree:
+              FromExpr
+                fromlist:
+                  RangeTblRef rtindex=1
+            targetlist:
+              TargetEntry resno=1 resname="max" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+                Aggref aggfnoid=2116 aggtype=23 aggcollid=0 inputcollid=0 aggargtypes=[23] aggstar=false aggvariadic=false aggkind=n agglevelsup=0
+                  args:
+                    TargetEntry resno=1 resname="" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+                      Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+-- WITH del AS (DELETE FROM pg_am WHERE oid = 1 RETURNING *) SELECT * FROM del
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 hasrecursive=false hasmodifyingcte=true
+  ctelist:
+    CommonTableExpr ctename="del" aliascolnames=[] ctematerialized=0 cterecursive=false cterefcount=1 ctecolnames=["oid" "amname" "amhandler" "amtype"] ctecoltypes=[26 19 24 18] ctecoltypmods=[-1 -1 -1 -1] ctecolcollations=[0 950 0 0]
+      ctequery:
+        Query commandtype=4 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="old" returningnewalias="new"
+          rtable:
+            RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=false
+          jointree:
+            FromExpr
+              fromlist:
+                RangeTblRef rtindex=1
+              quals:
+                OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0
+                  Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                  RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2
+                    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+          returninglist:
+            TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+            TargetEntry resno=2 resname="amname" ressortgroupref=0 resorigtbl=2601 resorigcol=2 resjunk=false
+              Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0
+            TargetEntry resno=3 resname="amhandler" ressortgroupref=0 resorigtbl=2601 resorigcol=3 resjunk=false
+              Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0
+            TargetEntry resno=4 resname="amtype" ressortgroupref=0 resorigtbl=2601 resorigcol=4 resjunk=false
+              Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0
+  rtable:
+    RangeTblEntry eref="del" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=6 ctename="del" ctelevelsup=0 self_reference=false coltypes=[26 19 24 18] coltypmods=[-1 -1 -1 -1] colcollations=[0 950 0 0] lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+    TargetEntry resno=2 resname="amname" ressortgroupref=0 resorigtbl=2601 resorigcol=2 resjunk=false
+      Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0
+    TargetEntry resno=3 resname="amhandler" ressortgroupref=0 resorigtbl=2601 resorigcol=3 resjunk=false
+      Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0
+    TargetEntry resno=4 resname="amtype" ressortgroupref=0 resorigtbl=2601 resorigcol=4 resjunk=false
+      Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0
+-- WITH t AS (SELECT 5 AS v) INSERT INTO pg_description (objoid, classoid, objsubid, description) SELECT v, v, v, 'x' FROM t
+Query commandtype=3 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias="" hasrecursive=false hasmodifyingcte=false
+  ctelist:
+    CommonTableExpr ctename="t" aliascolnames=[] ctematerialized=0 cterecursive=false cterefcount=1 ctecolnames=["v"] ctecoltypes=[23] ctecoltypmods=[-1] ctecolcollations=[0]
+      ctequery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          jointree:
+            FromExpr
+          targetlist:
+            TargetEntry resno=1 resname="v" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=false relkind=r lateral=false infromcl=false
+    RangeTblEntry alias="*SELECT*" eref="*SELECT*" erefcols=["v" "v" "v" "?column?"] rtekind=1 lateral=false infromcl=false
+      subquery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          rtable:
+            RangeTblEntry eref="t" erefcols=["v"] rtekind=6 ctename="t" ctelevelsup=1 self_reference=false coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+          jointree:
+            FromExpr
+              fromlist:
+                RangeTblRef rtindex=1
+          targetlist:
+            TargetEntry resno=1 resname="v" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+            TargetEntry resno=2 resname="v" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+            TargetEntry resno=3 resname="v" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+            TargetEntry resno=4 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Const consttype=705 consttypmod=-1 constcollid=0 constisnull=false
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=2
+  targetlist:
+    TargetEntry resno=1 resname="objoid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2
+        Var varno=2 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+    TargetEntry resno=2 resname="classoid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2
+        Var varno=2 varattno=2 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+    TargetEntry resno=3 resname="objsubid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=2 varattno=3 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+    TargetEntry resno=4 resname="description" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false
+-- WITH t AS (SELECT 1 AS w) UPDATE pg_description SET description = 'bb' FROM t WHERE objsubid = t.w
+Query commandtype=2 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias="" hasrecursive=false hasmodifyingcte=false
+  ctelist:
+    CommonTableExpr ctename="t" aliascolnames=[] ctematerialized=0 cterecursive=false cterefcount=1 ctecolnames=["w"] ctecoltypes=[23] ctecoltypmods=[-1] ctecolcollations=[0]
+      ctequery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          jointree:
+            FromExpr
+          targetlist:
+            TargetEntry resno=1 resname="w" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=true relkind=r lateral=false infromcl=false
+    RangeTblEntry eref="t" erefcols=["w"] rtekind=6 ctename="t" ctelevelsup=0 self_reference=false coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+        RangeTblRef rtindex=2
+      quals:
+        OpExpr opno=96 opfuncid=65 opresulttype=16 opcollid=0 inputcollid=0
+          Var varno=1 varattno=3 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+          Var varno=2 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+  targetlist:
+    TargetEntry resno=4 resname="description" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false
+-- WITH t AS (SELECT 1 AS w) DELETE FROM pg_description USING t WHERE objsubid = t.w
+Query commandtype=4 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias="" hasrecursive=false hasmodifyingcte=false
+  ctelist:
+    CommonTableExpr ctename="t" aliascolnames=[] ctematerialized=0 cterecursive=false cterefcount=1 ctecolnames=["w"] ctecoltypes=[23] ctecoltypmods=[-1] ctecolcollations=[0]
+      ctequery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          jointree:
+            FromExpr
+          targetlist:
+            TargetEntry resno=1 resname="w" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=true relkind=r lateral=false infromcl=false
+    RangeTblEntry eref="t" erefcols=["w"] rtekind=6 ctename="t" ctelevelsup=0 self_reference=false coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+        RangeTblRef rtindex=2
+      quals:
+        OpExpr opno=96 opfuncid=65 opresulttype=16 opcollid=0 inputcollid=0
+          Var varno=1 varattno=3 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+          Var varno=2 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+-- WITH t AS (SELECT 1 AS x) VALUES (1)
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 hasrecursive=false hasmodifyingcte=false
+  ctelist:
+    CommonTableExpr ctename="t" aliascolnames=[] ctematerialized=0 cterecursive=false cterefcount=0 ctecolnames=["x"] ctecoltypes=[23] ctecoltypmods=[-1] ctecolcollations=[0]
+      ctequery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          jointree:
+            FromExpr
+          targetlist:
+            TargetEntry resno=1 resname="x" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+  rtable:
+    RangeTblEntry eref="*VALUES*" erefcols=["column1"] rtekind=5 coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+      values_lists:
+        list:
+          Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="column1" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+-- WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM r WHERE n < 5) SELECT * FROM r
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 hasrecursive=true hasmodifyingcte=false
+  ctelist:
+    CommonTableExpr ctename="r" aliascolnames=["n"] ctematerialized=0 cterecursive=true cterefcount=1 ctecolnames=["n"] ctecoltypes=[23] ctecoltypmods=[-1] ctecolcollations=[0]
+      ctequery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          rtable:
+            RangeTblEntry alias="*SELECT* 1" eref="*SELECT* 1" erefcols=["?column?"] rtekind=1 lateral=false infromcl=false
+              subquery:
+                Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+                  jointree:
+                    FromExpr
+                  targetlist:
+                    TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+                      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+            RangeTblEntry alias="*SELECT* 2" eref="*SELECT* 2" erefcols=["?column?"] rtekind=1 lateral=false infromcl=false
+              subquery:
+                Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+                  rtable:
+                    RangeTblEntry eref="r" erefcols=["n"] rtekind=6 ctename="r" ctelevelsup=2 self_reference=true coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+                  jointree:
+                    FromExpr
+                      fromlist:
+                        RangeTblRef rtindex=1
+                      quals:
+                        OpExpr opno=97 opfuncid=66 opresulttype=16 opcollid=0 inputcollid=0
+                          Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+                          Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+                  targetlist:
+                    TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+                      OpExpr opno=551 opfuncid=177 opresulttype=23 opcollid=0 inputcollid=0
+                        Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+          jointree:
+            FromExpr
+          targetlist:
+            TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+          setoperations:
+            SetOperationStmt op=1 all=true coltypes=[23] coltypmods=[-1] colcollations=[0]
+              larg:
+                RangeTblRef rtindex=1
+              rarg:
+                RangeTblRef rtindex=2
+  rtable:
+    RangeTblEntry eref="r" erefcols=["n"] rtekind=6 ctename="r" ctelevelsup=0 self_reference=false coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="n" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+-- WITH RECURSIVE r(n) AS (VALUES (1) UNION SELECT n % 3 + 1 FROM r) SELECT * FROM r ORDER BY 1
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 hasrecursive=true hasmodifyingcte=false
+  ctelist:
+    CommonTableExpr ctename="r" aliascolnames=["n"] ctematerialized=0 cterecursive=true cterefcount=1 ctecolnames=["n"] ctecoltypes=[23] ctecoltypmods=[-1] ctecolcollations=[0]
+      ctequery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          rtable:
+            RangeTblEntry alias="*SELECT* 1" eref="*SELECT* 1" erefcols=["column1"] rtekind=1 lateral=false infromcl=false
+              subquery:
+                Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+                  rtable:
+                    RangeTblEntry eref="*VALUES*" erefcols=["column1"] rtekind=5 coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+                      values_lists:
+                        list:
+                          Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+                  jointree:
+                    FromExpr
+                      fromlist:
+                        RangeTblRef rtindex=1
+                  targetlist:
+                    TargetEntry resno=1 resname="column1" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+                      Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+            RangeTblEntry alias="*SELECT* 2" eref="*SELECT* 2" erefcols=["?column?"] rtekind=1 lateral=false infromcl=false
+              subquery:
+                Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+                  rtable:
+                    RangeTblEntry eref="r" erefcols=["n"] rtekind=6 ctename="r" ctelevelsup=2 self_reference=true coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+                  jointree:
+                    FromExpr
+                      fromlist:
+                        RangeTblRef rtindex=1
+                  targetlist:
+                    TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+                      OpExpr opno=551 opfuncid=177 opresulttype=23 opcollid=0 inputcollid=0
+                        OpExpr opno=530 opfuncid=156 opresulttype=23 opcollid=0 inputcollid=0
+                          Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+                          Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+                        Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+          jointree:
+            FromExpr
+          targetlist:
+            TargetEntry resno=1 resname="column1" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+          setoperations:
+            SetOperationStmt op=1 all=false coltypes=[23] coltypmods=[-1] colcollations=[0]
+              larg:
+                RangeTblRef rtindex=1
+              rarg:
+                RangeTblRef rtindex=2
+              groupclauses:
+                SortGroupClause tlesortgroupref=0 eqop=96 sortop=97 reverse_sort=false nulls_first=false hashable=true
+  rtable:
+    RangeTblEntry eref="r" erefcols=["n"] rtekind=6 ctename="r" ctelevelsup=0 self_reference=false coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="n" ressortgroupref=1 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+  sortclause:
+    SortGroupClause tlesortgroupref=1 eqop=96 sortop=97 reverse_sort=false nulls_first=false hashable=true
+-- WITH RECURSIVE sub AS (SELECT oid, relname, 0 AS depth FROM pg_class WHERE oid = 2 UNION ALL SELECT c.oid, c.relname, s.depth + 1 FROM pg_class c JOIN sub s ON c.relnamespace = s.oid) SELECT * FROM sub ORDER BY depth, oid
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 hasrecursive=true hasmodifyingcte=false
+  ctelist:
+    CommonTableExpr ctename="sub" aliascolnames=[] ctematerialized=0 cterecursive=true cterefcount=1 ctecolnames=["oid" "relname" "depth"] ctecoltypes=[26 19 23] ctecoltypmods=[-1 -1 -1] ctecolcollations=[0 950 0]
+      ctequery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          rtable:
+            RangeTblEntry alias="*SELECT* 1" eref="*SELECT* 1" erefcols=["oid" "relname" "depth"] rtekind=1 lateral=false infromcl=false
+              subquery:
+                Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+                  rtable:
+                    RangeTblEntry eref="pg_class" erefcols=["oid" "relname" "relnamespace" "reltype" "reloftype" "relowner" "relam" "relfilenode" "reltablespace" "relpages" "reltuples" "relallvisible" "relallfrozen" "reltoastrelid" "relhasindex" "relisshared" "relpersistence" "relkind" "relnatts" "relchecks" "relhasrules" "relhastriggers" "relhassubclass" "relrowsecurity" "relforcerowsecurity" "relispopulated" "relreplident" "relispartition" "relrewrite" "relfrozenxid" "relminmxid" "relacl" "reloptions" "relpartbound"] rtekind=0 relid=1259 inh=true relkind=r lateral=false infromcl=true
+                  jointree:
+                    FromExpr
+                      fromlist:
+                        RangeTblRef rtindex=1
+                      quals:
+                        OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0
+                          Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                          RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2
+                            Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+                  targetlist:
+                    TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=1259 resorigcol=1 resjunk=false
+                      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                    TargetEntry resno=2 resname="relname" ressortgroupref=0 resorigtbl=1259 resorigcol=2 resjunk=false
+                      Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0
+                    TargetEntry resno=3 resname="depth" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+                      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+            RangeTblEntry alias="*SELECT* 2" eref="*SELECT* 2" erefcols=["oid" "relname" "?column?"] rtekind=1 lateral=false infromcl=false
+              subquery:
+                Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+                  rtable:
+                    RangeTblEntry alias="c" eref="c" erefcols=["oid" "relname" "relnamespace" "reltype" "reloftype" "relowner" "relam" "relfilenode" "reltablespace" "relpages" "reltuples" "relallvisible" "relallfrozen" "reltoastrelid" "relhasindex" "relisshared" "relpersistence" "relkind" "relnatts" "relchecks" "relhasrules" "relhastriggers" "relhassubclass" "relrowsecurity" "relforcerowsecurity" "relispopulated" "relreplident" "relispartition" "relrewrite" "relfrozenxid" "relminmxid" "relacl" "reloptions" "relpartbound"] rtekind=0 relid=1259 inh=true relkind=r lateral=false infromcl=true
+                    RangeTblEntry alias="s" eref="s" erefcols=["oid" "relname" "depth"] rtekind=6 ctename="sub" ctelevelsup=2 self_reference=true coltypes=[26 19 23] coltypmods=[-1 -1 -1] colcollations=[0 950 0] lateral=false infromcl=true
+                    RangeTblEntry eref="unnamed_join" erefcols=["oid" "relname" "relnamespace" "reltype" "reloftype" "relowner" "relam" "relfilenode" "reltablespace" "relpages" "reltuples" "relallvisible" "relallfrozen" "reltoastrelid" "relhasindex" "relisshared" "relpersistence" "relkind" "relnatts" "relchecks" "relhasrules" "relhastriggers" "relhassubclass" "relrowsecurity" "relforcerowsecurity" "relispopulated" "relreplident" "relispartition" "relrewrite" "relfrozenxid" "relminmxid" "relacl" "reloptions" "relpartbound" "oid" "relname" "depth"] rtekind=2 jointype=0 joinmergedcols=0 joinleftcols=[1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34] joinrightcols=[1 2 3] lateral=false infromcl=true
+                      joinaliasvars:
+                        Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0
+                        Var varno=1 varattno=3 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=4 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=5 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=6 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=7 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=8 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=9 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=10 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=11 vartype=700 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=12 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=13 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=14 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=15 vartype=16 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=16 vartype=16 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=17 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=18 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=19 vartype=21 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=20 vartype=21 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=21 vartype=16 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=22 vartype=16 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=23 vartype=16 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=24 vartype=16 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=25 vartype=16 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=26 vartype=16 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=27 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=28 vartype=16 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=29 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=30 vartype=28 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=31 vartype=28 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=32 vartype=1034 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=33 vartype=1009 vartypmod=-1 varcollid=950 varlevelsup=0
+                        Var varno=1 varattno=34 vartype=194 vartypmod=-1 varcollid=950 varlevelsup=0
+                        Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=2 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0
+                        Var varno=2 varattno=3 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+                  jointree:
+                    FromExpr
+                      fromlist:
+                        JoinExpr jointype=0 isnatural=false usingclause=[] rtindex=3
+                          larg:
+                            RangeTblRef rtindex=1
+                          rarg:
+                            RangeTblRef rtindex=2
+                          quals:
+                            OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0
+                              Var varno=1 varattno=3 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                              Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                  targetlist:
+                    TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=1259 resorigcol=1 resjunk=false
+                      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                    TargetEntry resno=2 resname="relname" ressortgroupref=0 resorigtbl=1259 resorigcol=2 resjunk=false
+                      Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0
+                    TargetEntry resno=3 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+                      OpExpr opno=551 opfuncid=177 opresulttype=23 opcollid=0 inputcollid=0
+                        Var varno=2 varattno=3 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+          jointree:
+            FromExpr
+          targetlist:
+            TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+            TargetEntry resno=2 resname="relname" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0
+            TargetEntry resno=3 resname="depth" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Var varno=1 varattno=3 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+          setoperations:
+            SetOperationStmt op=1 all=true coltypes=[26 19 23] coltypmods=[-1 -1 -1] colcollations=[0 950 0]
+              larg:
+                RangeTblRef rtindex=1
+              rarg:
+                RangeTblRef rtindex=2
+  rtable:
+    RangeTblEntry eref="sub" erefcols=["oid" "relname" "depth"] rtekind=6 ctename="sub" ctelevelsup=0 self_reference=false coltypes=[26 19 23] coltypmods=[-1 -1 -1] colcollations=[0 950 0] lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="oid" ressortgroupref=2 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+    TargetEntry resno=2 resname="relname" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0
+    TargetEntry resno=3 resname="depth" ressortgroupref=1 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=1 varattno=3 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+  sortclause:
+    SortGroupClause tlesortgroupref=1 eqop=96 sortop=97 reverse_sort=false nulls_first=false hashable=true
+    SortGroupClause tlesortgroupref=2 eqop=607 sortop=609 reverse_sort=false nulls_first=false hashable=true
+-- WITH RECURSIVE up AS (SELECT oid, relnamespace, relname::text AS path FROM pg_class WHERE oid = 5 UNION ALL SELECT c.oid, c.relnamespace, up.path || ' > ' || c.relname FROM pg_class c JOIN up ON c.oid = up.relnamespace) SELECT path FROM up WHERE relnamespace = 0
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 hasrecursive=true hasmodifyingcte=false
+  ctelist:
+    CommonTableExpr ctename="up" aliascolnames=[] ctematerialized=0 cterecursive=true cterefcount=1 ctecolnames=["oid" "relnamespace" "path"] ctecoltypes=[26 26 25] ctecoltypmods=[-1 -1 -1] ctecolcollations=[0 0 950]
+      ctequery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          rtable:
+            RangeTblEntry alias="*SELECT* 1" eref="*SELECT* 1" erefcols=["oid" "relnamespace" "path"] rtekind=1 lateral=false infromcl=false
+              subquery:
+                Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+                  rtable:
+                    RangeTblEntry eref="pg_class" erefcols=["oid" "relname" "relnamespace" "reltype" "reloftype" "relowner" "relam" "relfilenode" "reltablespace" "relpages" "reltuples" "relallvisible" "relallfrozen" "reltoastrelid" "relhasindex" "relisshared" "relpersistence" "relkind" "relnatts" "relchecks" "relhasrules" "relhastriggers" "relhassubclass" "relrowsecurity" "relforcerowsecurity" "relispopulated" "relreplident" "relispartition" "relrewrite" "relfrozenxid" "relminmxid" "relacl" "reloptions" "relpartbound"] rtekind=0 relid=1259 inh=true relkind=r lateral=false infromcl=true
+                  jointree:
+                    FromExpr
+                      fromlist:
+                        RangeTblRef rtindex=1
+                      quals:
+                        OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0
+                          Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                          RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2
+                            Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+                  targetlist:
+                    TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=1259 resorigcol=1 resjunk=false
+                      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                    TargetEntry resno=2 resname="relnamespace" ressortgroupref=0 resorigtbl=1259 resorigcol=3 resjunk=false
+                      Var varno=1 varattno=3 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                    TargetEntry resno=3 resname="path" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+                      FuncExpr funcid=406 funcresulttype=25 funcretset=false funcvariadic=false funcformat=1 funccollid=950 inputcollid=950
+                        Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0
+            RangeTblEntry alias="*SELECT* 2" eref="*SELECT* 2" erefcols=["oid" "relnamespace" "?column?"] rtekind=1 lateral=false infromcl=false
+              subquery:
+                Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+                  rtable:
+                    RangeTblEntry alias="c" eref="c" erefcols=["oid" "relname" "relnamespace" "reltype" "reloftype" "relowner" "relam" "relfilenode" "reltablespace" "relpages" "reltuples" "relallvisible" "relallfrozen" "reltoastrelid" "relhasindex" "relisshared" "relpersistence" "relkind" "relnatts" "relchecks" "relhasrules" "relhastriggers" "relhassubclass" "relrowsecurity" "relforcerowsecurity" "relispopulated" "relreplident" "relispartition" "relrewrite" "relfrozenxid" "relminmxid" "relacl" "reloptions" "relpartbound"] rtekind=0 relid=1259 inh=true relkind=r lateral=false infromcl=true
+                    RangeTblEntry eref="up" erefcols=["oid" "relnamespace" "path"] rtekind=6 ctename="up" ctelevelsup=2 self_reference=true coltypes=[26 26 25] coltypmods=[-1 -1 -1] colcollations=[0 0 950] lateral=false infromcl=true
+                    RangeTblEntry eref="unnamed_join" erefcols=["oid" "relname" "relnamespace" "reltype" "reloftype" "relowner" "relam" "relfilenode" "reltablespace" "relpages" "reltuples" "relallvisible" "relallfrozen" "reltoastrelid" "relhasindex" "relisshared" "relpersistence" "relkind" "relnatts" "relchecks" "relhasrules" "relhastriggers" "relhassubclass" "relrowsecurity" "relforcerowsecurity" "relispopulated" "relreplident" "relispartition" "relrewrite" "relfrozenxid" "relminmxid" "relacl" "reloptions" "relpartbound" "oid" "relnamespace" "path"] rtekind=2 jointype=0 joinmergedcols=0 joinleftcols=[1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34] joinrightcols=[1 2 3] lateral=false infromcl=true
+                      joinaliasvars:
+                        Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0
+                        Var varno=1 varattno=3 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=4 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=5 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=6 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=7 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=8 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=9 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=10 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=11 vartype=700 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=12 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=13 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=14 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=15 vartype=16 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=16 vartype=16 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=17 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=18 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=19 vartype=21 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=20 vartype=21 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=21 vartype=16 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=22 vartype=16 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=23 vartype=16 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=24 vartype=16 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=25 vartype=16 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=26 vartype=16 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=27 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=28 vartype=16 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=29 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=30 vartype=28 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=31 vartype=28 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=32 vartype=1034 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=33 vartype=1009 vartypmod=-1 varcollid=950 varlevelsup=0
+                        Var varno=1 varattno=34 vartype=194 vartypmod=-1 varcollid=950 varlevelsup=0
+                        Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=2 varattno=2 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=2 varattno=3 vartype=25 vartypmod=-1 varcollid=950 varlevelsup=0
+                  jointree:
+                    FromExpr
+                      fromlist:
+                        JoinExpr jointype=0 isnatural=false usingclause=[] rtindex=3
+                          larg:
+                            RangeTblRef rtindex=1
+                          rarg:
+                            RangeTblRef rtindex=2
+                          quals:
+                            OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0
+                              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                              Var varno=2 varattno=2 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                  targetlist:
+                    TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=1259 resorigcol=1 resjunk=false
+                      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                    TargetEntry resno=2 resname="relnamespace" ressortgroupref=0 resorigtbl=1259 resorigcol=3 resjunk=false
+                      Var varno=1 varattno=3 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+                    TargetEntry resno=3 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+                      OpExpr opno=654 opfuncid=1258 opresulttype=25 opcollid=950 inputcollid=950
+                        OpExpr opno=654 opfuncid=1258 opresulttype=25 opcollid=950 inputcollid=950
+                          Var varno=2 varattno=3 vartype=25 vartypmod=-1 varcollid=950 varlevelsup=0
+                          Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false
+                        FuncExpr funcid=406 funcresulttype=25 funcretset=false funcvariadic=false funcformat=2 funccollid=950 inputcollid=950
+                          Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0
+          jointree:
+            FromExpr
+          targetlist:
+            TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+            TargetEntry resno=2 resname="relnamespace" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Var varno=1 varattno=2 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+            TargetEntry resno=3 resname="path" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Var varno=1 varattno=3 vartype=25 vartypmod=-1 varcollid=950 varlevelsup=0
+          setoperations:
+            SetOperationStmt op=1 all=true coltypes=[26 26 25] coltypmods=[-1 -1 -1] colcollations=[0 0 950]
+              larg:
+                RangeTblRef rtindex=1
+              rarg:
+                RangeTblRef rtindex=2
+  rtable:
+    RangeTblEntry eref="up" erefcols=["oid" "relnamespace" "path"] rtekind=6 ctename="up" ctelevelsup=0 self_reference=false coltypes=[26 26 25] coltypmods=[-1 -1 -1] colcollations=[0 0 950] lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+      quals:
+        OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0
+          Var varno=1 varattno=2 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0
+          RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2
+            Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+  targetlist:
+    TargetEntry resno=1 resname="path" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=1 varattno=3 vartype=25 vartypmod=-1 varcollid=950 varlevelsup=0
+-- WITH RECURSIVE fib(a, b) AS (SELECT 0::bigint, 1::bigint UNION ALL SELECT b, a + b FROM fib WHERE b < 100) SELECT a FROM fib
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 hasrecursive=true hasmodifyingcte=false
+  ctelist:
+    CommonTableExpr ctename="fib" aliascolnames=["a" "b"] ctematerialized=0 cterecursive=true cterefcount=1 ctecolnames=["a" "b"] ctecoltypes=[20 20] ctecoltypmods=[-1 -1] ctecolcollations=[0 0]
+      ctequery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          rtable:
+            RangeTblEntry alias="*SELECT* 1" eref="*SELECT* 1" erefcols=["int8" "int8"] rtekind=1 lateral=false infromcl=false
+              subquery:
+                Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+                  jointree:
+                    FromExpr
+                  targetlist:
+                    TargetEntry resno=1 resname="int8" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+                      FuncExpr funcid=481 funcresulttype=20 funcretset=false funcvariadic=false funcformat=1 funccollid=0 inputcollid=0
+                        Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+                    TargetEntry resno=2 resname="int8" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+                      FuncExpr funcid=481 funcresulttype=20 funcretset=false funcvariadic=false funcformat=1 funccollid=0 inputcollid=0
+                        Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+            RangeTblEntry alias="*SELECT* 2" eref="*SELECT* 2" erefcols=["b" "?column?"] rtekind=1 lateral=false infromcl=false
+              subquery:
+                Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+                  rtable:
+                    RangeTblEntry eref="fib" erefcols=["a" "b"] rtekind=6 ctename="fib" ctelevelsup=2 self_reference=true coltypes=[20 20] coltypmods=[-1 -1] colcollations=[0 0] lateral=false infromcl=true
+                  jointree:
+                    FromExpr
+                      fromlist:
+                        RangeTblRef rtindex=1
+                      quals:
+                        OpExpr opno=418 opfuncid=476 opresulttype=16 opcollid=0 inputcollid=0
+                          Var varno=1 varattno=2 vartype=20 vartypmod=-1 varcollid=0 varlevelsup=0
+                          Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+                  targetlist:
+                    TargetEntry resno=1 resname="b" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+                      Var varno=1 varattno=2 vartype=20 vartypmod=-1 varcollid=0 varlevelsup=0
+                    TargetEntry resno=2 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+                      OpExpr opno=684 opfuncid=463 opresulttype=20 opcollid=0 inputcollid=0
+                        Var varno=1 varattno=1 vartype=20 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Var varno=1 varattno=2 vartype=20 vartypmod=-1 varcollid=0 varlevelsup=0
+          jointree:
+            FromExpr
+          targetlist:
+            TargetEntry resno=1 resname="int8" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Var varno=1 varattno=1 vartype=20 vartypmod=-1 varcollid=0 varlevelsup=0
+            TargetEntry resno=2 resname="int8" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Var varno=1 varattno=2 vartype=20 vartypmod=-1 varcollid=0 varlevelsup=0
+          setoperations:
+            SetOperationStmt op=1 all=true coltypes=[20 20] coltypmods=[-1 -1] colcollations=[0 0]
+              larg:
+                RangeTblRef rtindex=1
+              rarg:
+                RangeTblRef rtindex=2
+  rtable:
+    RangeTblEntry eref="fib" erefcols=["a" "b"] rtekind=6 ctename="fib" ctelevelsup=0 self_reference=false coltypes=[20 20] coltypmods=[-1 -1] colcollations=[0 0] lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="a" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=1 varattno=1 vartype=20 vartypmod=-1 varcollid=0 varlevelsup=0
+-- WITH RECURSIVE r AS (SELECT 1 AS n UNION ALL SELECT n + 1 FROM r) SELECT * FROM r LIMIT 3
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 hasrecursive=true hasmodifyingcte=false
+  ctelist:
+    CommonTableExpr ctename="r" aliascolnames=[] ctematerialized=0 cterecursive=true cterefcount=1 ctecolnames=["n"] ctecoltypes=[23] ctecoltypmods=[-1] ctecolcollations=[0]
+      ctequery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          rtable:
+            RangeTblEntry alias="*SELECT* 1" eref="*SELECT* 1" erefcols=["n"] rtekind=1 lateral=false infromcl=false
+              subquery:
+                Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+                  jointree:
+                    FromExpr
+                  targetlist:
+                    TargetEntry resno=1 resname="n" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+                      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+            RangeTblEntry alias="*SELECT* 2" eref="*SELECT* 2" erefcols=["?column?"] rtekind=1 lateral=false infromcl=false
+              subquery:
+                Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+                  rtable:
+                    RangeTblEntry eref="r" erefcols=["n"] rtekind=6 ctename="r" ctelevelsup=2 self_reference=true coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+                  jointree:
+                    FromExpr
+                      fromlist:
+                        RangeTblRef rtindex=1
+                  targetlist:
+                    TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+                      OpExpr opno=551 opfuncid=177 opresulttype=23 opcollid=0 inputcollid=0
+                        Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+                        Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+          jointree:
+            FromExpr
+          targetlist:
+            TargetEntry resno=1 resname="n" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+          setoperations:
+            SetOperationStmt op=1 all=true coltypes=[23] coltypmods=[-1] colcollations=[0]
+              larg:
+                RangeTblRef rtindex=1
+              rarg:
+                RangeTblRef rtindex=2
+  rtable:
+    RangeTblEntry eref="r" erefcols=["n"] rtekind=6 ctename="r" ctelevelsup=0 self_reference=false coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="n" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+  limitcount:
+    FuncExpr funcid=481 funcresulttype=20 funcretset=false funcvariadic=false funcformat=2 funccollid=0 inputcollid=0
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+-- WITH RECURSIVE r(s) AS (SELECT 'a' UNION ALL SELECT s || 'b' FROM r WHERE length(s) < 3) SELECT * FROM r
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 hasrecursive=true hasmodifyingcte=false
+  ctelist:
+    CommonTableExpr ctename="r" aliascolnames=["s"] ctematerialized=0 cterecursive=true cterefcount=1 ctecolnames=["s"] ctecoltypes=[25] ctecoltypmods=[-1] ctecolcollations=[100]
+      ctequery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          rtable:
+            RangeTblEntry alias="*SELECT* 1" eref="*SELECT* 1" erefcols=["?column?"] rtekind=1 lateral=false infromcl=false
+              subquery:
+                Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+                  jointree:
+                    FromExpr
+                  targetlist:
+                    TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+                      Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false
+            RangeTblEntry alias="*SELECT* 2" eref="*SELECT* 2" erefcols=["?column?"] rtekind=1 lateral=false infromcl=false
+              subquery:
+                Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+                  rtable:
+                    RangeTblEntry eref="r" erefcols=["s"] rtekind=6 ctename="r" ctelevelsup=2 self_reference=true coltypes=[25] coltypmods=[-1] colcollations=[100] lateral=false infromcl=true
+                  jointree:
+                    FromExpr
+                      fromlist:
+                        RangeTblRef rtindex=1
+                      quals:
+                        OpExpr opno=97 opfuncid=66 opresulttype=16 opcollid=0 inputcollid=0
+                          FuncExpr funcid=1317 funcresulttype=23 funcretset=false funcvariadic=false funcformat=0 funccollid=0 inputcollid=100
+                            Var varno=1 varattno=1 vartype=25 vartypmod=-1 varcollid=100 varlevelsup=0
+                          Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+                  targetlist:
+                    TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+                      OpExpr opno=654 opfuncid=1258 opresulttype=25 opcollid=100 inputcollid=100
+                        Var varno=1 varattno=1 vartype=25 vartypmod=-1 varcollid=100 varlevelsup=0
+                        Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false
+          jointree:
+            FromExpr
+          targetlist:
+            TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Var varno=1 varattno=1 vartype=25 vartypmod=-1 varcollid=100 varlevelsup=0
+          setoperations:
+            SetOperationStmt op=1 all=true coltypes=[25] coltypmods=[-1] colcollations=[100]
+              larg:
+                RangeTblRef rtindex=1
+              rarg:
+                RangeTblRef rtindex=2
+  rtable:
+    RangeTblEntry eref="r" erefcols=["s"] rtekind=6 ctename="r" ctelevelsup=0 self_reference=false coltypes=[25] coltypmods=[-1] colcollations=[100] lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="s" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=1 varattno=1 vartype=25 vartypmod=-1 varcollid=100 varlevelsup=0
+-- WITH RECURSIVE a AS (SELECT * FROM b), b AS (SELECT 1 AS x) SELECT * FROM a
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 hasrecursive=true hasmodifyingcte=false
+  ctelist:
+    CommonTableExpr ctename="b" aliascolnames=[] ctematerialized=0 cterecursive=false cterefcount=1 ctecolnames=["x"] ctecoltypes=[23] ctecoltypmods=[-1] ctecolcollations=[0]
+      ctequery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          jointree:
+            FromExpr
+          targetlist:
+            TargetEntry resno=1 resname="x" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false
+    CommonTableExpr ctename="a" aliascolnames=[] ctematerialized=0 cterecursive=false cterefcount=1 ctecolnames=["x"] ctecoltypes=[23] ctecoltypmods=[-1] ctecolcollations=[0]
+      ctequery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          rtable:
+            RangeTblEntry eref="b" erefcols=["x"] rtekind=6 ctename="b" ctelevelsup=1 self_reference=false coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+          jointree:
+            FromExpr
+              fromlist:
+                RangeTblRef rtindex=1
+          targetlist:
+            TargetEntry resno=1 resname="x" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0
+  rtable:
+    RangeTblEntry eref="a" erefcols=["x"] rtekind=6 ctename="a" ctelevelsup=0 self_reference=false coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="x" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0

@@ -1,0 +1,65 @@
+-- SELECT '1'::int4 AS x
+Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+
+-- SELECT 'abc'::int4 AS x
+ERROR 22P02 pos=8: invalid input syntax for type integer: "abc"
+
+-- SELECT 1::bool AS x
+FuncExpr funcid=2557 funcresulttype=16 funcretset=false funcvariadic=false funcformat=1 funccollid=0 inputcollid=0 | vol=i loc=8
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+
+-- SELECT 'x'::varchar(3) AS x
+FuncExpr funcid=669 funcresulttype=1043 funcretset=false funcvariadic=false funcformat=1 funccollid=100 inputcollid=100 | vol=i loc=10
+  Const consttype=1043 consttypmod=-1 constcollid=100 constisnull=false | val="x" loc=7
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=7 loc=-1
+  Const consttype=16 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=-1
+
+-- SELECT 'abcdef'::bpchar(3) AS x
+FuncExpr funcid=668 funcresulttype=1042 funcretset=false funcvariadic=false funcformat=1 funccollid=100 inputcollid=100 | vol=i loc=15
+  Const consttype=1042 consttypmod=-1 constcollid=100 constisnull=false | val="abcdef" loc=7
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=7 loc=-1
+  Const consttype=16 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=-1
+
+-- SELECT 1::int2::int8 AS x
+FuncExpr funcid=754 funcresulttype=20 funcretset=false funcvariadic=false funcformat=1 funccollid=0 inputcollid=0 | vol=i loc=14
+  FuncExpr funcid=314 funcresulttype=21 funcretset=false funcvariadic=false funcformat=1 funccollid=0 inputcollid=0 | vol=i loc=8
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+
+-- SELECT 'a'::name || 'b' AS x
+OpExpr opno=654 opfuncid=1258 opresulttype=25 opcollid=950 inputcollid=950 | vol=i loc=17
+  FuncExpr funcid=406 funcresulttype=25 funcretset=false funcvariadic=false funcformat=2 funccollid=950 inputcollid=950 | vol=i loc=-1
+    Const consttype=19 consttypmod=-1 constcollid=950 constisnull=false | val="a" loc=7
+  Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="b" loc=20
+
+-- SELECT CAST('12' AS int8) AS x
+Const consttype=20 consttypmod=-1 constcollid=0 constisnull=false | val=12 loc=12
+
+-- SELECT '40000'::int2 AS x
+ERROR 22003 pos=8: value "40000" is out of range for type smallint
+
+-- SELECT '1'::int4::unknown AS x
+ERROR 42846 pos=17: cannot cast type integer to unknown
+
+-- SELECT '1'::text::int4 AS x
+CoerceViaIO resulttype=23 resultcollid=0 coerceformat=1 | vol=i loc=16
+  Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="1" loc=7
+
+-- SELECT NULL::varchar(3) AS x
+FuncExpr funcid=669 funcresulttype=1043 funcretset=false funcvariadic=false funcformat=1 funccollid=100 inputcollid=100 | vol=i loc=11
+  Const consttype=1043 consttypmod=-1 constcollid=100 constisnull=true | val=null loc=7
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=7 loc=-1
+  Const consttype=16 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=-1
+
+-- SELECT relname::varchar(5) AS x FROM pg_class
+FuncExpr funcid=669 funcresulttype=1043 funcretset=false funcvariadic=false funcformat=1 funccollid=950 inputcollid=950 | vol=i loc=14
+  FuncExpr funcid=1401 funcresulttype=1043 funcretset=false funcvariadic=false funcformat=2 funccollid=950 inputcollid=950 | vol=i loc=14
+    Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=9 loc=-1
+  Const consttype=16 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=-1
+
+-- SELECT relfrozenxid::int4 AS x FROM pg_class
+ERROR 42846 pos=20: cannot cast type xid to integer
+
+-- SELECT relpages::bool AS x FROM pg_class
+FuncExpr funcid=2557 funcresulttype=16 funcretset=false funcvariadic=false funcformat=1 funccollid=0 inputcollid=0 | vol=i loc=15
+  Var varno=1 varattno=10 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7

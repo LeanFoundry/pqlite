@@ -1,0 +1,124 @@
+-- errors of operator resolution: message, hint and cursor position
+SET search_path = pg_catalog;
+SELECT 1::int2 + 1::oid;
+ERROR:  operator does not exist: smallint + oid
+LINE 1: SELECT 1::int2 + 1::oid;
+                       ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+SELECT 1::oid + 1::int4;
+ERROR:  operator does not exist: oid + integer
+LINE 1: SELECT 1::oid + 1::int4;
+                      ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+SELECT 1::oid + 1::oid;
+ERROR:  operator does not exist: oid + oid
+LINE 1: SELECT 1::oid + 1::oid;
+                      ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+SELECT '1' + '2';
+ERROR:  operator is not unique: unknown + unknown
+LINE 1: SELECT '1' + '2';
+                   ^
+HINT:  Could not choose a best candidate operator. You might need to add explicit type casts.
+SELECT 1 + true;
+ERROR:  operator does not exist: integer + boolean
+LINE 1: SELECT 1 + true;
+                 ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+SELECT true = 1;
+ERROR:  operator does not exist: boolean = integer
+LINE 1: SELECT true = 1;
+                    ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+SELECT 1 || 2;
+ERROR:  operator does not exist: integer || integer
+LINE 1: SELECT 1 || 2;
+                 ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+SELECT 'a' < 1;
+ERROR:  invalid input syntax for type integer: "a"
+LINE 1: SELECT 'a' < 1;
+               ^
+SELECT 1 < 'a';
+ERROR:  invalid input syntax for type integer: "a"
+LINE 1: SELECT 1 < 'a';
+                   ^
+SELECT - 'a';
+ERROR:  operator is not unique: - unknown
+LINE 1: SELECT - 'a';
+               ^
+HINT:  Could not choose a best candidate operator. You might need to add explicit type casts.
+SELECT - '1';
+ERROR:  operator is not unique: - unknown
+LINE 1: SELECT - '1';
+               ^
+HINT:  Could not choose a best candidate operator. You might need to add explicit type casts.
+SELECT ~ '1';
+ERROR:  operator is not unique: ~ unknown
+LINE 1: SELECT ~ '1';
+               ^
+HINT:  Could not choose a best candidate operator. You might need to add explicit type casts.
+SELECT @ 'x';
+ERROR:  invalid input syntax for type double precision: "x"
+LINE 1: SELECT @ 'x';
+                 ^
+SELECT 1 + NULL::text;
+ERROR:  operator does not exist: integer + text
+LINE 1: SELECT 1 + NULL::text;
+                 ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+SELECT 1 !!! 2;
+ERROR:  operator does not exist: integer !!! integer
+LINE 1: SELECT 1 !!! 2;
+                 ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+SELECT 1 OPERATOR(nosuch.+) 2;
+ERROR:  schema "nosuch" does not exist
+LINE 1: SELECT 1 OPERATOR(nosuch.+) 2;
+                 ^
+SELECT 1 OPERATOR(pg_catalog.+) 2;
+ ?column? 
+----------
+        3
+(1 row)
+
+SELECT 1 +
+  true;
+ERROR:  operator does not exist: integer + boolean
+LINE 1: SELECT 1 +
+                 ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+SELECT relfrozenxid < relfrozenxid FROM pg_class WHERE false;
+ERROR:  operator does not exist: xid < xid
+LINE 1: SELECT relfrozenxid < relfrozenxid FROM pg_class WHERE false...
+                            ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+SELECT relname + 1 FROM pg_class WHERE false;
+ERROR:  operator does not exist: name + integer
+LINE 1: SELECT relname + 1 FROM pg_class WHERE false;
+                       ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+SELECT 1 + 2 * 'a';
+ERROR:  invalid input syntax for type integer: "a"
+LINE 1: SELECT 1 + 2 * 'a';
+                       ^
+SELECT 1 AND true;
+ERROR:  argument of AND must be type boolean, not type integer
+LINE 1: SELECT 1 AND true;
+               ^
+SELECT NOT 1;
+ERROR:  argument of NOT must be type boolean, not type integer
+LINE 1: SELECT NOT 1;
+                   ^
+SELECT NOT 'a';
+ERROR:  invalid input syntax for type boolean: "a"
+LINE 1: SELECT NOT 'a';
+                   ^
+SELECT true AND 'a';
+ERROR:  invalid input syntax for type boolean: "a"
+LINE 1: SELECT true AND 'a';
+                        ^
+SELECT 1 IS TRUE;
+ERROR:  argument of IS TRUE must be type boolean, not type integer
+LINE 1: SELECT 1 IS TRUE;
+               ^

@@ -1,0 +1,24 @@
+-- the functions of plpgsql are real numbers in pg_proc, and members of extension plpgsql
+select proname, procost, prorows from pg_proc where proname like 'plpgsql\_%' order by 1;
+        proname         | procost | prorows 
+------------------------+---------+---------
+ plpgsql_call_handler   |       1 |       0
+ plpgsql_inline_handler |       1 |       0
+ plpgsql_validator      |       1 |       0
+(3 rows)
+
+select sum(procost) > 0, sum(prorows) >= 0 from pg_proc;
+ ?column? | ?column? 
+----------+----------
+ t        | t
+(1 row)
+
+drop function pg_catalog.plpgsql_inline_handler(internal);
+ERROR:  cannot drop function plpgsql_inline_handler(internal) because extension plpgsql requires it
+HINT:  You can drop extension plpgsql instead.
+drop function pg_catalog.plpgsql_call_handler();
+ERROR:  cannot drop function plpgsql_call_handler() because extension plpgsql requires it
+HINT:  You can drop extension plpgsql instead.
+drop function pg_catalog.plpgsql_validator(oid);
+ERROR:  cannot drop function plpgsql_validator(oid) because extension plpgsql requires it
+HINT:  You can drop extension plpgsql instead.

@@ -1,0 +1,405 @@
+-- jsonb set-returning functions in FROM and in the select list: jsonb_each, jsonb_each_text, jsonb_array_elements, jsonb_array_elements_text, jsonb_object_keys.
+SELECT * FROM jsonb_array_elements('[1,"a",null,[2],{"k":1}]');
+  value   
+----------
+ 1
+ "a"
+ null
+ [2]
+ {"k": 1}
+(5 rows)
+
+SELECT * FROM jsonb_array_elements_text('[1,"a",null,[2],{"k":1}]');
+  value   
+----------
+ 1
+ a
+ 
+ [2]
+ {"k": 1}
+(5 rows)
+
+SELECT * FROM jsonb_object_keys('{"b":1,"a":2,"cc":3,"a":4}');
+ jsonb_object_keys 
+-------------------
+ a
+ b
+ cc
+(3 rows)
+
+SELECT * FROM jsonb_each('{"b":1,"a":"x","c":null,"d":[1],"e":{"f":2}}');
+ key |  value   
+-----+----------
+ a   | "x"
+ b   | 1
+ c   | null
+ d   | [1]
+ e   | {"f": 2}
+(5 rows)
+
+SELECT * FROM jsonb_each_text('{"b":1,"a":"x","c":null,"d":[1],"e":{"f":2}}');
+ key |  value   
+-----+----------
+ a   | x
+ b   | 1
+ c   | 
+ d   | [1]
+ e   | {"f": 2}
+(5 rows)
+
+SELECT key, value, pg_typeof(key), pg_typeof(value) FROM jsonb_each('{"a":1}');
+ key | value | pg_typeof | pg_typeof 
+-----+-------+-----------+-----------
+ a   | 1     | text      | jsonb
+(1 row)
+
+SELECT key, value, value IS NULL, pg_typeof(value) FROM jsonb_each_text('{"a":null,"b":"null"}');
+ key | value | ?column? | pg_typeof 
+-----+-------+----------+-----------
+ a   |       | t        | text
+ b   | null  | f        | text
+(2 rows)
+
+SELECT value, pg_typeof(value) FROM jsonb_array_elements('[1]');
+ value | pg_typeof 
+-------+-----------
+ 1     | jsonb
+(1 row)
+
+SELECT e, pg_typeof(e) FROM jsonb_array_elements_text('["x"]') AS e;
+ e | pg_typeof 
+---+-----------
+ x | text
+(1 row)
+
+SELECT e.value FROM jsonb_array_elements('[1,2]') AS e;
+ value 
+-------
+ 1
+ 2
+(2 rows)
+
+SELECT e ->> 'n', e FROM jsonb_array_elements('[{"n":"a"},{"n":"b"}]') AS e;
+ ?column? |     e      
+----------+------------
+ a        | {"n": "a"}
+ b        | {"n": "b"}
+(2 rows)
+
+SELECT x FROM jsonb_array_elements('[3,1,2]') AS t(x) ORDER BY x;
+ x 
+---
+ 1
+ 2
+ 3
+(3 rows)
+
+SELECT k FROM jsonb_object_keys('{"z":1,"y":2}') AS k;
+ k 
+---
+ y
+ z
+(2 rows)
+
+SELECT jsonb_object_keys FROM jsonb_object_keys('{"z":1}');
+ jsonb_object_keys 
+-------------------
+ z
+(1 row)
+
+SELECT k, v FROM jsonb_each('{"a":1,"b":2}') AS t(k, v) WHERE v > '1';
+ k | v 
+---+---
+ b | 2
+(1 row)
+
+SELECT * FROM jsonb_array_elements('[]');
+ value 
+-------
+(0 rows)
+
+SELECT * FROM jsonb_each('{}');
+ key | value 
+-----+-------
+(0 rows)
+
+SELECT * FROM jsonb_object_keys('{}');
+ jsonb_object_keys 
+-------------------
+(0 rows)
+
+SELECT * FROM jsonb_array_elements(NULL);
+ value 
+-------
+(0 rows)
+
+SELECT count(*) FROM jsonb_each(NULL);
+ count 
+-------
+     0
+(1 row)
+
+SELECT * FROM jsonb_array_elements('["a","b"]') WITH ORDINALITY;
+ value | ordinality 
+-------+------------
+ "a"   |          1
+ "b"   |          2
+(2 rows)
+
+SELECT * FROM jsonb_array_elements_text('["a","b"]') WITH ORDINALITY AS t(v, n) ORDER BY n DESC;
+ v | n 
+---+---
+ b | 2
+ a | 1
+(2 rows)
+
+SELECT * FROM jsonb_each('{"a":1,"b":2}') WITH ORDINALITY;
+ key | value | ordinality 
+-----+-------+------------
+ a   | 1     |          1
+ b   | 2     |          2
+(2 rows)
+
+SELECT * FROM jsonb_each_text('{"a":1,"b":2}') WITH ORDINALITY AS t(k, v, n);
+ k | v | n 
+---+---+---
+ a | 1 | 1
+ b | 2 | 2
+(2 rows)
+
+SELECT * FROM ROWS FROM (jsonb_array_elements('[1,2,3]'), jsonb_object_keys('{"a":1,"b":2}'));
+ value | jsonb_object_keys 
+-------+-------------------
+ 1     | a
+ 2     | b
+ 3     | 
+(3 rows)
+
+SELECT * FROM ROWS FROM (jsonb_each('{"a":1}'), jsonb_array_elements_text('["x","y"]')) WITH ORDINALITY;
+ key | value | value | ordinality 
+-----+-------+-------+------------
+ a   | 1     | x     |          1
+     |       | y     |          2
+(2 rows)
+
+SELECT * FROM ROWS FROM (jsonb_array_elements('[1,2]'), unnest(ARRAY[10,20,30])) AS t(a, b);
+ a | b  
+---+----
+ 1 | 10
+ 2 | 20
+   | 30
+(3 rows)
+
+SELECT a.value, b.value FROM jsonb_array_elements('[1,2]') a, jsonb_array_elements('["x","y"]') b ORDER BY 1, 2;
+ value | value 
+-------+-------
+ 1     | "x"
+ 1     | "y"
+ 2     | "x"
+ 2     | "y"
+(4 rows)
+
+SELECT sum(value::text::int), count(*) FROM jsonb_array_elements('[1,2,3]');
+ sum | count 
+-----+-------
+   6 |     3
+(1 row)
+
+SELECT jsonb_agg(value ORDER BY value DESC) FROM jsonb_array_elements('[1,3,2]');
+ jsonb_agg 
+-----------
+ [3, 2, 1]
+(1 row)
+
+SELECT jsonb_object_agg(key, value) FROM jsonb_each('{"a":1,"b":null,"c":[]}') WHERE jsonb_typeof(value) <> 'null';
+ jsonb_object_agg  
+-------------------
+ {"a": 1, "c": []}
+(1 row)
+
+CREATE TABLE jb_s (id int PRIMARY KEY, j jsonb);
+INSERT INTO jb_s VALUES (1,'{"tags":["a","b"],"items":[{"sku":"x","qty":2},{"sku":"y","qty":5}],"attrs":{"color":"red","size":"L"}}'),(2,'{"tags":[],"items":[{"sku":"x","qty":1}],"attrs":{}}'),(3,'{"tags":["b","c"],"attrs":{"color":"blue"}}'),(4,NULL),(5,'{"other":1}');
+SELECT s.id, t.value FROM jb_s s, jsonb_array_elements_text(s.j -> 'tags') AS t ORDER BY s.id, t.value;
+ id | value 
+----+-------
+  1 | a
+  1 | b
+  3 | b
+  3 | c
+(4 rows)
+
+SELECT s.id, t.value FROM jb_s s CROSS JOIN LATERAL jsonb_array_elements_text(s.j -> 'tags') AS t ORDER BY 1, 2;
+ id | value 
+----+-------
+  1 | a
+  1 | b
+  3 | b
+  3 | c
+(4 rows)
+
+SELECT s.id, t.tag, t.n FROM jb_s s, jsonb_array_elements_text(s.j -> 'tags') WITH ORDINALITY AS t(tag, n) ORDER BY 1, 3;
+ id | tag | n 
+----+-----+---
+  1 | a   | 1
+  1 | b   | 2
+  3 | b   | 1
+  3 | c   | 2
+(4 rows)
+
+SELECT s.id, i.value ->> 'sku' AS sku, (i.value ->> 'qty')::int AS qty FROM jb_s s, jsonb_array_elements(s.j -> 'items') AS i ORDER BY 1, 2;
+ id | sku | qty 
+----+-----+-----
+  1 | x   |   2
+  1 | y   |   5
+  2 | x   |   1
+(3 rows)
+
+SELECT s.id, sum((i ->> 'qty')::int) FROM jb_s s, jsonb_array_elements(s.j -> 'items') AS i GROUP BY s.id ORDER BY s.id;
+ id | sum 
+----+-----
+  1 |   7
+  2 |   1
+(2 rows)
+
+SELECT s.id, a.key, a.value FROM jb_s s, jsonb_each_text(s.j -> 'attrs') AS a ORDER BY 1, 2;
+ id |  key  | value 
+----+-------+-------
+  1 | color | red
+  1 | size  | L
+  3 | color | blue
+(3 rows)
+
+SELECT s.id, a.key, a.value FROM jb_s s LEFT JOIN LATERAL jsonb_each(s.j -> 'attrs') AS a ON true ORDER BY 1, 2;
+ id |  key  | value  
+----+-------+--------
+  1 | color | "red"
+  1 | size  | "L"
+  2 |       | 
+  3 | color | "blue"
+  4 |       | 
+  5 |       | 
+(6 rows)
+
+SELECT s.id, k FROM jb_s s, jsonb_object_keys(s.j) AS k ORDER BY 1, 2;
+ id |   k   
+----+-------
+  1 | attrs
+  1 | items
+  1 | tags
+  2 | attrs
+  2 | items
+  2 | tags
+  3 | attrs
+  3 | tags
+  5 | other
+(9 rows)
+
+SELECT id FROM jb_s s WHERE EXISTS (SELECT 1 FROM jsonb_array_elements(s.j -> 'items') i WHERE (i ->> 'qty')::int > 3) ORDER BY id;
+ id 
+----
+  1
+(1 row)
+
+SELECT id FROM jb_s s WHERE 'b' IN (SELECT t FROM jsonb_array_elements_text(s.j -> 'tags') t) ORDER BY id;
+ id 
+----
+  1
+  3
+(2 rows)
+
+SELECT id, (SELECT count(*) FROM jsonb_array_elements(s.j -> 'items')) FROM jb_s s ORDER BY id;
+ id | count 
+----+-------
+  1 |     2
+  2 |     1
+  3 |     0
+  4 |     0
+  5 |     0
+(5 rows)
+
+SELECT id, (SELECT jsonb_agg(t ORDER BY t DESC) FROM jsonb_array_elements_text(s.j -> 'tags') t) FROM jb_s s ORDER BY id;
+ id | jsonb_agg  
+----+------------
+  1 | ["b", "a"]
+  2 | 
+  3 | ["c", "b"]
+  4 | 
+  5 | 
+(5 rows)
+
+SELECT DISTINCT t FROM jb_s s, jsonb_array_elements_text(s.j -> 'tags') t ORDER BY t;
+ t 
+---
+ a
+ b
+ c
+(3 rows)
+
+SELECT jsonb_array_elements('[1,2,3]');
+ jsonb_array_elements 
+----------------------
+ 1
+ 2
+ 3
+(3 rows)
+
+SELECT jsonb_array_elements_text('["a",null]'), jsonb_object_keys('{"x":1,"y":2,"z":3}');
+ jsonb_array_elements_text | jsonb_object_keys 
+---------------------------+-------------------
+ a                         | x
+                           | y
+                           | z
+(3 rows)
+
+SELECT id, jsonb_array_elements_text(j -> 'tags') FROM jb_s ORDER BY 1, 2;
+ id | jsonb_array_elements_text 
+----+---------------------------
+  1 | a
+  1 | b
+  3 | b
+  3 | c
+(4 rows)
+
+SELECT id, jsonb_object_keys(j) FROM jb_s WHERE id < 3 ORDER BY 1, 2;
+ id | jsonb_object_keys 
+----+-------------------
+  1 | attrs
+  1 | items
+  1 | tags
+  2 | attrs
+  2 | items
+  2 | tags
+(6 rows)
+
+SELECT id, jsonb_array_elements(j -> 'items') ->> 'sku' FROM jb_s ORDER BY 1, 2;
+ id | ?column? 
+----+----------
+  1 | x
+  1 | y
+  2 | x
+(3 rows)
+
+-- Errors.
+SELECT * FROM jsonb_array_elements('{"a":1}');
+ERROR:  cannot extract elements from an object
+SELECT * FROM jsonb_array_elements('1');
+ERROR:  cannot extract elements from a scalar
+SELECT * FROM jsonb_array_elements_text('"s"');
+ERROR:  cannot extract elements from a scalar
+SELECT * FROM jsonb_each('[1]');
+ERROR:  cannot call jsonb_each on a non-object
+SELECT * FROM jsonb_each('1');
+ERROR:  cannot call jsonb_each on a non-object
+SELECT * FROM jsonb_each_text('[]');
+ERROR:  cannot call jsonb_each_text on a non-object
+SELECT * FROM jsonb_object_keys('[1]');
+ERROR:  cannot call jsonb_object_keys on an array
+SELECT * FROM jsonb_object_keys('"s"');
+ERROR:  cannot call jsonb_object_keys on a scalar
+SELECT jsonb_array_elements('{"a":1}');
+ERROR:  cannot extract elements from an object
+SELECT * FROM jsonb_array_elements('[1]') AS t(a, b);
+ERROR:  table "t" has 1 columns available but 2 columns specified
+SELECT * FROM jsonb_each('{}') AS t(a, b, c);
+ERROR:  table "t" has 2 columns available but 3 columns specified
+DROP TABLE jb_s;

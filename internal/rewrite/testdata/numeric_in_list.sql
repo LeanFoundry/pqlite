@@ -1,0 +1,1 @@
+SELECT x FROM (VALUES (1.0), (2.50)) v(x) WHERE x IN (1, 2.5, NULL) OR x NOT IN (3, 4.0)

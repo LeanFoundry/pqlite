@@ -1,0 +1,22 @@
+-- casts between the string types and to and from other types
+SELECT 'abc'::text::varchar(5), 'abc'::varchar::text, 'abc'::text::bpchar, 'abc  '::bpchar::text || '|', 'abc'::bpchar::varchar || '|';
+SELECT 'abcdef'::text::varchar(3);
+SELECT 'abcdef'::varchar(10)::varchar(3);
+SELECT 'abcdef'::varchar(10)::varchar(3), 'abcdef'::text::varchar(3) IS NULL;
+SELECT CAST('abcdef' AS varchar(3));
+SELECT 'ab    '::text::varchar(3) || '|', 'ab    '::text::bpchar(3) || '|', 'ab    '::varchar(10)::bpchar(3) || '|';
+SELECT 'abcdef'::bpchar(10)::varchar(3);
+SELECT 'abcd'::bpchar(10)::bpchar(3);
+SELECT 'abc'::text::name, repeat('x', 70)::text::name = repeat('x', 63)::name, 'abc'::name::text, 'abc'::name::varchar, 'abc'::name::bpchar || '|';
+SELECT 'abc'::text::"char", 'abc'::name::"char", 'abc'::varchar::"char", 'a'::"char"::text, 'a'::"char"::varchar, E'\\377'::"char"::text, E'\\377'::"char"::bpchar;
+SELECT 'abc'::bpchar::"char", 'a'::"char"::bpchar || '|';
+SELECT 'a'::text::bytea;
+SELECT 'a'::text::oid;
+SELECT '12'::text::int4, '12'::varchar::int8, '12'::bpchar::int2, '12'::name::int4;
+SELECT 'x'::name::int4;
+SELECT 'true'::varchar::bool, 't'::name::bool;
+SELECT 12::text, 12::varchar, 12::bpchar, true::text;
+SELECT '4294967295'::text::oid, '12'::name::oid;
+SELECT 'é€'::text::bytea;
+SELECT 'x'::text::float8, ' 1.5 '::text::float4;
+SELECT 'x'::varchar::float4;

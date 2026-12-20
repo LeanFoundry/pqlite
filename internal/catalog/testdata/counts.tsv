@@ -1,0 +1,18 @@
+# Recorded from PostgreSQL 18.7 (Debian 18.7-1.pgdg12+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+# by `go test -tags pgrecord -run TestRecord ./internal/catalog` (record_test.go) on 2026-11-25. Do not edit.
+# table	filter	count
+pg_proc	oid < 12000	3398
+pg_operator	oid < 12000	799
+pg_cast	oid < 12000	235
+pg_namespace	oid < 12000	3
+pg_am	oid < 12000	7
+pg_amop	oid < 12000	945
+pg_amproc	oid < 12000	714
+pg_opclass	oid < 12000	177
+pg_opfamily	oid < 12000	146
+pg_language	oid < 12000	3
+pg_conversion	oid < 12000	128
+pg_type	oid < 12000	313
+pg_aggregate		161
+pg_range		6
+pg_description	objoid < 10000	4459

@@ -1,0 +1,118 @@
+-- READ ONLY transactions: what is refused, what is allowed, how the mode is set
+CREATE TABLE tx_ro (id int, note text);
+CREATE SEQUENCE tx_ro_seq;
+INSERT INTO tx_ro VALUES (1, 'one');
+-- writes are refused with 25006, one error per block
+BEGIN READ ONLY;
+INSERT INTO tx_ro VALUES (2, 'two');
+SELECT 1 AS one;
+ROLLBACK;
+BEGIN READ ONLY;
+UPDATE tx_ro SET note = 'changed';
+ROLLBACK;
+BEGIN READ ONLY;
+DELETE FROM tx_ro;
+ROLLBACK;
+BEGIN READ ONLY;
+CREATE TABLE tx_ro_new (a int);
+ROLLBACK;
+BEGIN READ ONLY;
+SELECT nextval('tx_ro_seq');
+ROLLBACK;
+SELECT id, note FROM tx_ro ORDER BY id;
+-- reads, SHOW and SAVEPOINT are allowed
+BEGIN READ ONLY;
+SELECT id, note FROM tx_ro ORDER BY id;
+SHOW transaction_read_only;
+SAVEPOINT a;
+SELECT count(*) FROM tx_ro;
+ROLLBACK TO a;
+RELEASE a;
+COMMIT;
+-- START TRANSACTION and READ WRITE
+START TRANSACTION READ ONLY;
+SHOW transaction_read_only;
+INSERT INTO tx_ro VALUES (2, 'refused');
+ROLLBACK;
+START TRANSACTION READ WRITE;
+SHOW transaction_read_only;
+INSERT INTO tx_ro VALUES (2, 'two');
+COMMIT;
+BEGIN READ WRITE;
+SHOW transaction_read_only;
+COMMIT;
+SHOW transaction_read_only;
+SELECT id, note FROM tx_ro ORDER BY id;
+-- the mode ends with the transaction
+BEGIN READ ONLY;
+COMMIT;
+SHOW transaction_read_only;
+BEGIN READ ONLY;
+ROLLBACK;
+BEGIN;
+SHOW transaction_read_only;
+INSERT INTO tx_ro VALUES (3, 'three');
+COMMIT;
+-- SET TRANSACTION READ WRITE before any query
+BEGIN READ ONLY;
+SET TRANSACTION READ WRITE;
+SHOW transaction_read_only;
+INSERT INTO tx_ro VALUES (4, 'four');
+COMMIT;
+-- SET TRANSACTION READ WRITE after a query
+BEGIN READ ONLY;
+SELECT count(*) FROM tx_ro;
+SET TRANSACTION READ WRITE;
+ROLLBACK;
+BEGIN READ ONLY;
+SELECT count(*) FROM tx_ro;
+SET TRANSACTION READ ONLY;
+SHOW transaction_read_only;
+COMMIT;
+-- SET TRANSACTION READ ONLY after a query is allowed
+BEGIN;
+SELECT count(*) FROM tx_ro;
+SET TRANSACTION READ ONLY;
+SHOW transaction_read_only;
+INSERT INTO tx_ro VALUES (5, 'five');
+ROLLBACK;
+BEGIN;
+SELECT count(*) FROM tx_ro;
+SET TRANSACTION READ WRITE;
+SHOW transaction_read_only;
+COMMIT;
+-- SET TRANSACTION READ WRITE inside a savepoint of a read-only transaction: 25001
+BEGIN READ ONLY;
+SAVEPOINT a;
+SET TRANSACTION READ WRITE;
+ROLLBACK TO a;
+SHOW transaction_read_only;
+COMMIT;
+BEGIN READ ONLY;
+SAVEPOINT a;
+SET TRANSACTION READ ONLY;
+SHOW transaction_read_only;
+COMMIT;
+-- SET SESSION CHARACTERISTICS: the default for later transactions
+SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY;
+SHOW default_transaction_read_only;
+SHOW transaction_read_only;
+INSERT INTO tx_ro VALUES (6, 'six');
+BEGIN;
+SHOW transaction_read_only;
+INSERT INTO tx_ro VALUES (6, 'six');
+ROLLBACK;
+BEGIN READ WRITE;
+INSERT INTO tx_ro VALUES (6, 'six');
+COMMIT;
+SELECT id, note FROM tx_ro ORDER BY id;
+SET SESSION CHARACTERISTICS AS TRANSACTION READ WRITE;
+SHOW default_transaction_read_only;
+INSERT INTO tx_ro VALUES (7, 'seven');
+SET default_transaction_read_only = on;
+INSERT INTO tx_ro VALUES (8, 'eight');
+RESET default_transaction_read_only;
+INSERT INTO tx_ro VALUES (8, 'eight');
+SELECT id, note FROM tx_ro ORDER BY id;
+DROP TABLE tx_ro;
+DROP SEQUENCE tx_ro_seq;

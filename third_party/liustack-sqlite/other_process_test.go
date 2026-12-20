@@ -1,0 +1,458 @@
+// Copyright (c) 2026 The liustack/sqlite Authors.
+// SPDX-License-Identifier: MIT
+// Use of this source code is governed by the MIT license in LICENSE at the
+// root of this repository.
+
+//go:build ((linux || darwin) && (amd64 || arm64)) || (windows && (amd64 || arm64))
+
+package sqlite
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+// The tests of this file have another process write the database while
+// this one writes from 64 goroutines with no pause. A writer that holds the
+// write lock of its process and finds SQLite's held is kept out by the
+// other process, and looks again each millisecond (busy.go).
+//
+// Both processes commit with synchronous=NORMAL, which syncs at checkpoints
+// only: with FULL each commit waits for a sync, as long as the disk of the
+// machine takes, and the waits measured here would be the disk's.
+const normalSync = "_pragma=synchronous(normal)"
+
+// writers are goroutines that insert a row into s each, again and again,
+// until end.
+type writers struct {
+	stop    chan struct{}
+	wg      sync.WaitGroup
+	writes  atomic.Int64
+	locked  atomic.Int64
+	slowest atomic.Int64 // the longest call, in nanoseconds
+	failed  atomic.Value // the first error that is not "database is locked"
+}
+
+func startWriters(db *sql.DB, n int) *writers {
+	w := &writers{stop: make(chan struct{})}
+	for range n {
+		w.wg.Add(1)
+		go func() {
+			defer w.wg.Done()
+			for {
+				select {
+				case <-w.stop:
+					return
+				default:
+				}
+				start := time.Now()
+				_, err := db.Exec(`INSERT INTO s VALUES (1)`)
+				d := int64(time.Since(start))
+				for {
+					m := w.slowest.Load()
+					if d <= m || w.slowest.CompareAndSwap(m, d) {
+						break
+					}
+				}
+				var e *Error
+				switch {
+				case err == nil:
+					w.writes.Add(1)
+				case errors.As(err, &e) && e.Code() == BUSY:
+					w.locked.Add(1)
+				default:
+					w.failed.CompareAndSwap(nil, err)
+					return
+				}
+			}
+		}()
+	}
+	return w
+}
+
+// end stops the writers and fails the test when one got an error other
+// than "database is locked".
+func (w *writers) end(t *testing.T) {
+	t.Helper()
+	close(w.stop)
+	w.wg.Wait()
+	if err := w.failed.Load(); err != nil {
+		t.Fatalf("a writer of this process: %v", err)
+	}
+}
+
+// A short transaction of another process gets the write lock within a
+// short wait while this process writes with no pause. Before, its BEGIN
+// IMMEDIATE slept as SQLite does, up to 100 ms at a time, and mostly woke
+// while a writer of this process held the lock again: it waited seconds,
+// and sometimes its whole busy timeout.
+func TestOtherProcessGetsTheLock(t *testing.T) {
+	path := mPath(t)
+	db, err := Open("file:" + path + "?" + normalSync)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	mExec(t, db, `CREATE TABLE s(x INTEGER)`)
+	mExec(t, db, `CREATE TABLE c(x INTEGER)`)
+	p := startPeerDSN(t, "driver", path, "file:"+path+"?"+normalSync)
+	p.want(`SELECT count(*) FROM c`, "0")
+
+	w := startWriters(db, 64)
+	time.Sleep(300 * time.Millisecond)
+	var waits []time.Duration
+	for i := range 30 {
+		start := time.Now()
+		out := p.do(`BEGIN IMMEDIATE`)
+		waits = append(waits, time.Since(start))
+		if out != "" {
+			t.Errorf("transaction %d of the other process: BEGIN IMMEDIATE: %s", i, out)
+			continue
+		}
+		p.want(`INSERT INTO c VALUES (1)`, "")
+		p.want(`COMMIT`, "")
+		time.Sleep(20 * time.Millisecond)
+	}
+	w.end(t)
+	slices.Sort(waits)
+	t.Logf("the other process waited %v at the median, %v at most, for the write lock. This process wrote %d rows, got database is locked %d times, and its longest write took %v",
+		waits[len(waits)/2], waits[len(waits)-1], w.writes.Load(), w.locked.Load(), time.Duration(w.slowest.Load()))
+	if n := w.locked.Load(); n > 0 {
+		t.Errorf("this process got database is locked %d times", n)
+	}
+	if longest := waits[len(waits)-1]; longest > 500*time.Millisecond {
+		t.Errorf("the other process waited %v for the write lock", longest)
+	}
+}
+
+// The other way round: a command writes the database while the server
+// writes at full speed, as a migration that fills a column does: steps of
+// short transactions of 2000 rows each, one after the other for 250 ms,
+// then a pause of 250 ms, for 3 s. Neither process gets database is locked,
+// and neither waits long. Before, whichever process got the lock kept it
+// from one commit to the next: a writer of the other slept as SQLite does,
+// up to 100 ms at a time, and mostly woke while the lock was held again, so
+// it waited seconds or its whole busy timeout.
+//
+// Two processes that both write with no pause for long are not what the
+// driver is for (docs/database-is-locked.md): the WAL may then not start
+// over and grow without end, and the waits with it.
+func TestOtherProcessMigratesInSteps(t *testing.T) {
+	path := mPath(t)
+	db, err := Open("file:" + path + "?" + normalSync)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	mExec(t, db, `CREATE TABLE s(x INTEGER)`)
+	mExec(t, db, `CREATE TABLE c(x INTEGER)`)
+	p := startPeerDSN(t, "driver", path, "file:"+path+"?"+normalSync)
+	p.want(`SELECT count(*) FROM c`, "0")
+	p.want(peerCheckpoints, "0|0")
+	here := watchCheckpoints(fileReport(t, path).Path)
+	defer here.stop()
+	disk := watchDisk(t, filepath.Dir(path))
+
+	w := startWriters(db, 64)
+	time.Sleep(300 * time.Millisecond)
+	const step = `WITH RECURSIVE r(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM r WHERE i < 2000) INSERT INTO c SELECT i FROM r`
+	start := time.Now()
+	var failed []string
+	var slowest time.Duration
+	n := 0
+	for time.Since(start) < 3*time.Second {
+		for begun := time.Now(); time.Since(begun) < 250*time.Millisecond; {
+			s := time.Now()
+			if out := p.do(step); out != "" {
+				failed = append(failed, out)
+			}
+			slowest = max(slowest, time.Since(s))
+			n++
+		}
+		time.Sleep(250 * time.Millisecond)
+	}
+	took := time.Since(start)
+	w.end(t)
+	var theirs checkpointCount
+	if _, err := fmt.Sscanf(p.do(peerCheckpoints), "%d|%d", &theirs.n, &theirs.longest); err != nil {
+		t.Fatalf("the checkpoints of the other process: %v", err)
+	}
+	ours := here.now()
+	stall := disk.stop()
+	// A writer of this process waits for the one that holds the write
+	// lock of the process to give it back, then writes, and gives the lock
+	// back itself. Each of those two may run the automatic checkpoint and,
+	// after a write of the other process, one more (checkpointAgain), and
+	// a checkpoint syncs the database file, which on a slow disk can take
+	// most of a second. A write of the other process, which has one
+	// connection, waits for its own two: it gets in while this process
+	// checkpoints. A disk that stops for a while stops a commit too, which
+	// writes the WAL: twice the longest wait of the probe. 200 ms is for
+	// the rest, on a busy machine, with a clock that moves in steps of up
+	// to 15.6 ms on windows.
+	longest := max(ours.longest, theirs.longest)
+	theirLimit := 200*time.Millisecond + 2*longest + 2*stall
+	ourLimit := 200*time.Millisecond + 4*longest + 2*stall
+	t.Logf("the other process wrote %d transactions in %v, %d failed, its longest took %v (limit %v), and it ran %d checkpoints, the longest %v. This process wrote %d rows, got database is locked %d times, its longest write took %v (limit %v), and it ran %d checkpoints, the longest %v. The probe of the disk waited %v at most",
+		n, took, len(failed), slowest, theirLimit, theirs.n, theirs.longest, w.writes.Load(), w.locked.Load(), time.Duration(w.slowest.Load()), ourLimit, ours.n, ours.longest, stall)
+	if len(failed) > 0 {
+		t.Errorf("the other process: %d of its writes failed, the first with %s", len(failed), failed[0])
+	}
+	if slowest > theirLimit {
+		t.Errorf("a write of the other process took %v", slowest)
+	}
+	if n := w.locked.Load(); n > 0 {
+		t.Errorf("this process got database is locked %d times", n)
+	}
+	if d := time.Duration(w.slowest.Load()); d > ourLimit {
+		t.Errorf("a write of this process took %v", d)
+	}
+}
+
+// A diskWatch writes 4 KiB to a file of its own and syncs it, every 10 ms,
+// and keeps the longest that took: how long the disk, and not the driver,
+// kept a write waiting. CI does the same beside the tests on windows.
+type diskWatch struct {
+	longest  time.Duration
+	once     sync.Once
+	done     chan struct{}
+	finished chan struct{}
+}
+
+// watchDisk starts a diskWatch on a file in dir, until stop.
+func watchDisk(t *testing.T, dir string) *diskWatch {
+	t.Helper()
+	f, err := os.Create(filepath.Join(dir, "probe"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := &diskWatch{done: make(chan struct{}), finished: make(chan struct{})}
+	go func() {
+		defer close(d.finished)
+		defer f.Close()
+		buf := make([]byte, 4096)
+		tick := time.NewTicker(10 * time.Millisecond)
+		defer tick.Stop()
+		for {
+			select {
+			case <-d.done:
+				return
+			case <-tick.C:
+			}
+			start := time.Now()
+			if _, err := f.WriteAt(buf, 0); err != nil {
+				t.Errorf("probe: %v", err)
+				return
+			}
+			if err := f.Sync(); err != nil {
+				t.Errorf("probe: %v", err)
+				return
+			}
+			d.longest = max(d.longest, time.Since(start))
+		}
+	}()
+	t.Cleanup(func() { d.stop() })
+	return d
+}
+
+// stop ends d once the write it may be doing ends, and gives the longest.
+func (d *diskWatch) stop() time.Duration {
+	d.once.Do(func() { close(d.done) })
+	<-d.finished
+	return d.longest
+}
+
+// checkpointCount is how many checkpoints a checkpointWatch saw, and the
+// longest.
+type checkpointCount struct {
+	n       int64
+	longest time.Duration
+}
+
+// A checkpointWatch keeps the longest checkpoint the driver runs in its
+// process on a file, as Stats counts them. It reads Stats each millisecond,
+// and as now is called: the time added in between is that of the
+// checkpoints that ended in between, which ran one after the other, as each
+// holds the write lock of the file. So what it keeps is never shorter than
+// the longest checkpoint, and longer only by those that ended in the same
+// millisecond.
+type checkpointWatch struct {
+	path string
+	mu   sync.Mutex
+	n    int64         // the checkpoints Stats counted at the last read
+	d    time.Duration // and their time
+	seen checkpointCount
+	done chan struct{}
+}
+
+// watchCheckpoints watches the checkpoints of the file Stats names path,
+// of every file with "", until stop.
+func watchCheckpoints(path string) *checkpointWatch {
+	w := &checkpointWatch{path: path, done: make(chan struct{})}
+	w.n, w.d = w.totals()
+	go func() {
+		tick := time.NewTicker(time.Millisecond)
+		defer tick.Stop()
+		for {
+			select {
+			case <-w.done:
+				return
+			case <-tick.C:
+			}
+			w.now()
+		}
+	}()
+	return w
+}
+
+// totals is what Stats counts of the checkpoints of the file of w now.
+func (w *checkpointWatch) totals() (n int64, d time.Duration) {
+	for _, f := range Stats().Files {
+		if w.path == "" || f.Path == w.path {
+			n += f.WAL.Checkpoints
+			d += f.WAL.CheckpointTime
+		}
+	}
+	return n, d
+}
+
+// now reads Stats and gives what w has seen so far, with the checkpoints
+// that ended since the last tick.
+func (w *checkpointWatch) now() checkpointCount {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	n, d := w.totals()
+	if n > w.n {
+		w.seen.n += n - w.n
+		w.seen.longest = max(w.seen.longest, d-w.d)
+	}
+	w.n, w.d = n, d
+	return w.seen
+}
+
+func (w *checkpointWatch) stop() { close(w.done) }
+
+// A writer kept out by another process gives up once its busy timeout has
+// passed on the clock, however often it looks: the time of its sleeps and
+// of its tries in between counts. With a rollback journal the other process
+// holds SQLite's PENDING lock here, and on windows each try for SHARED then
+// sleeps 2 ms. This test guards how the wait is counted, not the polls: a
+// writer that slept as SQLite does would also give up after 1 s (the
+// other tests of this file and TestBusyWaitOtherProcess guard the polls).
+func TestBusyTimeoutWithShortPolls(t *testing.T) {
+	for _, tc := range []struct{ name, journal, begin string }{
+		{"WAL", "WAL", "BEGIN IMMEDIATE"},
+		{"rollback journal", "delete", "BEGIN EXCLUSIVE"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			path := mPath(t)
+			db := mOpen(t, "file:"+path+"?_pragma=busy_timeout(1000)&_pragma=journal_mode("+tc.journal+")")
+			mExec(t, db, `CREATE TABLE s(x INTEGER)`)
+			p := startPeer(t, "driver", path)
+			p.want(tc.begin, "")
+			start := time.Now()
+			_, err := db.Exec(`INSERT INTO s VALUES (1)`)
+			d := time.Since(start)
+			p.want(`ROLLBACK`, "")
+			var e *Error
+			if !errors.As(err, &e) || e.Code() != BUSY {
+				t.Fatalf("after %v: %v, want database is locked", d, err)
+			}
+			// How long a timer of 1 ms takes here: the sleeps of the wait above.
+			var ticks []time.Duration
+			for range 200 {
+				s := time.Now()
+				<-time.NewTimer(time.Millisecond).C
+				ticks = append(ticks, time.Since(s))
+			}
+			slices.Sort(ticks)
+			t.Logf("database is locked after %v with a busy timeout of 1 s. A timer of 1 ms took %v at the median, %v at the 90th percentile, %v at most",
+				d, ticks[len(ticks)/2], ticks[len(ticks)*9/10], ticks[len(ticks)-1])
+			if d < time.Second || d > 1100*time.Millisecond {
+				t.Errorf("database is locked after %v, want 1s to 1.1s", d)
+			}
+		})
+	}
+}
+
+// The connection that runs a batch of the queue holds the write lock of its
+// process as a writer does, and looks again each millisecond while another
+// process holds SQLite's (leading). Here the batch comes after a write that
+// gave up, and begins while the other process still holds the lock.
+func TestBatchPollsOtherProcess(t *testing.T) {
+	path := mPath(t)
+	db := mOpen(t, "file:"+path+"?"+normalSync)
+	mExec(t, db, `CREATE TABLE s(x INTEGER)`)
+	l := walLock(t, db)
+	ctx := context.Background()
+	w, err := db.Conn(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer w.Close()
+	var batchPolls atomic.Int64
+	w.Raw(func(dc any) error {
+		c := dc.(*conn)
+		c.c.SetBusy(func(sleep time.Duration, late bool, interrupted <-chan struct{}) (bool, bool) {
+			writing := c.writing
+			again, polled := c.busyWait(sleep, late, interrupted)
+			if polled && !writing {
+				batchPolls.Add(1)
+			}
+			return again, polled
+		}, c.noteLock)
+		return nil
+	})
+	p := startPeer(t, "driver", path)
+	p.want(`BEGIN IMMEDIATE`, "")
+	gaveUp := make(chan error, 1)
+	go func() {
+		ctx, cancel := context.WithTimeout(ctx, 300*time.Millisecond)
+		defer cancel()
+		_, err := w.ExecContext(ctx, `INSERT INTO s VALUES (1)`)
+		gaveUp <- err
+	}()
+	// Two writes join the queue while that write waits.
+	for start := time.Now(); !l.otherWrote.Load(); time.Sleep(time.Millisecond) {
+		if time.Since(start) > 5*time.Second {
+			t.Fatal("the write was not kept out by the other process")
+		}
+	}
+	queued := make(chan error, 2)
+	for range 2 {
+		go func() {
+			_, err := db.Exec(`INSERT INTO s VALUES (2)`)
+			queued <- err
+		}()
+	}
+	for waiting() < 2 {
+		if len(gaveUp) > 0 {
+			t.Fatal("the write gave up before two writes joined the queue")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	for start := time.Now(); batchPolls.Load() == 0; time.Sleep(time.Millisecond) {
+		if time.Since(start) > 5*time.Second {
+			p.want(`COMMIT`, "")
+			t.Fatal("the batch did not look again each millisecond while the other process held the lock")
+		}
+	}
+	p.want(`COMMIT`, "")
+	if err := <-gaveUp; !errors.Is(err, context.DeadlineExceeded) {
+		t.Errorf("the write that gave up: %v, want the deadline", err)
+	}
+	for range 2 {
+		if err := <-queued; err != nil {
+			t.Errorf("a write of the batch: %v", err)
+		}
+	}
+}

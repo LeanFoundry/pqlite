@@ -1,0 +1,1 @@
+ERROR 0A000: UNION in WITH RECURSIVE over a numeric or interval column is not supported in pqlite yet

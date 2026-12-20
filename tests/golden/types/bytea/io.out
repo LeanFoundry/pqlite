@@ -1,0 +1,83 @@
+-- bytea input and output, hex and escape
+SELECT '\x'::bytea, '\x00'::bytea, '\xdeadBEEF'::bytea, '\x 01 02
+	03'::bytea, '\x0001ff'::bytea;
+ bytea | bytea |   bytea    |  bytea   |  bytea   
+-------+-------+------------+----------+----------
+ \x    | \x00  | \xdeadbeef | \x010203 | \x0001ff
+(1 row)
+
+SELECT 'abc'::bytea, ''::bytea, E'a\\000b'::bytea, E'\\\\'::bytea, E'\\377\\000\\101'::bytea, 'é'::bytea, E'a\\\\b'::bytea;
+  bytea   | bytea |  bytea   | bytea |  bytea   | bytea  |  bytea   
+----------+-------+----------+-------+----------+--------+----------
+ \x616263 | \x    | \x610062 | \x5c  | \xff0041 | \xc3a9 | \x615c62
+(1 row)
+
+SELECT length('\x00010203'::bytea), octet_length('abc'::bytea), '\x01'::bytea = '\x01'::bytea, '\x01'::bytea < '\x0100'::bytea, '\xff'::bytea > '\x7f'::bytea, '\x'::bytea < '\x00'::bytea;
+ length | octet_length | ?column? | ?column? | ?column? | ?column? 
+--------+--------------+----------+----------+----------+----------
+      4 |            3 | t        | t        | t        | t
+(1 row)
+
+SELECT pg_typeof('\x'::bytea), byteasend('\x00ff'::bytea), byteasend('\x'::bytea);
+ pg_typeof | byteasend | byteasend 
+-----------+-----------+-----------
+ bytea     | \x00ff    | \x
+(1 row)
+
+SET bytea_output = 'escape';
+SELECT '\x00ff'::bytea, '\x5c'::bytea, '\x612027'::bytea, '\x0a0d09'::bytea, '\x7e7f80'::bytea, '\x'::bytea;
+  bytea   | bytea | bytea |    bytea     |   bytea   | bytea 
+----------+-------+-------+--------------+-----------+-------
+ \000\377 | \\    | a '   | \012\015\011 | ~\177\200 | 
+(1 row)
+
+SET bytea_output = 'hex';
+SELECT '\x00ff'::bytea, '\x5c'::bytea;
+ bytea  | bytea 
+--------+-------
+ \x00ff | \x5c
+(1 row)
+
+RESET bytea_output;
+SELECT '\xabc'::bytea;
+ERROR:  invalid hexadecimal data: odd number of digits
+LINE 1: SELECT '\xabc'::bytea;
+               ^
+SELECT '\xzz'::bytea;
+ERROR:  invalid hexadecimal digit: "z"
+LINE 1: SELECT '\xzz'::bytea;
+               ^
+SELECT '\x0g'::bytea;
+ERROR:  invalid hexadecimal digit: "g"
+LINE 1: SELECT '\x0g'::bytea;
+               ^
+SELECT '\x0 1'::bytea;
+ERROR:  invalid hexadecimal digit: " "
+LINE 1: SELECT '\x0 1'::bytea;
+               ^
+SELECT '\x01é'::bytea;
+ERROR:  invalid hexadecimal digit: "é"
+LINE 1: SELECT '\x01é'::bytea;
+               ^
+SELECT E'\\400'::bytea;
+ERROR:  invalid input syntax for type bytea
+LINE 1: SELECT E'\\400'::bytea;
+               ^
+SELECT E'\\18'::bytea;
+ERROR:  invalid input syntax for type bytea
+LINE 1: SELECT E'\\18'::bytea;
+               ^
+SELECT E'\\1'::bytea;
+ERROR:  invalid input syntax for type bytea
+LINE 1: SELECT E'\\1'::bytea;
+               ^
+SELECT E'abc\\'::bytea;
+ERROR:  invalid input syntax for type bytea
+LINE 1: SELECT E'abc\\'::bytea;
+               ^
+SELECT E'\\x'::bytea, E'\\\\x'::bytea;
+ bytea | bytea  
+-------+--------
+ \x    | \x5c78
+(1 row)
+

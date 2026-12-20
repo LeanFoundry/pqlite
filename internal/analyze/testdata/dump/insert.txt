@@ -1,0 +1,260 @@
+-- INSERT INTO pg_description VALUES (1, 2, 3, 'x')
+Query commandtype=3 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=false relkind=r lateral=false infromcl=false
+  jointree:
+    FromExpr
+  targetlist:
+    TargetEntry resno=1 resname="objoid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2 | loc=-1
+        Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=35
+    TargetEntry resno=2 resname="classoid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2 | loc=-1
+        Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=38
+    TargetEntry resno=3 resname="objsubid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=3 loc=41
+    TargetEntry resno=4 resname="description" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="x" loc=44
+
+-- INSERT INTO pg_description (description, objoid) VALUES ('x', 1)
+Query commandtype=3 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=false relkind=r lateral=false infromcl=false
+  jointree:
+    FromExpr
+  targetlist:
+    TargetEntry resno=4 resname="description" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="x" loc=57
+    TargetEntry resno=1 resname="objoid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2 | loc=-1
+        Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=62
+
+-- INSERT INTO pg_description DEFAULT VALUES
+Query commandtype=3 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=false relkind=r lateral=false infromcl=false
+  jointree:
+    FromExpr
+
+-- INSERT INTO pg_description VALUES (1, 2, 3, DEFAULT)
+Query commandtype=3 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=false relkind=r lateral=false infromcl=false
+  jointree:
+    FromExpr
+  targetlist:
+    TargetEntry resno=1 resname="objoid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2 | loc=-1
+        Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=35
+    TargetEntry resno=2 resname="classoid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2 | loc=-1
+        Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=38
+    TargetEntry resno=3 resname="objsubid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=3 loc=41
+    TargetEntry resno=4 resname="description" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      SetToDefault typeid=25 typemod=-1 collation=950 | loc=44
+
+-- INSERT INTO pg_description VALUES (1, 2, 3, 'x'), (4, 5, 6, 'y')
+Query commandtype=3 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=false relkind=r lateral=false infromcl=false
+    RangeTblEntry eref="*VALUES*" erefcols=["column1" "column2" "column3" "column4"] rtekind=5 coltypes=[26 26 23 25] coltypmods=[-1 -1 -1 -1] colcollations=[0 0 0 0] lateral=false infromcl=true
+      values_lists:
+        list:
+          RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2 | loc=-1
+            Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=35
+          RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2 | loc=-1
+            Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=38
+          Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=3 loc=41
+          Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="x" loc=44
+        list:
+          RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2 | loc=-1
+            Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=4 loc=51
+          RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2 | loc=-1
+            Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=5 loc=54
+          Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=6 loc=57
+          Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="y" loc=60
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=2
+  targetlist:
+    TargetEntry resno=1 resname="objoid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+    TargetEntry resno=2 resname="classoid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=2 varattno=2 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+    TargetEntry resno=3 resname="objsubid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=2 varattno=3 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+    TargetEntry resno=4 resname="description" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=2 varattno=4 vartype=25 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+
+-- INSERT INTO pg_description (objoid, description) VALUES (DEFAULT, 'x'), (1, DEFAULT)
+Query commandtype=3 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=false relkind=r lateral=false infromcl=false
+    RangeTblEntry eref="*VALUES*" erefcols=["column1" "column2"] rtekind=5 coltypes=[26 25] coltypmods=[-1 -1] colcollations=[0 0] lateral=false infromcl=true
+      values_lists:
+        list:
+          SetToDefault typeid=26 typemod=-1 collation=0 | loc=57
+          Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="x" loc=66
+        list:
+          RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2 | loc=-1
+            Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=73
+          SetToDefault typeid=25 typemod=-1 collation=950 | loc=76
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=2
+  targetlist:
+    TargetEntry resno=1 resname="objoid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+    TargetEntry resno=4 resname="description" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=2 varattno=2 vartype=25 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+
+-- INSERT INTO pg_class (relname, reltuples) VALUES ('x', 1)
+Query commandtype=3 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_class" erefcols=["oid" "relname" "relnamespace" "reltype" "reloftype" "relowner" "relam" "relfilenode" "reltablespace" "relpages" "reltuples" "relallvisible" "relallfrozen" "reltoastrelid" "relhasindex" "relisshared" "relpersistence" "relkind" "relnatts" "relchecks" "relhasrules" "relhastriggers" "relhassubclass" "relrowsecurity" "relforcerowsecurity" "relispopulated" "relreplident" "relispartition" "relrewrite" "relfrozenxid" "relminmxid" "relacl" "reloptions" "relpartbound"] rtekind=0 relid=1259 inh=false relkind=r lateral=false infromcl=false
+  jointree:
+    FromExpr
+  targetlist:
+    TargetEntry resno=2 resname="relname" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=19 consttypmod=-1 constcollid=950 constisnull=false | val="x" loc=50
+    TargetEntry resno=11 resname="reltuples" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      FuncExpr funcid=318 funcresulttype=700 funcretset=false funcvariadic=false funcformat=2 funccollid=0 inputcollid=0 | vol=i loc=-1
+        Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=55
+
+-- INSERT INTO pg_description (objoid, description) SELECT oid, 'x' FROM pg_am
+Query commandtype=3 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=false relkind=r lateral=false infromcl=false
+    RangeTblEntry alias="*SELECT*" eref="*SELECT*" erefcols=["oid" "?column?"] rtekind=1 lateral=false infromcl=false
+      subquery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          rtable:
+            RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+          jointree:
+            FromExpr
+              fromlist:
+                RangeTblRef rtindex=1
+          targetlist:
+            TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=56
+            TargetEntry resno=2 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Const consttype=705 consttypmod=-1 constcollid=0 constisnull=false | val="x" loc=61
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=2
+  targetlist:
+    TargetEntry resno=1 resname="objoid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=56
+    TargetEntry resno=4 resname="description" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="x" loc=61
+
+-- INSERT INTO pg_description (description, objoid) SELECT 'x', oid FROM pg_am ORDER BY oid LIMIT 2
+Query commandtype=3 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=false relkind=r lateral=false infromcl=false
+    RangeTblEntry alias="*SELECT*" eref="*SELECT*" erefcols=["?column?" "oid"] rtekind=1 lateral=false infromcl=false
+      subquery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          rtable:
+            RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+          jointree:
+            FromExpr
+              fromlist:
+                RangeTblRef rtindex=1
+          targetlist:
+            TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Const consttype=705 consttypmod=-1 constcollid=0 constisnull=false | val="x" loc=56
+            TargetEntry resno=2 resname="oid" ressortgroupref=1 resorigtbl=2601 resorigcol=1 resjunk=false
+              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=61
+          sortclause:
+            SortGroupClause tlesortgroupref=1 eqop=607 sortop=609 reverse_sort=false nulls_first=false hashable=true
+          limitcount:
+            FuncExpr funcid=481 funcresulttype=20 funcretset=false funcvariadic=false funcformat=2 funccollid=0 inputcollid=0 | vol=i loc=-1
+              Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=95
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=2
+  targetlist:
+    TargetEntry resno=4 resname="description" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="x" loc=56
+    TargetEntry resno=1 resname="objoid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=2 varattno=2 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=61
+
+-- INSERT INTO pg_description (objoid) VALUES (1) LIMIT 1
+Query commandtype=3 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=false relkind=r lateral=false infromcl=false
+    RangeTblEntry alias="*SELECT*" eref="*SELECT*" erefcols=["column1"] rtekind=1 lateral=false infromcl=false
+      subquery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          rtable:
+            RangeTblEntry eref="*VALUES*" erefcols=["column1"] rtekind=5 coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+              values_lists:
+                list:
+                  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=44
+          jointree:
+            FromExpr
+              fromlist:
+                RangeTblRef rtindex=1
+          targetlist:
+            TargetEntry resno=1 resname="column1" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+          limitcount:
+            FuncExpr funcid=481 funcresulttype=20 funcretset=false funcvariadic=false funcformat=2 funccollid=0 inputcollid=0 | vol=i loc=-1
+              Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=53
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=2
+  targetlist:
+    TargetEntry resno=1 resname="objoid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2 | loc=-1
+        Var varno=2 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+
+-- INSERT INTO pg_description AS d (objoid) VALUES (1)
+Query commandtype=3 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry alias="d" eref="d" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=false relkind=r lateral=false infromcl=false
+  jointree:
+    FromExpr
+  targetlist:
+    TargetEntry resno=1 resname="objoid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2 | loc=-1
+        Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=49
+
+-- INSERT INTO pg_description OVERRIDING SYSTEM VALUE VALUES (1, 2, 3, 'x')
+Query commandtype=3 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=2 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=false relkind=r lateral=false infromcl=false
+  jointree:
+    FromExpr
+  targetlist:
+    TargetEntry resno=1 resname="objoid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2 | loc=-1
+        Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=59
+    TargetEntry resno=2 resname="classoid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2 | loc=-1
+        Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=62
+    TargetEntry resno=3 resname="objsubid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=3 loc=65
+    TargetEntry resno=4 resname="description" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="x" loc=68
+
+-- INSERT INTO pg_description SELECT pg_description.objoid, 1, 0, 'x' FROM pg_am
+ERROR 42P01 pos=35: invalid reference to FROM-clause entry for table "pg_description"
+DETAIL: There is an entry for table "pg_description", but it cannot be referenced from this part of the query.
+
+-- INSERT INTO pg_description (objoid) VALUES (count(*))
+ERROR 42803 pos=45: aggregate functions are not allowed in VALUES
+
+-- INSERT INTO pg_description (objoid) VALUES (1), (DEFAULT + 1)
+ERROR 42601 pos=50: DEFAULT is not allowed in this context
+
+-- INSERT INTO pg_class (relname, relhasindex) VALUES ('x', 1)
+ERROR 42804 pos=58: column "relhasindex" is of type boolean but expression is of type integer
+HINT: You will need to rewrite or cast the expression.

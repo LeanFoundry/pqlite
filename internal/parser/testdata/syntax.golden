@@ -1,0 +1,27 @@
+create_function_sql:485 accepted	want syntax error at or near "not" LINE 2: AS 'not even SQL';\n ^ | got no error | CREATE FUNCTION test1 (int) RETURNS int LANGUAGE SQL AS 'not even SQL';
+psql:1478 accepted	want syntax error at or near ";" LINE 1: SELECT 5 ; SELECT 6 + ; SELECT warn('6.5') ; SELECT 7 ;\n ^ | got no error | SELECT 5 ;
+window:1107 accepted	want syntax error at or near "ORDER" LINE 1: SELECT * FROM rank() OVER (ORDER BY random());\n ^ | got no error | SELECT * FROM rank() OVER (ORDER BY random());
+jsonpath:172 accepted	want syntax error at end of jsonpath input LINE 1: select '0755'::jsonpath;\n ^ | got no error | select '0755'::jsonpath;
+jsonpath:215 accepted	want syntax error at end of jsonpath input LINE 1: select '0b0x'::jsonpath;\n ^ | got no error | select '0b0x'::jsonpath;
+jsonpath:219 accepted	want syntax error at end of jsonpath input LINE 1: select '0o0x'::jsonpath;\n ^ | got no error | select '0o0x'::jsonpath;
+jsonpath:223 accepted	want syntax error at end of jsonpath input LINE 1: select '0x0y'::jsonpath;\n ^ | got no error | select '0x0y'::jsonpath;
+jsonpath:238 accepted	want syntax error at end of jsonpath input LINE 1: select '_100'::jsonpath;\n ^ | got no error | select '_100'::jsonpath;
+jsonpath:240 accepted	want syntax error at end of jsonpath input LINE 1: select '100__000'::jsonpath;\n ^ | got no error | select '100__000'::jsonpath;
+jsonpath:242 accepted	want syntax error at end of jsonpath input LINE 1: select '_1_000.5'::jsonpath;\n ^ | got no error | select '_1_000.5'::jsonpath;
+jsonpath:249 accepted	want syntax error at end of jsonpath input LINE 1: select '0b_10_0101'::jsonpath;\n ^ | got no error | select '0b_10_0101'::jsonpath;
+jsonpath:250 accepted	want syntax error at end of jsonpath input LINE 1: select '0o_273'::jsonpath;\n ^ | got no error | select '0o_273'::jsonpath;
+jsonpath:251 accepted	want syntax error at end of jsonpath input LINE 1: select '0x_42F'::jsonpath;\n ^ | got no error | select '0x_42F'::jsonpath;
+jsonb_jsonpath:479 accepted	want syntax error at or near "2" of jsonpath input LINE 1: select jsonb_path_query('"2023-08-15"', '$.date(2)');\n ^ | got no error | select jsonb_path_query('"2023-08-15"', '$.date(2)');
+jsonb_jsonpath:651 accepted	want syntax error at or near "-" of jsonpath input LINE 1: select jsonb_path_query('"12:34:56.789"', '$.time(-1)');\n ^ | got no error | select jsonb_path_query('"12:34:56.789"', '$.time(-1)');
+jsonb_jsonpath:652 accepted	want syntax error at or near "2.0" of jsonpath input LINE 1: select jsonb_path_query('"12:34:56.789"', '$.time(2.0)');\n ^ | got no error | select jsonb_path_query('"12:34:56.789"', '$.time(2.0)');
+jsonb_jsonpath:676 accepted	want syntax error at or near "-" of jsonpath input LINE 1: select jsonb_path_query('"12:34:56.789 +05:30"', '$.time_tz(...\n ^ | got no error | select jsonb_path_query('"12:34:56.789 +05:30"', '$.time_tz(-1)');
+jsonb_jsonpath:677 accepted	want syntax error at or near "2.0" of jsonpath input LINE 1: select jsonb_path_query('"12:34:56.789 +05:30"', '$.time_tz(...\n ^ | got no error | select jsonb_path_query('"12:34:56.789 +05:30"', '$.time_tz(2.0)');
+jsonb_jsonpath:702 accepted	want syntax error at or near "-" of jsonpath input LINE 1: ...ect jsonb_path_query('"2023-08-15 12:34:56.789"', '$.timesta...\n ^ | got no error | select jsonb_path_query('"2023-08-15 12:34:56.789"', '$.timestamp(-1)');
+jsonb_jsonpath:703 accepted	want syntax error at or near "2.0" of jsonpath input LINE 1: ...ect jsonb_path_query('"2023-08-15 12:34:56.789"', '$.timesta...\n ^ | got no error | select jsonb_path_query('"2023-08-15 12:34:56.789"', '$.timestamp(2.0)');
+jsonb_jsonpath:729 accepted	want syntax error at or near "-" of jsonpath input LINE 1: ...nb_path_query('"2023-08-15 12:34:56.789 +05:30"', '$.timesta...\n ^ | got no error | select jsonb_path_query('"2023-08-15 12:34:56.789 +05:30"', '$.timestamp_tz(-1)');
+jsonb_jsonpath:730 accepted	want syntax error at or near "2.0" of jsonpath input LINE 1: ...nb_path_query('"2023-08-15 12:34:56.789 +05:30"', '$.timesta...\n ^ | got no error | select jsonb_path_query('"2023-08-15 12:34:56.789 +05:30"', '$.timestamp_tz(2.0)');
+sqljson_queryfuncs:340 accepted	want syntax error at or near "{" of jsonpath input | got no error | SELECT JSON_QUERY(jsonb '[{"a": 1, "b": "foo", "t": "aaa", "js": [1, "2", {}], "jb": {"x": [1, "2", ...
+sqljson_queryfuncs:492 accepted	want syntax error at or near " " of jsonpath input | got no error | SELECT JSON_QUERY(jsonb '{"a": 123}', 'error' || ' ' || 'error');
+plpgsql:2137 accepted	want syntax error at or near "Johnny" LINE 5: Johnny Yuma;\n ^ | got no error | create function bad_sql1() returns int as $$ declare a int; begin a := 5; Johnny Yuma; a := 10; retu...
+plpgsql:2146 accepted	want syntax error at or near "the" LINE 4: for r in select I fought the law, the law won LOOP\n ^ | got no error | create function bad_sql2() returns int as $$ declare r record; begin for r in select I fought the la...
+alter_table:1313 accepted	want syntax error at or near "WITH" LINE 1: alter table atacc1 SET WITH OIDS;\n ^ | got no error | alter table atacc1 SET WITH OIDS;

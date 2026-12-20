@@ -1,0 +1,320 @@
+-- CREATE/ALTER/DROP SEQUENCE, nextval, currval, lastval, setval, regclass
+CREATE SEQUENCE ddl_seq_a;
+SELECT nextval('ddl_seq_a'), nextval('ddl_seq_a'), currval('ddl_seq_a'), lastval();
+ nextval | nextval | currval | lastval 
+---------+---------+---------+---------
+       1 |       2 |       2 |       2
+(1 row)
+
+SELECT last_value, is_called FROM ddl_seq_a;
+ last_value | is_called 
+------------+-----------
+          2 | t
+(1 row)
+
+SELECT c.relkind, c.relnatts, c.relpersistence, c.relhasindex FROM pg_class c WHERE c.relname = 'ddl_seq_a' ORDER BY 1;
+ relkind | relnatts | relpersistence | relhasindex 
+---------+----------+----------------+-------------
+ S       |        3 | p              | f
+(1 row)
+
+SELECT a.attnum, a.attname, t.typname, a.attnotnull FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_type t ON t.oid = a.atttypid WHERE c.relname = 'ddl_seq_a' AND a.attnum > 0 ORDER BY a.attnum;
+ attnum |  attname   | typname | attnotnull 
+--------+------------+---------+------------
+      1 | last_value | int8    | t
+      2 | log_cnt    | int8    | t
+      3 | is_called  | bool    | t
+(3 rows)
+
+SELECT t.typname, s.seqstart, s.seqincrement, s.seqmax, s.seqmin, s.seqcache, s.seqcycle FROM pg_sequence s JOIN pg_class c ON c.oid = s.seqrelid JOIN pg_type t ON t.oid = s.seqtypid WHERE c.relname = 'ddl_seq_a' ORDER BY 1;
+ typname | seqstart | seqincrement |       seqmax        | seqmin | seqcache | seqcycle 
+---------+----------+--------------+---------------------+--------+----------+----------
+ int8    |        1 |            1 | 9223372036854775807 |      1 |        1 | f
+(1 row)
+
+SELECT count(*) FROM pg_type WHERE typname IN ('ddl_seq_a', '_ddl_seq_a');
+ count 
+-------
+     0
+(1 row)
+
+SELECT d.deptype, n.nspname FROM pg_depend d JOIN pg_class c ON d.classid = 1259 AND d.objid = c.oid JOIN pg_namespace n ON d.refclassid = 2615 AND n.oid = d.refobjid WHERE c.relname = 'ddl_seq_a' ORDER BY 1, 2;
+ deptype | nspname 
+---------+---------
+ n       | public
+(1 row)
+
+-- options
+CREATE SEQUENCE ddl_seq_b AS smallint INCREMENT BY -2 MINVALUE -10 MAXVALUE 10 START WITH 5 CACHE 1 CYCLE;
+SELECT nextval('ddl_seq_b') FROM (VALUES (1), (2), (3), (4), (5), (6), (7), (8), (9), (10), (11), (12)) v(x);
+ nextval 
+---------
+       5
+       3
+       1
+      -1
+      -3
+      -5
+      -7
+      -9
+      10
+       8
+       6
+       4
+(12 rows)
+
+SELECT t.typname, s.seqstart, s.seqincrement, s.seqmax, s.seqmin, s.seqcache, s.seqcycle FROM pg_sequence s JOIN pg_class c ON c.oid = s.seqrelid JOIN pg_type t ON t.oid = s.seqtypid WHERE c.relname = 'ddl_seq_b' ORDER BY 1;
+ typname | seqstart | seqincrement | seqmax | seqmin | seqcache | seqcycle 
+---------+----------+--------------+--------+--------+----------+----------
+ int2    |        5 |           -2 |     10 |    -10 |        1 | t
+(1 row)
+
+CREATE SEQUENCE ddl_seq_c MAXVALUE 2;
+SELECT nextval('ddl_seq_c');
+ nextval 
+---------
+       1
+(1 row)
+
+SELECT nextval('ddl_seq_c');
+ nextval 
+---------
+       2
+(1 row)
+
+SELECT nextval('ddl_seq_c');
+ERROR:  nextval: reached maximum value of sequence "ddl_seq_c" (2)
+CREATE SEQUENCE ddl_seq_d AS integer INCREMENT -1;
+SELECT t.typname, s.seqstart, s.seqmax, s.seqmin FROM pg_sequence s JOIN pg_class c ON c.oid = s.seqrelid JOIN pg_type t ON t.oid = s.seqtypid WHERE c.relname = 'ddl_seq_d' ORDER BY 1;
+ typname | seqstart | seqmax |   seqmin    
+---------+----------+--------+-------------
+ int4    |       -1 |     -1 | -2147483648
+(1 row)
+
+SELECT currval('ddl_seq_d');
+ERROR:  currval of sequence "ddl_seq_d" is not yet defined in this session
+SELECT nextval('ddl_seq_d'), currval('ddl_seq_d'), lastval();
+ nextval | currval | lastval 
+---------+---------+---------
+      -1 |      -1 |      -1
+(1 row)
+
+-- setval
+SELECT setval('ddl_seq_a', 100);
+ setval 
+--------
+    100
+(1 row)
+
+SELECT nextval('ddl_seq_a');
+ nextval 
+---------
+     101
+(1 row)
+
+SELECT setval('ddl_seq_a', 100, false);
+ setval 
+--------
+    100
+(1 row)
+
+SELECT nextval('ddl_seq_a');
+ nextval 
+---------
+     100
+(1 row)
+
+SELECT last_value, is_called FROM ddl_seq_a;
+ last_value | is_called 
+------------+-----------
+        100 | t
+(1 row)
+
+SELECT setval('ddl_seq_c', 0);
+ERROR:  setval: value 0 is out of bounds for sequence "ddl_seq_c" (1..2)
+SELECT setval('ddl_seq_c', 3);
+ERROR:  setval: value 3 is out of bounds for sequence "ddl_seq_c" (1..2)
+-- ALTER SEQUENCE
+ALTER SEQUENCE ddl_seq_a INCREMENT BY 10 RESTART WITH 1000;
+SELECT nextval('ddl_seq_a'), nextval('ddl_seq_a');
+ nextval | nextval 
+---------+---------
+    1000 |    1010
+(1 row)
+
+ALTER SEQUENCE ddl_seq_a RESTART;
+SELECT nextval('ddl_seq_a');
+ nextval 
+---------
+       1
+(1 row)
+
+ALTER SEQUENCE ddl_seq_a MAXVALUE 50 NO CYCLE START 7;
+SELECT s.seqstart, s.seqincrement, s.seqmax, s.seqcycle FROM pg_sequence s JOIN pg_class c ON c.oid = s.seqrelid WHERE c.relname = 'ddl_seq_a' ORDER BY 1;
+ seqstart | seqincrement | seqmax | seqcycle 
+----------+--------------+--------+----------
+        7 |           10 |     50 | f
+(1 row)
+
+ALTER SEQUENCE ddl_seq_a AS smallint;
+ALTER SEQUENCE ddl_seq_a MINVALUE 60;
+ERROR:  MINVALUE (60) must be less than MAXVALUE (50)
+ALTER SEQUENCE ddl_seq_nosuch RESTART;
+ERROR:  relation "ddl_seq_nosuch" does not exist
+ALTER SEQUENCE IF EXISTS ddl_seq_nosuch RESTART;
+NOTICE:  relation "ddl_seq_nosuch" does not exist, skipping
+-- not transactional
+BEGIN;
+SELECT nextval('ddl_seq_a');
+ nextval 
+---------
+      11
+(1 row)
+
+ROLLBACK;
+SELECT nextval('ddl_seq_a'), currval('ddl_seq_a');
+ nextval | currval 
+---------+---------
+      21 |      21
+(1 row)
+
+BEGIN;
+CREATE SEQUENCE ddl_seq_tx;
+SELECT nextval('ddl_seq_tx');
+ nextval 
+---------
+       1
+(1 row)
+
+ROLLBACK;
+SELECT count(*) FROM pg_class WHERE relname = 'ddl_seq_tx';
+ count 
+-------
+     0
+(1 row)
+
+SELECT nextval('ddl_seq_tx');
+ERROR:  relation "ddl_seq_tx" does not exist
+LINE 1: SELECT nextval('ddl_seq_tx');
+                       ^
+-- errors
+CREATE SEQUENCE ddl_seq_a;
+ERROR:  relation "ddl_seq_a" already exists
+CREATE SEQUENCE IF NOT EXISTS ddl_seq_a;
+NOTICE:  relation "ddl_seq_a" already exists, skipping
+CREATE SEQUENCE ddl_seq_e INCREMENT 0;
+ERROR:  INCREMENT must not be zero
+CREATE SEQUENCE ddl_seq_e MINVALUE 10 MAXVALUE 5;
+ERROR:  MINVALUE (10) must be less than MAXVALUE (5)
+CREATE SEQUENCE ddl_seq_e START 0;
+ERROR:  START value (0) cannot be less than MINVALUE (1)
+CREATE SEQUENCE ddl_seq_e START 20 MAXVALUE 10;
+ERROR:  START value (20) cannot be greater than MAXVALUE (10)
+CREATE SEQUENCE ddl_seq_e AS text;
+ERROR:  sequence type must be smallint, integer, or bigint
+CREATE SEQUENCE ddl_seq_e AS smallint MAXVALUE 100000;
+ERROR:  MAXVALUE (100000) is out of range for sequence data type smallint
+CREATE SEQUENCE ddl_seq_e CACHE 0;
+ERROR:  CACHE (0) must be greater than zero
+CREATE SEQUENCE ddl_seq_e INCREMENT 1 INCREMENT 2;
+ERROR:  conflicting or redundant options
+LINE 1: CREATE SEQUENCE ddl_seq_e INCREMENT 1 INCREMENT 2;
+                                              ^
+SELECT nextval('ddl_seq_nosuch');
+ERROR:  relation "ddl_seq_nosuch" does not exist
+LINE 1: SELECT nextval('ddl_seq_nosuch');
+                       ^
+SELECT nextval('pg_class');
+ERROR:  cannot open relation "pg_class"
+DETAIL:  This operation is not supported for tables.
+SELECT currval('ddl_seq_nosuch');
+ERROR:  relation "ddl_seq_nosuch" does not exist
+LINE 1: SELECT currval('ddl_seq_nosuch');
+                       ^
+SELECT setval('ddl_seq_nosuch', 1);
+ERROR:  relation "ddl_seq_nosuch" does not exist
+LINE 1: SELECT setval('ddl_seq_nosuch', 1);
+                      ^
+SELECT count(*) FROM pg_class WHERE relname LIKE 'ddl_seq_e%';
+ count 
+-------
+     0
+(1 row)
+
+-- regclass
+SELECT 'ddl_seq_a'::regclass, 'pg_class'::regclass, 'pg_catalog.pg_class'::regclass, '"ddl_seq_a"'::regclass;
+ regclass  | regclass | regclass | regclass  
+-----------+----------+----------+-----------
+ ddl_seq_a | pg_class | pg_class | ddl_seq_a
+(1 row)
+
+SELECT 'ddl_seq_nosuch'::regclass;
+ERROR:  relation "ddl_seq_nosuch" does not exist
+LINE 1: SELECT 'ddl_seq_nosuch'::regclass;
+               ^
+SELECT 'ddl_seq_nosuch_s.x'::regclass;
+ERROR:  relation "ddl_seq_nosuch_s.x" does not exist
+LINE 1: SELECT 'ddl_seq_nosuch_s.x'::regclass;
+               ^
+CREATE SCHEMA ddl_seq_s;
+CREATE SEQUENCE ddl_seq_s.q;
+SELECT 'ddl_seq_s.q'::regclass, nextval('ddl_seq_s.q');
+  regclass   | nextval 
+-------------+---------
+ ddl_seq_s.q |       1
+(1 row)
+
+SELECT c.relname FROM pg_class c WHERE c.oid = 'ddl_seq_s.q'::regclass ORDER BY 1;
+ relname 
+---------
+ q
+(1 row)
+
+-- OWNED BY
+CREATE TABLE ddl_seq_t (a integer, b text);
+ALTER SEQUENCE ddl_seq_a OWNED BY ddl_seq_t.a;
+SELECT d.deptype, d.refobjsubid FROM pg_depend d JOIN pg_class c ON d.classid = 1259 AND d.objid = c.oid JOIN pg_class r ON d.refclassid = 1259 AND r.oid = d.refobjid WHERE c.relname = 'ddl_seq_a' ORDER BY 1, 2;
+ deptype | refobjsubid 
+---------+-------------
+ a       |           1
+(1 row)
+
+ALTER SEQUENCE ddl_seq_a OWNED BY ddl_seq_t.nosuch;
+ERROR:  column "nosuch" of relation "ddl_seq_t" does not exist
+ALTER SEQUENCE ddl_seq_s.q OWNED BY ddl_seq_t.a;
+ERROR:  sequence must be in same schema as table it is linked to
+ALTER SEQUENCE ddl_seq_a OWNED BY ddl_seq_a.last_value;
+ERROR:  sequence cannot be owned by relation "ddl_seq_a"
+DETAIL:  This operation is not supported for sequences.
+CREATE SEQUENCE ddl_seq_o OWNED BY ddl_seq_t.b;
+DROP TABLE ddl_seq_t;
+SELECT relname FROM pg_class WHERE relname IN ('ddl_seq_a', 'ddl_seq_o') ORDER BY 1;
+ relname 
+---------
+(0 rows)
+
+CREATE SEQUENCE ddl_seq_n OWNED BY NONE;
+-- DROP SEQUENCE
+DROP TABLE ddl_seq_b;
+ERROR:  "ddl_seq_b" is not a table
+HINT:  Use DROP SEQUENCE to remove a sequence.
+DROP SEQUENCE ddl_seq_b, ddl_seq_c;
+DROP SEQUENCE IF EXISTS ddl_seq_b, ddl_seq_d;
+NOTICE:  sequence "ddl_seq_b" does not exist, skipping
+DROP SEQUENCE ddl_seq_b;
+ERROR:  sequence "ddl_seq_b" does not exist
+DROP SCHEMA ddl_seq_s CASCADE;
+NOTICE:  drop cascades to sequence ddl_seq_s.q
+DROP SEQUENCE ddl_seq_n;
+SELECT count(*) FROM pg_class WHERE relname LIKE 'ddl_seq%';
+ count 
+-------
+     0
+(1 row)
+
+SELECT count(*) FROM pg_sequence s LEFT JOIN pg_class c ON c.oid = s.seqrelid WHERE c.oid IS NULL;
+ count 
+-------
+     0
+(1 row)
+

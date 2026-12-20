@@ -1,0 +1,1 @@
+SELECT pgi(-41, 22, r1_1."indkey", r1_1."indkey") AS c1 FROM "pg_index" AS r1_1

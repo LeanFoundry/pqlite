@@ -1,0 +1,226 @@
+-- SET inside transactions: ROLLBACK and an aborting error undo SET, COMMIT keeps it,
+-- SET LOCAL lasts until the transaction ends
+SHOW application_name;
+ application_name 
+------------------
+ pg_regress
+(1 row)
+
+BEGIN;
+SET application_name = 'in_tx';
+SHOW application_name;
+ application_name 
+------------------
+ in_tx
+(1 row)
+
+ROLLBACK;
+SHOW application_name;
+ application_name 
+------------------
+ pg_regress
+(1 row)
+
+BEGIN;
+SET application_name = 'committed';
+COMMIT;
+SHOW application_name;
+ application_name 
+------------------
+ committed
+(1 row)
+
+BEGIN;
+SET LOCAL application_name = 'local';
+SHOW application_name;
+ application_name 
+------------------
+ local
+(1 row)
+
+COMMIT;
+SHOW application_name;
+ application_name 
+------------------
+ committed
+(1 row)
+
+BEGIN;
+SET application_name = 'first';
+SET LOCAL application_name = 'second';
+SHOW application_name;
+ application_name 
+------------------
+ second
+(1 row)
+
+COMMIT;
+SHOW application_name;
+ application_name 
+------------------
+ first
+(1 row)
+
+BEGIN;
+SET LOCAL application_name = 'third';
+SET application_name = 'fourth';
+SHOW application_name;
+ application_name 
+------------------
+ fourth
+(1 row)
+
+COMMIT;
+SHOW application_name;
+ application_name 
+------------------
+ fourth
+(1 row)
+
+BEGIN;
+SET application_name = 'fifth';
+SET LOCAL application_name = 'sixth';
+ROLLBACK;
+SHOW application_name;
+ application_name 
+------------------
+ fourth
+(1 row)
+
+BEGIN;
+SET application_name = 'aborted';
+SET nonexistent_setting = 1;
+ERROR:  unrecognized configuration parameter "nonexistent_setting"
+SHOW application_name;
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+SET application_name = 'ignored';
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK;
+SHOW application_name;
+ application_name 
+------------------
+ fourth
+(1 row)
+
+BEGIN;
+SET application_name = 'aborted_again';
+SET extra_float_digits = 99;
+ERROR:  99 is outside the valid range for parameter "extra_float_digits" (-15 .. 3)
+COMMIT;
+SHOW application_name;
+ application_name 
+------------------
+ fourth
+(1 row)
+
+SHOW extra_float_digits;
+ extra_float_digits 
+--------------------
+ 1
+(1 row)
+
+-- RESET inside a transaction is undone like SET
+SET statement_timeout = '5s';
+BEGIN;
+RESET statement_timeout;
+SHOW statement_timeout;
+ statement_timeout 
+-------------------
+ 0
+(1 row)
+
+ROLLBACK;
+SHOW statement_timeout;
+ statement_timeout 
+-------------------
+ 5s
+(1 row)
+
+BEGIN;
+SET extra_float_digits = 3;
+RESET ALL;
+SHOW statement_timeout;
+ statement_timeout 
+-------------------
+ 0
+(1 row)
+
+SHOW extra_float_digits;
+ extra_float_digits 
+--------------------
+ 1
+(1 row)
+
+ROLLBACK;
+SHOW statement_timeout;
+ statement_timeout 
+-------------------
+ 5s
+(1 row)
+
+SHOW extra_float_digits;
+ extra_float_digits 
+--------------------
+ 1
+(1 row)
+
+RESET ALL;
+-- a placeholder created in a rolled-back transaction stays, with an empty value
+BEGIN;
+SET foo.bar = 'tx_placeholder';
+SHOW foo.bar;
+    foo.bar     
+----------------
+ tx_placeholder
+(1 row)
+
+ROLLBACK;
+SHOW foo.bar;
+ foo.bar 
+---------
+ 
+(1 row)
+
+BEGIN;
+SET LOCAL foo.local = 'local_placeholder';
+COMMIT;
+SHOW foo.local;
+ foo.local 
+-----------
+ 
+(1 row)
+
+-- a statement string with several statements is one transaction
+SET application_name = 'multi' \; SET nonexistent_setting = 1 ;
+ERROR:  unrecognized configuration parameter "nonexistent_setting"
+SHOW application_name;
+ application_name 
+------------------
+ pg_regress
+(1 row)
+
+SET application_name = 'multi' \; SHOW application_name ;
+ application_name 
+------------------
+ multi
+(1 row)
+
+SHOW application_name;
+ application_name 
+------------------
+ multi
+(1 row)
+
+SET application_name = 'multi3' \; SHOW application_name \; SET nonexistent_setting = 1 ;
+ application_name 
+------------------
+ multi3
+(1 row)
+
+ERROR:  unrecognized configuration parameter "nonexistent_setting"
+SHOW application_name;
+ application_name 
+------------------
+ multi
+(1 row)
+

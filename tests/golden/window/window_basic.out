@@ -1,0 +1,250 @@
+-- window functions: ranking, offsets, aggregates over windows, frames, named windows, errors.
+CREATE TABLE emp (id int PRIMARY KEY, dept text, name text, salary numeric(10,2), hired date, bonus int);
+INSERT INTO emp VALUES
+ (1, 'eng', 'ann', 120.00, '2020-01-05', 10),
+ (2, 'eng', 'bob', 100.00, '2021-03-01', NULL),
+ (3, 'eng', 'cid', 100.00, '2019-07-15', 5),
+ (4, 'ops', 'dan', 80.50, '2022-02-02', 3),
+ (5, 'ops', 'eve', 95.25, '2018-11-30', NULL),
+ (6, 'hr', 'fay', 70.00, '2023-05-05', 1),
+ (7, 'eng', 'gus', 130.00, '2022-09-09', 7);
+SELECT id, dept, salary, row_number() OVER (PARTITION BY dept ORDER BY salary DESC, id) AS rn, rank() OVER (PARTITION BY dept ORDER BY salary DESC) AS rk, dense_rank() OVER (PARTITION BY dept ORDER BY salary DESC) AS drk FROM emp ORDER BY dept, rn;
+ id | dept | salary | rn | rk | drk 
+----+------+--------+----+----+-----
+  7 | eng  | 130.00 |  1 |  1 |   1
+  1 | eng  | 120.00 |  2 |  2 |   2
+  2 | eng  | 100.00 |  3 |  3 |   3
+  3 | eng  | 100.00 |  4 |  3 |   3
+  6 | hr   |  70.00 |  1 |  1 |   1
+  5 | ops  |  95.25 |  1 |  1 |   1
+  4 | ops  |  80.50 |  2 |  2 |   2
+(7 rows)
+
+SELECT id, salary, percent_rank() OVER w, cume_dist() OVER w, ntile(3) OVER w FROM emp WINDOW w AS (ORDER BY salary, id) ORDER BY salary, id;
+ id | salary |    percent_rank     |      cume_dist      | ntile 
+----+--------+---------------------+---------------------+-------
+  6 |  70.00 |                   0 | 0.14285714285714285 |     1
+  4 |  80.50 | 0.16666666666666666 |  0.2857142857142857 |     1
+  5 |  95.25 |  0.3333333333333333 | 0.42857142857142855 |     1
+  2 | 100.00 |                 0.5 |  0.5714285714285714 |     2
+  3 | 100.00 |  0.6666666666666666 |  0.7142857142857143 |     2
+  1 | 120.00 |  0.8333333333333334 |  0.8571428571428571 |     3
+  7 | 130.00 |                   1 |                   1 |     3
+(7 rows)
+
+SELECT id, hired, lag(id) OVER w, lead(id) OVER w, lag(id, 2, -1) OVER w, lead(name, 1, 'none') OVER w FROM emp WINDOW w AS (ORDER BY hired) ORDER BY hired;
+ id |   hired    | lag | lead | lag | lead 
+----+------------+-----+------+-----+------
+  5 | 11-30-2018 |     |    3 |  -1 | cid
+  3 | 07-15-2019 |   5 |    1 |  -1 | ann
+  1 | 01-05-2020 |   3 |    2 |   5 | bob
+  2 | 03-01-2021 |   1 |    4 |   3 | dan
+  4 | 02-02-2022 |   2 |    7 |   1 | gus
+  7 | 09-09-2022 |   4 |    6 |   2 | fay
+  6 | 05-05-2023 |   7 |      |   4 | none
+(7 rows)
+
+SELECT id, dept, first_value(name) OVER w, last_value(name) OVER w, nth_value(name, 2) OVER w FROM emp WINDOW w AS (PARTITION BY dept ORDER BY id ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) ORDER BY id;
+ id | dept | first_value | last_value | nth_value 
+----+------+-------------+------------+-----------
+  1 | eng  | ann         | gus        | bob
+  2 | eng  | ann         | gus        | bob
+  3 | eng  | ann         | gus        | bob
+  4 | ops  | dan         | eve        | eve
+  5 | ops  | dan         | eve        | eve
+  6 | hr   | fay         | fay        | 
+  7 | eng  | ann         | gus        | bob
+(7 rows)
+
+SELECT id, dept, salary, sum(salary) OVER (PARTITION BY dept) AS dept_total, count(*) OVER (PARTITION BY dept) AS n, avg(salary) OVER (PARTITION BY dept) AS dept_avg, min(salary) OVER (), max(salary) OVER () FROM emp ORDER BY id;
+ id | dept | salary | dept_total | n |       dept_avg       |  min  |  max   
+----+------+--------+------------+---+----------------------+-------+--------
+  1 | eng  | 120.00 |     450.00 | 4 | 112.5000000000000000 | 70.00 | 130.00
+  2 | eng  | 100.00 |     450.00 | 4 | 112.5000000000000000 | 70.00 | 130.00
+  3 | eng  | 100.00 |     450.00 | 4 | 112.5000000000000000 | 70.00 | 130.00
+  4 | ops  |  80.50 |     175.75 | 2 |  87.8750000000000000 | 70.00 | 130.00
+  5 | ops  |  95.25 |     175.75 | 2 |  87.8750000000000000 | 70.00 | 130.00
+  6 | hr   |  70.00 |      70.00 | 1 |  70.0000000000000000 | 70.00 | 130.00
+  7 | eng  | 130.00 |     450.00 | 4 | 112.5000000000000000 | 70.00 | 130.00
+(7 rows)
+
+SELECT id, salary, sum(salary) OVER (ORDER BY id) AS running, count(bonus) OVER (ORDER BY id) AS cnt_bonus, sum(bonus) OVER (ORDER BY id ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING) AS sliding FROM emp ORDER BY id;
+ id | salary | running | cnt_bonus | sliding 
+----+--------+---------+-----------+---------
+  1 | 120.00 |  120.00 |         1 |      10
+  2 | 100.00 |  220.00 |         1 |      15
+  3 | 100.00 |  320.00 |         2 |       8
+  4 |  80.50 |  400.50 |         3 |       8
+  5 |  95.25 |  495.75 |         3 |       4
+  6 |  70.00 |  565.75 |         4 |       8
+  7 | 130.00 |  695.75 |         5 |       8
+(7 rows)
+
+SELECT id, salary, sum(salary) OVER (ORDER BY salary) AS range_default, sum(salary) OVER (ORDER BY salary, id ROWS UNBOUNDED PRECEDING) AS rows_running, sum(salary) OVER (ORDER BY salary RANGE BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING) AS to_end FROM emp ORDER BY salary, id;
+ id | salary | range_default | rows_running | to_end 
+----+--------+---------------+--------------+--------
+  6 |  70.00 |         70.00 |        70.00 | 695.75
+  4 |  80.50 |        150.50 |       150.50 | 625.75
+  5 |  95.25 |        245.75 |       245.75 | 545.25
+  2 | 100.00 |        445.75 |       345.75 | 450.00
+  3 | 100.00 |        445.75 |       445.75 | 450.00
+  1 | 120.00 |        565.75 |       565.75 | 250.00
+  7 | 130.00 |        695.75 |       695.75 | 130.00
+(7 rows)
+
+SELECT id, bonus, sum(id) OVER (ORDER BY bonus RANGE BETWEEN 2 PRECEDING AND 2 FOLLOWING) FROM emp WHERE bonus IS NOT NULL ORDER BY bonus;
+ id | bonus | sum 
+----+-------+-----
+  6 |     1 |  10
+  4 |     3 |  13
+  3 |     5 |  14
+  7 |     7 |  10
+  1 |    10 |   1
+(5 rows)
+
+SELECT id, sum(id) OVER (ORDER BY id GROUPS BETWEEN 1 PRECEDING AND CURRENT ROW), sum(id) OVER (ORDER BY id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW EXCLUDE CURRENT ROW) FROM emp ORDER BY id;
+ id | sum | sum 
+----+-----+-----
+  1 |   1 |    
+  2 |   3 |   1
+  3 |   5 |   3
+  4 |   7 |   6
+  5 |   9 |  10
+  6 |  11 |  15
+  7 |  13 |  21
+(7 rows)
+
+SELECT dept, sum(salary), rank() OVER (ORDER BY sum(salary) DESC) FROM emp GROUP BY dept ORDER BY 3, 1;
+ dept |  sum   | rank 
+------+--------+------
+ eng  | 450.00 |    1
+ ops  | 175.75 |    2
+ hr   |  70.00 |    3
+(3 rows)
+
+SELECT dept, string_agg(name, ',') OVER (PARTITION BY dept ORDER BY id) FROM emp ORDER BY dept, id;
+ dept |   string_agg    
+------+-----------------
+ eng  | ann
+ eng  | ann,bob
+ eng  | ann,bob,cid
+ eng  | ann,bob,cid,gus
+ hr   | fay
+ ops  | dan
+ ops  | dan,eve
+(7 rows)
+
+SELECT id, count(*) FILTER (WHERE bonus > 4) OVER (ORDER BY id) FROM emp ORDER BY id;
+ id | count 
+----+-------
+  1 |     1
+  2 |     1
+  3 |     2
+  4 |     2
+  5 |     2
+  6 |     2
+  7 |     3
+(7 rows)
+
+SELECT * FROM (SELECT id, dept, row_number() OVER (PARTITION BY dept ORDER BY salary DESC, id) AS rn FROM emp) s WHERE rn = 1 ORDER BY dept;
+ id | dept | rn 
+----+------+----
+  7 | eng  |  1
+  6 | hr   |  1
+  5 | ops  |  1
+(3 rows)
+
+SELECT id, row_number() OVER () > 0 FROM emp ORDER BY id;
+ id | ?column? 
+----+----------
+  1 | t
+  2 | t
+  3 | t
+  4 | t
+  5 | t
+  6 | t
+  7 | t
+(7 rows)
+
+SELECT id, row_number() OVER w2 FROM emp WINDOW w1 AS (PARTITION BY dept), w2 AS (w1 ORDER BY id) ORDER BY id;
+ id | row_number 
+----+------------
+  1 |          1
+  2 |          2
+  3 |          3
+  4 |          1
+  5 |          2
+  6 |          1
+  7 |          4
+(7 rows)
+
+SELECT id, row_number() OVER (ORDER BY id DESC) FROM emp ORDER BY row_number() OVER (ORDER BY id DESC);
+ id | row_number 
+----+------------
+  7 |          1
+  6 |          2
+  5 |          3
+  4 |          4
+  3 |          5
+  2 |          6
+  1 |          7
+(7 rows)
+
+SELECT count(*) OVER (), id FROM emp WHERE dept = 'hr';
+ count | id 
+-------+----
+     1 |  6
+(1 row)
+
+SELECT array_agg(id) OVER (ORDER BY id ROWS BETWEEN CURRENT ROW AND 1 FOLLOWING) FROM emp ORDER BY id;
+ array_agg 
+-----------
+ {1,2}
+ {2,3}
+ {3,4}
+ {4,5}
+ {5,6}
+ {6,7}
+ {7}
+(7 rows)
+
+-- Errors.
+SELECT id FROM emp WHERE row_number() OVER () > 1;
+ERROR:  window functions are not allowed in WHERE
+LINE 1: SELECT id FROM emp WHERE row_number() OVER () > 1;
+                                 ^
+SELECT sum(row_number() OVER ()) FROM emp;
+ERROR:  aggregate function calls cannot contain window function calls
+LINE 1: SELECT sum(row_number() OVER ()) FROM emp;
+                   ^
+SELECT row_number() OVER (ORDER BY id) FROM emp GROUP BY dept;
+ERROR:  column "emp.id" must appear in the GROUP BY clause or be used in an aggregate function
+LINE 1: SELECT row_number() OVER (ORDER BY id) FROM emp GROUP BY dep...
+                                           ^
+SELECT id, row_number() OVER nope FROM emp;
+ERROR:  window "nope" does not exist
+LINE 1: SELECT id, row_number() OVER nope FROM emp;
+                                     ^
+SELECT ntile(0) OVER (ORDER BY id) FROM emp;
+ERROR:  argument of ntile must be greater than zero
+SELECT nth_value(id, 0) OVER (ORDER BY id) FROM emp;
+ERROR:  argument of nth_value must be greater than zero
+SELECT row_number() FROM emp;
+ERROR:  window function row_number requires an OVER clause
+LINE 1: SELECT row_number() FROM emp;
+               ^
+SELECT sum(id) OVER (ORDER BY id ROWS BETWEEN -1 PRECEDING AND CURRENT ROW) FROM emp;
+ERROR:  frame starting offset must not be negative
+SELECT sum(id) OVER (RANGE BETWEEN 1 PRECEDING AND CURRENT ROW) FROM emp;
+ERROR:  RANGE with offset PRECEDING/FOLLOWING requires exactly one ORDER BY column
+LINE 1: SELECT sum(id) OVER (RANGE BETWEEN 1 PRECEDING AND CURRENT R...
+                            ^
+SELECT id FROM emp GROUP BY id HAVING rank() OVER (ORDER BY id) > 1;
+ERROR:  window functions are not allowed in HAVING
+LINE 1: SELECT id FROM emp GROUP BY id HAVING rank() OVER (ORDER BY ...
+                                              ^
+UPDATE emp SET bonus = row_number() OVER ();
+ERROR:  window functions are not allowed in UPDATE
+LINE 1: UPDATE emp SET bonus = row_number() OVER ();
+                               ^
+DROP TABLE emp;

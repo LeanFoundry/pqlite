@@ -1,0 +1,45 @@
+CREATE TABLE cve_t (id int);
+INSERT INTO cve_t VALUES (1), (2);
+DO $$ DECLARE c refcursor; i int; BEGIN FETCH c INTO i; END $$;
+ERROR:  cursor variable "c" is null
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at FETCH
+DO $$ DECLARE c refcursor; BEGIN CLOSE c; END $$;
+ERROR:  cursor variable "c" is null
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at CLOSE
+DO $$ DECLARE c refcursor := 'nonesuch'; i int; BEGIN FETCH c INTO i; END $$;
+ERROR:  cursor "nonesuch" does not exist
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at FETCH
+DO $$ DECLARE c refcursor := 'nonesuch'; BEGIN CLOSE c; END $$;
+ERROR:  cursor "nonesuch" does not exist
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at CLOSE
+DO $$ DECLARE c refcursor := 'nonesuch'; BEGIN MOVE c; END $$;
+ERROR:  cursor "nonesuch" does not exist
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at MOVE
+DO $$ DECLARE c refcursor; i int; BEGIN OPEN c FOR SELECT 1; FETCH ABSOLUTE NULL FROM c INTO i; END $$;
+ERROR:  relative or absolute cursor position is null
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at FETCH
+DO $$ DECLARE c refcursor; i int; BEGIN OPEN c NO SCROLL FOR SELECT 1; FETCH BACKWARD FROM c INTO i; END $$;
+ERROR:  cursor can only scan forward
+HINT:  Declare it with SCROLL option to enable backward scan.
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at FETCH
+DO $$ DECLARE c refcursor := 'cve_dup'; BEGIN OPEN c FOR SELECT 1; OPEN c FOR SELECT 2; END $$;
+ERROR:  cursor "cve_dup" already in use
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at OPEN
+DO $$ DECLARE c refcursor; BEGIN OPEN c FOR INSERT INTO cve_t VALUES (3); END $$;
+ERROR:  cannot open INSERT query as cursor
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at OPEN
+DO $$ DECLARE c refcursor; BEGIN OPEN c FOR EXECUTE 'SELECT 1; SELECT 2'; END $$;
+ERROR:  cannot open multi-query plan as cursor
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at OPEN
+DO $$ DECLARE c refcursor; BEGIN OPEN c FOR EXECUTE 'INSERT INTO cve_t VALUES (3)'; END $$;
+ERROR:  cannot open INSERT query as cursor
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at OPEN
+DO $$ DECLARE c refcursor; BEGIN OPEN c FOR EXECUTE NULL; END $$;
+ERROR:  query string argument of EXECUTE is null
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at OPEN
+DO $$ DECLARE c CURSOR FOR SELECT 1; BEGIN c := 'cve_b'; OPEN c; OPEN c; END $$;
+ERROR:  cursor "cve_b" already in use
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at OPEN
+DO $$ DECLARE c CURSOR FOR SELECT 1; BEGIN c := 'cve_c'; OPEN c; CLOSE c; CLOSE c; END $$;
+ERROR:  cursor "cve_c" does not exist
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at CLOSE

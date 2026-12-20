@@ -1,0 +1,38 @@
+-- parameters whose type cannot be inferred, or inferred twice differently
+SELECT $1 IS NULL \bind 1 \g
+ERROR:  could not determine data type of parameter $1
+SELECT 1,
+       $2 \bind 1 2 \g
+ERROR:  could not determine data type of parameter $1
+SELECT pg_typeof($1) \bind 1 \g
+ERROR:  could not determine data type of parameter $1
+SELECT 1,
+       $0 \bind 1 \g
+ERROR:  there is no parameter $0
+LINE 2:        $0 
+               ^
+SELECT $1,
+       $1 + 1 \bind 1 \g
+ERROR:  inconsistent types deduced for parameter $1
+LINE 1: SELECT $1,
+               ^
+DETAIL:  integer versus text
+CREATE TABLE ext_infer_errors_t (a integer, b text);
+INSERT INTO ext_infer_errors_t
+VALUES ($1, $1) \bind 1 \g
+ERROR:  inconsistent types deduced for parameter $1
+LINE 2: VALUES ($1, $1) 
+                    ^
+DETAIL:  integer versus text
+INSERT INTO ext_infer_errors_t VALUES ($1, $2) \bind 1 \g
+ERROR:  bind message supplies 1 parameters, but prepared statement "" requires 2
+SELECT 1 FROM ext_infer_errors_t WHERE a = $1 \bind abc \g
+ERROR:  invalid input syntax for type integer: "abc"
+CONTEXT:  unnamed portal parameter $1 = '...'
+SELECT count(*) FROM ext_infer_errors_t;
+ count 
+-------
+     0
+(1 row)
+
+DROP TABLE ext_infer_errors_t;

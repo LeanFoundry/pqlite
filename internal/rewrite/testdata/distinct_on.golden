@@ -1,0 +1,1 @@
+SELECT c1, c2 FROM (SELECT r1_1."amtype" AS c1, r1_1."amname" AS c2, row_number() OVER (PARTITION BY r1_1."amtype" ORDER BY r1_1."amtype" NULLS LAST, r1_1."amname" NULLS LAST) AS rn FROM "pg_am" AS r1_1) WHERE rn = 1 ORDER BY c1 NULLS LAST, c2 NULLS LAST

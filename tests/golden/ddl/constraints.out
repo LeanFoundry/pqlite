@@ -1,0 +1,208 @@
+-- UNIQUE, PRIMARY KEY and FOREIGN KEY in CREATE TABLE, and dropping what they depend on
+CREATE TABLE ddl_con_p (a integer PRIMARY KEY, b text UNIQUE, c integer, d integer, UNIQUE (c, d));
+SELECT con.conname, con.contype, con.condeferrable, con.condeferred, con.convalidated, ci.relname AS index FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid LEFT JOIN pg_class ci ON ci.oid = con.conindid WHERE c.relname = 'ddl_con_p' ORDER BY 1;
+       conname        | contype | condeferrable | condeferred | convalidated |       index       
+----------------------+---------+---------------+-------------+--------------+-------------------
+ ddl_con_p_a_not_null | n       | f             | f           | t            | 
+ ddl_con_p_b_key      | u       | f             | f           | t            | ddl_con_p_b_key
+ ddl_con_p_c_d_key    | u       | f             | f           | t            | ddl_con_p_c_d_key
+ ddl_con_p_pkey       | p       | f             | f           | t            | ddl_con_p_pkey
+(4 rows)
+
+SELECT a.attname, a.attnotnull FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname = 'ddl_con_p' AND a.attnum > 0 ORDER BY a.attnum;
+ attname | attnotnull 
+---------+------------
+ a       | t
+ b       | f
+ c       | f
+ d       | f
+(4 rows)
+
+SELECT ci.relname, i.indnatts, i.indisunique, i.indisprimary, i.indimmediate FROM pg_index i JOIN pg_class ci ON ci.oid = i.indexrelid JOIN pg_class c ON c.oid = i.indrelid WHERE c.relname = 'ddl_con_p' ORDER BY 1;
+      relname      | indnatts | indisunique | indisprimary | indimmediate 
+-------------------+----------+-------------+--------------+--------------
+ ddl_con_p_b_key   |        1 | t           | f            | t
+ ddl_con_p_c_d_key |        2 | t           | f            | t
+ ddl_con_p_pkey    |        1 | t           | t            | t
+(3 rows)
+
+SELECT ci.relname, con.conname, d.deptype FROM pg_depend d JOIN pg_class ci ON d.classid = 1259 AND d.objid = ci.oid JOIN pg_constraint con ON d.refclassid = 2606 AND d.refobjid = con.oid JOIN pg_class c ON c.oid = con.conrelid WHERE c.relname = 'ddl_con_p' ORDER BY 1, 2;
+      relname      |      conname      | deptype 
+-------------------+-------------------+---------
+ ddl_con_p_b_key   | ddl_con_p_b_key   | i
+ ddl_con_p_c_d_key | ddl_con_p_c_d_key | i
+ ddl_con_p_pkey    | ddl_con_p_pkey    | i
+(3 rows)
+
+SELECT c.relname, c.relhasindex FROM pg_class c WHERE c.relname = 'ddl_con_p' ORDER BY 1;
+  relname  | relhasindex 
+-----------+-------------
+ ddl_con_p | t
+(1 row)
+
+CREATE TABLE ddl_con_p2 (a integer, b integer, CONSTRAINT ddl_con_p2_pk PRIMARY KEY (a, b) DEFERRABLE INITIALLY DEFERRED);
+CREATE TABLE ddl_con_u (a integer UNIQUE NULLS NOT DISTINCT, b integer UNIQUE DEFERRABLE, c integer CONSTRAINT ddl_con_u_named UNIQUE);
+SELECT con.conname, con.contype, con.condeferrable, con.condeferred, ci.relname AS index, i.indimmediate, i.indnullsnotdistinct FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid LEFT JOIN pg_class ci ON ci.oid = con.conindid LEFT JOIN pg_index i ON i.indexrelid = con.conindid WHERE c.relname IN ('ddl_con_p2', 'ddl_con_u') ORDER BY 1;
+        conname        | contype | condeferrable | condeferred |      index      | indimmediate | indnullsnotdistinct 
+-----------------------+---------+---------------+-------------+-----------------+--------------+---------------------
+ ddl_con_p2_a_not_null | n       | f             | f           |                 |              | 
+ ddl_con_p2_b_not_null | n       | f             | f           |                 |              | 
+ ddl_con_p2_pk         | p       | t             | t           | ddl_con_p2_pk   | f            | f
+ ddl_con_u_a_key       | u       | f             | f           | ddl_con_u_a_key | t            | t
+ ddl_con_u_b_key       | u       | t             | f           | ddl_con_u_b_key | f            | f
+ ddl_con_u_named       | u       | f             | f           | ddl_con_u_named | t            | f
+(6 rows)
+
+-- foreign keys
+CREATE TABLE ddl_con_f (x integer REFERENCES ddl_con_p, y text REFERENCES ddl_con_p (b) ON DELETE CASCADE ON UPDATE SET NULL, z integer, w integer, v bigint CONSTRAINT ddl_con_f_v REFERENCES ddl_con_p (a) ON DELETE RESTRICT, FOREIGN KEY (z, w) REFERENCES ddl_con_p (c, d) DEFERRABLE INITIALLY DEFERRED);
+SELECT con.conname, con.contype, con.confupdtype, con.confdeltype, con.confmatchtype, con.condeferrable, con.condeferred, con.convalidated, r.relname AS ref, ci.relname AS index FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid LEFT JOIN pg_class r ON r.oid = con.confrelid LEFT JOIN pg_class ci ON ci.oid = con.conindid WHERE c.relname = 'ddl_con_f' ORDER BY 1;
+      conname       | contype | confupdtype | confdeltype | confmatchtype | condeferrable | condeferred | convalidated |    ref    |       index       
+--------------------+---------+-------------+-------------+---------------+---------------+-------------+--------------+-----------+-------------------
+ ddl_con_f_v        | f       | a           | r           | s             | f             | f           | t            | ddl_con_p | ddl_con_p_pkey
+ ddl_con_f_x_fkey   | f       | a           | a           | s             | f             | f           | t            | ddl_con_p | ddl_con_p_pkey
+ ddl_con_f_y_fkey   | f       | n           | c           | s             | f             | f           | t            | ddl_con_p | ddl_con_p_b_key
+ ddl_con_f_z_w_fkey | f       | a           | a           | s             | t             | t           | t            | ddl_con_p | ddl_con_p_c_d_key
+(4 rows)
+
+SELECT con.conname, d.deptype, r.relname, ri.relname AS index FROM pg_depend d JOIN pg_constraint con ON d.classid = 2606 AND d.objid = con.oid JOIN pg_class c ON c.oid = con.conrelid LEFT JOIN pg_class r ON d.refclassid = 1259 AND r.oid = d.refobjid AND r.relkind = 'r' LEFT JOIN pg_class ri ON d.refclassid = 1259 AND ri.oid = d.refobjid AND ri.relkind = 'i' WHERE c.relname = 'ddl_con_f' ORDER BY 1, 2, 3, 4;
+      conname       | deptype |  relname  |       index       
+--------------------+---------+-----------+-------------------
+ ddl_con_f_v        | a       | ddl_con_f | 
+ ddl_con_f_v        | n       | ddl_con_p | 
+ ddl_con_f_v        | n       |           | ddl_con_p_pkey
+ ddl_con_f_x_fkey   | a       | ddl_con_f | 
+ ddl_con_f_x_fkey   | n       | ddl_con_p | 
+ ddl_con_f_x_fkey   | n       |           | ddl_con_p_pkey
+ ddl_con_f_y_fkey   | a       | ddl_con_f | 
+ ddl_con_f_y_fkey   | n       | ddl_con_p | 
+ ddl_con_f_y_fkey   | n       |           | ddl_con_p_b_key
+ ddl_con_f_z_w_fkey | a       | ddl_con_f | 
+ ddl_con_f_z_w_fkey | a       | ddl_con_f | 
+ ddl_con_f_z_w_fkey | n       | ddl_con_p | 
+ ddl_con_f_z_w_fkey | n       | ddl_con_p | 
+ ddl_con_f_z_w_fkey | n       |           | ddl_con_p_c_d_key
+(14 rows)
+
+CREATE TABLE ddl_con_self (id integer PRIMARY KEY, parent integer REFERENCES ddl_con_self);
+CREATE TABLE ddl_con_ne (a integer REFERENCES ddl_con_p NOT ENFORCED, b integer, CONSTRAINT ddl_con_ne_b FOREIGN KEY (b) REFERENCES ddl_con_p ENFORCED);
+SELECT con.conname, con.conenforced, con.convalidated FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid WHERE c.relname = 'ddl_con_ne' ORDER BY 1;
+      conname      | conenforced | convalidated 
+-------------------+-------------+--------------
+ ddl_con_ne_a_fkey | f           | f
+ ddl_con_ne_b      | t           | t
+(2 rows)
+
+SELECT con.conname, r.relname AS ref FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid JOIN pg_class r ON r.oid = con.confrelid WHERE c.relname = 'ddl_con_self' ORDER BY 1;
+         conname          |     ref      
+--------------------------+--------------
+ ddl_con_self_parent_fkey | ddl_con_self
+(1 row)
+
+-- errors
+CREATE TABLE ddl_con_e (a integer PRIMARY KEY, b integer PRIMARY KEY);
+ERROR:  multiple primary keys for table "ddl_con_e" are not allowed
+LINE 1: ...TABLE ddl_con_e (a integer PRIMARY KEY, b integer PRIMARY KE...
+                                                             ^
+CREATE TABLE ddl_con_e (a integer PRIMARY KEY, PRIMARY KEY (a));
+ERROR:  multiple primary keys for table "ddl_con_e" are not allowed
+LINE 1: CREATE TABLE ddl_con_e (a integer PRIMARY KEY, PRIMARY KEY (...
+                                                       ^
+CREATE TABLE ddl_con_e (a integer, PRIMARY KEY (ddl_con_nosuch));
+ERROR:  column "ddl_con_nosuch" named in key does not exist
+LINE 1: CREATE TABLE ddl_con_e (a integer, PRIMARY KEY (ddl_con_nosu...
+                                           ^
+CREATE TABLE ddl_con_e (a integer, UNIQUE (a, a));
+ERROR:  column "a" appears twice in unique constraint
+LINE 1: CREATE TABLE ddl_con_e (a integer, UNIQUE (a, a));
+                                           ^
+CREATE TABLE ddl_con_e (a integer CONSTRAINT ddl_con_k PRIMARY KEY, b integer CONSTRAINT ddl_con_k UNIQUE);
+ERROR:  relation "ddl_con_k" already exists
+CREATE TABLE ddl_con_e (a integer CONSTRAINT ddl_con_p UNIQUE);
+ERROR:  relation "ddl_con_p" already exists
+CREATE TABLE ddl_con_e (a integer REFERENCES ddl_con_nosuch);
+ERROR:  relation "ddl_con_nosuch" does not exist
+CREATE TABLE ddl_con_e (a integer REFERENCES ddl_con_p (c));
+ERROR:  there is no unique constraint matching given keys for referenced table "ddl_con_p"
+CREATE TABLE ddl_con_e (a integer REFERENCES ddl_con_p (ddl_con_nosuch));
+ERROR:  column "ddl_con_nosuch" referenced in foreign key constraint does not exist
+CREATE TABLE ddl_con_e (a integer, FOREIGN KEY (ddl_con_nosuch) REFERENCES ddl_con_p);
+ERROR:  column "ddl_con_nosuch" referenced in foreign key constraint does not exist
+CREATE TABLE ddl_con_e (a text REFERENCES ddl_con_p (a));
+ERROR:  foreign key constraint "ddl_con_e_a_fkey" cannot be implemented
+DETAIL:  Key columns "a" of the referencing table and "a" of the referenced table are of incompatible types: text and integer.
+CREATE TABLE ddl_con_e (a integer, b integer, FOREIGN KEY (a, b) REFERENCES ddl_con_p (a));
+ERROR:  number of referencing and referenced columns for foreign key disagree
+CREATE TABLE ddl_con_e (a integer REFERENCES ddl_con_p2);
+ERROR:  cannot use a deferrable primary key for referenced table "ddl_con_p2"
+CREATE TABLE ddl_con_e (a integer REFERENCES ddl_con_u (b));
+ERROR:  cannot use a deferrable unique constraint for referenced table "ddl_con_u"
+CREATE TABLE ddl_con_e (a integer REFERENCES pg_class);
+ERROR:  permission denied: "pg_class" is a system catalog
+SELECT relname FROM pg_class WHERE relname LIKE 'ddl_con_e%' ORDER BY 1;
+ relname 
+---------
+(0 rows)
+
+-- inside a transaction block
+BEGIN;
+CREATE TABLE ddl_con_tx (a integer PRIMARY KEY REFERENCES ddl_con_p);
+ROLLBACK;
+SELECT count(*) FROM pg_class WHERE relname LIKE 'ddl_con_tx%';
+ count 
+-------
+     0
+(1 row)
+
+SELECT count(*) FROM pg_constraint WHERE conname LIKE 'ddl_con_tx%';
+ count 
+-------
+     0
+(1 row)
+
+-- dropping what constraints depend on
+DROP INDEX ddl_con_p_pkey;
+ERROR:  cannot drop index ddl_con_p_pkey because constraint ddl_con_p_pkey on table ddl_con_p requires it
+HINT:  You can drop constraint ddl_con_p_pkey on table ddl_con_p instead.
+DROP TABLE ddl_con_p;
+ERROR:  cannot drop table ddl_con_p because other objects depend on it
+DETAIL:  constraint ddl_con_f_x_fkey on table ddl_con_f depends on table ddl_con_p
+constraint ddl_con_f_y_fkey on table ddl_con_f depends on table ddl_con_p
+constraint ddl_con_f_v on table ddl_con_f depends on table ddl_con_p
+constraint ddl_con_f_z_w_fkey on table ddl_con_f depends on table ddl_con_p
+constraint ddl_con_ne_a_fkey on table ddl_con_ne depends on table ddl_con_p
+constraint ddl_con_ne_b on table ddl_con_ne depends on table ddl_con_p
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DROP TABLE ddl_con_p CASCADE;
+NOTICE:  drop cascades to 6 other objects
+DETAIL:  drop cascades to constraint ddl_con_f_x_fkey on table ddl_con_f
+drop cascades to constraint ddl_con_f_y_fkey on table ddl_con_f
+drop cascades to constraint ddl_con_f_v on table ddl_con_f
+drop cascades to constraint ddl_con_f_z_w_fkey on table ddl_con_f
+drop cascades to constraint ddl_con_ne_a_fkey on table ddl_con_ne
+drop cascades to constraint ddl_con_ne_b on table ddl_con_ne
+SELECT con.conname, con.contype FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid WHERE c.relname = 'ddl_con_f' ORDER BY 1;
+ conname | contype 
+---------+---------
+(0 rows)
+
+SELECT count(*) FROM pg_class WHERE relname LIKE 'ddl_con_p\_%' OR relname = 'ddl_con_p';
+ count 
+-------
+     0
+(1 row)
+
+DROP TABLE ddl_con_self;
+-- clean up
+DROP TABLE ddl_con_f, ddl_con_p2, ddl_con_u, ddl_con_ne;
+SELECT count(*) FROM pg_class WHERE relname LIKE 'ddl_con%';
+ count 
+-------
+     0
+(1 row)
+
+SELECT count(*) FROM pg_constraint WHERE conname LIKE 'ddl_con%';
+ count 
+-------
+     0
+(1 row)
+

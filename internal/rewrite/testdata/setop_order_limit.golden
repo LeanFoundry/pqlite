@@ -1,0 +1,1 @@
+SELECT * FROM (SELECT * FROM (SELECT r2_1."amname" AS c1 FROM "pg_am" AS r2_1) UNION SELECT * FROM (SELECT r2_1."lanname" AS c1 FROM "pg_language" AS r2_1)) ORDER BY c1 NULLS LAST LIMIT 3

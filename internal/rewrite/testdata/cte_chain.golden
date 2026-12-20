@@ -1,0 +1,1 @@
+WITH pqlite_c1 AS MATERIALIZED (SELECT 1 AS c1), pqlite_c2 AS (SELECT pgi(-1, r2_1.c1 + 1) AS c1 FROM pqlite_c1 AS r2_1) SELECT r1_1.c1 AS c1, r1_2.c1 AS c2 FROM pqlite_c1 AS r1_1 CROSS JOIN pqlite_c2 AS r1_2

@@ -1,0 +1,103 @@
+## setup
+> Query "CREATE TABLE ext_copy_out_t (a integer PRIMARY KEY, b text, c text); INSERT INTO ext_copy_out_t VALUES (1, 'one', NULL), (2, E'tab\\there', 'x'), (3, E'new\\nline', E'back\\\\slash'), (4, 'ünï', 'four')"
+< CommandComplete CREATE TABLE
+< CommandComplete INSERT 0 4
+< Ready I
+## COPY TO STDOUT
+> Query "COPY ext_copy_out_t TO STDOUT"
+< CopyOutResponse 0 [0,0,0]
+< CopyData "1\tone\t\\N\n"
+< CopyData "2\ttab\\there\tx\n"
+< CopyData "3\tnew\\nline\tback\\\\slash\n"
+< CopyData "4\tünï\tfour\n"
+< CopyDone
+< CommandComplete COPY 4
+< Ready I
+## COPY TO STDOUT with a column list
+> Query "COPY ext_copy_out_t (c, a) TO STDOUT"
+< CopyOutResponse 0 [0,0]
+< CopyData "\\N\t1\n"
+< CopyData "x\t2\n"
+< CopyData "back\\\\slash\t3\n"
+< CopyData "four\t4\n"
+< CopyDone
+< CommandComplete COPY 4
+< Ready I
+## COPY of a query
+> Query "COPY (SELECT a, b FROM ext_copy_out_t WHERE a > 1 ORDER BY a) TO STDOUT"
+< CopyOutResponse 0 [0,0]
+< CopyData "2\ttab\\there\n"
+< CopyData "3\tnew\\nline\n"
+< CopyData "4\tünï\n"
+< CopyDone
+< CommandComplete COPY 3
+< Ready I
+## extended COPY TO
+> Parse "ext_copy_out_s" "COPY ext_copy_out_t TO STDOUT" []
+> Describe S "ext_copy_out_s"
+> Bind "" "ext_copy_out_s" pformats=[] params=[] rformats=[]
+> Describe P ""
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription
+< NoData
+< BindComplete
+< NoData
+< CopyOutResponse 0 [0,0,0]
+< CopyData "1\tone\t\\N\n"
+< CopyData "2\ttab\\there\tx\n"
+< CopyData "3\tnew\\nline\tback\\\\slash\n"
+< CopyData "4\tünï\tfour\n"
+< CopyDone
+< CommandComplete COPY 4
+< Ready I
+## Execute of COPY TO with a row limit
+> Bind "" "ext_copy_out_s" pformats=[] params=[] rformats=[]
+> Execute "" 2
+> Sync
+< BindComplete
+< CopyOutResponse 0 [0,0,0]
+< CopyData "1\tone\t\\N\n"
+< CopyData "2\ttab\\there\tx\n"
+< CopyData "3\tnew\\nline\tback\\\\slash\n"
+< CopyData "4\tünï\tfour\n"
+< CopyDone
+< CommandComplete COPY 4
+< Ready I
+## extended COPY of a query
+> Parse "" "COPY (SELECT a FROM ext_copy_out_t ORDER BY a) TO STDOUT" []
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Sync
+< ParseComplete
+< BindComplete
+< CopyOutResponse 0 [0]
+< CopyData "1\n"
+< CopyData "2\n"
+< CopyData "3\n"
+< CopyData "4\n"
+< CopyDone
+< CommandComplete COPY 4
+< Ready I
+## error in the query of a COPY
+> Query "COPY (SELECT 10 / (a - 2) FROM ext_copy_out_t ORDER BY a) TO STDOUT"
+< CopyOutResponse 0 [0]
+< CopyData "-10\n"
+< Error ERROR 22012 division by zero |  |  |  | 
+< Ready I
+## extended error in the query of a COPY
+> Parse "" "COPY (SELECT 10 / (a - 2) FROM ext_copy_out_t ORDER BY a) TO STDOUT" []
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Sync
+< ParseComplete
+< BindComplete
+< CopyOutResponse 0 [0]
+< CopyData "-10\n"
+< Error ERROR 22012 division by zero |  |  |  | 
+< Ready I
+## teardown
+> Query "DROP TABLE ext_copy_out_t"
+< CommandComplete DROP TABLE
+< Ready I

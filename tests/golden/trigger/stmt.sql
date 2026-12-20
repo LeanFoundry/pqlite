@@ -1,0 +1,41 @@
+-- Statement triggers and UPDATE OF column filter (WP6 Part 8)
+CREATE TABLE st_t (id int PRIMARY KEY, a int, b int);
+
+CREATE FUNCTION st_log() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE NOTICE '% % % %', TG_NAME, TG_WHEN, TG_LEVEL, TG_OP;
+    IF TG_LEVEL = 'ROW' AND TG_WHEN = 'BEFORE' THEN
+        IF TG_OP = 'DELETE' THEN
+            RETURN OLD;
+        END IF;
+        RETURN NEW;
+    END IF;
+    RETURN NULL;
+END;
+$$;
+
+CREATE TRIGGER t1_bs BEFORE INSERT OR UPDATE OR DELETE ON st_t FOR EACH STATEMENT EXECUTE FUNCTION st_log();
+CREATE TRIGGER t2_br BEFORE INSERT OR UPDATE OR DELETE ON st_t FOR EACH ROW EXECUTE FUNCTION st_log();
+CREATE TRIGGER t3_ar AFTER INSERT OR UPDATE OR DELETE ON st_t FOR EACH ROW EXECUTE FUNCTION st_log();
+CREATE TRIGGER t4_as AFTER INSERT OR UPDATE OR DELETE ON st_t FOR EACH STATEMENT EXECUTE FUNCTION st_log();
+
+-- Order: BEFORE STMT -> BEFORE ROW (per row) -> AFTER ROW (per row) -> AFTER STMT
+INSERT INTO st_t VALUES (1, 10, 100), (2, 20, 200);
+
+-- Statement triggers fire even with 0 rows affected
+UPDATE st_t SET a = 99 WHERE id = 999;
+DELETE FROM st_t WHERE id = 999;
+INSERT INTO st_t SELECT id, a, b FROM st_t WHERE id = 999;
+
+-- UPDATE OF column filter
+DROP TRIGGER t1_bs ON st_t;
+DROP TRIGGER t2_br ON st_t;
+DROP TRIGGER t3_ar ON st_t;
+DROP TRIGGER t4_as ON st_t;
+
+CREATE TRIGGER t_of_a BEFORE UPDATE OF a ON st_t FOR EACH ROW EXECUTE FUNCTION st_log();
+UPDATE st_t SET b = 101 WHERE id = 1;
+UPDATE st_t SET a = 11 WHERE id = 1;
+
+DROP TABLE st_t;
+DROP FUNCTION st_log();

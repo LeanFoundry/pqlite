@@ -1,0 +1,244 @@
+-- SELECT over VALUES lists: expressions, grouping, ordering, limits, set operations, sub-links
+SELECT * FROM (VALUES (1, 'one'), (2, 'two'), (3, NULL)) v(n, w) ORDER BY n;
+ n |  w  
+---+-----
+ 1 | one
+ 2 | two
+ 3 | 
+(3 rows)
+
+SELECT n, n * 2 AS d, -n AS neg, n % 2 AS odd FROM (VALUES (1), (2), (3)) v(n) ORDER BY n DESC;
+ n | d | neg | odd 
+---+---+-----+-----
+ 3 | 6 |  -3 |   1
+ 2 | 4 |  -2 |   0
+ 1 | 2 |  -1 |   1
+(3 rows)
+
+SELECT w || '!' AS shout, upper(w), length(w) FROM (VALUES ('ab'), ('cde')) v(w) ORDER BY 1;
+ shout | upper | length 
+-------+-------+--------
+ ab!   | AB    |      2
+ cde!  | CDE   |      3
+(2 rows)
+
+SELECT x, x / 2 AS half, x::float8 / 4 AS quarter FROM (VALUES (7), (-7)) v(x) ORDER BY x;
+ x  | half | quarter 
+----+------+---------
+ -7 |   -3 |   -1.75
+  7 |    3 |    1.75
+(2 rows)
+
+SELECT f, f * 2 AS twice, sqrt(f) AS root FROM (VALUES ('2.25'::float8), ('0.5'::float8)) v(f) ORDER BY f;
+  f   | twice |        root        
+------+-------+--------------------
+  0.5 |     1 | 0.7071067811865476
+ 2.25 |   4.5 |                1.5
+(2 rows)
+
+SELECT n, n > 1 AS big, n IS NULL AS missing FROM (VALUES (1), (2), (NULL)) v(n) ORDER BY n NULLS FIRST;
+ n | big | missing 
+---+-----+---------
+   |     | t
+ 1 | f   | f
+ 2 | t   | f
+(3 rows)
+
+SELECT n FROM (VALUES (3), (NULL), (1), (2)) v(n) ORDER BY n DESC NULLS LAST;
+ n 
+---
+ 3
+ 2
+ 1
+  
+(4 rows)
+
+SELECT n, CASE WHEN n < 2 THEN 'low' WHEN n < 3 THEN 'mid' ELSE 'high' END AS band FROM (VALUES (1), (2), (5)) v(n) ORDER BY n;
+ n | band 
+---+------
+ 1 | low
+ 2 | mid
+ 5 | high
+(3 rows)
+
+SELECT coalesce(a, b, 0) AS c, nullif(a, 1) AS ni FROM (VALUES (1, NULL), (NULL, 2), (NULL, NULL)) v(a, b) ORDER BY 1, 2;
+ c | ni 
+---+----
+ 0 |   
+ 1 |   
+ 2 |   
+(3 rows)
+
+SELECT n FROM (VALUES (1), (2), (3), (4)) v(n) WHERE n IN (2, 4) OR n BETWEEN 0 AND 1 ORDER BY n;
+ n 
+---
+ 1
+ 2
+ 4
+(3 rows)
+
+SELECT a, b, a IS DISTINCT FROM b AS d FROM (VALUES (1, 1), (1, NULL), (NULL, NULL)) v(a, b) ORDER BY a NULLS LAST, b NULLS LAST;
+ a | b | d 
+---+---+---
+ 1 | 1 | f
+ 1 |   | t
+   |   | f
+(3 rows)
+
+SELECT count(*), count(n), sum(n), min(n), max(n) FROM (VALUES (1), (2), (NULL), (5)) v(n);
+ count | count | sum | min | max 
+-------+-------+-----+-----+-----
+     4 |     3 |   8 |   1 |   5
+(1 row)
+
+SELECT g, count(*), sum(n) FROM (VALUES ('a', 1), ('b', 2), ('a', 3)) v(g, n) GROUP BY g ORDER BY g;
+ g | count | sum 
+---+-------+-----
+ a |     2 |   4
+ b |     1 |   2
+(2 rows)
+
+SELECT g, sum(n) FROM (VALUES ('a', 1), ('b', 2), ('a', 3)) v(g, n) GROUP BY g HAVING sum(n) > 2 ORDER BY g;
+ g | sum 
+---+-----
+ a |   4
+(1 row)
+
+SELECT count(*) FILTER (WHERE n > 1) AS over1, count(DISTINCT n) AS kinds FROM (VALUES (1), (2), (2), (3)) v(n);
+ over1 | kinds 
+-------+-------
+     3 |     3
+(1 row)
+
+SELECT string_agg(w, ',' ORDER BY w DESC) FROM (VALUES ('x'), ('y'), ('z')) v(w);
+ string_agg 
+------------
+ z,y,x
+(1 row)
+
+SELECT bool_and(b), bool_or(b) FROM (VALUES (true), (false), (NULL)) v(b);
+ bool_and | bool_or 
+----------+---------
+ f        | t
+(1 row)
+
+SELECT DISTINCT n FROM (VALUES (2), (1), (2), (NULL)) v(n) ORDER BY n;
+ n 
+---
+ 1
+ 2
+  
+(3 rows)
+
+SELECT DISTINCT ON (g) g, n FROM (VALUES ('a', 2), ('a', 1), ('b', 3)) v(g, n) ORDER BY g, n;
+ g | n 
+---+---
+ a | 1
+ b | 3
+(2 rows)
+
+SELECT n FROM (VALUES (1), (2), (3), (4), (5)) v(n) ORDER BY n LIMIT 2 OFFSET 1;
+ n 
+---
+ 2
+ 3
+(2 rows)
+
+SELECT n FROM (VALUES (1), (2), (2), (3)) v(n) ORDER BY n FETCH FIRST 2 ROWS WITH TIES;
+ n 
+---
+ 1
+ 2
+ 2
+(3 rows)
+
+SELECT n FROM (VALUES (1), (2)) v(n) ORDER BY n OFFSET 5;
+ n 
+---
+(0 rows)
+
+SELECT n FROM (VALUES (1), (2)) a(n) UNION SELECT n FROM (VALUES (2), (3)) b(n) ORDER BY 1;
+ n 
+---
+ 1
+ 2
+ 3
+(3 rows)
+
+SELECT n FROM (VALUES (1), (2), (2)) a(n) EXCEPT ALL SELECT n FROM (VALUES (2)) b(n) ORDER BY 1;
+ n 
+---
+ 1
+ 2
+(2 rows)
+
+SELECT n FROM (VALUES (1), (2), (3)) a(n) INTERSECT SELECT n FROM (VALUES (3), (2)) b(n) ORDER BY 1;
+ n 
+---
+ 2
+ 3
+(2 rows)
+
+SELECT n, (SELECT max(m) FROM (VALUES (1), (5)) w(m) WHERE m > n) AS next FROM (VALUES (0), (3), (9)) v(n) ORDER BY n;
+ n | next 
+---+------
+ 0 |    5
+ 3 |    5
+ 9 |     
+(3 rows)
+
+SELECT n FROM (VALUES (1), (2), (3)) v(n) WHERE EXISTS (SELECT 1 FROM (VALUES (2)) w(m) WHERE m = n) ORDER BY n;
+ n 
+---
+ 2
+(1 row)
+
+SELECT n FROM (VALUES (1), (2), (3)) v(n) WHERE n NOT IN (SELECT m FROM (VALUES (2)) w(m)) ORDER BY n;
+ n 
+---
+ 1
+ 3
+(2 rows)
+
+SELECT n, n = ANY ('{1,3}') AS listed, n > ALL (SELECT m FROM (VALUES (1), (2)) w(m)) AS above FROM (VALUES (1), (2), (3)) v(n) ORDER BY n;
+ n | listed | above 
+---+--------+-------
+ 1 | t      | f
+ 2 | f      | f
+ 3 | t      | t
+(3 rows)
+
+SELECT n, m FROM (VALUES (1), (2)) v(n), LATERAL (SELECT n * 10 AS m) s ORDER BY n;
+ n | m  
+---+----
+ 1 | 10
+ 2 | 20
+(2 rows)
+
+SELECT a.n, b.w FROM (VALUES (1), (2)) a(n) LEFT JOIN (VALUES (1, 'x')) b(n, w) ON a.n = b.n ORDER BY a.n;
+ n | w 
+---+---
+ 1 | x
+ 2 | 
+(2 rows)
+
+SELECT a.n, b.n FROM (VALUES (1), (2)) a(n) FULL JOIN (VALUES (2), (3)) b(n) USING (n) ORDER BY 1 NULLS LAST, 2 NULLS LAST;
+ n | n 
+---+---
+ 1 |  
+ 2 | 2
+   | 3
+(3 rows)
+
+SELECT (SELECT n FROM (VALUES (1), (2)) v(n));
+ERROR:  more than one row returned by a subquery used as an expression
+SELECT n * 1000000 FROM (VALUES (5000)) v(n);
+ERROR:  integer out of range
+SELECT n + 1 FROM (VALUES (2147483647)) v(n);
+ERROR:  integer out of range
+SELECT n::int2 FROM (VALUES (40000)) v(n);
+ERROR:  smallint out of range
+SELECT 1 / n FROM (VALUES (0)) v(n);
+ERROR:  division by zero
+SELECT sqrt(f) FROM (VALUES ('-1'::float8)) v(f);
+ERROR:  cannot take square root of a negative number

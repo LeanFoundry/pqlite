@@ -1,0 +1,107 @@
+-- extract returns numeric, date_part float8
+SELECT extract(year FROM '2024-02-29 13:45:01.123456'::timestamp), extract(month FROM '2024-02-29'::timestamp), extract(day FROM '2024-02-29'::timestamp), extract(hour FROM '2024-02-29 13:45'::timestamp), extract(minute FROM '2024-02-29 13:45'::timestamp), extract(second FROM '2024-02-29 13:45:01.123456'::timestamp);
+ extract | extract | extract | extract | extract | extract  
+---------+---------+---------+---------+---------+----------
+    2024 |       2 |      29 |      13 |      45 | 1.123456
+(1 row)
+
+SELECT extract(microseconds FROM '2024-02-29 13:45:01.123456'::timestamp), extract(milliseconds FROM '2024-02-29 13:45:01.123456'::timestamp), extract(epoch FROM '2024-02-29 13:45:01.123456'::timestamp), extract(julian FROM '2024-02-29 13:45:01.123456'::timestamp);
+ extract | extract  |      extract      |           extract            
+---------+----------+-------------------+------------------------------
+ 1123456 | 1123.456 | 1709214301.123456 | 2460370.57292966962962962963
+(1 row)
+
+SELECT extract(dow FROM '2024-03-03'::timestamp), extract(isodow FROM '2024-03-03'::timestamp), extract(doy FROM '2024-12-31'::timestamp), extract(week FROM '2024-12-30'::timestamp), extract(isoyear FROM '2024-12-30'::timestamp), extract(week FROM '2021-01-01'::timestamp), extract(isoyear FROM '2021-01-01'::timestamp);
+ extract | extract | extract | extract | extract | extract | extract 
+---------+---------+---------+---------+---------+---------+---------
+       0 |       7 |     366 |       1 |    2025 |      53 |    2020
+(1 row)
+
+SELECT extract(quarter FROM '2024-08-01'::timestamp), extract(decade FROM '2024-01-01'::timestamp), extract(century FROM '2000-01-01'::timestamp), extract(century FROM '2001-01-01'::timestamp), extract(millennium FROM '2000-12-31'::timestamp), extract(millennium FROM '2001-01-01'::timestamp);
+ extract | extract | extract | extract | extract | extract 
+---------+---------+---------+---------+---------+---------
+       3 |     202 |      20 |      21 |       2 |       3
+(1 row)
+
+SELECT extract(year FROM '0044-03-15 BC'::timestamp), extract(decade FROM '0044-03-15 BC'::timestamp), extract(century FROM '0044-03-15 BC'::timestamp), extract(millennium FROM '0044-03-15 BC'::timestamp), extract(epoch FROM '0044-03-15 BC'::timestamp);
+ extract | extract | extract | extract |       extract       
+---------+---------+---------+---------+---------------------
+     -44 |      -5 |      -1 |      -1 | -63517824000.000000
+(1 row)
+
+SELECT extract(year FROM 'infinity'::timestamp), extract(epoch FROM '-infinity'::timestamp), extract(month FROM 'infinity'::timestamp), extract(epoch FROM 'infinity'::timestamptz);
+ extract  |  extract  | extract | extract  
+----------+-----------+---------+----------
+ Infinity | -Infinity |         | Infinity
+(1 row)
+
+SELECT extract(timezone FROM '2024-02-29'::timestamp);
+ERROR:  unit "timezone" not supported for type timestamp without time zone
+SELECT extract(foo FROM '2024-02-29'::timestamp);
+ERROR:  unit "foo" not recognized for type timestamp without time zone
+-- timestamptz: fields in the session time zone
+SELECT extract(hour FROM '2024-07-01 12:00+00'::timestamptz), extract(timezone FROM '2024-07-01 12:00+00'::timestamptz), extract(timezone_hour FROM '2024-01-01 12:00+00'::timestamptz), extract(timezone_minute FROM '2024-01-01 12:00+00'::timestamptz), extract(epoch FROM '2024-07-01 12:00+00'::timestamptz), extract(day FROM '2024-07-01 02:00+00'::timestamptz);
+ extract | extract | extract | extract |      extract      | extract 
+---------+---------+---------+---------+-------------------+---------
+       5 |  -25200 |      -8 |       0 | 1719835200.000000 |      30
+(1 row)
+
+SET TimeZone = 'Asia/Kolkata';
+SELECT extract(hour FROM '2024-07-01 12:00+00'::timestamptz), extract(minute FROM '2024-07-01 12:00+00'::timestamptz), extract(timezone FROM '2024-07-01 12:00+00'::timestamptz), extract(timezone_minute FROM '2024-07-01 12:00+00'::timestamptz);
+ extract | extract | extract | extract 
+---------+---------+---------+---------
+      17 |      30 |   19800 |      30
+(1 row)
+
+RESET TimeZone;
+-- date
+SELECT extract(year FROM '2024-02-29'::date), extract(doy FROM '2024-02-29'::date), extract(epoch FROM '2024-02-29'::date), extract(dow FROM '2024-02-29'::date), extract(julian FROM '2024-02-29'::date), extract(century FROM '0001-01-01 BC'::date), extract(epoch FROM 'infinity'::date);
+ extract | extract |  extract   | extract | extract | extract | extract  
+---------+---------+------------+---------+---------+---------+----------
+    2024 |      60 | 1709164800 |       4 | 2460370 |      -1 | Infinity
+(1 row)
+
+SELECT extract(hour FROM '2024-02-29'::date);
+ERROR:  unit "hour" not supported for type date
+SELECT extract(timezone FROM '2024-02-29'::date);
+ERROR:  unit "timezone" not supported for type date
+-- interval
+SELECT extract(year FROM '2 years 14 mons 40 days 25:59:59.5'::interval), extract(month FROM '2 years 14 mons'::interval), extract(day FROM '40 days'::interval), extract(hour FROM '25:59:59.5'::interval), extract(minute FROM '25:59:59.5'::interval), extract(second FROM '25:59:59.5'::interval);
+ extract | extract | extract | extract | extract |  extract  
+---------+---------+---------+---------+---------+-----------
+       3 |       2 |      40 |      25 |      59 | 59.500000
+(1 row)
+
+SELECT extract(epoch FROM '1 year 1 mon 1 day 01:00:00.5'::interval), extract(epoch FROM '-1 day'::interval), extract(quarter FROM '7 mons'::interval), extract(decade FROM '-25 years'::interval), extract(century FROM '250 years'::interval), extract(millennium FROM '2500 years'::interval), extract(microseconds FROM '1.5 sec'::interval);
+     extract     |    extract    | extract | extract | extract | extract | extract 
+-----------------+---------------+---------+---------+---------+---------+---------
+ 34239600.500000 | -86400.000000 |       3 |      -2 |       2 |       2 | 1500000
+(1 row)
+
+SELECT extract(epoch FROM 'infinity'::interval), extract(year FROM '-infinity'::interval), extract(hour FROM 'infinity'::interval);
+ extract  |  extract  | extract  
+----------+-----------+----------
+ Infinity | -Infinity | Infinity
+(1 row)
+
+SELECT extract(dow FROM '1 day'::interval);
+ERROR:  unit "dow" not supported for type interval
+-- date_part gives float8
+SELECT date_part('year', '2024-02-29 13:45:01.5'::timestamp), date_part('second', '2024-02-29 13:45:01.5'::timestamp), date_part('epoch', '2024-02-29 13:45:01.123456'::timestamp), date_part('epoch', '2024-07-01 12:00+00'::timestamptz), date_part('day', '40 days 1 hour'::interval), date_part('epoch', '1.5 sec'::interval), date_part('dow', '2024-02-29'::date), pg_typeof(date_part('year', '2024-01-01'::date));
+ date_part | date_part |     date_part     | date_part  | date_part | date_part | date_part |    pg_typeof     
+-----------+-----------+-------------------+------------+-----------+-----------+-----------+------------------
+      2024 |       1.5 | 1709214301.123456 | 1719835200 |        40 |       1.5 |         4 | double precision
+(1 row)
+
+SELECT date_part('year', 'infinity'::timestamp), date_part('hour', '-infinity'::timestamptz), date_part('epoch', 'infinity'::interval);
+ date_part | date_part | date_part 
+-----------+-----------+-----------
+  Infinity |           |  Infinity
+(1 row)
+
+SELECT date_part('timezone', '2024-01-01 12:00+00'::timestamptz), date_part('isoyear', '2021-01-01'::date);
+ date_part | date_part 
+-----------+-----------
+    -28800 |      2020
+(1 row)
+

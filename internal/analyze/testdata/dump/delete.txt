@@ -1,0 +1,107 @@
+-- DELETE FROM pg_description
+Query commandtype=4 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=true relkind=r lateral=false infromcl=false
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+
+-- DELETE FROM pg_description WHERE objoid = 1
+Query commandtype=4 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=true relkind=r lateral=false infromcl=false
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+      quals:
+        OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=40
+          Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=33
+          RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2 | loc=-1
+            Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=42
+
+-- DELETE FROM ONLY pg_description WHERE objsubid > 0
+Query commandtype=4 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=false relkind=r lateral=false infromcl=false
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+      quals:
+        OpExpr opno=521 opfuncid=147 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=47
+          Var varno=1 varattno=3 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=38
+          Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=0 loc=49
+
+-- DELETE FROM pg_description d USING pg_am a WHERE d.objoid = a.oid
+Query commandtype=4 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry alias="d" eref="d" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=true relkind=r lateral=false infromcl=false
+    RangeTblEntry alias="a" eref="a" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+        RangeTblRef rtindex=2
+      quals:
+        OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=58
+          Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=49
+          Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=60
+
+-- DELETE FROM pg_description d USING pg_am a, pg_class c WHERE d.objoid = a.oid AND c.relam = a.oid
+Query commandtype=4 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry alias="d" eref="d" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=true relkind=r lateral=false infromcl=false
+    RangeTblEntry alias="a" eref="a" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry alias="c" eref="c" erefcols=["oid" "relname" "relnamespace" "reltype" "reloftype" "relowner" "relam" "relfilenode" "reltablespace" "relpages" "reltuples" "relallvisible" "relallfrozen" "reltoastrelid" "relhasindex" "relisshared" "relpersistence" "relkind" "relnatts" "relchecks" "relhasrules" "relhastriggers" "relhassubclass" "relrowsecurity" "relforcerowsecurity" "relispopulated" "relreplident" "relispartition" "relrewrite" "relfrozenxid" "relminmxid" "relacl" "reloptions" "relpartbound"] rtekind=0 relid=1259 inh=true relkind=r lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+        RangeTblRef rtindex=2
+        RangeTblRef rtindex=3
+      quals:
+        BoolExpr boolop=and | loc=78
+          OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=70
+            Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=61
+            Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=72
+          OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=90
+            Var varno=3 varattno=7 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=82
+            Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=92
+
+-- DELETE FROM pg_description WHERE objoid IN (SELECT oid FROM pg_am)
+Query commandtype=4 hasaggs=false haswindowfuncs=false hassublinks=true hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=true relkind=r lateral=false infromcl=false
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+      quals:
+        SubLink sublinktype=2 opername=["="] | loc=40
+          testexpr:
+            OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=40
+              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=33
+              Param paramid=1 paramtype=26 paramtypmod=-1 paramcollid=0 paramkind=2 | loc=-1
+          subselect:
+            Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+              rtable:
+                RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+              jointree:
+                FromExpr
+                  fromlist:
+                    RangeTblRef rtindex=1
+              targetlist:
+                TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+                  Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=51
+
+-- DELETE FROM pg_am USING LATERAL (SELECT pg_am.oid) s
+ERROR 42P10 pos=41: invalid reference to FROM-clause entry for table "pg_am"
+HINT: There is an entry for table "pg_am", but it cannot be referenced from this part of the query.
+
+-- DELETE FROM pg_description WHERE count(*) > 0
+ERROR 42803 pos=34: aggregate functions are not allowed in WHERE
+
+-- delete from nonesuch
+ERROR 42P01 pos=13: relation "nonesuch" does not exist

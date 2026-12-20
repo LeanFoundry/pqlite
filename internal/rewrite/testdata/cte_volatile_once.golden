@@ -1,0 +1,1 @@
+WITH pqlite_c1 AS MATERIALIZED (SELECT pgv(1598) AS c1) SELECT r1_1.c1 AS c1 FROM pqlite_c1 AS r1_1

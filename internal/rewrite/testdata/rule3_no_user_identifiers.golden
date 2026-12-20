@@ -1,0 +1,1 @@
+SELECT r1_1."relname" AS c1, r1_1."relpages" AS c2 FROM "pg_class" AS r1_1 WHERE (r1_1."relpages" > 0)

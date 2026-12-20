@@ -1,0 +1,214 @@
+-- sum, avg, min, max, variance and standard deviation over smallint, integer, bigint and numeric
+CREATE TABLE num_a (id int, i2 int2, i4 int4, i8 int8, n numeric);
+INSERT INTO num_a VALUES (1, 1, 10, 10000000000, 1.5), (2, -2, 20, -5, 2.25), (3, 3, 30, 7, 0.125), (4, 4, 40, 9223372036854775807, 3), (5, NULL, NULL, NULL, NULL);
+SELECT sum(i2), sum(i4), sum(i8), sum(n) FROM num_a;
+ sum | sum |         sum         |  sum  
+-----+-----+---------------------+-------
+   6 | 100 | 9223372046854775809 | 6.875
+(1 row)
+
+SELECT avg(i2), avg(i4), avg(i8), avg(n) FROM num_a;
+        avg         |         avg         |         avg         |        avg         
+--------------------+---------------------+---------------------+--------------------
+ 1.5000000000000000 | 25.0000000000000000 | 2305843011713693952 | 1.7187500000000000
+(1 row)
+
+SELECT min(n), max(n), count(n), count(*) FROM num_a;
+  min  | max | count | count 
+-------+-----+-------+-------
+ 0.125 |   3 |     4 |     5
+(1 row)
+
+SELECT var_pop(i2), var_pop(i4), var_pop(i8), var_pop(n) FROM num_a;
+      var_pop       |       var_pop        |                var_pop                 |      var_pop       
+--------------------+----------------------+----------------------------------------+--------------------
+ 5.2500000000000000 | 125.0000000000000000 | 15950735937889775441762607439079900051 | 1.1279296875000000
+(1 row)
+
+SELECT var_samp(i2), var_samp(i4), var_samp(i8), var_samp(n) FROM num_a;
+      var_samp      |       var_samp       |                var_samp                |      var_samp      
+--------------------+----------------------+----------------------------------------+--------------------
+ 7.0000000000000000 | 166.6666666666666667 | 21267647917186367255683476585439866734 | 1.5039062500000000
+(1 row)
+
+SELECT variance(i2), variance(i4), variance(i8), variance(n) FROM num_a;
+      variance      |       variance       |                variance                |      variance      
+--------------------+----------------------+----------------------------------------+--------------------
+ 7.0000000000000000 | 166.6666666666666667 | 21267647917186367255683476585439866734 | 1.5039062500000000
+(1 row)
+
+SELECT stddev_pop(i2), stddev_pop(i4), stddev_pop(i8), stddev_pop(n) FROM num_a;
+     stddev_pop     |     stddev_pop      |     stddev_pop      |     stddev_pop     
+--------------------+---------------------+---------------------+--------------------
+ 2.2912878474779200 | 11.1803398874989485 | 3993837244792253104 | 1.0620403417479018
+(1 row)
+
+SELECT stddev_samp(i2), stddev_samp(i4), stddev_samp(i8), stddev_samp(n) FROM num_a;
+    stddev_samp     |     stddev_samp     |     stddev_samp     |    stddev_samp     
+--------------------+---------------------+---------------------+--------------------
+ 2.6457513110645906 | 12.9099444873580563 | 4611686016760721239 | 1.2263385543967865
+(1 row)
+
+SELECT stddev(i2), stddev(i4), stddev(i8), stddev(n) FROM num_a;
+       stddev       |       stddev        |       stddev        |       stddev       
+--------------------+---------------------+---------------------+--------------------
+ 2.6457513110645906 | 12.9099444873580563 | 4611686016760721239 | 1.2263385543967865
+(1 row)
+
+SELECT pg_typeof(sum(i2)), pg_typeof(sum(i4)), pg_typeof(sum(i8)), pg_typeof(sum(n)), pg_typeof(avg(i2)), pg_typeof(avg(n)), pg_typeof(min(n)), pg_typeof(var_pop(i4)), pg_typeof(stddev(n)) FROM num_a;
+ pg_typeof | pg_typeof | pg_typeof | pg_typeof | pg_typeof | pg_typeof | pg_typeof | pg_typeof | pg_typeof 
+-----------+-----------+-----------+-----------+-----------+-----------+-----------+-----------+-----------
+ bigint    | bigint    | numeric   | numeric   | numeric   | numeric   | numeric   | numeric   | numeric
+(1 row)
+
+-- empty input
+SELECT sum(i2), sum(i4), sum(i8), sum(n), avg(i2), avg(i4), avg(i8), avg(n), min(n), max(n) FROM num_a WHERE id < 0;
+ sum | sum | sum | sum | avg | avg | avg | avg | min | max 
+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----
+     |     |     |     |     |     |     |     |     |    
+(1 row)
+
+SELECT var_pop(i2), var_samp(i4), variance(i8), stddev_pop(n), stddev_samp(n), stddev(i2), count(n) FROM num_a WHERE id < 0;
+ var_pop | var_samp | variance | stddev_pop | stddev_samp | stddev | count 
+---------+----------+----------+------------+-------------+--------+-------
+         |          |          |            |             |        |     0
+(1 row)
+
+-- one row
+SELECT sum(i2), sum(i8), sum(n), avg(i4), avg(n), min(n), max(n) FROM num_a WHERE id = 1;
+ sum |     sum     | sum |         avg         |          avg           | min | max 
+-----+-------------+-----+---------------------+------------------------+-----+-----
+   1 | 10000000000 | 1.5 | 10.0000000000000000 | 1.50000000000000000000 | 1.5 | 1.5
+(1 row)
+
+SELECT var_pop(i2), var_pop(n), var_samp(i4), var_samp(n), variance(i8), stddev_pop(i2), stddev_pop(n), stddev_samp(i8), stddev_samp(n), stddev(n) FROM num_a WHERE id = 1;
+ var_pop | var_pop | var_samp | var_samp | variance | stddev_pop | stddev_pop | stddev_samp | stddev_samp | stddev 
+---------+---------+----------+----------+----------+------------+------------+-------------+-------------+--------
+       0 |       0 |          |          |          |          0 |          0 |             |             |       
+(1 row)
+
+-- only NULLs
+SELECT sum(n), avg(n), min(n), max(n), var_pop(n), stddev_samp(i4), sum(i2) FROM num_a WHERE id = 5;
+ sum | avg | min | max | var_pop | stddev_samp | sum 
+-----+-----+-----+-----+---------+-------------+-----
+     |     |     |     |         |             |    
+(1 row)
+
+-- two rows
+SELECT var_pop(n), var_samp(n), stddev_pop(n), stddev_samp(n), var_samp(i4), stddev_samp(i2) FROM num_a WHERE id IN (1, 2);
+        var_pop         |        var_samp        |       stddev_pop       |      stddev_samp       |      var_samp       |    stddev_samp     
+------------------------+------------------------+------------------------+------------------------+---------------------+--------------------
+ 0.14062500000000000000 | 0.28125000000000000000 | 0.37500000000000000000 | 0.53033008588991064330 | 50.0000000000000000 | 2.1213203435596426
+(1 row)
+
+-- display scale of the result
+SELECT sum(n), avg(n), min(n), max(n) FROM num_a WHERE id IN (1, 3);
+  sum  |          avg           |  min  | max 
+-------+------------------------+-------+-----
+ 1.625 | 0.81250000000000000000 | 0.125 | 1.5
+(1 row)
+
+SELECT sum(n), avg(n) FROM num_a WHERE id = 4;
+ sum |        avg         
+-----+--------------------
+   3 | 3.0000000000000000
+(1 row)
+
+-- FILTER
+SELECT sum(n) FILTER (WHERE id > 2), avg(i4) FILTER (WHERE i4 > 10), count(*) FILTER (WHERE n > 2), min(n) FILTER (WHERE id < 0), max(n) FILTER (WHERE id < 4), var_pop(n) FILTER (WHERE id < 3) FROM num_a;
+  sum  |         avg         | count | min | max  |        var_pop         
+-------+---------------------+-------+-----+------+------------------------
+ 3.125 | 30.0000000000000000 |     2 |     | 2.25 | 0.14062500000000000000
+(1 row)
+
+-- GROUP BY an integer key
+SELECT id % 2 AS g, sum(i2), sum(i8), sum(n), avg(n), min(n), max(n) FROM num_a GROUP BY id % 2 ORDER BY g;
+ g | sum |         sum         |  sum  |          avg           |  min  | max 
+---+-----+---------------------+-------+------------------------+-------+-----
+ 0 |   2 | 9223372036854775802 |  5.25 |     2.6250000000000000 |  2.25 |   3
+ 1 |   4 |         10000000007 | 1.625 | 0.81250000000000000000 | 0.125 | 1.5
+(2 rows)
+
+SELECT id % 2 AS g, var_pop(n), var_samp(n), stddev_pop(i4), stddev_samp(i4) FROM num_a GROUP BY id % 2 ORDER BY g;
+ g |        var_pop         |        var_samp        |     stddev_pop      |     stddev_samp     
+---+------------------------+------------------------+---------------------+---------------------
+ 0 | 0.14062500000000000000 | 0.28125000000000000000 | 10.0000000000000000 | 14.1421356237309505
+ 1 | 0.47265625000000000000 | 0.94531250000000000000 | 10.0000000000000000 | 14.1421356237309505
+(2 rows)
+
+SELECT id % 2 AS g, sum(n) FILTER (WHERE n > 1) FROM num_a GROUP BY id % 2 HAVING sum(n) > 1 ORDER BY g;
+ g | sum  
+---+------
+ 0 | 5.25
+ 1 |  1.5
+(2 rows)
+
+-- NaN and infinity
+CREATE TABLE num_sp (grp int, n numeric);
+INSERT INTO num_sp VALUES (1, 1), (1, 'NaN'), (2, 1), (2, 'Infinity'), (3, 'Infinity'), (3, '-Infinity'), (4, 'Infinity'), (5, '-Infinity'), (5, 2), (6, 'NaN'), (7, 1), (7, 2), (7, 'NaN'), (7, 'Infinity'), (8, 'Infinity'), (8, 'Infinity'), (9, 1.5);
+SELECT grp, sum(n), avg(n), min(n), max(n) FROM num_sp GROUP BY grp ORDER BY grp;
+ grp |    sum    |          avg           |    min    |   max    
+-----+-----------+------------------------+-----------+----------
+   1 |       NaN |                    NaN |         1 |      NaN
+   2 |  Infinity |               Infinity |         1 | Infinity
+   3 |       NaN |                    NaN | -Infinity | Infinity
+   4 |  Infinity |               Infinity |  Infinity | Infinity
+   5 | -Infinity |              -Infinity | -Infinity |        2
+   6 |       NaN |                    NaN |       NaN |      NaN
+   7 |       NaN |                    NaN |         1 |      NaN
+   8 |  Infinity |               Infinity |  Infinity | Infinity
+   9 |       1.5 | 1.50000000000000000000 |       1.5 |      1.5
+(9 rows)
+
+SELECT grp, var_pop(n), var_samp(n), stddev_pop(n), stddev_samp(n) FROM num_sp GROUP BY grp ORDER BY grp;
+ grp | var_pop | var_samp | stddev_pop | stddev_samp 
+-----+---------+----------+------------+-------------
+   1 |     NaN |      NaN |        NaN |         NaN
+   2 |     NaN |      NaN |        NaN |         NaN
+   3 |     NaN |      NaN |        NaN |         NaN
+   4 |     NaN |          |        NaN |            
+   5 |     NaN |      NaN |        NaN |         NaN
+   6 |     NaN |          |        NaN |            
+   7 |     NaN |      NaN |        NaN |         NaN
+   8 |     NaN |      NaN |        NaN |         NaN
+   9 |       0 |          |          0 |            
+(9 rows)
+
+SELECT grp, variance(n), stddev(n) FROM num_sp GROUP BY grp ORDER BY grp;
+ grp | variance | stddev 
+-----+----------+--------
+   1 |      NaN |    NaN
+   2 |      NaN |    NaN
+   3 |      NaN |    NaN
+   4 |          |       
+   5 |      NaN |    NaN
+   6 |          |       
+   7 |      NaN |    NaN
+   8 |      NaN |    NaN
+   9 |          |       
+(9 rows)
+
+SELECT sum(n) FILTER (WHERE n < 'Infinity'), max(n) FILTER (WHERE n <> 'NaN'), min(n) FILTER (WHERE n > '-Infinity') FROM num_sp;
+    sum    |   max    | min 
+-----------+----------+-----
+ -Infinity | Infinity |   1
+(1 row)
+
+-- large values: the sum of bigints does not overflow
+CREATE TABLE num_big (i8 int8, i4 int4, i2 int2);
+INSERT INTO num_big VALUES (9223372036854775807, 2147483647, 32767), (9223372036854775807, 2147483647, 32767), (-9223372036854775808, -2147483648, -32768), (1, 1, 1);
+SELECT sum(i8), avg(i8), sum(i4), avg(i4), sum(i2), avg(i2) FROM num_big;
+         sum         |         avg         |    sum     |        avg         |  sum  |          avg          
+---------------------+---------------------+------------+--------------------+-------+-----------------------
+ 9223372036854775807 | 2305843009213693952 | 2147483647 | 536870911.75000000 | 32767 | 8191.7500000000000000
+(1 row)
+
+SELECT var_pop(i8), var_samp(i8), stddev_pop(i8), stddev_samp(i8), var_pop(i4), stddev_pop(i2) FROM num_big;
+                var_pop                 |                var_samp                |     stddev_pop      |     stddev_samp     |       var_pop       |   stddev_pop   
+----------------------------------------+----------------------------------------+---------------------+---------------------+---------------------+----------------
+ 58486031814536298399697060120087232513 | 77981375752715064532929413493449643350 | 7647616087025832026 | 8830706413006553154 | 3170534135789780993 | 27169.26264527
+(1 row)
+
+DROP TABLE num_big;
+DROP TABLE num_sp;
+DROP TABLE num_a;

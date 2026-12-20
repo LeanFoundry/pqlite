@@ -1,0 +1,1 @@
+SELECT amname FROM pg_am ORDER BY amname LIMIT 3 OFFSET 2

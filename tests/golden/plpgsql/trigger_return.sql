@@ -1,0 +1,98 @@
+CREATE TABLE tr_t (a int, b text);
+CREATE TABLE tr_o (a bigint, b text);
+CREATE FUNCTION tr_alias() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE ps alias for new;
+BEGIN
+  ps.b := ps.b || '-alias';
+  RETURN ps;
+END $$;
+CREATE TRIGGER tr_alias BEFORE INSERT ON tr_t FOR EACH ROW EXECUTE FUNCTION tr_alias();
+INSERT INTO tr_t VALUES (1, 'x');
+CREATE FUNCTION tr_row() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RETURN ROW(NEW.a + 100, NEW.b || '-row');
+END $$;
+CREATE TRIGGER tr_row BEFORE UPDATE ON tr_t FOR EACH ROW EXECUTE FUNCTION tr_row();
+UPDATE tr_t SET b = 'y';
+CREATE FUNCTION tr_rec() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE r record;
+BEGIN
+  r := OLD;
+  r.a := -1;
+  RETURN r;
+END $$;
+CREATE TRIGGER tr_rec BEFORE DELETE ON tr_t FOR EACH ROW EXECUTE FUNCTION tr_rec();
+CREATE TABLE tr_d (a int, b text);
+CREATE FUNCTION tr_del() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  INSERT INTO tr_d VALUES (OLD.a, OLD.b);
+  RETURN OLD;
+END $$;
+CREATE TRIGGER tr_del2 BEFORE DELETE ON tr_t FOR EACH ROW EXECUTE FUNCTION tr_del();
+DELETE FROM tr_t;
+SELECT * FROM tr_t;
+SELECT * FROM tr_d;
+CREATE FUNCTION tr_comp() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE c tr_t;
+BEGIN
+  c := NEW;
+  c.b := 'comp';
+  RETURN c;
+END $$;
+CREATE TRIGGER tr_comp BEFORE INSERT ON tr_d FOR EACH ROW EXECUTE FUNCTION tr_comp();
+INSERT INTO tr_d VALUES (5, 'five');
+SELECT * FROM tr_d ORDER BY a;
+CREATE FUNCTION tr_sub() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RETURN (SELECT ROW(t.a, t.b) FROM tr_t t WHERE a = NEW.a - 1);
+END $$;
+CREATE TRIGGER tr_sub BEFORE INSERT ON tr_t FOR EACH ROW EXECUTE FUNCTION tr_sub();
+INSERT INTO tr_t VALUES (7, 'seven');
+SELECT * FROM tr_t;
+ALTER TABLE tr_t DISABLE TRIGGER tr_sub;
+INSERT INTO tr_t VALUES (8, 'eight');
+ALTER TABLE tr_t ENABLE TRIGGER tr_sub;
+INSERT INTO tr_t VALUES (9, 'nine');
+SELECT * FROM tr_t;
+DROP TRIGGER tr_sub ON tr_t;
+CREATE FUNCTION tr_bad() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE mode int := TG_ARGV[0]::int;
+BEGIN
+  IF mode = 1 THEN RETURN 1; END IF;
+  IF mode = 2 THEN RETURN ROW(NEW.a, NEW.b, 3); END IF;
+  IF mode = 3 THEN RETURN ROW(NEW.a::bigint, NEW.b); END IF;
+  IF mode = 4 THEN RETURN ROW(NEW.a); END IF;
+  IF mode = 5 THEN RETURN NEW.b; END IF;
+  IF mode = 6 THEN RETURN ROW(1, 2); END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER tr_bad1 BEFORE INSERT ON tr_t FOR EACH ROW WHEN (NEW.a = 11) EXECUTE FUNCTION tr_bad('1');
+CREATE TRIGGER tr_bad2 BEFORE INSERT ON tr_t FOR EACH ROW WHEN (NEW.a = 12) EXECUTE FUNCTION tr_bad('2');
+CREATE TRIGGER tr_bad3 BEFORE INSERT ON tr_t FOR EACH ROW WHEN (NEW.a = 13) EXECUTE FUNCTION tr_bad('3');
+CREATE TRIGGER tr_bad4 BEFORE INSERT ON tr_t FOR EACH ROW WHEN (NEW.a = 14) EXECUTE FUNCTION tr_bad('4');
+CREATE TRIGGER tr_bad5 BEFORE INSERT ON tr_t FOR EACH ROW WHEN (NEW.a = 15) EXECUTE FUNCTION tr_bad('5');
+CREATE TRIGGER tr_bad6 BEFORE INSERT ON tr_t FOR EACH ROW WHEN (NEW.a = 16) EXECUTE FUNCTION tr_bad('6');
+INSERT INTO tr_t VALUES (11, 'x');
+INSERT INTO tr_t VALUES (12, 'x');
+INSERT INTO tr_t VALUES (13, 'x');
+INSERT INTO tr_t VALUES (14, 'x');
+INSERT INTO tr_t VALUES (15, 'x');
+INSERT INTO tr_t VALUES (16, 'x');
+SELECT count(*) FROM tr_t WHERE a > 10;
+CREATE FUNCTION tr_stmt() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RETURN ROW(1);
+END $$;
+CREATE TRIGGER tr_stmt BEFORE INSERT ON tr_o FOR EACH STATEMENT EXECUTE FUNCTION tr_stmt();
+INSERT INTO tr_o VALUES (1, 'o');
+SELECT * FROM tr_o;
+CREATE FUNCTION tr_null() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE r record;
+BEGIN
+  RETURN r;
+END $$;
+CREATE TRIGGER tr_null BEFORE INSERT ON tr_o FOR EACH ROW EXECUTE FUNCTION tr_null();
+INSERT INTO tr_o VALUES (2, 'skipped');
+SELECT count(*) FROM tr_o;
+DROP TABLE tr_t, tr_o, tr_d;
+DROP FUNCTION tr_alias(), tr_row(), tr_rec(), tr_del(), tr_comp(), tr_sub(), tr_bad(), tr_stmt(), tr_null();

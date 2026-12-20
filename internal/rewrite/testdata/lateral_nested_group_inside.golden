@@ -1,0 +1,1 @@
+SELECT 1 AS c1 FROM "pg_am" AS r1_1 LEFT JOIN ("pg_language" AS r1_2 JOIN temp.srf_rows4(COALESCE((SELECT pga(-32, c1) FROM (SELECT 1 AS c1 WHERE (r1_2."lanname" = 'x'))), 0)) AS r1_3 ON 1) ON 1

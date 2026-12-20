@@ -1,0 +1,20 @@
+-- text, varchar, bpchar, name and "char" input and output
+SELECT 'abc'::text, ''::text, ' a b '::text, E'tab\there'::text, 'é€😀'::text;
+SELECT 'abc'::varchar(5), 'abcdef'::varchar(3), 'abc   '::varchar(3), 'ab  '::varchar(3), 'abc'::varchar;
+SELECT 'ab'::bpchar(5) || '|', 'ab   '::bpchar(2) || '|', 'ab'::bpchar || '|', 'é'::bpchar(3) || '|', ''::bpchar(2) || '|';
+SELECT length('ab'::bpchar(5)), octet_length('ab'::bpchar(5)), octet_length('é€'::bpchar(4)), length('ab   '::bpchar);
+SELECT 'ab '::bpchar(5) = 'ab'::bpchar(3), 'ab'::bpchar < 'abc'::bpchar, 'ab  '::bpchar = 'ab'::bpchar;
+SELECT 'a'::name, repeat('x', 63)::name, length(repeat('x', 100)::name::text), length(repeat('é', 40)::name::text);
+SELECT ''::"char", 'a'::"char", 'abc'::"char", 'é'::"char", E'\\101'::"char", E'\\377'::"char", E'\\000'::"char", E'\\400'::"char";
+SELECT E'\\377'::"char"::int4, 100::int4::"char", (-56)::int4::"char", 65::int4::"char", 0::int4::"char";
+SELECT pg_typeof('a'::text), pg_typeof('a'::varchar), pg_typeof('a'::bpchar), pg_typeof('a'::name), pg_typeof('a'::"char");
+SELECT textsend('é'), varcharsend('é'), bpcharsend('é'), namesend('é'), charsend('a'), charsend(E'\\377'::"char");
+SELECT 'a' < 'B', 'a'::text < 'B'::text, 'a'::text COLLATE "C" < 'B'::text COLLATE "C", 'a'::name < 'B'::name, 'a'::"char" < 'B'::"char", E'\\377'::"char" > 'a'::"char";
+SELECT 'abcdef'::varchar(0);
+SELECT 'abcdef'::varchar(3)::text, 'abcdef'::text::varchar(3), 'abcdef'::text::bpchar(3);
+SELECT 'abcd'::varchar(3);
+SELECT 'ab'::varchar(3), 'abcd'::bpchar(3);
+SELECT 'é€'::varchar(1);
+SELECT 'ab'::bpchar(0);
+SELECT E'a\\000b'::text;
+SELECT 200::int4::"char";

@@ -1,0 +1,1 @@
+SELECT c1 FROM (SELECT count(*) OVER () AS c1 FROM "pg_am" AS r1_1)

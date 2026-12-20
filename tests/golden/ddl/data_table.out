@@ -1,0 +1,76 @@
+-- CREATE TABLE: the table enforces what its definition says
+CREATE TABLE ddl_table_data (a integer NOT NULL, b text DEFAULT 'x', c varchar(5) CHECK (length(c) > 1), d char(3), CONSTRAINT ddl_table_data_pos CHECK (a > 0 AND d <> 'x'));
+INSERT INTO ddl_table_data (a, c, d) VALUES (1, 'ab', 'abc');
+INSERT INTO ddl_table_data (a) VALUES (2);
+INSERT INTO ddl_table_data (a, d) VALUES (3, NULL);
+-- NOT NULL, the two checks (d is compared as char(3), so 'x' is 'x  ')
+INSERT INTO ddl_table_data (b) VALUES ('y');
+ERROR:  null value in column "a" of relation "ddl_table_data" violates not-null constraint
+DETAIL:  Failing row contains (null, y, null, null).
+INSERT INTO ddl_table_data (a, c) VALUES (4, 'a');
+ERROR:  new row for relation "ddl_table_data" violates check constraint "ddl_table_data_c_check"
+DETAIL:  Failing row contains (4, x, a, null).
+INSERT INTO ddl_table_data (a, d) VALUES (0, 'abc');
+ERROR:  new row for relation "ddl_table_data" violates check constraint "ddl_table_data_pos"
+DETAIL:  Failing row contains (0, x, null, abc).
+INSERT INTO ddl_table_data (a, d) VALUES (5, 'x');
+ERROR:  new row for relation "ddl_table_data" violates check constraint "ddl_table_data_pos"
+DETAIL:  Failing row contains (5, x, null, x  ).
+INSERT INTO ddl_table_data (a, c) VALUES (6, 'toolong');
+ERROR:  value too long for type character varying(5)
+SELECT a, b, c, d FROM ddl_table_data ORDER BY a;
+ a | b | c  |  d  
+---+---+----+-----
+ 1 | x | ab | abc
+ 2 | x |    | 
+ 3 | x |    | 
+(3 rows)
+
+-- a check that is NULL does not fail
+INSERT INTO ddl_table_data (a, c, d) VALUES (7, NULL, NULL);
+SELECT a, b, c, d FROM ddl_table_data ORDER BY a;
+ a | b | c  |  d  
+---+---+----+-----
+ 1 | x | ab | abc
+ 2 | x |    | 
+ 3 | x |    | 
+ 7 | x |    | 
+(4 rows)
+
+-- a row of a rolled-back transaction, and the table of one
+BEGIN;
+INSERT INTO ddl_table_data (a) VALUES (8);
+CREATE TABLE ddl_table_data2 (a integer CHECK (a > 0));
+INSERT INTO ddl_table_data2 VALUES (1);
+INSERT INTO ddl_table_data2 VALUES (0);
+ERROR:  new row for relation "ddl_table_data2" violates check constraint "ddl_table_data2_a_check"
+DETAIL:  Failing row contains (0).
+ROLLBACK;
+SELECT a FROM ddl_table_data ORDER BY a;
+ a 
+---
+ 1
+ 2
+ 3
+ 7
+(4 rows)
+
+SELECT relname FROM pg_class WHERE relname = 'ddl_table_data2';
+ relname 
+---------
+(0 rows)
+
+BEGIN;
+CREATE TABLE ddl_table_data2 (a integer CHECK (a > 0));
+INSERT INTO ddl_table_data2 VALUES (1);
+COMMIT;
+INSERT INTO ddl_table_data2 VALUES (-1);
+ERROR:  new row for relation "ddl_table_data2" violates check constraint "ddl_table_data2_a_check"
+DETAIL:  Failing row contains (-1).
+SELECT a FROM ddl_table_data2 ORDER BY a;
+ a 
+---
+ 1
+(1 row)
+
+DROP TABLE ddl_table_data, ddl_table_data2;

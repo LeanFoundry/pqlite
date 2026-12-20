@@ -1,0 +1,39 @@
+SELECT format('Hello %s', 'World');
+   format    
+-------------
+ Hello World
+(1 row)
+
+SELECT format('%s %s', 'a', NULL), format('%L', NULL), format('%L', 'O''Reilly'), format('%I', 'Mixed Case'), format('%I', 'plain');
+ format | format |   format    |    format    | format 
+--------+--------+-------------+--------------+--------
+ a      | NULL   | 'O''Reilly' | "Mixed Case" | plain
+(1 row)
+
+SELECT format('%1$s %1$s %2$s', 'a', 'b'), format('%-5s|%5s|', 'ab', 'cd'), format('%%'), format('%*s|', 4, 'x');
+ format |    format    | format | format 
+--------+--------------+--------+--------
+ a a b  | ab   |   cd| | %      |    x|
+(1 row)
+
+SELECT format('SELECT ($1).%I, ($1).%I', 'instance_id', 'resource_owner');
+                    format                    
+----------------------------------------------
+ SELECT ($1).instance_id, ($1).resource_owner
+(1 row)
+
+SELECT format('%s', 1), format('%s', ARRAY[1,2]), format('%s', true), format('%L', 12.5), format(NULL);
+ format | format | format | format | format 
+--------+--------+--------+--------+--------
+ 1      | {1,2}  | t      | '12.5' | 
+(1 row)
+
+SELECT format('%s');
+ERROR:  too few arguments for format()
+SELECT format('%z', 1);
+ERROR:  unrecognized format() type specifier "z"
+HINT:  For a single "%" use "%%".
+SELECT format('%I', NULL);
+ERROR:  null values cannot be formatted as an SQL identifier
+SELECT format('%1$s %s', 'a');
+ERROR:  too few arguments for format()

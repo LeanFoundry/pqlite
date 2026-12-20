@@ -1,0 +1,664 @@
+-- SET, SHOW and RESET on built-in settings, autocommit
+SHOW application_name;
+ application_name 
+------------------
+ pg_regress
+(1 row)
+
+SET application_name = 'golden';
+SHOW application_name;
+ application_name 
+------------------
+ golden
+(1 row)
+
+SET application_name TO 'two words';
+SHOW application_name;
+ application_name 
+------------------
+ two words
+(1 row)
+
+SET SESSION application_name = 'session';
+SHOW application_name;
+ application_name 
+------------------
+ session
+(1 row)
+
+RESET application_name;
+SHOW application_name;
+ application_name 
+------------------
+ pg_regress
+(1 row)
+
+SET application_name = 'x';
+SET application_name TO DEFAULT;
+SHOW application_name;
+ application_name 
+------------------
+ pg_regress
+(1 row)
+
+SET application_name FROM CURRENT;
+SHOW application_name;
+ application_name 
+------------------
+ pg_regress
+(1 row)
+
+SET application_name = 'from_current';
+SET Application_Name FROM CURRENT;
+SHOW APPLICATION_NAME;
+ application_name 
+------------------
+ from_current
+(1 row)
+
+-- names are case-insensitive and SHOW names its column with the canonical spelling
+SHOW timezone;
+      TimeZone       
+---------------------
+ America/Los_Angeles
+(1 row)
+
+SHOW DATESTYLE;
+   DateStyle   
+---------------
+ Postgres, MDY
+(1 row)
+
+SHOW intervalstyle;
+  IntervalStyle   
+------------------
+ postgres_verbose
+(1 row)
+
+SHOW TIME ZONE;
+      TimeZone       
+---------------------
+ America/Los_Angeles
+(1 row)
+
+SET TIME ZONE 'UTC';
+SHOW TimeZone;
+ TimeZone 
+----------
+ UTC
+(1 row)
+
+SET TIME ZONE 'Europe/Berlin';
+SHOW TimeZone;
+   TimeZone    
+---------------
+ Europe/Berlin
+(1 row)
+
+SET TIME ZONE LOCAL;
+SHOW TimeZone;
+      TimeZone       
+---------------------
+ America/Los_Angeles
+(1 row)
+
+SET timezone = 'america/new_york';
+SHOW timezone;
+     TimeZone     
+------------------
+ America/New_York
+(1 row)
+
+SET TIME ZONE -8;
+SHOW timezone;
+ TimeZone 
+----------
+ <-08>+08
+(1 row)
+
+SET TIME ZONE 5.5;
+SHOW TIME ZONE;
+    TimeZone    
+----------------
+ <+05:30>-05:30
+(1 row)
+
+SET timezone = 'UTC+3';
+SHOW timezone;
+ TimeZone 
+----------
+ UTC+3
+(1 row)
+
+RESET TIME ZONE;
+SHOW TIME ZONE;
+      TimeZone       
+---------------------
+ America/Los_Angeles
+(1 row)
+
+-- time units are shown in the largest unit that divides the value evenly
+SHOW statement_timeout;
+ statement_timeout 
+-------------------
+ 0
+(1 row)
+
+SET statement_timeout = 5000;
+SHOW statement_timeout;
+ statement_timeout 
+-------------------
+ 5s
+(1 row)
+
+SET statement_timeout = '30s';
+SHOW statement_timeout;
+ statement_timeout 
+-------------------
+ 30s
+(1 row)
+
+SET statement_timeout = '1min';
+SHOW statement_timeout;
+ statement_timeout 
+-------------------
+ 1min
+(1 row)
+
+SET statement_timeout = '90 s';
+SHOW statement_timeout;
+ statement_timeout 
+-------------------
+ 90s
+(1 row)
+
+SET statement_timeout = '1500ms';
+SHOW statement_timeout;
+ statement_timeout 
+-------------------
+ 1500ms
+(1 row)
+
+SET statement_timeout = '2h';
+SHOW statement_timeout;
+ statement_timeout 
+-------------------
+ 2h
+(1 row)
+
+SET statement_timeout = '1d';
+SHOW statement_timeout;
+ statement_timeout 
+-------------------
+ 1d
+(1 row)
+
+SET statement_timeout = '0.5s';
+SHOW statement_timeout;
+ statement_timeout 
+-------------------
+ 500ms
+(1 row)
+
+SET statement_timeout = 1.5;
+SHOW statement_timeout;
+ statement_timeout 
+-------------------
+ 2ms
+(1 row)
+
+SET statement_timeout = '1500us';
+SHOW statement_timeout;
+ statement_timeout 
+-------------------
+ 2ms
+(1 row)
+
+SET statement_timeout = '0x10';
+SHOW statement_timeout;
+ statement_timeout 
+-------------------
+ 16ms
+(1 row)
+
+SET statement_timeout = '1.5e3';
+SHOW statement_timeout;
+ statement_timeout 
+-------------------
+ 1500ms
+(1 row)
+
+SET statement_timeout = 0;
+SHOW statement_timeout;
+ statement_timeout 
+-------------------
+ 0
+(1 row)
+
+SET lock_timeout = '2 min';
+SHOW lock_timeout;
+ lock_timeout 
+--------------
+ 2min
+(1 row)
+
+SET idle_in_transaction_session_timeout = '1h';
+SHOW idle_in_transaction_session_timeout;
+ idle_in_transaction_session_timeout 
+-------------------------------------
+ 1h
+(1 row)
+
+SET transaction_timeout = 250;
+SHOW transaction_timeout;
+ transaction_timeout 
+---------------------
+ 250ms
+(1 row)
+
+SET idle_session_timeout = '3s';
+SHOW idle_session_timeout;
+ idle_session_timeout 
+----------------------
+ 3s
+(1 row)
+
+RESET ALL;
+SHOW statement_timeout;
+ statement_timeout 
+-------------------
+ 0
+(1 row)
+
+SHOW lock_timeout;
+ lock_timeout 
+--------------
+ 0
+(1 row)
+
+-- booleans
+SHOW standard_conforming_strings;
+ standard_conforming_strings 
+-----------------------------
+ on
+(1 row)
+
+SET standard_conforming_strings = off;
+SHOW standard_conforming_strings;
+ standard_conforming_strings 
+-----------------------------
+ off
+(1 row)
+
+SET standard_conforming_strings = 'TRUE';
+SHOW standard_conforming_strings;
+ standard_conforming_strings 
+-----------------------------
+ on
+(1 row)
+
+SET standard_conforming_strings TO 'no';
+SHOW standard_conforming_strings;
+ standard_conforming_strings 
+-----------------------------
+ off
+(1 row)
+
+SET standard_conforming_strings TO 'y';
+SHOW standard_conforming_strings;
+ standard_conforming_strings 
+-----------------------------
+ on
+(1 row)
+
+SET standard_conforming_strings TO 'of';
+SHOW standard_conforming_strings;
+ standard_conforming_strings 
+-----------------------------
+ off
+(1 row)
+
+SET standard_conforming_strings TO '1';
+SHOW standard_conforming_strings;
+ standard_conforming_strings 
+-----------------------------
+ on
+(1 row)
+
+SET standard_conforming_strings TO 0;
+SHOW standard_conforming_strings;
+ standard_conforming_strings 
+-----------------------------
+ off
+(1 row)
+
+SET standard_conforming_strings TO 'tr';
+SHOW standard_conforming_strings;
+ standard_conforming_strings 
+-----------------------------
+ on
+(1 row)
+
+SET default_transaction_read_only = on;
+SHOW default_transaction_read_only;
+ default_transaction_read_only 
+-------------------------------
+ on
+(1 row)
+
+RESET default_transaction_read_only;
+SHOW default_transaction_read_only;
+ default_transaction_read_only 
+-------------------------------
+ off
+(1 row)
+
+-- enums are case-insensitive
+SET intervalstyle = 'SQL_STANDARD';
+SHOW intervalstyle;
+ IntervalStyle 
+---------------
+ sql_standard
+(1 row)
+
+SET bytea_output = escape;
+SHOW bytea_output;
+ bytea_output 
+--------------
+ escape
+(1 row)
+
+SET synchronous_commit = 'false';
+SHOW synchronous_commit;
+ synchronous_commit 
+--------------------
+ off
+(1 row)
+
+SET synchronous_commit = Remote_Apply;
+SHOW synchronous_commit;
+ synchronous_commit 
+--------------------
+ remote_apply
+(1 row)
+
+SET synchronous_commit = 1;
+SHOW synchronous_commit;
+ synchronous_commit 
+--------------------
+ on
+(1 row)
+
+-- integers
+SHOW extra_float_digits;
+ extra_float_digits 
+--------------------
+ 1
+(1 row)
+
+SET extra_float_digits = 3;
+SHOW extra_float_digits;
+ extra_float_digits 
+--------------------
+ 3
+(1 row)
+
+SET extra_float_digits = -15;
+SHOW extra_float_digits;
+ extra_float_digits 
+--------------------
+ -15
+(1 row)
+
+SET extra_float_digits = '+2';
+SHOW extra_float_digits;
+ extra_float_digits 
+--------------------
+ 2
+(1 row)
+
+SET extra_float_digits = 2.5;
+SHOW extra_float_digits;
+ extra_float_digits 
+--------------------
+ 2
+(1 row)
+
+-- list settings
+SHOW search_path;
+   search_path   
+-----------------
+ "$user", public
+(1 row)
+
+SET search_path = a, "B c", 'd e';
+SHOW search_path;
+   search_path   
+-----------------
+ a, "B c", "d e"
+(1 row)
+
+SET search_path TO "$user", public;
+SHOW search_path;
+   search_path   
+-----------------
+ "$user", public
+(1 row)
+
+SET search_path = 'a,b';
+SHOW search_path;
+ search_path 
+-------------
+ "a,b"
+(1 row)
+
+SET search_path = '';
+SHOW search_path;
+ search_path 
+-------------
+ ""
+(1 row)
+
+SET search_path TO DEFAULT;
+SHOW search_path;
+   search_path   
+-----------------
+ "$user", public
+(1 row)
+
+SET datestyle = ISO, DMY;
+SHOW datestyle;
+ DateStyle 
+-----------
+ ISO, DMY
+(1 row)
+
+SET datestyle TO 'german';
+SHOW datestyle;
+  DateStyle  
+-------------
+ German, DMY
+(1 row)
+
+SET datestyle = 'sql, ymd';
+SHOW DateStyle;
+ DateStyle 
+-----------
+ SQL, YMD
+(1 row)
+
+SET datestyle = euro;
+SHOW datestyle;
+ DateStyle 
+-----------
+ SQL, DMY
+(1 row)
+
+SET datestyle = DEFAULT;
+SHOW datestyle;
+   DateStyle   
+---------------
+ Postgres, MDY
+(1 row)
+
+-- other settings clients read
+SHOW client_encoding;
+ client_encoding 
+-----------------
+ UTF8
+(1 row)
+
+SET client_encoding = 'utf-8';
+SHOW client_encoding;
+ client_encoding 
+-----------------
+ UTF8
+(1 row)
+
+SET NAMES 'unicode';
+SHOW client_encoding;
+ client_encoding 
+-----------------
+ UTF8
+(1 row)
+
+SET lc_messages = 'C';
+SHOW lc_messages;
+ lc_messages 
+-------------
+ C
+(1 row)
+
+SHOW lc_monetary;
+ lc_monetary 
+-------------
+ C
+(1 row)
+
+SHOW lc_numeric;
+ lc_numeric 
+------------
+ C
+(1 row)
+
+SHOW lc_time;
+ lc_time 
+---------
+ C
+(1 row)
+
+SHOW timezone_abbreviations;
+ timezone_abbreviations 
+------------------------
+ Default
+(1 row)
+
+SHOW bytea_output;
+ bytea_output 
+--------------
+ escape
+(1 row)
+
+SHOW max_prepared_transactions;
+ max_prepared_transactions 
+---------------------------
+ 0
+(1 row)
+
+SHOW max_connections;
+ max_connections 
+-----------------
+ 100
+(1 row)
+
+SHOW authentication_timeout;
+ authentication_timeout 
+------------------------
+ 1min
+(1 row)
+
+SHOW scram_iterations;
+ scram_iterations 
+------------------
+ 4096
+(1 row)
+
+SHOW is_superuser;
+ is_superuser 
+--------------
+ on
+(1 row)
+
+SHOW in_hot_standby;
+ in_hot_standby 
+----------------
+ off
+(1 row)
+
+SHOW integer_datetimes;
+ integer_datetimes 
+-------------------
+ on
+(1 row)
+
+SHOW server_encoding;
+ server_encoding 
+-----------------
+ UTF8
+(1 row)
+
+SHOW session_authorization;
+ session_authorization 
+-----------------------
+ postgres
+(1 row)
+
+SHOW SESSION AUTHORIZATION;
+ session_authorization 
+-----------------------
+ postgres
+(1 row)
+
+SHOW transaction_read_only;
+ transaction_read_only 
+-----------------------
+ off
+(1 row)
+
+-- RESET ALL returns to the values given at connection start
+SET application_name = 'a';
+SET TIME ZONE 'UTC';
+SET datestyle = ISO;
+SET intervalstyle = iso_8601;
+SET extra_float_digits = 0;
+RESET ALL;
+SHOW application_name;
+ application_name 
+------------------
+ pg_regress
+(1 row)
+
+SHOW TimeZone;
+      TimeZone       
+---------------------
+ America/Los_Angeles
+(1 row)
+
+SHOW DateStyle;
+   DateStyle   
+---------------
+ Postgres, MDY
+(1 row)
+
+SHOW IntervalStyle;
+  IntervalStyle   
+------------------
+ postgres_verbose
+(1 row)
+
+SHOW extra_float_digits;
+ extra_float_digits 
+--------------------
+ 1
+(1 row)
+

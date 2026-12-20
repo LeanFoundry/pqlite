@@ -1,0 +1,30 @@
+-- system catalog pg_operator: rows below FirstUnpinnedObjectId (12000)
+SELECT count(*) FROM pg_operator WHERE oid < 12000;
+ count 
+-------
+   799
+(1 row)
+
+SELECT oid, oprname, oprnamespace, oprowner, oprkind, oprcanmerge, oprcanhash, oprleft, oprright, oprresult, oprcom, oprnegate, oprcode, oprrest, oprjoin
+FROM pg_operator WHERE oid < 12000 AND oid::int8 % 48 = 0 ORDER BY oid;
+ oid  | oprname | oprnamespace | oprowner | oprkind | oprcanmerge | oprcanhash | oprleft | oprright | oprresult | oprcom | oprnegate |         oprcode          |   oprrest   |     oprjoin     
+------+---------+--------------+----------+---------+-------------+------------+---------+----------+-----------+--------+-----------+--------------------------+-------------+-----------------
+   96 | =       |           11 |       10 | b       | t           | t          |      23 |       23 |        16 |     96 |       518 | int4eq                   | eqsel       | eqjoinsel
+  528 | /       |           11 |       10 | b       | f           | f          |      23 |       23 |        23 |      0 |         0 | int4div                  | -           | -
+  624 | <=      |           11 |       10 | b       | f           | f          |     700 |      700 |        16 |    625 |       623 | float4le                 | scalarlesel | scalarlejoinsel
+  672 | <       |           11 |       10 | b       | f           | f          |     701 |      701 |        16 |    674 |       675 | float8lt                 | scalarltsel | scalarltjoinsel
+  912 | *       |           11 |       10 | b       | f           | f          |     790 |       23 |       790 |    917 |         0 | cash_mul_int4            | -           | -
+ 1056 | !~      |           11 |       10 | b       | f           | f          |    1042 |       25 |        16 |      0 |      1055 | bpcharregexne            | regexnesel  | regexnejoinsel
+ 1536 | #       |           11 |       10 | b       | f           | f          |     601 |      601 |       600 |   1536 |         0 | lseg_interpt             | -           | -
+ 1584 | *       |           11 |       10 | b       | f           | f          |     701 |     1186 |      1186 |   1583 |         0 | mul_d_interval           | -           | -
+ 1872 | <=      |           11 |       10 | b       | f           | f          |      20 |       21 |        16 |   1867 |      1871 | int82le                  | scalarlesel | scalarlejoinsel
+ 1920 | +       |           11 |       10 | l       | f           | f          |       0 |      701 |       701 |      0 |         0 | float8up                 | -           | -
+ 2016 | ~~      |           11 |       10 | b       | f           | f          |      17 |       17 |        16 |      0 |      2017 | bytealike                | likesel     | likejoinsel
+ 2064 | >       |           11 |       10 | b       | f           | f          |    1114 |     1114 |        16 |   2062 |      2063 | timestamp_gt             | scalargtsel | scalargtjoinsel
+ 2544 | >       |           11 |       10 | b       | f           | f          |    1184 |     1114 |        16 |   2534 |      2541 | timestamptz_gt_timestamp | scalargtsel | scalargtjoinsel
+ 2640 | -       |           11 |       10 | b       | f           | f          |     869 |      869 |        20 |      0 |         0 | inetmi                   | -           | -
+ 2976 | <=      |           11 |       10 | b       | f           | f          |    2950 |     2950 |        16 |   2977 |      2975 | uuid_le                  | scalarlesel | scalarlejoinsel
+ 3552 | &&      |           11 |       10 | b       | f           | f          |     869 |      869 |        16 |   3552 |         0 | network_overlap          | networksel  | networkjoinsel
+ 3888 | &&      |           11 |       10 | b       | f           | f          |    3831 |     3831 |        16 |   3888 |         0 | range_overlaps           | rangesel    | areajoinsel
+(17 rows)
+

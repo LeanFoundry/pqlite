@@ -1,0 +1,144 @@
+-- prefix.name settings: any name of two or more simple identifiers separated by dots
+SET foo.bar = 'baz';
+SHOW foo.bar;
+ foo.bar 
+---------
+ baz
+(1 row)
+
+SHOW FOO.BAR;
+ foo.bar 
+---------
+ baz
+(1 row)
+
+SET Foo.Baz = 'mixed';
+SHOW foo.baz;
+ foo.baz 
+---------
+ mixed
+(1 row)
+
+SHOW FOO.BAZ;
+ foo.baz 
+---------
+ mixed
+(1 row)
+
+SET foo.bar = 42;
+SHOW foo.bar;
+ foo.bar 
+---------
+ 42
+(1 row)
+
+SET foo.bar = 1.50;
+SHOW foo.bar;
+ foo.bar 
+---------
+ 1.50
+(1 row)
+
+SET foo.bar = on;
+SHOW foo.bar;
+ foo.bar 
+---------
+ on
+(1 row)
+
+SET foo.bar = 'quoted ''value''';
+SHOW foo.bar;
+    foo.bar     
+----------------
+ quoted 'value'
+(1 row)
+
+SET foo.bar = '';
+SHOW foo.bar;
+ foo.bar 
+---------
+ 
+(1 row)
+
+SET foo.bar TO DEFAULT;
+SHOW foo.bar;
+ foo.bar 
+---------
+ 
+(1 row)
+
+SET foo.bar = 'again';
+RESET foo.bar;
+SHOW foo.bar;
+ foo.bar 
+---------
+ 
+(1 row)
+
+SET foo.bar = 'cur';
+SET foo.bar FROM CURRENT;
+SHOW foo.bar;
+ foo.bar 
+---------
+ cur
+(1 row)
+
+SET a.b.c = 'three parts';
+SHOW a.b.c;
+    a.b.c    
+-------------
+ three parts
+(1 row)
+
+SET "foo.quoted" = 'one identifier with a dot';
+SHOW foo.quoted;
+        foo.quoted         
+---------------------------
+ one identifier with a dot
+(1 row)
+
+SET foo.bar = 'x', 'y';
+ERROR:  SET foo.bar takes only one argument
+SET foo.bar = 'kept for RESET ALL';
+RESET ALL;
+SHOW foo.bar;
+ foo.bar 
+---------
+ 
+(1 row)
+
+SHOW foo.unknown;
+ERROR:  unrecognized configuration parameter "foo.unknown"
+SHOW unknown_without_dot;
+ERROR:  unrecognized configuration parameter "unknown_without_dot"
+SET unknown_without_dot = 1;
+ERROR:  unrecognized configuration parameter "unknown_without_dot"
+SET "a b.c" = 1;
+ERROR:  invalid configuration parameter name "a b.c"
+DETAIL:  Custom parameter names must be two or more simple identifiers separated by dots.
+SET "foo..bar" = 1;
+ERROR:  invalid configuration parameter name "foo..bar"
+DETAIL:  Custom parameter names must be two or more simple identifiers separated by dots.
+SET "foo.bar." = 1;
+ERROR:  invalid configuration parameter name "foo.bar."
+DETAIL:  Custom parameter names must be two or more simple identifiers separated by dots.
+SET "foo.1bar" = 1;
+ERROR:  invalid configuration parameter name "foo.1bar"
+DETAIL:  Custom parameter names must be two or more simple identifiers separated by dots.
+SET "foo.b$r" = 'dollar after the first character';
+SHOW "foo.b$r";
+             foo.b$r              
+----------------------------------
+ dollar after the first character
+(1 row)
+
+-- a placeholder is not in SHOW ALL and is not a built-in setting
+SET foo.bar = 'x';
+SET application_name.x = 1;
+SET SESSION foo.session = 'scoped';
+SHOW foo.session;
+ foo.session 
+-------------
+ scoped
+(1 row)
+

@@ -1,0 +1,111 @@
+-- casts between the string types and to and from other types
+SELECT 'abc'::text::varchar(5), 'abc'::varchar::text, 'abc'::text::bpchar, 'abc  '::bpchar::text || '|', 'abc'::bpchar::varchar || '|';
+ varchar | text | bpchar | ?column? | ?column? 
+---------+------+--------+----------+----------
+ abc     | abc  | abc    | abc|     | abc|
+(1 row)
+
+SELECT 'abcdef'::text::varchar(3);
+ varchar 
+---------
+ abc
+(1 row)
+
+SELECT 'abcdef'::varchar(10)::varchar(3);
+ varchar 
+---------
+ abc
+(1 row)
+
+SELECT 'abcdef'::varchar(10)::varchar(3), 'abcdef'::text::varchar(3) IS NULL;
+ varchar | ?column? 
+---------+----------
+ abc     | f
+(1 row)
+
+SELECT CAST('abcdef' AS varchar(3));
+ varchar 
+---------
+ abc
+(1 row)
+
+SELECT 'ab    '::text::varchar(3) || '|', 'ab    '::text::bpchar(3) || '|', 'ab    '::varchar(10)::bpchar(3) || '|';
+ ?column? | ?column? | ?column? 
+----------+----------+----------
+ ab |     | ab|      | ab|
+(1 row)
+
+SELECT 'abcdef'::bpchar(10)::varchar(3);
+ varchar 
+---------
+ abc
+(1 row)
+
+SELECT 'abcd'::bpchar(10)::bpchar(3);
+ bpchar 
+--------
+ abc
+(1 row)
+
+SELECT 'abc'::text::name, repeat('x', 70)::text::name = repeat('x', 63)::name, 'abc'::name::text, 'abc'::name::varchar, 'abc'::name::bpchar || '|';
+ name | ?column? | text | varchar | ?column? 
+------+----------+------+---------+----------
+ abc  | t        | abc  | abc     | abc|
+(1 row)
+
+SELECT 'abc'::text::"char", 'abc'::name::"char", 'abc'::varchar::"char", 'a'::"char"::text, 'a'::"char"::varchar, E'\\377'::"char"::text, E'\\377'::"char"::bpchar;
+ char | char | char | text | varchar | text | bpchar 
+------+------+------+------+---------+------+--------
+ a    | a    | a    | a    | a       | \377 | 
+(1 row)
+
+SELECT 'abc'::bpchar::"char", 'a'::"char"::bpchar || '|';
+ char | ?column? 
+------+----------
+ a    | a|
+(1 row)
+
+SELECT 'a'::text::bytea;
+ bytea 
+-------
+ \x61
+(1 row)
+
+SELECT 'a'::text::oid;
+ERROR:  invalid input syntax for type oid: "a"
+SELECT '12'::text::int4, '12'::varchar::int8, '12'::bpchar::int2, '12'::name::int4;
+ int4 | int8 | int2 | int4 
+------+------+------+------
+   12 |   12 |   12 |   12
+(1 row)
+
+SELECT 'x'::name::int4;
+ERROR:  invalid input syntax for type integer: "x"
+SELECT 'true'::varchar::bool, 't'::name::bool;
+ bool | bool 
+------+------
+ t    | t
+(1 row)
+
+SELECT 12::text, 12::varchar, 12::bpchar, true::text;
+ text | varchar | bpchar | text 
+------+---------+--------+------
+ 12   | 12      | 12     | true
+(1 row)
+
+SELECT '4294967295'::text::oid, '12'::name::oid;
+    oid     | oid 
+------------+-----
+ 4294967295 |  12
+(1 row)
+
+SELECT 'é€'::text::bytea;
+    bytea     
+--------------
+ \xc3a9e282ac
+(1 row)
+
+SELECT 'x'::text::float8, ' 1.5 '::text::float4;
+ERROR:  invalid input syntax for type double precision: "x"
+SELECT 'x'::varchar::float4;
+ERROR:  invalid input syntax for type real: "x"

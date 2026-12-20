@@ -1,0 +1,224 @@
+-- common table expressions as clients and applications use them
+CREATE TABLE ct_emp (id int PRIMARY KEY, name text NOT NULL, boss int REFERENCES ct_emp, salary numeric(10,2));
+INSERT INTO ct_emp VALUES (1, 'ann', NULL, 300), (2, 'bob', 1, 200), (3, 'cy', 1, 210), (4, 'di', 2, 100), (5, 'ed', 4, 90), (6, 'flo', 3, 95);
+WITH t AS (SELECT id, name FROM ct_emp WHERE salary > 150) SELECT * FROM t ORDER BY id;
+ id | name 
+----+------
+  1 | ann
+  2 | bob
+  3 | cy
+(3 rows)
+
+WITH a AS (SELECT 1 AS x), b AS (SELECT x + 1 AS y FROM a) SELECT * FROM a, b;
+ x | y 
+---+---
+ 1 | 2
+(1 row)
+
+WITH t(n, s) AS (SELECT name, salary FROM ct_emp) SELECT n FROM t WHERE s < 100 ORDER BY 1;
+  n  
+-----
+ ed
+ flo
+(2 rows)
+
+WITH t AS (SELECT boss, count(*) AS c FROM ct_emp GROUP BY boss) SELECT e.name, t.c FROM ct_emp e JOIN t ON t.boss = e.id ORDER BY 1;
+ name | c 
+------+---
+ ann  | 2
+ bob  | 1
+ cy   | 1
+ di   | 1
+(4 rows)
+
+WITH t AS (SELECT * FROM ct_emp) SELECT (SELECT count(*) FROM t), (SELECT max(salary) FROM t);
+ count |  max   
+-------+--------
+     6 | 300.00
+(1 row)
+
+WITH t AS MATERIALIZED (SELECT id FROM ct_emp) SELECT count(*) FROM t;
+ count 
+-------
+     6
+(1 row)
+
+WITH t AS NOT MATERIALIZED (SELECT id FROM ct_emp) SELECT count(*) FROM t WHERE id > 2;
+ count 
+-------
+     4
+(1 row)
+
+SELECT * FROM (WITH q AS (SELECT 42 AS v) SELECT v FROM q) s;
+ v  
+----
+ 42
+(1 row)
+
+SELECT name FROM ct_emp WHERE id IN (WITH b AS (SELECT boss FROM ct_emp) SELECT boss FROM b) ORDER BY 1;
+ name 
+------
+ ann
+ bob
+ cy
+ di
+(4 rows)
+
+WITH t AS (SELECT 1 AS x) SELECT * FROM t UNION ALL SELECT 2 ORDER BY 1;
+ x 
+---
+ 1
+ 2
+(2 rows)
+
+WITH t AS (SELECT 1 AS x) SELECT * FROM t t1, t t2;
+ x | x 
+---+---
+ 1 | 1
+(1 row)
+
+-- recursive
+WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM r WHERE n < 5) SELECT * FROM r;
+ n 
+---
+ 1
+ 2
+ 3
+ 4
+ 5
+(5 rows)
+
+WITH RECURSIVE r(n) AS (VALUES (1) UNION SELECT n % 3 + 1 FROM r) SELECT * FROM r ORDER BY 1;
+ n 
+---
+ 1
+ 2
+ 3
+(3 rows)
+
+WITH RECURSIVE sub AS (SELECT id, name, 0 AS depth FROM ct_emp WHERE id = 2 UNION ALL SELECT e.id, e.name, s.depth + 1 FROM ct_emp e JOIN sub s ON e.boss = s.id) SELECT * FROM sub ORDER BY depth, id;
+ id | name | depth 
+----+------+-------
+  2 | bob  |     0
+  4 | di   |     1
+  5 | ed   |     2
+(3 rows)
+
+WITH RECURSIVE up AS (SELECT id, boss, name::text AS path FROM ct_emp WHERE id = 5 UNION ALL SELECT e.id, e.boss, up.path || ' > ' || e.name FROM ct_emp e JOIN up ON e.id = up.boss) SELECT path FROM up WHERE boss IS NULL;
+        path         
+---------------------
+ ed > di > bob > ann
+(1 row)
+
+WITH RECURSIVE fib(a, b) AS (SELECT 0::bigint, 1::bigint UNION ALL SELECT b, a + b FROM fib WHERE b < 100) SELECT a FROM fib;
+ a  
+----
+  0
+  1
+  1
+  2
+  3
+  5
+  8
+ 13
+ 21
+ 34
+ 55
+ 89
+(12 rows)
+
+WITH RECURSIVE r AS (SELECT 1 AS n UNION ALL SELECT n + 1 FROM r) SELECT * FROM r LIMIT 3;
+ n 
+---
+ 1
+ 2
+ 3
+(3 rows)
+
+-- data-modifying
+CREATE TABLE ct_log (id serial, what text);
+WITH ins AS (INSERT INTO ct_log (what) VALUES ('a'), ('b') RETURNING id, what) SELECT * FROM ins ORDER BY id;
+ id | what 
+----+------
+  1 | a
+  2 | b
+(2 rows)
+
+WITH del AS (DELETE FROM ct_log WHERE what = 'a' RETURNING *) INSERT INTO ct_log (what) SELECT what || '2' FROM del RETURNING what;
+ what 
+------
+ a2
+(1 row)
+
+WITH upd AS (UPDATE ct_emp SET salary = salary + 1 WHERE id = 6 RETURNING id, salary) SELECT * FROM upd;
+ id | salary 
+----+--------
+  6 |  96.00
+(1 row)
+
+WITH x AS (INSERT INTO ct_log (what) VALUES ('c')) SELECT count(*) FROM ct_log;
+ count 
+-------
+     2
+(1 row)
+
+SELECT what FROM ct_log ORDER BY id;
+ what 
+------
+ b
+ a2
+ c
+(3 rows)
+
+WITH t AS (SELECT 5 AS v) INSERT INTO ct_log (what) SELECT v::text FROM t;
+WITH t AS (SELECT 'b' AS w) UPDATE ct_log SET what = 'bb' FROM t WHERE what = t.w;
+WITH t AS (SELECT '5' AS w) DELETE FROM ct_log USING t WHERE what = t.w;
+SELECT what FROM ct_log ORDER BY id;
+ what 
+------
+ bb
+ a2
+ c
+(3 rows)
+
+-- errors
+WITH t AS (SELECT 1) SELECT * FROM t, t;
+ERROR:  table name "t" specified more than once
+WITH t AS (SELECT 1), t AS (SELECT 2) SELECT 1;
+ERROR:  WITH query name "t" specified more than once
+LINE 1: WITH t AS (SELECT 1), t AS (SELECT 2) SELECT 1;
+                              ^
+WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM r ORDER BY 1) SELECT * FROM r;
+ERROR:  ORDER BY in a recursive query is not implemented
+LINE 1: ... (SELECT 1 UNION ALL SELECT n + 1 FROM r ORDER BY 1) SELECT ...
+                                                             ^
+WITH RECURSIVE r(n) AS (SELECT n FROM r) SELECT * FROM r;
+ERROR:  recursive query "r" does not have the form non-recursive-term UNION [ALL] recursive-term
+LINE 1: WITH RECURSIVE r(n) AS (SELECT n FROM r) SELECT * FROM r;
+                       ^
+WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT count(*) FROM r) SELECT * FROM r;
+ERROR:  aggregate functions are not allowed in a recursive query's recursive term
+LINE 1: WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT count(*) F...
+                                                          ^
+WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT 1.5 FROM r) SELECT * FROM r;
+ERROR:  recursive query "r" column 1 has type integer in non-recursive term but type numeric overall
+LINE 1: WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT 1.5 FROM r...
+                                       ^
+HINT:  Cast the output of the non-recursive term to the correct type.
+WITH t(a, b) AS (SELECT 1) SELECT * FROM t;
+ERROR:  WITH query "t" has 1 columns available but 2 columns specified
+LINE 1: WITH t(a, b) AS (SELECT 1) SELECT * FROM t;
+             ^
+WITH t AS (SELECT nosuch FROM ct_emp) SELECT * FROM t;
+ERROR:  column "nosuch" does not exist
+LINE 1: WITH t AS (SELECT nosuch FROM ct_emp) SELECT * FROM t;
+                          ^
+SELECT * FROM nosuchcte;
+ERROR:  relation "nosuchcte" does not exist
+LINE 1: SELECT * FROM nosuchcte;
+                      ^
+WITH t AS (SELECT 1) SELECT * FROM nosuch_t;
+ERROR:  relation "nosuch_t" does not exist
+LINE 1: WITH t AS (SELECT 1) SELECT * FROM nosuch_t;
+                                           ^
+DROP TABLE ct_log, ct_emp;

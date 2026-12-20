@@ -1,0 +1,1 @@
+SELECT r1_1."amname" AS c1 FROM "pg_am" AS r1_1 CROSS JOIN temp.srf_rows4(COALESCE((SELECT pga(-32) FROM (SELECT NULL FROM "pg_language" AS r2_1 WHERE (r2_1."lanname" = r1_1."amname"))), 0)) AS r1_2

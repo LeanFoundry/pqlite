@@ -1,0 +1,303 @@
+-- SAVEPOINT, ROLLBACK TO and RELEASE inside a transaction block
+CREATE TABLE tx_sp (id int, note text);
+-- basic ROLLBACK TO: later work is undone, earlier and new work stays
+BEGIN;
+INSERT INTO tx_sp VALUES (1, 'before');
+SAVEPOINT s1;
+INSERT INTO tx_sp VALUES (2, 'undone');
+SELECT id, note FROM tx_sp ORDER BY id;
+ id |  note  
+----+--------
+  1 | before
+  2 | undone
+(2 rows)
+
+ROLLBACK TO s1;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id |  note  
+----+--------
+  1 | before
+(1 row)
+
+INSERT INTO tx_sp VALUES (3, 'after');
+COMMIT;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id |  note  
+----+--------
+  1 | before
+  3 | after
+(2 rows)
+
+DELETE FROM tx_sp;
+-- nested a, b, c: ROLLBACK TO a ends b and c, so ROLLBACK TO b fails
+BEGIN;
+INSERT INTO tx_sp VALUES (1, 'base');
+SAVEPOINT a;
+INSERT INTO tx_sp VALUES (2, 'in a');
+SAVEPOINT b;
+INSERT INTO tx_sp VALUES (3, 'in b');
+SAVEPOINT c;
+INSERT INTO tx_sp VALUES (4, 'in c');
+ROLLBACK TO a;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id | note 
+----+------
+  1 | base
+(1 row)
+
+ROLLBACK TO b;
+ERROR:  savepoint "b" does not exist
+ROLLBACK TO a;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id | note 
+----+------
+  1 | base
+(1 row)
+
+COMMIT;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id | note 
+----+------
+  1 | base
+(1 row)
+
+DELETE FROM tx_sp;
+-- ROLLBACK TO an inner savepoint keeps the outer ones
+BEGIN;
+SAVEPOINT a;
+INSERT INTO tx_sp VALUES (1, 'in a');
+SAVEPOINT b;
+INSERT INTO tx_sp VALUES (2, 'in b');
+SAVEPOINT c;
+INSERT INTO tx_sp VALUES (3, 'in c');
+ROLLBACK TO c;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id | note 
+----+------
+  1 | in a
+  2 | in b
+(2 rows)
+
+ROLLBACK TO b;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id | note 
+----+------
+  1 | in a
+(1 row)
+
+ROLLBACK TO a;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id | note 
+----+------
+(0 rows)
+
+COMMIT;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id | note 
+----+------
+(0 rows)
+
+DELETE FROM tx_sp;
+-- duplicate names: ROLLBACK TO and RELEASE use the innermost one
+BEGIN;
+INSERT INTO tx_sp VALUES (1, 'base');
+SAVEPOINT a;
+INSERT INTO tx_sp VALUES (2, 'outer a');
+SAVEPOINT a;
+INSERT INTO tx_sp VALUES (3, 'inner a');
+ROLLBACK TO a;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id |  note   
+----+---------
+  1 | base
+  2 | outer a
+(2 rows)
+
+INSERT INTO tx_sp VALUES (4, 'after inner');
+RELEASE a;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id |    note     
+----+-------------
+  1 | base
+  2 | outer a
+  4 | after inner
+(3 rows)
+
+ROLLBACK TO a;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id | note 
+----+------
+  1 | base
+(1 row)
+
+COMMIT;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id | note 
+----+------
+  1 | base
+(1 row)
+
+DELETE FROM tx_sp;
+-- RELEASE of an outer name ends the inner levels, the work stays
+BEGIN;
+SAVEPOINT a;
+INSERT INTO tx_sp VALUES (1, 'in a');
+SAVEPOINT b;
+INSERT INTO tx_sp VALUES (2, 'in b');
+RELEASE a;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id | note 
+----+------
+  1 | in a
+  2 | in b
+(2 rows)
+
+COMMIT;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id | note 
+----+------
+  1 | in a
+  2 | in b
+(2 rows)
+
+DELETE FROM tx_sp;
+BEGIN;
+SAVEPOINT a;
+INSERT INTO tx_sp VALUES (1, 'in a');
+SAVEPOINT b;
+INSERT INTO tx_sp VALUES (2, 'in b');
+RELEASE a;
+ROLLBACK TO b;
+ERROR:  savepoint "b" does not exist
+ROLLBACK;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id | note 
+----+------
+(0 rows)
+
+-- RELEASE of the inner name leaves the outer one
+BEGIN;
+SAVEPOINT a;
+INSERT INTO tx_sp VALUES (1, 'in a');
+SAVEPOINT b;
+INSERT INTO tx_sp VALUES (2, 'in b');
+RELEASE SAVEPOINT b;
+ROLLBACK TO SAVEPOINT a;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id | note 
+----+------
+(0 rows)
+
+COMMIT;
+-- ROLLBACK TO the same name twice: the savepoint stays
+BEGIN;
+SAVEPOINT a;
+INSERT INTO tx_sp VALUES (1, 'first');
+ROLLBACK TO a;
+INSERT INTO tx_sp VALUES (2, 'second');
+SELECT id, note FROM tx_sp ORDER BY id;
+ id |  note  
+----+--------
+  2 | second
+(1 row)
+
+ROLLBACK TO a;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id | note 
+----+------
+(0 rows)
+
+INSERT INTO tx_sp VALUES (3, 'third');
+COMMIT;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id | note  
+----+-------
+  3 | third
+(1 row)
+
+DELETE FROM tx_sp;
+-- UPDATE and DELETE are undone too
+INSERT INTO tx_sp VALUES (1, 'one'), (2, 'two');
+BEGIN;
+SAVEPOINT a;
+UPDATE tx_sp SET note = 'changed' WHERE id = 1;
+DELETE FROM tx_sp WHERE id = 2;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id |  note   
+----+---------
+  1 | changed
+(1 row)
+
+ROLLBACK TO a;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id | note 
+----+------
+  1 | one
+  2 | two
+(2 rows)
+
+COMMIT;
+DELETE FROM tx_sp;
+-- COMMIT with open savepoints keeps all the work
+BEGIN;
+INSERT INTO tx_sp VALUES (1, 'base');
+SAVEPOINT a;
+INSERT INTO tx_sp VALUES (2, 'in a');
+SAVEPOINT b;
+INSERT INTO tx_sp VALUES (3, 'in b');
+COMMIT;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id | note 
+----+------
+  1 | base
+  2 | in a
+  3 | in b
+(3 rows)
+
+DELETE FROM tx_sp;
+-- ROLLBACK with open savepoints undoes all the work
+BEGIN;
+INSERT INTO tx_sp VALUES (1, 'base');
+SAVEPOINT a;
+INSERT INTO tx_sp VALUES (2, 'in a');
+SAVEPOINT b;
+INSERT INTO tx_sp VALUES (3, 'in b');
+ROLLBACK;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id | note 
+----+------
+(0 rows)
+
+-- a savepoint in a READ ONLY transaction
+INSERT INTO tx_sp VALUES (1, 'one');
+BEGIN READ ONLY;
+SAVEPOINT a;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id | note 
+----+------
+  1 | one
+(1 row)
+
+ROLLBACK TO a;
+SAVEPOINT b;
+RELEASE a;
+SELECT count(*) FROM tx_sp;
+ count 
+-------
+     1
+(1 row)
+
+COMMIT;
+BEGIN READ ONLY;
+SAVEPOINT a;
+INSERT INTO tx_sp VALUES (2, 'refused');
+ERROR:  cannot execute INSERT in a read-only transaction
+ROLLBACK TO a;
+SELECT id, note FROM tx_sp ORDER BY id;
+ id | note 
+----+------
+  1 | one
+(1 row)
+
+COMMIT;
+DROP TABLE tx_sp;

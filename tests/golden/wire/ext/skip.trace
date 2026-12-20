@@ -1,0 +1,54 @@
+## an error skips the rest of the group
+> Bind "ext_skip_p" "ext_skip_nope" pformats=[] params=[] rformats=[]
+> Parse "ext_skip_s" "SELECT 1" []
+> Bind "" "ext_skip_s" pformats=[] params=[] rformats=[]
+> Describe P ""
+> Execute "" 0
+> Sync
+< Error ERROR 26000 prepared statement "ext_skip_nope" does not exist |  |  |  | 
+< Ready I
+## the skipped Parse did not happen
+> Bind "" "ext_skip_s" pformats=[] params=[] rformats=[]
+> Sync
+< Error ERROR 26000 prepared statement "ext_skip_s" does not exist |  |  |  | 
+< Ready I
+## a Query is skipped too
+> Bind "" "ext_skip_nope" pformats=[] params=[] rformats=[]
+> Query "SELECT 1"
+> Sync
+< Error ERROR 26000 prepared statement "ext_skip_nope" does not exist |  |  |  | 
+< Ready I
+## the next Query runs
+> Query "SELECT 1"
+< RowDescription ?column?:23:-1:0
+< DataRow "1"
+< CommandComplete SELECT 1
+< Ready I
+## an error after Executes that completed
+> Parse "" "SELECT 1" []
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Parse "ext_skip_z" "SELECT 1/0" []
+> Bind "" "ext_skip_z" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Parse "" "SELECT 2" []
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Sync
+< ParseComplete
+< BindComplete
+< DataRow "1"
+< CommandComplete SELECT 1
+< ParseComplete
+< Error ERROR 22012 division by zero |  |  |  | 
+< Ready I
+## the error is flushed at once
+> Bind "" "ext_skip_nope" pformats=[] params=[] rformats=[]
+> Flush
+< Error ERROR 26000 prepared statement "ext_skip_nope" does not exist |  |  |  | 
+## Sync after the flushed error
+> Sync
+< Ready I
+## Sync alone
+> Sync
+< Ready I

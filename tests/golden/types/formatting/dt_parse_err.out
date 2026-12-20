@@ -1,0 +1,161 @@
+-- to_timestamp and to_date: rejected input, with message, detail and hint
+SET TimeZone = 'America/New_York';
+SELECT to_timestamp('97/Feb/16', 'YYMonDD');
+ERROR:  invalid value "/Feb/16" for "Mon"
+DETAIL:  The given value did not match any of the allowed values for this field.
+SELECT to_timestamp('2024-xx-05', 'YYYY-MM-DD');
+ERROR:  invalid value "xx" for "MM"
+DETAIL:  Value must be an integer.
+SELECT to_timestamp('199711xy', 'YYYYMMDD');
+ERROR:  invalid value "xy" for "DD"
+DETAIL:  Value must be an integer.
+SELECT to_timestamp('19971', 'YYYYMMDD');
+ERROR:  source string too short for "MM" formatting field
+DETAIL:  Field requires 2 characters, but only 1 remain.
+HINT:  If your source string is not fixed-width, try using the "FM" modifier.
+SELECT to_timestamp('19971)24', 'YYYYMMDD');
+ERROR:  invalid value "1)" for "MM"
+DETAIL:  Field requires 2 characters, but only 1 could be parsed.
+HINT:  If your source string is not fixed-width, try using the "FM" modifier.
+SELECT to_timestamp('1997-11-Jan-16', 'YYYY-MM-Mon-DD');
+ERROR:  conflicting values for "Mon" field in formatting string
+DETAIL:  This value contradicts a previous setting for the same field type.
+SELECT to_timestamp('2024-08-05 08', 'YYYY-MM-DD DD');
+ERROR:  conflicting values for "DD" field in formatting string
+DETAIL:  This value contradicts a previous setting for the same field type.
+SELECT to_timestamp('10000000000', 'FMYYYY');
+ERROR:  value for "YYYY" in source string is out of range
+DETAIL:  Value must be in the range -2147483648 to 2147483647.
+SELECT to_timestamp('2024-99999999999-05', 'YYYY-MM-DD');
+ERROR:  value for "MM" in source string is out of range
+DETAIL:  Value must be in the range -2147483648 to 2147483647.
+SELECT to_date('2024 Foo 05', 'YYYY Mon DD');
+ERROR:  invalid value "Foo" for "Mon"
+DETAIL:  The given value did not match any of the allowed values for this field.
+SELECT to_date('2024 Fooday 05', 'YYYY Day DD');
+ERROR:  invalid value "Fooday" for "Day"
+DETAIL:  The given value did not match any of the allowed values for this field.
+SELECT to_date('2024 Augusta 05', 'YYYY Month DD');
+ERROR:  invalid value "a " for "DD"
+DETAIL:  Value must be an integer.
+SELECT to_date('2024 XIIII 05', 'YYYY RM DD');
+ERROR:  invalid value "II" for "DD"
+DETAIL:  Value must be an integer.
+SELECT to_date('2024-08-05 XM', 'YYYY-MM-DD AM');
+ERROR:  invalid value "XM" for "AM"
+DETAIL:  The given value did not match any of the allowed values for this field.
+SELECT to_date('2024-08-05 XC', 'YYYY-MM-DD BC');
+ERROR:  invalid value "XC" for "BC"
+DETAIL:  The given value did not match any of the allowed values for this field.
+SELECT to_date('2024-08-05 x.m.', 'YYYY-MM-DD a.m.');
+ERROR:  invalid value "x.m." for "a.m."
+DETAIL:  The given value did not match any of the allowed values for this field.
+SELECT to_date('2005527', 'YYYYIWID');
+ERROR:  invalid combination of date conventions
+HINT:  Do not mix Gregorian and ISO week date conventions in a formatting template.
+SELECT to_date('2024-32-1 08', 'IYYY-IW-ID MM');
+ERROR:  invalid combination of date conventions
+HINT:  Do not mix Gregorian and ISO week date conventions in a formatting template.
+SELECT to_date('2024 218 1', 'YYYY DDD ID');
+ERROR:  invalid combination of date conventions
+HINT:  Do not mix Gregorian and ISO week date conventions in a formatting template.
+SELECT to_timestamp('2024-08-05 15:00 PM', 'YYYY-MM-DD HH:MI PM');
+ERROR:  hour "15" is invalid for the 12-hour clock
+HINT:  Use the 24-hour clock, or give an hour between 1 and 12.
+SELECT to_timestamp('2024-08-05 00:00 AM', 'YYYY-MM-DD HH12:MI AM');
+ERROR:  hour "0" is invalid for the 12-hour clock
+HINT:  Use the 24-hour clock, or give an hour between 1 and 12.
+SELECT to_timestamp('2024-08-05 13:00', 'YYYY-MM-DD HH:MI');
+ERROR:  hour "13" is invalid for the 12-hour clock
+HINT:  Use the 24-hour clock, or give an hour between 1 and 12.
+SELECT to_timestamp('2024-08-05 25:00:00', 'YYYY-MM-DD HH24:MI:SS');
+ERROR:  date/time field value out of range: "2024-08-05 25:00:00"
+SELECT to_timestamp('2024-08-05 23:60:00', 'YYYY-MM-DD HH24:MI:SS');
+ERROR:  date/time field value out of range: "2024-08-05 23:60:00"
+SELECT to_timestamp('2024-08-05 23:59:61', 'YYYY-MM-DD HH24:MI:SS');
+ERROR:  date/time field value out of range: "2024-08-05 23:59:61"
+SELECT to_timestamp('2024-08-05 86401', 'YYYY-MM-DD SSSS');
+ERROR:  date/time field value out of range: "2024-08-05 86401"
+SELECT to_timestamp('2024-08-05 24:00:01', 'YYYY-MM-DD HH24:MI:SS');
+ERROR:  date/time field value out of range: "2024-08-05 24:00:01"
+SELECT to_date('2024-13-05', 'YYYY-MM-DD');
+ERROR:  date/time field value out of range: "2024-13-05"
+SELECT to_date('2024-00-05', 'YYYY-MM-DD');
+  to_date   
+------------
+ 01-05-2024
+(1 row)
+
+SELECT to_date('2024-02-30', 'YYYY-MM-DD');
+ERROR:  date/time field value out of range: "2024-02-30"
+SELECT to_date('2023-02-29', 'YYYY-MM-DD');
+ERROR:  date/time field value out of range: "2023-02-29"
+SELECT to_date('2024-08-32', 'YYYY-MM-DD');
+ERROR:  date/time field value out of range: "2024-08-32"
+SELECT to_date('2023 366', 'YYYY DDD');
+ERROR:  date/time field value out of range: "2023 366"
+SELECT to_date('2024 0', 'YYYY DDD');
+  to_date   
+------------
+ 01-01-2024
+(1 row)
+
+SELECT to_date('218', 'DDD');
+ERROR:  cannot calculate day of year without year information
+SELECT to_date('2024 54', 'IYYY IW');
+  to_date   
+------------
+ 01-06-2025
+(1 row)
+
+SELECT to_date('2024 32 8', 'IYYY IW ID');
+  to_date   
+------------
+ 08-11-2024
+(1 row)
+
+SELECT to_date('100000,000-01-01', 'Y,YYY-MM-DD');
+ERROR:  date out of range: "100000,000-01-01"
+SELECT to_date('1,00-01-01', 'Y,YYY-MM-DD');
+  to_date   
+------------
+ 01-01-1000
+(1 row)
+
+SELECT to_date('5874898-01-01', 'YYYY-MM-DD');
+ERROR:  date out of range: "5874898-01-01"
+SELECT to_date('4713-11-23 BC', 'YYYY-MM-DD BC');
+    to_date    
+---------------
+ 11-23-4713 BC
+(1 row)
+
+SELECT to_timestamp('294277-01-01', 'YYYY-MM-DD');
+ERROR:  timestamp out of range
+SELECT to_timestamp('4714-11-23 BC', 'YYYY-MM-DD BC');
+ERROR:  timestamp out of range
+SELECT to_timestamp('2024-08-05 13:02 JUNK', 'YYYY-MM-DD HH24:MI TZ');
+ERROR:  invalid value "JUNK" for "TZ"
+DETAIL:  Time zone abbreviation is not recognized.
+SELECT to_timestamp('2024-08-05 13:02 ...', 'YYYY-MM-DD HH24:MI TZ');
+ERROR:  invalid value ".." for "TZ"
+DETAIL:  Value must be an integer.
+SELECT to_timestamp('2024-08-05 13:02 +xy', 'YYYY-MM-DD HH24:MI OF');
+ERROR:  invalid value "xy" for "OF"
+DETAIL:  Value must be an integer.
+SELECT to_timestamp('2024-08-05 13:02 +16', 'YYYY-MM-DD HH24:MI TZH');
+ERROR:  time zone displacement out of range: "2024-08-05 13:02 +16"
+SELECT to_timestamp('2024-08-05 13:02 +05:60', 'YYYY-MM-DD HH24:MI TZH:TZM');
+ERROR:  time zone displacement out of range: "2024-08-05 13:02 +05:60"
+SELECT to_timestamp('2024-08-05 13:02:03.1234567', 'YYYY-MM-DD HH24:MI:SS.FF7');
+         to_timestamp         
+------------------------------
+ Mon Aug 05 13:02:03 2024 EDT
+(1 row)
+
+SELECT to_timestamp('2024-8-5', 'FXYYYY-MM-DD');
+         to_timestamp         
+------------------------------
+ Mon Aug 05 00:00:00 2024 EDT
+(1 row)
+

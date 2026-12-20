@@ -1,0 +1,432 @@
+---
+summary: '怎么用 queue 包把消息队列放在数据库里：和你自己的写入一起发布、用 Consume 处理消息、处理失败或进程死掉时消息会怎样、死信、订阅、队列留什么留多久，以及它的限制'
+read_when:
+  - 想把活儿丢到后台去做（发邮件、调 webhook、调别的服务），又不想上 Redis 或消息中间件
+  - 想等程序的某次写入提交了才开始干活
+  - 想把一个事件发给程序里的好几个部分
+  - 被问到队列保证什么，或者进程死掉时消息会怎样
+  - 想更快清掉一大批积压的消息（Prefetch）
+  - 改 queue/、internal/queuehook 或 writer.go 里的信号
+audience: users
+translatedFrom: d334a1328ccc
+---
+
+# 放在数据库里的队列
+
+[English](queue.md) · 简体中文
+
+`queue` 包把消息存在你的数据库里，用来做那些不该让请求等着的活儿：发邮件、调 webhook、调别的服务。你发布一条消息，你给的处理函数在后台把它做掉。处理函数失败了，队列过一会儿再跑一遍。进程死了，下一个进程接着处理。一直失败的消息会被放到一边成为死信，等你来看。
+
+发布了的消息和你数据库里任何一次提交一样牢靠：崩溃和发版都不会丢它，`synchronous=FULL`（默认值）时断电也不会丢。它可以和你自己的写入在同一个事务里发布，所以你的写入在，它就在，你的写入不在，它也不在。不用另外跑一个消息中间件，队列和你的数据在同一个文件里，所以也在同一份备份和同一份[副本](replication.zh-CN.md)里。
+
+## 用法
+
+```go
+q, err := queue.New(ctx, db, "emails")
+if err != nil {
+	return err
+}
+
+// 在某个请求里：
+if err := q.Publish(ctx, []byte("ada@example.com")); err != nil {
+	return err
+}
+
+// 在一个和程序同寿命的 goroutine 里：
+err = q.Consume(ctx, func(ctx context.Context, m *queue.Message) error {
+	return send(ctx, string(m.Body)) // nil：处理完了。error 或 panic：过一会儿再来
+})
+```
+
+`db` 是用 `sqlite.Open("app.db")` 打开的数据库，`"emails"` 是队列的名字。包是 `github.com/liustack/sqlite/queue`。`New` 第一次用的时候建好队列的表。`Consume` 把每条消息交给处理函数，最多同时 10 条，每条一个 goroutine，直到 ctx 结束。
+
+大多数程序要的就这些。这一页剩下的部分讲它周围会发生什么。
+
+## 让 Consume 跟着程序跑
+
+`Consume` 会一直阻塞到 ctx 结束。把它放进一个 goroutine 里跑，程序关数据库之前先等它返回：
+
+```go
+// run 用 h 处理 q 里的消息，直到 ctx 结束，比如程序被要求停下的时候
+// （signal.NotifyContext）。
+func run(ctx context.Context, q *queue.Queue, h func(context.Context, *queue.Message) error) error {
+	consumed := make(chan error, 1)
+	go func() {
+		consumed <- q.Consume(ctx, h)
+	}()
+
+	// 程序的其余部分，比如一个会发布消息的 HTTP 服务，
+	// 在它们自己的 goroutine 里跑。
+
+	select {
+	case err := <-consumed:
+		return err // ctx 还没结束 Consume 就停了：让程序停下
+	case <-ctx.Done():
+		return <-consumed // 处理函数用完给它们的时间后，返回 nil
+	}
+}
+```
+
+ctx 结束时，`Consume` 不再取新消息，给处理函数留出做完的时间（见[程序停下的时候](#程序停下的时候)），然后返回 nil。它返回以后就不再写任何东西，所以程序可以关数据库了。
+
+选项不对，或者指定了队列没有的订阅，`Consume` 当场返回错误。跑起来以后，它只在没法接着干的时候才返回错误：
+
+- **数据库连续失败了一分钟。** 比如磁盘满了：每条语句都失败，一分钟里一次都没成功。比这短的失败，它会一边重试一边等过去。
+- **数据库被关了**，而 ctx 还没结束。
+- **每个名额都卡住了。** `Consume` 同时能处理几条消息，就有几个名额（`Workers`）。每个名额都被一个超过 `MaxRun` 的处理函数占着，而且它的 context 被取消之后 30 秒还没返回。
+- **它的订阅没了。** 订阅被 `Unsubscribe` 删了，之后又重新声明了也一样。或者 `Consume` 处理的是默认订阅，而队列有了命名订阅，这时的错误和那时新启动一个默认订阅的 `Consume` 得到的一样。不管哪种，`Consume` 都像 ctx 结束时那样停下，然后返回这个错误。
+
+遇到前三种，让程序停下，由管它的东西（systemd、Docker、Kubernetes）重新启动。卡住的处理函数的 goroutine 只有进程退出才会结束。
+
+## 和你自己的写入一起发布
+
+`PublishTx` 在你的一个事务里发布。事务提交了消息才在，事务回滚了就永远不会有：
+
+```go
+// signUp 存下一个用户和要发给他的欢迎邮件，要么都存下，要么都不存。
+func signUp(ctx context.Context, db *sql.DB, q *queue.Queue, email string) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback() // Commit 之后它什么都不做
+	if _, err := tx.ExecContext(ctx, `INSERT INTO users(email) VALUES (?)`, email); err != nil {
+		return err
+	}
+	if err := q.PublishTx(ctx, tx, []byte(email)); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+```
+
+不会有存进去了却没有欢迎邮件的用户，也不会有邮件发给一个根本没存进去的用户。数据库外面的队列给不了这一点：程序可能死在两次写入之间。
+
+**在事务里用 `PublishTx`，不要用 `Publish`。** `Publish` 在另一条连接上写，不在这个事务里，所以它要等这个事务结束，而这个事务又在等它。等到数据库的 busy timeout（DSN 没设 `busy_timeout` 时是 5 秒）它就放弃，返回的错误里写着该用 `PublishTx`。
+
+不在事务里的时候，就用 `Publish`：驱动会把它和别的 goroutine 的写入合在一起提交（[合并提交](group-commit.zh-CN.md)）。它返回 nil 时，消息已经提交了。
+
+## Publish 的选项
+
+| 选项 | 作用 |
+| --- | --- |
+| `queue.Delay(d)` | 过了 `d` 这条消息才会被发出去。 |
+| `queue.At(t)` | 到了 `t` 这条消息才会被发出去。已经过去的时间就是现在。 |
+| `queue.Dedup(key)` | 带这个 key 的消息只有一条进得了队列。队列里已经有这个 key 时，`Publish` 什么都不做，返回 nil。队列从消息发布起就占着这个 key，一直到没有任何订阅还要处理它之后再过 24 小时：它处理完了，或者成了死信被删了，或者它的订阅被删了。 |
+
+```go
+// 一天后发提醒，同一个订单不管请求来几次都只发一次：
+err = q.Publish(ctx, []byte(orderID), queue.Delay(24*time.Hour), queue.Dedup("remind "+orderID))
+```
+
+要让一条死掉的消息再跑一遍，把它放回队列（见[死信](#死信)）。队列还占着它的 key 时，带同一个 key 再发布一次什么都不做。
+
+消息正文最多 1 MiB，超过的话 `Publish` 当场报错。大的数据存进你自己的表，和消息用同一个事务写（`PublishTx`），消息里只放那一行的 ID。
+
+## 一条消息会经历什么
+
+`Consume` 把到点的消息发出去，先到点的先发。处理函数运行期间，它的消息为它占着：本进程和别的进程里的 `Consume` 都不会取走它。处理函数返回什么，决定接下来怎样：
+
+| 处理函数 | 这条消息 | 这次取走算不算数 |
+| --- | --- | --- |
+| 返回 nil | 处理完了，删掉（带 key 的去掉正文，为它的 key 留着）。 | |
+| 返回 error，或者 panic | 等一会儿再来。错误会留下，panic 连堆栈一起留。 | 算 |
+| 返回 `queue.RetryIn(d)` | 过了 `d` 再来。给暂时没法干活的处理函数用，比如对方服务让它等一等。 | 不算 |
+| 返回 `queue.NoRetry(err)` | 马上成为死信，`err` 就是它的错误。给怎么都不会成功的消息用，比如解析不了的。 | |
+| 跑过了 `MaxRun`（30 分钟） | 它的 context 被取消。之后它返回什么，照上面几行算，只是 `RetryIn` 也算一次失败。占用到期后（30 秒之内），这条消息可以再被取走。 | 算 |
+| 一直没做完：进程死了或者被杀了 | 占用到期后再来，30 秒之内。用了 [`Prefetch`](#prefetch) 时，它结果还没写的消息也一样，先拿着的消息最多再晚 `n` 毫秒。 | 算 |
+
+**等多久。** 第 n 次取走失败以后，消息等 n⁴ 秒，上下浮动 10%，最多 24 小时：第一次后等 1 秒，第二次后 16 秒，第五次后 10 分钟，第十次后 2.8 小时，从第 18 次起每次 24 小时。**取走 20 次都没处理完，消息就成了死信。** 中间 19 次等待加起来大约 5.8 天，所以对方服务停几天，等着它的消息也不会死。
+
+**每次取走都算数**，进程在处理函数返回之前死了也算：每次处理都让进程崩溃的消息，取走 20 次后就不会再来。`m.Attempt` 是这是第几次取走，第一次是 1。被 `RetryIn` 还回来的，停机时还回来的，以及用 [`Prefetch`](#prefetch) 先拿着、没处理就还回来的，都不算。这样还回去只写一次，也只试一次：写失败了（比如数据库正出错的时候），这条消息等占用到期再来，这次取走算数。这次写到占用到期之后才落地（比如磁盘刷盘慢，或者等写锁等了很久），而别的 Consume 已经取走了这条消息时，也是这样：这次取走算数，晚到的这次写什么也不改，那个 Consume 照常处理这条消息。`m.Error` 是上一次取走时的错误，第一次是 `""`。
+
+**一条消息可能被处理不止一次。** 处理函数写的东西，和队列记下「这条处理完了」，不在同一个事务里。处理函数把活儿干完了，队列还没记下，进程就死了，这条消息会再来一次。队列连续一分钟都写不进结果，或者处理函数的 context 结束了它还接着跑（见下面），这条消息也会再来。处理函数要写成跑第二遍也没有坏处：同一条消息每次来到它的订阅，`m.ID` 都一样，拿它当处理函数所写内容的 key，或者当所调服务的幂等 key。只有一件事会让消息换一个新 ID：队列第一次有了命名订阅（见[订阅](#订阅)）。
+
+一个会给出上面每种结果的处理函数：
+
+```go
+// notify 发出 m 里的 webhook。
+func notify(ctx context.Context, m *queue.Message) error {
+	var hook struct{ URL, Body string }
+	if err := json.Unmarshal(m.Body, &hook); err != nil {
+		return queue.NoRetry(err) // 怎么都解析不了：马上成为死信
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, hook.URL, strings.NewReader(hook.Body))
+	if err != nil {
+		return queue.NoRetry(err)
+	}
+	req.Header.Set("Idempotency-Key", strconv.FormatInt(m.ID, 10)) // m 每次来都一样
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return err // 等一会儿再来
+	}
+	resp.Body.Close()
+	switch {
+	case resp.StatusCode == http.StatusTooManyRequests:
+		return queue.RetryIn(time.Minute) // 对方让等一等：这次取走不算数
+	case resp.StatusCode >= 500:
+		return errors.New(resp.Status) // 等一会儿再来
+	case resp.StatusCode >= 400:
+		return queue.NoRetry(errors.New(resp.Status)) // 同样的请求还会同样失败
+	}
+	return nil
+}
+```
+
+**处理函数的 context** 在这些时候结束：
+
+- 到了 `MaxRun`，还有程序要停下的时候。
+- 它的消息不再为它占着之后 10 秒之内，也就是消息交给了队列新有的订阅，它的订阅被 `Unsubscribe` 删了，或者它被 `Delete` 删了。这时处理函数返回什么都不会写进去，`Logger` 会收到一条记录说明这件事。
+- 占用到期前 10 秒，如果到那时占用还没能续上，比如数据库出错，或者别的事务占着写锁的时候。续占用失败了会马上再试，之后隔得越来越久，所以程序里占着写锁不到 10 秒的事务不会让它结束。更长的可能会，20 秒以上的一定会。
+
+不管哪种，context 都比占用至少早 10 秒结束，而别的处理函数要等占用到期才会取走这条消息。所以只要处理函数在 context 结束时停下，一条消息就不会被两个处理函数同时处理：把处理函数的 context 传给它调用的每样东西。
+
+## Consume 的选项
+
+| 选项 | 作用 | 不给时 |
+| --- | --- | --- |
+| `queue.Workers(n)` | 同时处理几条消息，每条一个 goroutine。不用 `Prefetch` 时，有空名额 `Consume` 才去取消息，所以它手上最多 `n` 条。 | 10 |
+| `queue.Prefetch(n)` | 除了 worker 正在处理的，`Consume` 手上最多还能多拿几条消息：先拿着等 worker 的，和处理完了结果还没写的。最多 1000。见 [Prefetch](#prefetch)。 | 0 |
+| `queue.MaxAttempts(n)` | 一条消息最多能被取走几次，之后成为死信。 | 20 |
+| `queue.MaxRun(d)` | 处理函数最多跑多久，到了就取消它的 context。 | 30 分钟 |
+| `queue.Logger(l)` | 一个 `*slog.Logger`，处理函数每次失败、每次 panic、每条消息成为死信，还有每个因为消息不再为处理函数占着而没写进去的结果，都给它写一条记录。 | 不写记录：消息最后一次的错误照样留在表里 |
+| `queue.Sub(name)` | 要处理哪个[订阅](#订阅)。 | 默认订阅 |
+| `queue.Dead()` | 发出去的是[死信](#死信)，不是活的消息。 | |
+
+同一个订阅的每个 `Consume` 都给一样的 `MaxAttempts`。
+
+## Prefetch
+
+默认情况下，一个 worker 要等上一条消息的结果落盘了才取下一条，`Consume` 也只替空着的 worker 取消息。所以一个 worker 处理两条消息之间要等两次提交，每次提交都要等一次刷盘。处理函数不花时间的时候，积压清得多快，就看磁盘有多快。
+
+`queue.Prefetch(n)` 让 `Consume` 在 worker 正在处理的消息之外，最多再多拿 `n` 条，`n` 最大 1000：先拿着等 worker 的消息（按到期的先后排队），和处理函数已经返回、结果还没写的消息，两种加起来算。这样 worker 不等上一条的结果写完就去处理下一条，而下一条已经替它取好了。先拿着的消息，消息体加起来最多 16 MiB，它们的占用和正在处理的消息一样会续上。为了保住先后顺序，每条的占用比前一条晚 1 毫秒到期：先拿着的消息，第一次占用最多比 30 秒长 `n` 毫秒，不会更短。
+
+清一批积压、处理函数什么都不做时，每秒处理的消息数（`queue/` 里的 `BenchmarkConsume`），机器是[对比](queue-compared.zh-CN.md)用的那台：Google Cloud 上 4 核的虚拟机，刷一次盘 0.37 ms。每个数是轮流跑的 10 次里居中的那次：
+
+| Workers | 不用 `Prefetch` | `Prefetch(10)` | `Prefetch(100)` | `Prefetch(1000)` |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 849 | 3,500 | 13,100 | 20,396 |
+| 16 | 6,017 | 9,096 | 23,338 | 32,781 |
+| 64 | 18,414 | 19,808 | 28,947 | 33,935 |
+
+代价是：
+
+- **崩溃后再来的消息更多。** 进程死了，先拿着的消息和结果还没写的消息，会和跑过处理函数的消息一样，等占用到期再来，30 秒之内（先拿着的最多再晚 `n` 毫秒）。每一条都算一次取走。处理函数已经返回的那些会再跑一遍。所以和不用 `Prefetch` 比，最多多 `n` 条消息再来，最多多 `n` 条被处理两次。
+- **别的进程帮不上忙。** 消息在一个进程里等着的时候，别的进程的 worker 闲着也拿不到它们。
+- **慢的处理函数会拖住别的消息。** 先拿着的消息要排在正在跑的处理函数后面。
+- **让进程崩溃的消息会拖累更多消息。** 每崩一次，进程手上的每条消息都算一次取走，先拿着、一次都没跑过的也算。一条消息每次处理都让进程崩溃的话，和它一起被取走的消息可能每次都跟着它一起再来，崩到第 20 次，和不用 `Prefetch` 比，最多多 `n` 条消息跟着它成为死信。
+
+[`Stats`](#stats) 把这些消息算在 `Held` 里。先拿着等 worker 的消息，在这期间被 `Delete` 删了、随订阅被删了，或者交给了队列新有的订阅，到下一次续占用之前（10 秒之内）仍可能交给处理函数。那个处理函数的 context 随后会结束，它返回什么都不会写进去，和消息走了时正在跑的处理函数一样（[一条消息会经历什么](#一条消息会经历什么)）。
+
+要清掉一大批积压、而处理函数每条远不到一毫秒时用它。`Prefetch(100)` 是个好起点。worker 越少，快得越多：1 个 worker 时，`Prefetch(10)` 就快了 4 倍，而 64 个 worker 时，不到 100 快不了多少。最大的 1000 还能更快，代价是崩溃后最多 1000 条消息再来。处理函数每条要花几毫秒时，提交只占它们时间的一小部分，多加几个 `Workers` 更管用。
+
+## 程序停下的时候
+
+ctx 结束时，`Consume` 不再取新消息，给正在跑的处理函数最多 8 秒返回（Docker 叫容器停下 10 秒后就强杀）。这段时间里处理函数返回什么，都和平时一样算。之后 `Consume` 取消它们的 context，再给它们 1 秒：
+
+- 这时返回 error 的处理函数，马上把它的消息还回去，返回 `RetryIn(d)` 的过了 `d` 再还。这两种都不算一次取走：是处理函数被叫停了，不是消息失败了。
+- `NoRetry` 和 panic 和平时一样算，返回 nil 就是处理完了。
+- 一直不返回的处理函数，它的消息继续为它占着，直到占用到期，最多 30 秒，这样就不会有两个处理函数同时处理它。它的 goroutine 会一直留到它返回为止。
+
+用了 `Prefetch` 时，ctx 一结束，先拿着的消息马上用一次写入还回去，这次取走不算数。这次写失败的话，`Consume` 返回这个错误，这些消息要等占用到期才会再来，这次取走算数。正在写的结果和正在跑的处理函数一样算：`Consume` 在同样的 8 秒和之后的 1 秒里等它们。
+
+然后 `Consume` 返回 nil。它返回以后，不再往数据库写任何东西：返回得晚的处理函数，它的结果不会写进去，它的消息会再来，这次取走算数。所以 `Consume` 一返回，程序就可以关数据库了。
+
+ctx 结束时，`Consume` 自己正在跑的语句不会被打断：驱动可能把它和别的 goroutine 的写入一起提交，打断它，那些写入也会跟着回滚。ctx 结束时还在等写锁的语句不会再跑，`Consume` 也不等它。ctx 结束时正在跑的取消息会跑完，取到的消息马上还回去，这次取走不算数。还回去这一步写失败的话，`Consume` 返回这个错误，这些消息要等占用到期才会再来，这次取走算数。另外，队列的语句会调用程序的 Go 函数（程序用 `sqlite.WithFunction` 换掉了 SQLite 的时钟时），它跑多久，`Consume` 就等多久。
+
+## 死信
+
+一条消息被取走了 `MaxAttempts` 次还没处理完，或者它的处理函数返回了 `NoRetry`，或者到点 7 天了还没有 `Consume` 取走它，它就成了死信。死信不会再被发出去。它连同死因一起留 30 天，你可以在这之前把它放回队列或者删掉。
+
+```go
+// requeueAll 把 q 里所有的死信一页一页地放回队列，让它们再处理一遍：
+// 比如害死它们的 bug 修好了以后。
+func requeueAll(ctx context.Context, q *queue.Queue) (int, error) {
+	var total int
+	var after int64
+	for {
+		dead, err := q.Dead(ctx, 100, queue.After(after))
+		if err != nil || len(dead) == 0 {
+			return total, err
+		}
+		ids := make([]int64, len(dead))
+		for i, m := range dead {
+			ids[i] = m.ID
+		}
+		n, err := q.Requeue(ctx, ids...)
+		total += n
+		if err != nil {
+			return total, err
+		}
+		after = dead[len(dead)-1].ID
+	}
+}
+```
+
+| 调用 | 做什么 |
+| --- | --- |
+| `q.Dead(ctx, n, opts...)` | 按 ID 列出最多 `n` 条死信，每条带 `Body`、`Attempt`（死之前被取走了几次）、`Error`（死因）、`PublishedAt` 和 `DeadAt`。`queue.After(id)` 列出某条消息之后的那一页，`queue.Sub(name)` 列出某个命名订阅的死信。 |
+| `q.Requeue(ctx, ids...)` | 把死信放回队列，像刚发布的一样马上处理：取走次数从 0 重新算，错误清掉。不是这个队列死信的 ID 会跳过，被带 `Dead()` 的 `Consume` 占着的死信也跳过，直到占用到期。 |
+| `q.Delete(ctx, ids...)` | 删掉死信。带 key 的再占着 key 24 小时。不是这个队列死信的 ID 会跳过。被带 `Dead()` 的 `Consume` 占着的死信它也删：那个处理函数的 context 会结束，它返回什么都不会写进去。这样的 `Consume` 用 `Prefetch` 先拿着的死信，到下一次续占用之前仍可能交给处理函数（[Prefetch](#prefetch)）。 |
+
+`Requeue` 和 `Delete` 接受这个队列任何一个订阅的 ID，每次写处理 1,000 个，返回它们改了几条消息，中途某次写失败时也返回。
+
+**用程序处理死信。** 带 `queue.Dead()` 的 `Consume` 把一个订阅的死信交给处理函数，和别的 `Consume` 发活的消息一样：
+
+```go
+// 把每条死信存进程序自己的一张表，让人去那里看，再让队列把它删掉。
+err = q.Consume(ctx, func(ctx context.Context, m *queue.Message) error {
+	_, err := db.ExecContext(ctx, `INSERT OR IGNORE INTO failed_emails(id, body, error, died_at) VALUES (?, ?, ?, ?)`,
+		m.ID, m.Body, m.Error, m.DeadAt)
+	return err
+}, queue.Dead())
+```
+
+- 处理函数返回 nil，这条死信就删掉。带 key 的再占着 key 24 小时。
+- 处理函数失败了，这条消息照同样的间隔再来，取走次数从 0 重新算：`m.Attempt` 数的是它死了以后被取走的次数。
+- 每次来，`m.Error` 都是这条消息的死因，`m.DeadAt` 是它死的时间。处理函数自己的失败不会改掉留下的错误：给了 `Logger` 的话，这些失败写到那里。
+- 这样被取走 `MaxAttempts` 次还没处理完的死信，或者处理函数返回了 `NoRetry` 的，就被放弃了。`Dead` 照样列出它，`Stats` 照样数它，但再也没有 `Consume` 会发出它，它死了 30 天后照样被删掉。`Requeue` 能把它找回来。
+
+你不去看，就没有东西告诉你有消息死了：给 `Consume` 一个 `Logger`，它会为每条成为死信的消息写一条 Error 级别的记录，或者查 `Stats`。
+
+## 订阅
+
+有命名订阅的队列，把每条消息发给每个订阅，各个订阅各自处理：一个事件，好几样活儿。
+
+```go
+q, err := queue.New(ctx, db, "orders", queue.Subscriptions("receipt", "stock"))
+if err != nil {
+	return err
+}
+errs := make(chan error, 2)
+go func() { errs <- q.Consume(ctx, sendReceipt, queue.Sub("receipt")) }()
+go func() { errs <- q.Consume(ctx, updateStock, queue.Sub("stock")) }()
+
+// 每个订单两边都会收到：发一张收据，再更新库存。
+err = q.Publish(ctx, order)
+```
+
+- 订阅在 `New` 里声明，存在数据库里，直到 `Unsubscribe` 才删。只发布消息的进程可以不声明。一个队列最多 64 个订阅。
+- 一条消息发给它发布时队列已有的订阅。后声明的订阅只收到声明之后发布的消息，加上第一次声明时还没交完的消息：一个队列的订阅都写在同一个 `New` 里。
+- 每个订阅有一份自己的消息，ID、取走次数、重试、死，都各算各的。每一份都带正文，所以每多一个订阅，消息占的空间就多一份。
+- 队列有了命名订阅以后，`Consume` 和 `Dead` 要带 `queue.Sub(name)`，不带就报错，错误里列出有哪些订阅。`Stats` 每个订阅都给。
+- `Dedup` 的 key 对整个队列算：一直占着，直到没有任何订阅还要处理这条消息。
+
+**第一次声明。** 队列一开始只有一个默认订阅，就是 `Consume` 不带 `Sub` 时处理的那个。队列第一次有了命名订阅时，默认订阅里还没处理完的消息，包括死信，交给每个命名订阅，每一份都换一个新 ID。这样，声明订阅的进程启动之前，别的进程发布的消息也不会被落下。`New` 一批一批地交，中间让别的写入进来，交完了才返回。`New` 没交完就停了的话，比如它的 ctx 结束了，剩下的留给下一次 `New` 或者下一轮清理。从此以后默认订阅不再收到消息，默认订阅正在跑的 `Consume` 也一条都不再取，并返回那时新启动一个默认订阅的 `Consume` 会得到的错误。默认订阅的处理函数正占着的消息，等占用到期再交过去，在这之前那个处理函数的 context 会先结束：这条消息可能以两个 ID 被处理两次，但只要处理函数在 context 结束时停下，就不会被两个处理函数同时处理。
+
+**Unsubscribe。** `q.Unsubscribe(ctx, name)` 删掉一个订阅和它的消息，包括死信。带 key 的消息再占着 key 24 小时。从这以后发布的消息不会再发给它。这个订阅正在跑的 `Consume`，下一次找消息时返回错误，就算这时订阅又重新声明了也一样。从这以后启动的这个订阅的 `Consume` 会报错。它的处理函数的 context 在 10 秒之内结束，它们返回什么都不会写进去。一个队列的命名订阅删光以后，它的消息又进默认订阅。
+
+- 它一批一批地删消息，中间让别的写入进来。中途停下的话，比如 ctx 结束了，这个订阅还在，没删的消息也还在：再调一次 `Unsubscribe` 把它做完。
+- 消息发布得比它删得快的时候，它一直删到 ctx 结束。
+- 队列没有这个名字的订阅时，它返回 nil，所以程序每次启动都可以调它。
+- 它跑的时候，如果这个订阅被删掉又重新声明了，比如别的进程干的，它不会去碰：新的那个不归它删。
+
+没人处理的订阅也不会让表一直变大：它的消息 7 天后成为死信，再过 30 天删掉。但还是用 `Unsubscribe` 把它删了。
+
+## Stats
+
+```go
+// check 在某条消息等了超过 10 分钟还没被取走，或者有消息死了的时候报错：
+// 用来做健康检查，或者告警。
+func check(ctx context.Context, q *queue.Queue) error {
+	stats, err := q.Stats(ctx)
+	if err != nil {
+		return err
+	}
+	for _, s := range stats {
+		switch {
+		case s.OldestWait > 10*time.Minute:
+			return fmt.Errorf("queue: subscription %q: a message has waited %v", s.Sub, s.OldestWait)
+		case s.Dead > 0:
+			return fmt.Errorf("queue: subscription %q: %d dead messages", s.Sub, s.Dead)
+		}
+	}
+	return nil
+}
+```
+
+`Stats` 每个订阅给一项（默认订阅的 `Sub` 是 `""`）：
+
+| 字段 | 数的是什么 |
+| --- | --- |
+| `Waiting` | 现在就能取走的消息，占用已经到期的也算在里面。 |
+| `Delayed` | 以后才到点的消息：带 `Delay` 或 `At` 发布的，被 `RetryIn` 还回来的，处理函数失败后在等的。 |
+| `Held` | 为一个 `Consume` 占着的消息：它的处理函数正在处理的，以及用了 `Prefetch` 时它先拿着的和结果还没写的。 |
+| `Dead` | 死信，被放弃的也算。 |
+| `OldestWait` | 最先到点的那条消息，等着被取走等了多久。它一直变大，说明没有 `Consume` 处理这个订阅，或者处理得没有消息来得快。 |
+
+它在同一时刻读出所有订阅。队列里每条消息它都要读一个索引条目，所以积压很多时会慢一些：一分钟调一次，不要每个请求都调。
+
+每一轮清理（见下文）也会数一遍，`sqlite.Stats()` 给出最近一轮数到的结果，自己不再查询。它只列 `*sql.DB` 此刻还连着这个文件的队列，两个 `*sql.DB` 都打开了的同一个队列只列一次（[stats.zh-CN.md](stats.zh-CN.md)）。
+
+## 队列留什么，留多久
+
+| 什么 | 留多久 |
+| --- | --- |
+| 处理完的消息，没有 key | 马上删掉。 |
+| 处理完的消息，有 key | 只留 key，不留正文，24 小时。 |
+| 到点了却没有 `Consume` 取走的消息 | 7 天。之后成为死信，错误是 `queue: due for 7 days and not taken: ...`。 |
+| 死信 | 从死的时候起 30 天，而且每个订阅最多留最新的 10,000 条：超出的从最老的开始删。带 key 的再占着 key 24 小时。 |
+
+用到某个队列的进程，最多每分钟清理一次这个队列，在单独的 goroutine 里做。清理的每次写最多改 1,000 行，中间让别的写入进来。`Consume` 一启动就清理一轮（最近一分钟里已经开始过一轮的话就不清），之后每分钟一轮，返回之前等它那一轮做完。`New`、`Publish` 和 `PublishTx` 要等进程用这个队列满一分钟以后才会起一轮，而且不等它做完：只发布消息的程序也会清理。程序关数据库时，`Publish` 起的那一轮会停下，但它正在跑的那条语句可能在 `db.Close` 返回之后才跑完。某一轮失败了就停下，下一轮再试。
+
+删掉的行所占的页，SQLite 会再拿来用，所以队列不再变大，文件也就不再变大。文件不会自己变小。
+
+## 定时任务
+
+队列自己没有定时。程序里的一个 ticker 来做，`Dedup` 保证不管几个进程在跑，都只有一条消息：
+
+```go
+// publishEvery 在时钟的每个周期里（比如每小时）往 q 发布一条消息，
+// 每个跑它的进程都在发。它每个周期看 60 次。正文是这个周期开始的时间。
+func publishEvery(ctx context.Context, q *queue.Queue, name string, period time.Duration) {
+	tick := time.NewTicker(period / 60)
+	defer tick.Stop()
+	for {
+		start := time.Now().UTC().Truncate(period).Format(time.RFC3339Nano)
+		err := q.Publish(ctx, []byte(start), queue.Dedup(name+" "+start))
+		if err != nil && ctx.Err() == nil {
+			log.Printf("%s at %s: %v", name, start, err) // 下一次 tick 再试
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+		}
+	}
+}
+```
+
+用 `go publishEvery(ctx, q, "report", time.Hour)` 启动它。每次 tick 都按它落在的那个周期取名字，所以同一个周期里的每次 tick，不管在哪个进程，得到的都是同一个 key：这个周期第一次 `Publish` 让消息进去，之后的都什么也不做。进程在一个周期中间启动的话，会为这个周期发布一条，除非别的进程已经发过了。key 一直占到消息处理完之后 24 小时，所以周期最长到一天都没问题。更长的周期，把上次跑的时间记在你自己的表里。
+
+## 多个进程
+
+同一台机器上打开这个数据库的所有进程，都可以往同一个队列发布和处理：一个 web 服务加一个 worker，或者发版时同时在跑的新旧两个版本。一条消息不会同时为其中两个占着。一个在等的 `Consume`，本进程发布的消息马上拿到，别的进程发布的一秒之内拿到。
+
+## 这两张表
+
+队列把消息存在表 `_liustack_queue` 里，把订阅存在 `_liustack_queue_subs` 里，第一次用的时候由 `New` 建好。一个数据库的所有队列共用它们。`queue.Table("jobs")` 换成别的名字，这里就是 `jobs` 和 `jobs_subs`。名字只能用字母、数字和下划线，不能以数字开头。如果已经有一张同名但列不一样的表，`New` 会失败。
+
+这两张表你想读就读，但只通过队列去改：`Stats`、`Dead`、`Requeue`、`Delete` 和 `Unsubscribe` 就够程序用了。不要在这两张表上建触发器：触发器让队列的语句失败时，可能已经改了一些行，队列却当它们没改。触发器要是卡住，队列也跟着等。
+
+## 有多快
+
+- **`Publish` 是一次写**，驱动把它和别的 goroutine 的写入合在一起提交（[合并提交](group-commit.zh-CN.md)）。所以发布的 goroutine 越多，每秒的消息越多，而每一个仍然要等它的消息提交了才返回。
+- **`PublishTx` 是你事务里的一条语句**，跟着事务一起提交。
+- **处理一条消息大约是两次写：** 一次取走它，空着几个名额就顺带取走几条，一次写它的结果。处理函数在跑的时候，每 10 秒一次写，替一个进程手上所有的消息续上占用。
+- **处理函数不花时间时，积压清得多快看磁盘有多快：** 一个 worker 处理两条消息之间要等两次提交。[`Prefetch`](#prefetch) 省掉这段等待，代价在崩溃之后。
+- **用 `sqlite.Open` 打开数据库，** 它会让连接开着。`database/sql` 自己只留 2 个空闲连接，goroutine 比这多的时候，它会不停地关连接再开连接。别人替你打开的 `*sql.DB`，用 `sqlite.OptimizePool(db)` 做同样的事。
+- **远在队列成为瓶颈之前，瓶颈是你的处理函数。** 一个发邮件的处理函数要花几毫秒：处理函数在等网络的时候，给 `Consume` 多几个 `Workers`。
+
+在同一台机器上和 RabbitMQ、BullMQ、honker 比，以及它们各自有多安全，见 [queue-compared.zh-CN.md](queue-compared.zh-CN.md)。
+
+## 限制
+
+- **只在一台机器上。** 队列在一个 SQLite 文件里。别的机器上的程序够不着它。
+- **至少一次。** 一条消息可能被处理两次（见[上面](#一条消息会经历什么)）。
+- **顺序是大致的，不是严格的。** 消息先到点的先出。有好几个名额或者好几个进程的时候，以及有重试的时候，两条消息谁先处理都有可能。
+- **自己没有定时。** 见[定时任务](#定时任务)。
+- **没有优先级。** 用两个队列，给紧急的那个多几个 `Workers`。
+- **正文最多 1 MiB，一个队列最多 64 个订阅，** 每个订阅都有每条正文的一份。
+- **占用跟着机器的时钟走。** 时钟往前跳，占用可能提前到期，消息被处理两次。时钟往回跳，消息来得晚一些。
+- **不理 context 的处理函数**，在它返回之前一直占着它的名额和它的 goroutine。

@@ -1,0 +1,135 @@
+-- num_nulls and num_nonnulls
+SELECT num_nonnulls(1, NULL, 'a'), num_nulls(1, NULL, 'a');
+ num_nonnulls | num_nulls 
+--------------+-----------
+            2 |         1
+(1 row)
+
+SELECT num_nonnulls(NULL), num_nulls(NULL);
+ num_nonnulls | num_nulls 
+--------------+-----------
+            0 |         1
+(1 row)
+
+SELECT num_nonnulls(NULL::int[]), num_nulls(NULL::text);
+ num_nonnulls | num_nulls 
+--------------+-----------
+            0 |         1
+(1 row)
+
+SELECT num_nonnulls(VARIADIC ARRAY[1, NULL, 3]), num_nulls(VARIADIC ARRAY[1, NULL, NULL]);
+ num_nonnulls | num_nulls 
+--------------+-----------
+            2 |         2
+(1 row)
+
+SELECT num_nonnulls(VARIADIC NULL::int[]), num_nulls(VARIADIC NULL::int[]);
+ num_nonnulls | num_nulls 
+--------------+-----------
+              |          
+(1 row)
+
+SELECT num_nonnulls(VARIADIC '{}'::int[]), num_nulls(VARIADIC '{}'::text[]);
+ num_nonnulls | num_nulls 
+--------------+-----------
+            0 |         0
+(1 row)
+
+SELECT num_nulls(VARIADIC '{{1,NULL},{NULL,NULL}}'::int[]), num_nonnulls(VARIADIC '[0:2]={1,NULL,3}'::int[]);
+ num_nulls | num_nonnulls 
+-----------+--------------
+         3 |            2
+(1 row)
+
+SELECT num_nonnulls(VARIADIC 1);
+ERROR:  VARIADIC argument must be an array
+LINE 1: SELECT num_nonnulls(VARIADIC 1);
+                                     ^
+SELECT num_nulls(VARIADIC 'a');
+ERROR:  VARIADIC argument must be an array
+LINE 1: SELECT num_nulls(VARIADIC 'a');
+                                  ^
+SELECT num_nulls(VARIADIC NULL);
+ERROR:  VARIADIC argument must be an array
+LINE 1: SELECT num_nulls(VARIADIC NULL);
+                                  ^
+SELECT num_nulls(VARIADIC ARRAY[1, 2], 3);
+ERROR:  syntax error at or near ","
+LINE 1: SELECT num_nulls(VARIADIC ARRAY[1, 2], 3);
+                                             ^
+SELECT num_nulls();
+ERROR:  function num_nulls() does not exist
+LINE 1: SELECT num_nulls();
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT num_nonnulls(VARIADIC '{1,NULL}');
+ERROR:  VARIADIC argument must be an array
+LINE 1: SELECT num_nonnulls(VARIADIC '{1,NULL}');
+                                     ^
+SELECT num_nonnulls(ARRAY[1, NULL]), num_nonnulls(ARRAY[NULL, NULL]::int[]);
+ num_nonnulls | num_nonnulls 
+--------------+--------------
+            1 |            1
+(1 row)
+
+SELECT num_nulls(1, 2, 3, 4, 5, NULL, NULL), pg_typeof(num_nulls(1));
+ num_nulls | pg_typeof 
+-----------+-----------
+         2 | integer
+(1 row)
+
+SELECT num_nonnulls(a, b) FROM (VALUES (1, NULL), (NULL, NULL), (1, 2)) v(a, b);
+ num_nonnulls 
+--------------
+            1
+            0
+            2
+(3 rows)
+
+SELECT num_nulls(a, b, 'x') = 1 FROM (VALUES (1, NULL), (NULL, NULL)) v(a, b);
+ ?column? 
+----------
+ t
+ f
+(2 rows)
+
+SELECT count(*) FROM (VALUES (1, NULL), (NULL, NULL), (1, 2)) v(a, b) WHERE num_nonnulls(a, b) = 1;
+ count 
+-------
+     1
+(1 row)
+
+CREATE TABLE nn_t1 (a int, b text, CONSTRAINT nn_t1_one CHECK (num_nonnulls(a, b) = 1));
+INSERT INTO nn_t1 VALUES (1, NULL);
+INSERT INTO nn_t1 VALUES (1, 'x');
+ERROR:  new row for relation "nn_t1" violates check constraint "nn_t1_one"
+DETAIL:  Failing row contains (1, x).
+INSERT INTO nn_t1 VALUES (NULL, NULL);
+ERROR:  new row for relation "nn_t1" violates check constraint "nn_t1_one"
+DETAIL:  Failing row contains (null, null).
+SELECT * FROM nn_t1;
+ a | b 
+---+---
+ 1 | 
+(1 row)
+
+SELECT num_nonnulls(VARIADIC ARRAY['a', NULL]::text[]), num_nonnulls(VARIADIC (SELECT ARRAY[1, 2, NULL]));
+ num_nonnulls | num_nonnulls 
+--------------+--------------
+            1 |            2
+(1 row)
+
+PREPARE nn_p1(int, text) AS SELECT num_nonnulls($1, $2);
+EXECUTE nn_p1(NULL, 'a');
+ num_nonnulls 
+--------------
+            1
+(1 row)
+
+EXECUTE nn_p1(NULL, NULL);
+ num_nonnulls 
+--------------
+            0
+(1 row)
+
+DROP TABLE nn_t1;

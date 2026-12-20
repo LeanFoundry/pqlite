@@ -1,0 +1,28 @@
+-- varchar(n) and bpchar(n) columns: assignment length checks and stored values
+CREATE TABLE tv(v varchar(3), c bpchar(3));
+INSERT INTO tv VALUES ('abc', 'ab'), ('ab   ', 'a    '), ('é€', 'é€'), (NULL, NULL);
+SELECT v, c || '|' AS c, octet_length(c) FROM tv ORDER BY v;
+  v  |  c  | octet_length 
+-----+-----+--------------
+ ab  | a|  |            3
+ abc | ab| |            3
+ é€  | é€| |            6
+     |     |             
+(4 rows)
+
+INSERT INTO tv(v) VALUES ('abcd');
+ERROR:  value too long for type character varying(3)
+INSERT INTO tv(v) VALUES ('é€€€');
+ERROR:  value too long for type character varying(3)
+INSERT INTO tv(c) VALUES ('abcd');
+ERROR:  value too long for type character(3)
+INSERT INTO tv(c) VALUES ('ab  x');
+ERROR:  value too long for type character(3)
+INSERT INTO tv(c) VALUES ('abc   ');
+SELECT count(*) FROM tv;
+ count 
+-------
+     5
+(1 row)
+
+DROP TABLE tv;

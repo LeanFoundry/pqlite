@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Run psql 18: a local psql if one is on PATH and is major version 18, else a container.
+# Usage: tests/bin/psql <psql arguments>   (stdin is passed through)
+set -euo pipefail
+unset CDPATH
+
+self=$(cd "$(dirname "$0")" && pwd)
+IFS=: read -r -a dirs <<<"$PATH"
+for d in "${dirs[@]}"; do
+	[ -n "$d" ] && [ -d "$d" ] || continue
+	[ "$(cd "$d" && pwd)" = "$self" ] && continue
+	if [ -x "$d/psql" ] && "$d/psql" --version 2>/dev/null | grep -q '^psql (PostgreSQL) 18\.'; then
+		exec "$d/psql" "$@"
+	fi
+done
+
+# Container fallback: forward the PG* and LC_MESSAGES variables the caller set.
+env_args=()
+while IFS= read -r name; do
+	env_args+=(-e "$name")
+done < <(compgen -e | grep -E '^(PG|LC_MESSAGES$)' || true)
+# PQLITE_PSQL_MERGE_STDERR=1 merges stderr into stdout inside the container: the docker CLI
+# copies the two streams concurrently, so a caller redirecting both to one file (record.sh)
+# would get a random order of errors and echoed statements.
+cmd=(psql)
+[ -z "${PQLITE_PSQL_MERGE_STDERR:-}" ] || cmd=(sh -c 'exec psql "$@" 2>&1' sh)
+exec docker run --rm -i --pull=never --network host --memory=128m "${env_args[@]}" \
+	"${PQLITE_REFPG_IMAGE:-postgres:18-bookworm}" "${cmd[@]}" "$@"

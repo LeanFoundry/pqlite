@@ -1,0 +1,27 @@
+-- ALTER COLUMN TYPE twice on one column is refused only when the first has changed the type or its modifier
+CREATE TABLE tw (a int, b varchar(5), c int);
+INSERT INTO tw VALUES (1, 'ab', 3), (2, 'cd', 4);
+ALTER TABLE tw ALTER a TYPE int, ALTER a TYPE bigint;
+ALTER TABLE tw ALTER b TYPE varchar(5), ALTER b TYPE text;
+ALTER TABLE tw ALTER c TYPE bigint, ALTER c TYPE int;
+ERROR:  cannot alter type of column "c" twice
+ALTER TABLE tw ALTER c TYPE bigint, ALTER c TYPE bigint;
+ERROR:  cannot alter type of column "c" twice
+ALTER TABLE tw ALTER b TYPE varchar(6), ALTER b TYPE varchar(7);
+ERROR:  cannot alter type of column "b" twice
+SELECT a, pg_typeof(a), b, pg_typeof(b), c, pg_typeof(c) FROM tw ORDER BY a;
+ a | pg_typeof | b  | pg_typeof | c | pg_typeof 
+---+-----------+----+-----------+---+-----------
+ 1 | bigint    | ab | text      | 3 | integer
+ 2 | bigint    | cd | text      | 4 | integer
+(2 rows)
+
+SELECT attname, atttypid::regtype, atttypmod FROM pg_attribute WHERE attrelid = 'tw'::regclass AND attnum > 0 ORDER BY attnum;
+ attname | atttypid | atttypmod 
+---------+----------+-----------
+ a       | bigint   |        -1
+ b       | text     |        -1
+ c       | integer  |        -1
+(3 rows)
+
+DROP TABLE tw;

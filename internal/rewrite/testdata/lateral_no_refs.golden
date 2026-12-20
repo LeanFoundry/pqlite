@@ -1,0 +1,1 @@
+SELECT r1_1."amname" AS c1, r1_2.c1 AS c2 FROM "pg_am" AS r1_1 CROSS JOIN (SELECT 1 AS c1) AS r1_2

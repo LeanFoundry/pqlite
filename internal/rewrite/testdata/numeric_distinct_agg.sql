@@ -1,0 +1,1 @@
+SELECT DISTINCT count(*), 1.50 FROM (VALUES (1.0)) v(x)

@@ -1,0 +1,27 @@
+-- pg_get_partkeydef and pg_get_expr of relpartbound
+CREATE TABLE pkd (cache_name varchar NOT NULL, "Id" int NOT NULL, n numeric, PRIMARY KEY (cache_name, "Id")) PARTITION BY LIST (cache_name);
+CREATE TABLE pkd_a PARTITION OF pkd FOR VALUES IN ('a', 'b''c');
+CREATE TABLE pkd_d PARTITION OF pkd DEFAULT;
+SELECT pg_get_partkeydef('pkd'::regclass);
+SELECT pg_get_partkeydef('pkd_a'::regclass);
+SELECT pg_get_partkeydef(0);
+SELECT pg_get_partkeydef('pkd_pkey'::regclass);
+SELECT relname, pg_get_expr(relpartbound, oid) FROM pg_class WHERE relname LIKE 'pkd%' AND relkind IN ('r', 'p') ORDER BY 1;
+SELECT relname, pg_get_expr(relpartbound, oid, true) FROM pg_class WHERE relname LIKE 'pkd%' AND relkind IN ('r', 'p') ORDER BY 1;
+CREATE TABLE pkdi (k int, v int) PARTITION BY LIST (k);
+CREATE TABLE pkdi_a PARTITION OF pkdi FOR VALUES IN (1, -2, 30);
+CREATE TABLE pkdi_n PARTITION OF pkdi FOR VALUES IN (NULL, 5);
+SELECT pg_get_partkeydef('pkdi'::regclass);
+SELECT relname, pg_get_expr(relpartbound, oid) FROM pg_class WHERE relname LIKE 'pkdi%' AND relkind IN ('r', 'p') ORDER BY 1;
+CREATE TABLE pkdt (k timestamptz, v int) PARTITION BY LIST (k);
+CREATE TABLE pkdt_a PARTITION OF pkdt FOR VALUES IN ('2024-01-02 03:04:05+00');
+CREATE TABLE pkdb (k boolean) PARTITION BY LIST (k);
+CREATE TABLE pkdb_a PARTITION OF pkdb FOR VALUES IN (true);
+CREATE TABLE pkdu (k uuid) PARTITION BY LIST (k);
+CREATE TABLE pkdu_a PARTITION OF pkdu FOR VALUES IN ('11111111-1111-1111-1111-111111111111');
+SELECT relname, pg_get_expr(relpartbound, oid) FROM pg_class WHERE relname IN ('pkdt_a', 'pkdb_a', 'pkdu_a') ORDER BY 1;
+SELECT pg_get_expr(relpartbound, 0) FROM pg_class WHERE relname = 'pkd_a';
+SELECT pg_get_expr(relpartbound, 99999) FROM pg_class WHERE relname = 'pkd_a';
+SELECT c.relname, pg_get_expr(c.relpartbound, c.oid) FROM pg_class c WHERE c.relispartition AND c.relkind = 'r' AND c.relname LIKE 'pkd_%' ORDER BY 1;
+SELECT c.oid::regclass, pg_get_partkeydef(c.oid) FROM pg_class c WHERE c.relname LIKE 'pkd%' AND c.relkind = 'p' ORDER BY 1;
+DROP TABLE pkd, pkdi, pkdt, pkdb, pkdu;

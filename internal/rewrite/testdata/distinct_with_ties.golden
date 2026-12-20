@@ -1,0 +1,1 @@
+ERROR 0A000: DISTINCT with WITH TIES is not supported in pqlite yet

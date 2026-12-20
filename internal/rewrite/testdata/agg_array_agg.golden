@@ -1,0 +1,1 @@
+SELECT c1, c2 FROM (SELECT pga(2335, 19, r1_1."relname" ORDER BY r1_1."relname" DESC NULLS FIRST) FILTER (WHERE (r1_1."relkind" = 'r')) AS c1, pga(1099511630111, 1, r1_1."relnatts", 21, r1_1."relnatts" ORDER BY r1_1."relnatts" NULLS LAST) AS c2, count(*) AS cj FROM "pg_class" AS r1_1)

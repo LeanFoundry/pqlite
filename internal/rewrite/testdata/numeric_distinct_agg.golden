@@ -1,0 +1,1 @@
+SELECT c1, c2 FROM (SELECT c1, pga(-31, c2) AS c2 FROM (SELECT count(*) AS c1, '1.50' AS c2, count(*) AS cj FROM (SELECT r2_1.c1 AS c1 FROM (SELECT column1 AS c1 FROM (VALUES ('1.0'))) AS r2_1) AS r1_1) GROUP BY c1, pgi(-20, c2))

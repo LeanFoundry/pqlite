@@ -1,0 +1,1 @@
+SELECT (SELECT oid FROM pg_am)

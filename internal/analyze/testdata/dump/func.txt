@@ -1,0 +1,64 @@
+-- SELECT length('abc') AS x
+FuncExpr funcid=1317 funcresulttype=23 funcretset=false funcvariadic=false funcformat=0 funccollid=0 inputcollid=100 | vol=i loc=7
+  Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="abc" loc=14
+
+-- SELECT abs('1') AS x
+FuncExpr funcid=1395 funcresulttype=701 funcretset=false funcvariadic=false funcformat=0 funccollid=0 inputcollid=0 | vol=i loc=7
+  Const consttype=701 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=11
+
+-- SELECT abs(1::int2) AS x
+FuncExpr funcid=1398 funcresulttype=21 funcretset=false funcvariadic=false funcformat=0 funccollid=0 inputcollid=0 | vol=i loc=7
+  FuncExpr funcid=314 funcresulttype=21 funcretset=false funcvariadic=false funcformat=1 funccollid=0 inputcollid=0 | vol=i loc=12
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=11
+
+-- SELECT lower(1) AS x
+ERROR 42883 pos=8: function lower(integer) does not exist
+HINT: No function matches the given name and argument types. You might need to add explicit type casts.
+
+-- SELECT pg_catalog.abs(1) AS x
+FuncExpr funcid=1397 funcresulttype=23 funcretset=false funcvariadic=false funcformat=0 funccollid=0 inputcollid=0 | vol=i loc=7
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=22
+
+-- SELECT nosuch.abs(1) AS x
+ERROR 3F000 pos=8: schema "nosuch" does not exist
+
+-- SELECT substr('abc', 1, 2) AS x
+FuncExpr funcid=877 funcresulttype=25 funcretset=false funcvariadic=false funcformat=0 funccollid=100 inputcollid=100 | vol=i loc=7
+  Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="abc" loc=14
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=21
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=24
+
+-- SELECT concat('a', 1) AS x
+FuncExpr funcid=3058 funcresulttype=25 funcretset=false funcvariadic=false funcformat=0 funccollid=100 inputcollid=0 | vol=s loc=7
+  Const consttype=705 consttypmod=-1 constcollid=0 constisnull=false | val="a" loc=14
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=19
+
+-- SELECT pg_typeof(NULL) AS x
+FuncExpr funcid=1619 funcresulttype=2206 funcretset=false funcvariadic=false funcformat=0 funccollid=0 inputcollid=0 | vol=s loc=7
+  Const consttype=705 consttypmod=-1 constcollid=0 constisnull=true | val=null loc=17
+
+-- SELECT power(2, '3') AS x
+FuncExpr funcid=1368 funcresulttype=701 funcretset=false funcvariadic=false funcformat=0 funccollid=0 inputcollid=0 | vol=i loc=7
+  FuncExpr funcid=316 funcresulttype=701 funcretset=false funcvariadic=false funcformat=2 funccollid=0 inputcollid=0 | vol=i loc=-1
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=13
+  Const consttype=701 consttypmod=-1 constcollid=0 constisnull=false | val=3 loc=16
+
+-- SELECT int2(70000) AS x
+FuncExpr funcid=314 funcresulttype=21 funcretset=false funcvariadic=false funcformat=0 funccollid=0 inputcollid=0 | vol=i loc=7
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=70000 loc=12
+
+-- SELECT upper(NULL) AS x
+FuncExpr funcid=871 funcresulttype=25 funcretset=false funcvariadic=false funcformat=0 funccollid=100 inputcollid=100 | vol=i loc=7
+  Const consttype=25 consttypmod=-1 constcollid=100 constisnull=true | val=null loc=13
+
+-- SELECT lower() AS x
+ERROR 42883 pos=8: function lower() does not exist
+HINT: No function matches the given name and argument types. You might need to add explicit type casts.
+
+-- SELECT abs(relpages) AS x FROM pg_class
+FuncExpr funcid=1397 funcresulttype=23 funcretset=false funcvariadic=false funcformat=0 funccollid=0 inputcollid=0 | vol=i loc=7
+  Var varno=1 varattno=10 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=11
+
+-- SELECT text(relname) AS x FROM pg_class
+FuncExpr funcid=406 funcresulttype=25 funcretset=false funcvariadic=false funcformat=0 funccollid=950 inputcollid=950 | vol=i loc=7
+  Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=12

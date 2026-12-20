@@ -1,0 +1,1 @@
+SELECT pgi(-1, r1_1."relpages" + 1) AS c1, pgi(-1, pgi(-1, r1_1."relpages" + 1) * 2) AS c2, pgi(-2, r1_1."relnatts" - 1) AS c3, pgi(178, r1_1."relnatts", 1) AS c4, pgi(-1, pgi(313, r1_1."relnatts") * 3) AS c5 FROM "pg_class" AS r1_1 WHERE ((pgi(-2, r1_1."relnatts" + 1) > 5) AND (r1_1."relname" = 'pg_class'))

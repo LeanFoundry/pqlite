@@ -1,0 +1,115 @@
+-- smallint, integer, bigint and oid input and output
+SELECT '0'::int2, '-32768'::int2, '32767'::int2, '+5'::int2, '  12  '::int2;
+ int2 |  int2  | int2  | int2 | int2 
+------+--------+-------+------+------
+    0 | -32768 | 32767 |    5 |   12
+(1 row)
+
+SELECT '-2147483648'::int4, '2147483647'::int4, '0x7FFF'::int4, '0o777'::int4, '0b101'::int4, '1_000'::int4;
+    int4     |    int4    | int4  | int4 | int4 | int4 
+-------------+------------+-------+------+------+------
+ -2147483648 | 2147483647 | 32767 |  511 |    5 | 1000
+(1 row)
+
+SELECT '-9223372036854775808'::int8, '9223372036854775807'::int8, '0xFFFF_FFFF'::int8, '-0x8000000000000000'::int8;
+         int8         |        int8         |    int8    |         int8         
+----------------------+---------------------+------------+----------------------
+ -9223372036854775808 | 9223372036854775807 | 4294967295 | -9223372036854775808
+(1 row)
+
+SELECT '0'::oid, '4294967295'::oid, '-1'::oid, '-2147483648'::oid, '0x10'::oid, '010'::oid, ' 7 '::oid;
+ oid |    oid     |    oid     |    oid     | oid | oid | oid 
+-----+------------+------------+------------+-----+-----+-----
+   0 | 4294967295 | 4294967295 | 2147483648 |  16 |   8 |   7
+(1 row)
+
+SELECT '4294967295'::oid::int4, 4294967295::int8::oid, '2147483648'::oid::int4;
+ int4 |    oid     |    int4     
+------+------------+-------------
+   -1 | 4294967295 | -2147483648
+(1 row)
+
+SELECT pg_typeof(1), pg_typeof(1::int2), pg_typeof(1::int8), pg_typeof(1::oid);
+ pg_typeof | pg_typeof | pg_typeof | pg_typeof 
+-----------+-----------+-----------+-----------
+ integer   | smallint  | bigint    | oid
+(1 row)
+
+SELECT int2send(258::int2), int4send(16909060), int8send(72623859790382856), oidsend('4294967295'::oid);
+ int2send |  int4send  |      int8send      |  oidsend   
+----------+------------+--------------------+------------
+ \x0102   | \x01020304 | \x0102030405060708 | \xffffffff
+(1 row)
+
+SELECT '32768'::int2;
+ERROR:  value "32768" is out of range for type smallint
+LINE 1: SELECT '32768'::int2;
+               ^
+SELECT '-32769'::int2;
+ERROR:  value "-32769" is out of range for type smallint
+LINE 1: SELECT '-32769'::int2;
+               ^
+SELECT '2147483648'::int4;
+ERROR:  value "2147483648" is out of range for type integer
+LINE 1: SELECT '2147483648'::int4;
+               ^
+SELECT '-2147483649'::int4;
+ERROR:  value "-2147483649" is out of range for type integer
+LINE 1: SELECT '-2147483649'::int4;
+               ^
+SELECT '9223372036854775808'::int8;
+ERROR:  value "9223372036854775808" is out of range for type bigint
+LINE 1: SELECT '9223372036854775808'::int8;
+               ^
+SELECT '99999999999999999999'::int8;
+ERROR:  value "99999999999999999999" is out of range for type bigint
+LINE 1: SELECT '99999999999999999999'::int8;
+               ^
+SELECT ''::int4;
+ERROR:  invalid input syntax for type integer: ""
+LINE 1: SELECT ''::int4;
+               ^
+SELECT ' '::int4;
+ERROR:  invalid input syntax for type integer: " "
+LINE 1: SELECT ' '::int4;
+               ^
+SELECT '12x'::int4;
+ERROR:  invalid input syntax for type integer: "12x"
+LINE 1: SELECT '12x'::int4;
+               ^
+SELECT '1__0'::int4;
+ERROR:  invalid input syntax for type integer: "1__0"
+LINE 1: SELECT '1__0'::int4;
+               ^
+SELECT '_1'::int4;
+ERROR:  invalid input syntax for type integer: "_1"
+LINE 1: SELECT '_1'::int4;
+               ^
+SELECT '1_'::int4;
+ERROR:  invalid input syntax for type integer: "1_"
+LINE 1: SELECT '1_'::int4;
+               ^
+SELECT '0x'::int4;
+ERROR:  invalid input syntax for type integer: "0x"
+LINE 1: SELECT '0x'::int4;
+               ^
+SELECT '1 2'::int4;
+ERROR:  invalid input syntax for type integer: "1 2"
+LINE 1: SELECT '1 2'::int4;
+               ^
+SELECT '4294967296'::oid;
+ERROR:  value "4294967296" is out of range for type oid
+LINE 1: SELECT '4294967296'::oid;
+               ^
+SELECT '-2147483649'::oid;
+ERROR:  value "-2147483649" is out of range for type oid
+LINE 1: SELECT '-2147483649'::oid;
+               ^
+SELECT '08'::oid;
+ERROR:  invalid input syntax for type oid: "08"
+LINE 1: SELECT '08'::oid;
+               ^
+SELECT 'abc'::oid;
+ERROR:  invalid input syntax for type oid: "abc"
+LINE 1: SELECT 'abc'::oid;
+               ^

@@ -1,0 +1,65 @@
+-- boolean input spellings and output
+SELECT 't'::bool, 'true'::bool, 'TRUE'::bool, 'tr'::bool, 'y'::bool, 'yes'::bool, 'on'::bool, '1'::bool;
+ bool | bool | bool | bool | bool | bool | bool | bool 
+------+------+------+------+------+------+------+------
+ t    | t    | t    | t    | t    | t    | t    | t
+(1 row)
+
+SELECT 'f'::bool, 'false'::bool, 'FALSE'::bool, 'fa'::bool, 'n'::bool, 'no'::bool, 'off'::bool, 'of'::bool, '0'::bool;
+ bool | bool | bool | bool | bool | bool | bool | bool | bool 
+------+------+------+------+------+------+------+------+------
+ f    | f    | f    | f    | f    | f    | f    | f    | f
+(1 row)
+
+SELECT '  true  '::bool, E'\ttrue\n'::bool, ' no'::bool;
+ bool | bool | bool 
+------+------+------
+ t    | t    | f
+(1 row)
+
+SELECT NULL::bool, true AND NULL, false AND NULL, true OR NULL, NOT true;
+ bool | ?column? | ?column? | ?column? | ?column? 
+------+----------+----------+----------+----------
+      |          | f        | t        | f
+(1 row)
+
+SELECT true < false, false < true, true = true, 't'::bool > 'f'::bool;
+ ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------
+ f        | t        | t        | t
+(1 row)
+
+SELECT pg_typeof('t'::bool), pg_typeof(true), boolsend(true), boolsend(false);
+ pg_typeof | pg_typeof | boolsend | boolsend 
+-----------+-----------+----------+----------
+ boolean   | boolean   | \x01     | \x00
+(1 row)
+
+SELECT 'o'::bool;
+ERROR:  invalid input syntax for type boolean: "o"
+LINE 1: SELECT 'o'::bool;
+               ^
+SELECT 'ye s'::bool;
+ERROR:  invalid input syntax for type boolean: "ye s"
+LINE 1: SELECT 'ye s'::bool;
+               ^
+SELECT 'truee'::bool;
+ERROR:  invalid input syntax for type boolean: "truee"
+LINE 1: SELECT 'truee'::bool;
+               ^
+SELECT ''::bool;
+ERROR:  invalid input syntax for type boolean: ""
+LINE 1: SELECT ''::bool;
+               ^
+SELECT '2'::bool;
+ERROR:  invalid input syntax for type boolean: "2"
+LINE 1: SELECT '2'::bool;
+               ^
+SELECT '11'::bool;
+ERROR:  invalid input syntax for type boolean: "11"
+LINE 1: SELECT '11'::bool;
+               ^
+SELECT 'tru e'::bool;
+ERROR:  invalid input syntax for type boolean: "tru e"
+LINE 1: SELECT 'tru e'::bool;
+               ^

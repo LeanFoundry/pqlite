@@ -1,0 +1,50 @@
+-- number template errors with their texts and details (default verbosity)
+SELECT to_char(1, '9EEEE9');
+ERROR:  "EEEE" must be the last pattern used
+SELECT to_char(1, '9PR9');
+ERROR:  "9" must be ahead of "PR"
+SELECT to_char(1, '9PR0');
+ERROR:  "0" must be ahead of "PR"
+SELECT to_char(1, '9.9.9');
+ERROR:  multiple decimal points
+SELECT to_char(1, '9V9.9');
+ERROR:  cannot use "V" and decimal point together
+SELECT to_char(1, '9.9V9');
+ERROR:  cannot use "V" and decimal point together
+SELECT to_char(1, 'S9S');
+ERROR:  cannot use "S" twice
+SELECT to_char(1, 'PL9S');
+ERROR:  cannot use "S" and "PL"/"MI"/"SG"/"PR" together
+SELECT to_char(1, 'S9MI');
+ERROR:  cannot use "S" and "MI" together
+SELECT to_char(1, 'S9PL');
+ERROR:  cannot use "S" and "PL" together
+SELECT to_char(1, 'S9SG');
+ERROR:  cannot use "S" and "SG" together
+SELECT to_char(1, 'S9PR');
+ERROR:  cannot use "PR" and "S"/"PL"/"MI"/"SG" together
+SELECT to_char(1, 'RNRN');
+ERROR:  cannot use "RN" twice
+SELECT to_char(1, '9RN');
+     to_char     
+-----------------
+               I
+(1 row)
+
+SELECT to_char(1, 'RN9');
+     to_char     
+-----------------
+               I
+(1 row)
+
+SELECT to_char(1, '9EEEEEEEE');
+ERROR:  cannot use "EEEE" twice
+SELECT to_char(1, 'S9EEEE');
+ERROR:  "EEEE" is incompatible with other formats
+DETAIL:  "EEEE" may only be used together with digit and decimal point patterns.
+SELECT to_char(1, '9,9EEEE');
+ to_char 
+---------
+  1e+00
+(1 row)
+

@@ -1,0 +1,2 @@
+SELECT pgi(-1, pgi(313, r1_1."relnatts") * 100000000) AS c1 FROM "pg_class" AS r1_1 WHERE (r1_1."relname" = 'pg_class')
+-- fails: 22003

@@ -1,0 +1,377 @@
+{"pattern": "(?i)a", "result": ""}
+{"pattern": "a(?i)b", "result": "quantifier operand invalid"}
+{"pattern": "(?x)a b", "result": ""}
+{"pattern": "(?s)a.b", "result": ""}
+{"pattern": "(?n)a", "result": ""}
+{"pattern": "(?p)a", "result": ""}
+{"pattern": "(?w)a", "result": ""}
+{"pattern": "(?q)a.b", "result": ""}
+{"pattern": "(?b)a+", "result": ""}
+{"pattern": "(?e)a+", "result": ""}
+{"pattern": "(?c)a", "result": ""}
+{"pattern": "(?t)a", "result": ""}
+{"pattern": "(?m)a", "result": ""}
+{"pattern": "(?z)a", "result": "invalid embedded option"}
+{"pattern": "(?i", "result": "invalid embedded option"}
+{"pattern": "(?", "result": "quantifier operand invalid"}
+{"pattern": "(?:a)", "result": ""}
+{"pattern": "(?:a", "result": "parentheses () not balanced"}
+{"pattern": "(?=a)", "result": ""}
+{"pattern": "(?!a)", "result": ""}
+{"pattern": "(?<=a)b", "result": ""}
+{"pattern": "(?<!a)b", "result": ""}
+{"pattern": "(?i:a)", "result": "invalid embedded option"}
+{"pattern": "a*?", "result": ""}
+{"pattern": "a+?", "result": ""}
+{"pattern": "a??", "result": ""}
+{"pattern": "a{2}?", "result": ""}
+{"pattern": "a*+", "result": "quantifier operand invalid"}
+{"pattern": "a*{2}", "result": "quantifier operand invalid"}
+{"pattern": "^*", "result": "quantifier operand invalid"}
+{"pattern": "$*", "result": "quantifier operand invalid"}
+{"pattern": "(^)*", "result": ""}
+{"pattern": "a|", "result": ""}
+{"pattern": "|", "result": ""}
+{"pattern": "\\w+", "result": ""}
+{"pattern": "\\d", "result": ""}
+{"pattern": "\\s", "result": ""}
+{"pattern": "\\W", "result": ""}
+{"pattern": "\\D", "result": ""}
+{"pattern": "\\S", "result": ""}
+{"pattern": "[\\d]", "result": ""}
+{"pattern": "[\\w-]", "result": ""}
+{"pattern": "[a\\]]", "result": ""}
+{"pattern": "[]a]", "result": ""}
+{"pattern": "[^]a]", "result": ""}
+{"pattern": "[a-]", "result": ""}
+{"pattern": "[-a]", "result": ""}
+{"pattern": "\\<", "result": ""}
+{"pattern": "\\>", "result": ""}
+{"pattern": "\\m", "result": ""}
+{"pattern": "\\M", "result": ""}
+{"pattern": "\\y", "result": ""}
+{"pattern": "\\Y", "result": ""}
+{"pattern": "\\A", "result": ""}
+{"pattern": "\\Z", "result": ""}
+{"pattern": "\\B", "result": ""}
+{"pattern": "\\b", "result": ""}
+{"pattern": "\\e", "result": ""}
+{"pattern": "\\a", "result": ""}
+{"pattern": "\\f", "result": ""}
+{"pattern": "\\n", "result": ""}
+{"pattern": "\\r", "result": ""}
+{"pattern": "\\t", "result": ""}
+{"pattern": "\\v", "result": ""}
+{"pattern": "\\u0041", "result": ""}
+{"pattern": "\\U00000041", "result": ""}
+{"pattern": "\\x41", "result": ""}
+{"pattern": "\\x{41}", "result": "invalid escape \\ sequence"}
+{"pattern": "\\0", "result": ""}
+{"pattern": "\\012", "result": ""}
+{"pattern": "\\1(a)", "result": "invalid backreference number"}
+{"pattern": "(a)\\1", "result": ""}
+{"pattern": "(a)\\2", "result": "invalid backreference number"}
+{"pattern": "\\Qa", "result": "invalid escape \\ sequence"}
+{"pattern": "\\h", "result": "invalid escape \\ sequence"}
+{"pattern": "\\N", "result": "invalid escape \\ sequence"}
+{"pattern": "\\k<a>", "result": "invalid escape \\ sequence"}
+{"pattern": "a.b", "result": ""}
+{"pattern": "a\\.b", "result": ""}
+{"pattern": "\\$", "result": ""}
+{"pattern": "\\^", "result": ""}
+{"pattern": "\\ ", "result": ""}
+{"pattern": "\\-", "result": ""}
+{"pattern": "\\/", "result": ""}
+{"pattern": "\\&", "result": ""}
+{"pattern": "\\_", "result": ""}
+{"pattern": "\\z", "result": "invalid escape \\ sequence"}
+{"pattern": "\\G", "result": "invalid escape \\ sequence"}
+{"pattern": "\\C", "result": "invalid escape \\ sequence"}
+{"pattern": "[[:alpha:]]", "result": ""}
+{"pattern": "[[:digit:]-z]", "result": "invalid character range"}
+{"pattern": "[[:alpha:][:digit:]]", "result": ""}
+{"pattern": "[[:ALPHA:]]", "result": "invalid character class"}
+{"pattern": "[[:alpha:]", "result": "brackets [] not balanced"}
+{"pattern": "[[:alpha]]", "result": "brackets [] not balanced"}
+{"pattern": "[a-[:alpha:]]", "result": "invalid character range"}
+{"pattern": "[[.a.]-z]", "result": ""}
+{"pattern": "[[=a=]]", "result": ""}
+{"pattern": "[[.space.]]", "result": ""}
+{"pattern": "[[.ab.]]", "result": "invalid collating element"}
+{"pattern": "[[.", "result": "brackets [] not balanced"}
+{"pattern": "[[=", "result": "brackets [] not balanced"}
+{"pattern": "[a-a]", "result": ""}
+{"pattern": "[b-a]", "result": "invalid character range"}
+{"pattern": "[a-b-c]", "result": "invalid character range"}
+{"pattern": "[a\\-z]", "result": ""}
+{"pattern": "[\\x41-\\x43]", "result": ""}
+{"pattern": "[\\u0041]", "result": ""}
+{"pattern": "[\\b]", "result": ""}
+{"pattern": "[\\B]", "result": ""}
+{"pattern": "[\\<]", "result": ""}
+{"pattern": "[\\y]", "result": "invalid escape \\ sequence"}
+{"pattern": "[\\1]", "result": "invalid escape \\ sequence"}
+{"pattern": "[\\n]", "result": ""}
+{"pattern": "[\\.]", "result": ""}
+{"pattern": "[\\\\]", "result": ""}
+{"pattern": "[\\]", "result": "brackets [] not balanced"}
+{"pattern": "a{0}", "result": ""}
+{"pattern": "a{0,0}", "result": ""}
+{"pattern": "a{1,2,3}", "result": "invalid repetition count(s)"}
+{"pattern": "a{,}", "result": ""}
+{"pattern": "a{", "result": ""}
+{"pattern": "a{x}", "result": ""}
+{"pattern": "a{1x}", "result": "invalid repetition count(s)"}
+{"pattern": "a{1,x}", "result": "invalid repetition count(s)"}
+{"pattern": "a{255}", "result": ""}
+{"pattern": "a{256}", "result": "invalid repetition count(s)"}
+{"pattern": "a{0,255}", "result": ""}
+{"pattern": "a{0,256}", "result": "invalid repetition count(s)"}
+{"pattern": "a{1000}", "result": "invalid repetition count(s)"}
+{"pattern": "a{99999999999}", "result": "invalid repetition count(s)"}
+{"pattern": "(a){2}", "result": ""}
+{"pattern": "(a|b)*c", "result": ""}
+{"pattern": "((a)", "result": "parentheses () not balanced"}
+{"pattern": "(a))", "result": "parentheses () not balanced"}
+{"pattern": "a)", "result": "parentheses () not balanced"}
+{"pattern": "a(", "result": "parentheses () not balanced"}
+{"pattern": "[a", "result": "brackets [] not balanced"}
+{"pattern": "a]", "result": ""}
+{"pattern": "a}", "result": ""}
+{"pattern": "\\", "result": "invalid escape \\ sequence"}
+{"pattern": "a\\", "result": "invalid escape \\ sequence"}
+{"pattern": "[a-\\d]", "result": "invalid character range"}
+{"pattern": "[\\d-z]", "result": "invalid character range"}
+{"pattern": "\\p{L}", "result": "invalid escape \\ sequence"}
+{"pattern": "\\pL", "result": "invalid escape \\ sequence"}
+{"pattern": "\\P{L}", "result": "invalid escape \\ sequence"}
+{"pattern": "\\X", "result": "invalid escape \\ sequence"}
+{"pattern": "\\R", "result": "invalid escape \\ sequence"}
+{"pattern": "(?<n>a)", "result": "quantifier operand invalid"}
+{"pattern": "(?P<n>a)", "result": "invalid embedded option"}
+{"pattern": "(?'n'a)", "result": "quantifier operand invalid"}
+{"pattern": "(?#c)a", "result": ""}
+{"pattern": "(?#c", "result": ""}
+{"pattern": "a(?#c)b", "result": ""}
+{"pattern": "(?-i)a", "result": "quantifier operand invalid"}
+{"pattern": "(?i-s)a", "result": "invalid embedded option"}
+{"pattern": "*", "result": "quantifier operand invalid"}
+{"pattern": "+", "result": "quantifier operand invalid"}
+{"pattern": "?", "result": "quantifier operand invalid"}
+{"pattern": "{1}", "result": "quantifier operand invalid"}
+{"pattern": "{", "result": ""}
+{"pattern": "a|*b", "result": "quantifier operand invalid"}
+{"pattern": "(|a)", "result": ""}
+{"pattern": "()", "result": ""}
+{"pattern": "(a|)", "result": ""}
+{"pattern": "\\d+(?:\\.\\d+)?", "result": ""}
+{"pattern": "^a$", "result": ""}
+{"pattern": "a$b", "result": ""}
+{"pattern": "^^", "result": ""}
+{"pattern": "$$", "result": ""}
+{"pattern": "(*)", "result": "quantifier operand invalid"}
+{"pattern": "(+a)", "result": "quantifier operand invalid"}
+{"pattern": "(?i)(?s)a", "result": "quantifier operand invalid"}
+{"pattern": "(?ia)", "result": "invalid embedded option"}
+{"pattern": "(?i)", "result": ""}
+{"pattern": "^(?i)a", "result": "quantifier operand invalid"}
+{"pattern": "\\cA", "result": ""}
+{"pattern": "\\c", "result": "invalid escape \\ sequence"}
+{"pattern": "\\ca", "result": ""}
+{"pattern": "\\c1", "result": ""}
+{"pattern": "\\x", "result": "invalid escape \\ sequence"}
+{"pattern": "\\x4", "result": ""}
+{"pattern": "\\x411", "result": ""}
+{"pattern": "\\u", "result": "invalid escape \\ sequence"}
+{"pattern": "\\u12", "result": "invalid escape \\ sequence"}
+{"pattern": "\\u00411", "result": ""}
+{"pattern": "\\U1234567", "result": "invalid escape \\ sequence"}
+{"pattern": "\\U0000004", "result": "invalid escape \\ sequence"}
+{"pattern": "\\Uffffffff", "result": "invalid escape \\ sequence"}
+{"pattern": "\\U00110000", "result": ""}
+{"pattern": "\\x{110000}", "result": "invalid escape \\ sequence"}
+{"pattern": "[\\d\\w]", "result": ""}
+{"pattern": "[^\\d]", "result": ""}
+{"pattern": "[a-z&&[^b]]", "result": ""}
+{"pattern": "[[:<:]]a", "result": ""}
+{"pattern": "[[:>:]]", "result": ""}
+{"pattern": "a\\Z", "result": ""}
+{"pattern": "é", "result": ""}
+{"pattern": "[é-ü]", "result": ""}
+{"pattern": "\\é", "result": ""}
+{"pattern": "(a(b(c)))", "result": ""}
+{"pattern": "\\10", "result": ""}
+{"pattern": "(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)\\10", "result": ""}
+{"pattern": "(a)\\01", "result": ""}
+{"pattern": "(?=a)*", "result": "quantifier operand invalid"}
+{"pattern": "\\y*", "result": "quantifier operand invalid"}
+{"pattern": "\\A+", "result": "quantifier operand invalid"}
+{"pattern": "\\m*", "result": "quantifier operand invalid"}
+{"pattern": "$+", "result": "quantifier operand invalid"}
+{"pattern": "(?I)a", "result": "invalid embedded option"}
+{"pattern": "(?1)a", "result": "quantifier operand invalid"}
+{"pattern": "\\E", "result": "invalid escape \\ sequence"}
+{"pattern": "\\F", "result": "invalid escape \\ sequence"}
+{"pattern": "\\g", "result": "invalid escape \\ sequence"}
+{"pattern": "\\o", "result": "invalid escape \\ sequence"}
+{"pattern": "\\q", "result": "invalid escape \\ sequence"}
+{"pattern": "\\T", "result": "invalid escape \\ sequence"}
+{"pattern": "\\V", "result": "invalid escape \\ sequence"}
+{"pattern": "\\J", "result": "invalid escape \\ sequence"}
+{"pattern": "\\H", "result": "invalid escape \\ sequence"}
+{"pattern": "\\K", "result": "invalid escape \\ sequence"}
+{"pattern": "\\L", "result": "invalid escape \\ sequence"}
+{"pattern": "\\O", "result": "invalid escape \\ sequence"}
+{"pattern": "\\I", "result": "invalid escape \\ sequence"}
+{"pattern": "\\j", "result": "invalid escape \\ sequence"}
+{"pattern": "\\i", "result": "invalid escape \\ sequence"}
+{"pattern": "\\l", "result": "invalid escape \\ sequence"}
+{"pattern": "\\k", "result": "invalid escape \\ sequence"}
+{"pattern": "[\\e]", "result": ""}
+{"pattern": "[\\a]", "result": ""}
+{"pattern": "[\\cA]", "result": ""}
+{"pattern": "[\\c]", "result": "brackets [] not balanced"}
+{"pattern": "[\\m]", "result": "invalid escape \\ sequence"}
+{"pattern": "[\\A]", "result": "invalid escape \\ sequence"}
+{"pattern": "[\\Z]", "result": "invalid escape \\ sequence"}
+{"pattern": "[\\w-a]", "result": "invalid character range"}
+{"pattern": "[a-\\w]", "result": "invalid character range"}
+{"pattern": "[a-\\x41]", "result": "invalid character range"}
+{"pattern": "[\\x41-a]", "result": ""}
+{"pattern": "[a-[.z.]]", "result": ""}
+{"pattern": "[[.a.]-[.z.]]", "result": ""}
+{"pattern": "[a-[=z=]]", "result": "invalid character range"}
+{"pattern": "[a-]]", "result": ""}
+{"pattern": "[a--]", "result": "invalid character range"}
+{"pattern": "[--/]", "result": ""}
+{"pattern": "[+--]", "result": ""}
+{"pattern": "[a-\\]]", "result": "invalid character range"}
+{"pattern": "[^a-z]", "result": ""}
+{"pattern": "[^]", "result": "brackets [] not balanced"}
+{"pattern": "[]", "result": "brackets [] not balanced"}
+{"pattern": "[^]]", "result": ""}
+{"pattern": "[[:alpha:]-]", "result": ""}
+{"pattern": "[[:alpha:]-a]", "result": "invalid character range"}
+{"pattern": "[[::]]", "result": "invalid character class"}
+{"pattern": "[[:word:]]", "result": ""}
+{"pattern": "[[:ascii:]]", "result": ""}
+{"pattern": "[[=]=]]", "result": ""}
+{"pattern": "[[.-.]]", "result": ""}
+{"pattern": "[[.hyphen.]-z]", "result": ""}
+{"pattern": "[[.NUL.]]", "result": ""}
+{"pattern": "[[.tab.]]", "result": ""}
+{"pattern": "[[=ab=]]", "result": "invalid collating element"}
+{"pattern": "[a-", "result": "brackets [] not balanced"}
+{"pattern": "[a-\\", "result": "invalid escape \\ sequence"}
+{"pattern": "(a)(?#x)*", "result": ""}
+{"pattern": "a(?#x)*", "result": ""}
+{"pattern": "a(?#x)b", "result": ""}
+{"pattern": "(?#", "result": ""}
+{"pattern": "(a|b", "result": "parentheses () not balanced"}
+{"pattern": "a|b)", "result": "parentheses () not balanced"}
+{"pattern": "(()", "result": "parentheses () not balanced"}
+{"pattern": "(?:)", "result": ""}
+{"pattern": "(?:)*", "result": ""}
+{"pattern": "()*", "result": ""}
+{"pattern": "(a)*{2}", "result": "quantifier operand invalid"}
+{"pattern": "a{2}{3}", "result": "quantifier operand invalid"}
+{"pattern": "a{1,2}?", "result": ""}
+{"pattern": "a{1}?", "result": ""}
+{"pattern": "a{1}??", "result": "quantifier operand invalid"}
+{"pattern": "a*??", "result": "quantifier operand invalid"}
+{"pattern": "a{0}{1}", "result": "quantifier operand invalid"}
+{"pattern": "a{00}", "result": ""}
+{"pattern": "a{01}", "result": ""}
+{"pattern": "a{1,0}", "result": "invalid repetition count(s)"}
+{"pattern": "a{255,255}", "result": ""}
+{"pattern": "a{255,}", "result": ""}
+{"pattern": "a{256,}", "result": "invalid repetition count(s)"}
+{"pattern": "a{,256}", "result": ""}
+{"pattern": "a{1,256}", "result": "invalid repetition count(s)"}
+{"pattern": "a{1,", "result": "braces {} not balanced"}
+{"pattern": "a{1,2", "result": "braces {} not balanced"}
+{"pattern": "a{1}x", "result": ""}
+{"pattern": "a{ 1}", "result": ""}
+{"pattern": "a{1 }", "result": "invalid repetition count(s)"}
+{"pattern": "(a)(b)\\2\\1", "result": ""}
+{"pattern": "(a\\1)", "result": "invalid backreference number"}
+{"pattern": "((a)\\2)", "result": ""}
+{"pattern": "(?=a\\1)", "result": "invalid backreference number"}
+{"pattern": "(a)(?=\\1)", "result": "invalid backreference number"}
+{"pattern": "(?:a)\\1", "result": "invalid backreference number"}
+{"pattern": "\\00", "result": ""}
+{"pattern": "\\000", "result": ""}
+{"pattern": "\\0000", "result": ""}
+{"pattern": "\\377", "result": ""}
+{"pattern": "\\400", "result": ""}
+{"pattern": "\\777", "result": ""}
+{"pattern": "\\8", "result": "invalid backreference number"}
+{"pattern": "\\18", "result": ""}
+{"pattern": "\\18(a)", "result": ""}
+{"pattern": "(a)\\18", "result": ""}
+{"pattern": "(a)(b)(c)(d)(e)(f)(g)(h)(i)(j)(k)\\11", "result": ""}
+{"pattern": "\\u004", "result": "invalid escape \\ sequence"}
+{"pattern": "\\u004g", "result": "invalid escape \\ sequence"}
+{"pattern": "\\Ud800dc00", "result": "invalid escape \\ sequence"}
+{"pattern": "\\ud800", "result": ""}
+{"pattern": "\\U7fffffff", "result": "invalid escape \\ sequence"}
+{"pattern": "\\U7ffffffe", "result": ""}
+{"pattern": "\\U80000000", "result": "invalid escape \\ sequence"}
+{"pattern": "\\x7fffffff", "result": "invalid escape \\ sequence"}
+{"pattern": "\\x7ffffffe", "result": ""}
+{"pattern": "\\x80000000", "result": "invalid escape \\ sequence"}
+{"pattern": "\\x100000000", "result": ""}
+{"pattern": "\\xg", "result": "invalid escape \\ sequence"}
+{"pattern": "\\x{", "result": "invalid escape \\ sequence"}
+{"pattern": "\\c\\u00e9", "result": ""}
+{"pattern": "***:a", "result": ""}
+{"pattern": "***=a(", "result": ""}
+{"pattern": "***=", "result": ""}
+{"pattern": "***?", "result": "invalid regexp (reg version 0.8)"}
+{"pattern": "***", "result": "quantifier operand invalid"}
+{"pattern": "***x", "result": "quantifier operand invalid"}
+{"pattern": "** *", "result": "quantifier operand invalid"}
+{"pattern": "***:(?i)a", "result": ""}
+{"pattern": "***=(?i)a", "result": ""}
+{"pattern": "(?q)(", "result": ""}
+{"pattern": "(?q)*", "result": ""}
+{"pattern": "(?b)(", "result": ""}
+{"pattern": "(?b)a**", "result": "quantifier operand invalid"}
+{"pattern": "(?e)(", "result": "parentheses () not balanced"}
+{"pattern": "(?e)a**", "result": "quantifier operand invalid"}
+{"pattern": "(?x) a ", "result": ""}
+{"pattern": "(?x)(", "result": "parentheses () not balanced"}
+{"pattern": "(?x)*", "result": "quantifier operand invalid"}
+{"pattern": "(?s)(", "result": "parentheses () not balanced"}
+{"pattern": "(?n)*", "result": "quantifier operand invalid"}
+{"pattern": "(?iq)(", "result": ""}
+{"pattern": "(?qi)(", "result": ""}
+{"pattern": "(?i)(?i)a", "result": "quantifier operand invalid"}
+{"pattern": "(?i))", "result": "parentheses () not balanced"}
+{"pattern": "(?i)*", "result": "quantifier operand invalid"}
+{"pattern": "(?i)(", "result": "parentheses () not balanced"}
+{"pattern": "(?)", "result": "quantifier operand invalid"}
+{"pattern": "(?)a", "result": "quantifier operand invalid"}
+{"pattern": "(?(", "result": "quantifier operand invalid"}
+{"pattern": "(?a)", "result": "invalid embedded option"}
+{"pattern": "(?t)(", "result": "parentheses () not balanced"}
+{"pattern": "[[:<:]]*", "result": "quantifier operand invalid"}
+{"pattern": "[[:<:]", "result": "brackets [] not balanced"}
+{"pattern": "[[:<:]]]", "result": ""}
+{"pattern": "x[[:>:]]", "result": ""}
+{"pattern": "[[:<:]a]", "result": "invalid character class"}
+{"pattern": "a.b\\Z", "result": ""}
+{"pattern": ".*", "result": ""}
+{"pattern": "(a|b)+", "result": ""}
+{"pattern": "\\d{2,3}", "result": ""}
+{"pattern": "(?:a|b){2}", "result": ""}
+{"pattern": "[^\\n]", "result": ""}
+{"pattern": "^$", "result": ""}
+{"pattern": "a|b|", "result": ""}
+{"pattern": "||", "result": ""}
+{"pattern": "\\<a", "result": ""}
+{"pattern": "a\\>", "result": ""}
+{"pattern": "a\\z", "result": "invalid escape \\ sequence"}
+{"pattern": "\\\\", "result": ""}
+{"pattern": "\\u00e9{2}", "result": ""}
+{"pattern": ".", "result": ""}

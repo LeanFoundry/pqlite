@@ -1,0 +1,91 @@
+-- CREATE TABLE AS and SELECT INTO.
+CREATE TABLE src (id int PRIMARY KEY, t text, n numeric(6,2), d date);
+INSERT INTO src VALUES (1, 'a', 1.5, '2026-01-02'), (2, NULL, NULL, NULL), (3, 'c', 3, '2026-03-04');
+CREATE TABLE c1 AS SELECT * FROM src WHERE id < 3;
+SELECT * FROM c1 ORDER BY id;
+ id | t |  n   |     d      
+----+---+------+------------
+  1 | a | 1.50 | 01-02-2026
+  2 |   |      | 
+(2 rows)
+
+SELECT attname, format_type(atttypid, atttypmod), attnotnull FROM pg_attribute WHERE attrelid = 'c1'::regclass AND attnum > 0 ORDER BY attnum;
+ attname | format_type  | attnotnull 
+---------+--------------+------------
+ id      | integer      | f
+ t       | text         | f
+ n       | numeric(6,2) | f
+ d       | date         | f
+(4 rows)
+
+CREATE TABLE c2 (x, y) AS SELECT id * 10, upper(t) FROM src ORDER BY id;
+SELECT * FROM c2 ORDER BY x;
+ x  | y 
+----+---
+ 10 | A
+ 20 | 
+ 30 | C
+(3 rows)
+
+CREATE TABLE c3 AS SELECT id FROM src WITH NO DATA;
+SELECT count(*) FROM c3;
+ count 
+-------
+     0
+(1 row)
+
+CREATE TABLE IF NOT EXISTS c1 AS SELECT 1;
+NOTICE:  relation "c1" already exists, skipping
+CREATE TABLE c1 AS SELECT 1;
+ERROR:  relation "c1" already exists
+CREATE TABLE c4 AS VALUES (1, 'x'), (2, 'y');
+SELECT * FROM c4 ORDER BY 1;
+ column1 | column2 
+---------+---------
+       1 | x
+       2 | y
+(2 rows)
+
+CREATE TABLE c5 AS SELECT 1 AS a, 1 AS a;
+ERROR:  column "a" specified more than once
+CREATE TABLE c6 AS SELECT count(*) AS cnt, max(n) AS mx FROM src;
+SELECT * FROM c6;
+ cnt |  mx  
+-----+------
+   3 | 3.00
+(1 row)
+
+SELECT id, t INTO c7 FROM src WHERE id = 3;
+SELECT * FROM c7;
+ id | t 
+----+---
+  3 | c
+(1 row)
+
+CREATE TEMP TABLE c8 AS SELECT id FROM src;
+SELECT count(*) FROM c8;
+ count 
+-------
+     3
+(1 row)
+
+CREATE TABLE c9 AS SELECT 'lit' AS l, NULL AS nul, 1.5 AS num, now()::date - now()::date AS z;
+SELECT attname, format_type(atttypid, atttypmod) FROM pg_attribute WHERE attrelid = 'c9'::regclass AND attnum > 0 ORDER BY attnum;
+ attname | format_type 
+---------+-------------
+ l       | text
+ nul     | text
+ num     | numeric
+ z       | integer
+(4 rows)
+
+BEGIN;
+CREATE TABLE c10 AS SELECT 1 AS one;
+ROLLBACK;
+SELECT to_regclass('c10');
+ to_regclass 
+-------------
+ 
+(1 row)
+
+DROP TABLE c1, c2, c3, c4, c6, c7, c8, c9, src;

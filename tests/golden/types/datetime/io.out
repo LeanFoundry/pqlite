@@ -1,0 +1,347 @@
+-- date input in many forms; output in the session's DateStyle (Postgres, MDY)
+SELECT '2024-02-29'::date, '1999-01-08'::date, 'January 8, 1999'::date, '1/8/1999'::date, '1999-Jan-08'::date, '08-Jan-1999'::date, '19990108'::date, '990108'::date;
+    date    |    date    |    date    |    date    |    date    |    date    |    date    |    date    
+------------+------------+------------+------------+------------+------------+------------+------------
+ 02-29-2024 | 01-08-1999 | 01-08-1999 | 01-08-1999 | 01-08-1999 | 01-08-1999 | 01-08-1999 | 01-08-1999
+(1 row)
+
+SELECT '1999.008'::date, 'J2451187'::date, 'Jan 8 99 BC'::date, '0001-01-01'::date, '0001-12-31 BC'::date, '4714-11-24 BC'::date, '5874897-12-31'::date;
+    date    |    date    |     date      |    date    |     date      |     date      |     date      
+------------+------------+---------------+------------+---------------+---------------+---------------
+ 01-08-1999 | 01-08-1999 | 01-08-0099 BC | 01-01-0001 | 12-31-0001 BC | 11-24-4714 BC | 12-31-5874897
+(1 row)
+
+SELECT 'infinity'::date, '-infinity'::date, 'epoch'::date, ' 2024-01-02 '::date, pg_typeof('2024-01-01'::date);
+   date   |   date    |    date    |    date    | pg_typeof 
+----------+-----------+------------+------------+-----------
+ infinity | -infinity | 01-01-1970 | 01-02-2024 | date
+(1 row)
+
+-- dates out of range or malformed
+SELECT '4714-11-23 BC'::date;
+ERROR:  date out of range: "4714-11-23 BC"
+LINE 1: SELECT '4714-11-23 BC'::date;
+               ^
+SELECT '5874898-01-01'::date;
+ERROR:  date out of range: "5874898-01-01"
+LINE 1: SELECT '5874898-01-01'::date;
+               ^
+SELECT '2023-02-29'::date;
+ERROR:  date/time field value out of range: "2023-02-29"
+LINE 1: SELECT '2023-02-29'::date;
+               ^
+SELECT '1999-13-01'::date;
+ERROR:  date/time field value out of range: "1999-13-01"
+LINE 1: SELECT '1999-13-01'::date;
+               ^
+HINT:  Perhaps you need a different "DateStyle" setting.
+SELECT '18/1/1999'::date;
+ERROR:  date/time field value out of range: "18/1/1999"
+LINE 1: SELECT '18/1/1999'::date;
+               ^
+HINT:  Perhaps you need a different "DateStyle" setting.
+SELECT ''::date;
+ERROR:  invalid input syntax for type date: ""
+LINE 1: SELECT ''::date;
+               ^
+SELECT 'garbage'::date;
+ERROR:  invalid input syntax for type date: "garbage"
+LINE 1: SELECT 'garbage'::date;
+               ^
+SELECT '2024-01-01 junk'::date;
+ERROR:  invalid input syntax for type date: "2024-01-01 junk"
+LINE 1: SELECT '2024-01-01 junk'::date;
+               ^
+-- timestamp without time zone
+SELECT '2024-02-29 13:45:01.123456'::timestamp, '1999-01-08 04:05:06'::timestamp, 'Jan 8 1999 4:05:06 PM'::timestamp, '1999-01-08T04:05:06'::timestamp;
+            timestamp            |        timestamp         |        timestamp         |        timestamp         
+---------------------------------+--------------------------+--------------------------+--------------------------
+ Thu Feb 29 13:45:01.123456 2024 | Fri Jan 08 04:05:06 1999 | Fri Jan 08 16:05:06 1999 | Fri Jan 08 04:05:06 1999
+(1 row)
+
+SELECT '1999-01-08 04:05:06.1234567'::timestamp, '1999-01-08 24:00:00'::timestamp, '1999-01-08 04:05:06+02'::timestamp, '1999-01-08 04:05'::timestamp, '1999-01-08'::timestamp;
+            timestamp            |        timestamp         |        timestamp         |        timestamp         |        timestamp         
+---------------------------------+--------------------------+--------------------------+--------------------------+--------------------------
+ Fri Jan 08 04:05:06.123457 1999 | Sat Jan 09 00:00:00 1999 | Fri Jan 08 04:05:06 1999 | Fri Jan 08 04:05:00 1999 | Fri Jan 08 00:00:00 1999
+(1 row)
+
+SELECT 'infinity'::timestamp, '-infinity'::timestamp, 'epoch'::timestamp, '4714-11-24 00:00:00 BC'::timestamp, '294276-12-31 23:59:59.999999'::timestamp, pg_typeof('2024-01-01'::timestamp);
+ timestamp | timestamp |        timestamp         |          timestamp          |             timestamp             |          pg_typeof          
+-----------+-----------+--------------------------+-----------------------------+-----------------------------------+-----------------------------
+ infinity  | -infinity | Thu Jan 01 00:00:00 1970 | Mon Nov 24 00:00:00 4714 BC | Sun Dec 31 23:59:59.999999 294276 | timestamp without time zone
+(1 row)
+
+SELECT '294277-01-01 00:00:00'::timestamp;
+ERROR:  timestamp out of range: "294277-01-01 00:00:00"
+LINE 1: SELECT '294277-01-01 00:00:00'::timestamp;
+               ^
+SELECT '4714-11-23 23:59:59 BC'::timestamp;
+ERROR:  timestamp out of range: "4714-11-23 23:59:59 BC"
+LINE 1: SELECT '4714-11-23 23:59:59 BC'::timestamp;
+               ^
+SELECT '1999-01-08 25:00:00'::timestamp;
+ERROR:  date/time field value out of range: "1999-01-08 25:00:00"
+LINE 1: SELECT '1999-01-08 25:00:00'::timestamp;
+               ^
+SELECT '1999-01-08 04:60:00'::timestamp;
+ERROR:  date/time field value out of range: "1999-01-08 04:60:00"
+LINE 1: SELECT '1999-01-08 04:60:00'::timestamp;
+               ^
+SELECT '1999-01-08 04:05:06 garbage'::timestamp;
+ERROR:  invalid input syntax for type timestamp: "1999-01-08 04:05:06 garbage"
+LINE 1: SELECT '1999-01-08 04:05:06 garbage'::timestamp;
+               ^
+-- timestamp with time zone, shown in America/Los_Angeles
+SELECT '2024-07-01 12:00:00+00'::timestamptz, '2024-01-01 12:00:00 UTC'::timestamptz, '2024-07-01 12:00:00-05:30'::timestamptz, '2024-07-01 12:00:00 Europe/Berlin'::timestamptz;
+         timestamptz          |         timestamptz          |         timestamptz          |         timestamptz          
+------------------------------+------------------------------+------------------------------+------------------------------
+ Mon Jul 01 05:00:00 2024 PDT | Mon Jan 01 04:00:00 2024 PST | Mon Jul 01 10:30:00 2024 PDT | Mon Jul 01 03:00:00 2024 PDT
+(1 row)
+
+SELECT '2024-07-01 12:00:00 EST'::timestamptz, '2024-07-01 12:00:00 PDT'::timestamptz, '2024-07-01 12:00:00 z'::timestamptz, '2024-07-01 12:00:00 +0930'::timestamptz;
+         timestamptz          |         timestamptz          |         timestamptz          |         timestamptz          
+------------------------------+------------------------------+------------------------------+------------------------------
+ Mon Jul 01 10:00:00 2024 PDT | Mon Jul 01 12:00:00 2024 PDT | Mon Jul 01 05:00:00 2024 PDT | Sun Jun 30 19:30:00 2024 PDT
+(1 row)
+
+-- the daylight-saving gap and overlap, and local mean time before 1883
+SELECT '2024-03-10 02:30:00'::timestamptz, '2024-11-03 01:30:00'::timestamptz, '1883-11-18 12:00:00'::timestamptz, '1850-01-01 00:00:00'::timestamptz;
+         timestamptz          |         timestamptz          |         timestamptz          |         timestamptz          
+------------------------------+------------------------------+------------------------------+------------------------------
+ Sun Mar 10 03:30:00 2024 PDT | Sun Nov 03 01:30:00 2024 PST | Sun Nov 18 12:00:00 1883 PST | Tue Jan 01 00:00:00 1850 LMT
+(1 row)
+
+SELECT 'infinity'::timestamptz, '-infinity'::timestamptz, 'epoch'::timestamptz, '294276-12-31 23:59:59.999999+00'::timestamptz, pg_typeof('2024-01-01'::timestamptz);
+ timestamptz | timestamptz |         timestamptz          |              timestamptz              |        pg_typeof         
+-------------+-------------+------------------------------+---------------------------------------+--------------------------
+ infinity    | -infinity   | Wed Dec 31 16:00:00 1969 PST | Sun Dec 31 15:59:59.999999 294276 PST | timestamp with time zone
+(1 row)
+
+SELECT '2024-07-01 12:00 Mars/Olympus'::timestamptz;
+ERROR:  time zone "mars/olympus" not recognized
+LINE 1: SELECT '2024-07-01 12:00 Mars/Olympus'::timestamptz;
+               ^
+SELECT '2024-07-01 12:00 XYZ'::timestamptz;
+ERROR:  invalid input syntax for type timestamp with time zone: "2024-07-01 12:00 XYZ"
+LINE 1: SELECT '2024-07-01 12:00 XYZ'::timestamptz;
+               ^
+SELECT '2024-07-01 12:00+25'::timestamptz;
+ERROR:  time zone displacement out of range: "2024-07-01 12:00+25"
+LINE 1: SELECT '2024-07-01 12:00+25'::timestamptz;
+               ^
+-- other DateStyle and TimeZone settings
+SET DateStyle = ISO, YMD;
+SELECT '2024-02-29'::date, '24-02-29'::date, '2024-02-29 13:45:01.5'::timestamp, '2024-07-01 12:00:00+00'::timestamptz, '0044-03-15 BC'::date;
+    date    |    date    |       timestamp       |      timestamptz       |     date      
+------------+------------+-----------------------+------------------------+---------------
+ 2024-02-29 | 2024-02-29 | 2024-02-29 13:45:01.5 | 2024-07-01 05:00:00-07 | 0044-03-15 BC
+(1 row)
+
+SET DateStyle = SQL, DMY;
+SELECT '29/02/2024'::date, '1/2/2024'::date, '2024-02-29 13:45:01.5'::timestamp, '2024-07-01 12:00:00+00'::timestamptz;
+    date    |    date    |       timestamp       |       timestamptz       
+------------+------------+-----------------------+-------------------------
+ 29/02/2024 | 01/02/2024 | 29/02/2024 13:45:01.5 | 01/07/2024 05:00:00 PDT
+(1 row)
+
+SET DateStyle = German;
+SELECT '29.02.2024'::date, '2024-02-29 13:45:01.5'::timestamp, '2024-07-01 12:00:00+00'::timestamptz;
+    date    |       timestamp       |       timestamptz       
+------------+-----------------------+-------------------------
+ 29.02.2024 | 29.02.2024 13:45:01.5 | 01.07.2024 05:00:00 PDT
+(1 row)
+
+SET DateStyle = Postgres, DMY;
+SELECT '1/2/2024'::date, '2024-02-29 13:45:01.5'::timestamp;
+    date    |         timestamp          
+------------+----------------------------
+ 01-02-2024 | Thu 29 Feb 13:45:01.5 2024
+(1 row)
+
+SET TimeZone = 'Asia/Kolkata';
+SELECT '2024-07-01 12:00:00+00'::timestamptz, '2024-07-01 12:00:00'::timestamptz;
+         timestamptz          |         timestamptz          
+------------------------------+------------------------------
+ Mon 01 Jul 17:30:00 2024 IST | Mon 01 Jul 12:00:00 2024 IST
+(1 row)
+
+SET TimeZone = 'UTC';
+SELECT '2024-07-01 12:00:00 America/New_York'::timestamptz, '1999-01-08 04:05:06'::timestamptz;
+         timestamptz          |         timestamptz          
+------------------------------+------------------------------
+ Mon 01 Jul 16:00:00 2024 UTC | Fri 08 Jan 04:05:06 1999 UTC
+(1 row)
+
+SET TimeZone = -8;
+SELECT '2024-07-01 12:00:00+00'::timestamptz;
+         timestamptz          
+------------------------------
+ Mon 01 Jul 04:00:00 2024 -08
+(1 row)
+
+SET TimeZone = '<+0330>-03:30';
+SELECT '2024-07-01 12:00:00+00'::timestamptz;
+          timestamptz           
+--------------------------------
+ Mon 01 Jul 15:30:00 2024 +0330
+(1 row)
+
+RESET DateStyle;
+RESET TimeZone;
+-- columns: storage, ORDER BY, DISTINCT, GROUP BY, keys
+CREATE TABLE dt (id int PRIMARY KEY, d date, ts timestamp, tz timestamptz);
+INSERT INTO dt VALUES
+  (1, '2024-02-29', '2024-02-29 13:45:01.123456', '2024-07-01 12:00:00+00'),
+  (2, '1999-01-08', '1999-01-08 04:05:06', '1999-01-08 04:05:06 EST'),
+  (3, 'infinity', 'infinity', 'infinity'),
+  (4, '-infinity', '-infinity', '-infinity'),
+  (5, '0044-03-15 BC', '0044-03-15 12:00:00 BC', '0044-03-15 12:00:00+00 BC'),
+  (6, NULL, NULL, NULL),
+  (7, '2024-02-29', '2024-02-29 13:45:01.123457', '2024-07-01 05:00:00-07');
+SELECT * FROM dt ORDER BY id;
+ id |       d       |               ts                |               tz                
+----+---------------+---------------------------------+---------------------------------
+  1 | 02-29-2024    | Thu Feb 29 13:45:01.123456 2024 | Mon Jul 01 05:00:00 2024 PDT
+  2 | 01-08-1999    | Fri Jan 08 04:05:06 1999        | Fri Jan 08 01:05:06 1999 PST
+  3 | infinity      | infinity                        | infinity
+  4 | -infinity     | -infinity                       | -infinity
+  5 | 03-15-0044 BC | Fri Mar 15 12:00:00 0044 BC     | Fri Mar 15 04:07:02 0044 LMT BC
+  6 |               |                                 | 
+  7 | 02-29-2024    | Thu Feb 29 13:45:01.123457 2024 | Mon Jul 01 05:00:00 2024 PDT
+(7 rows)
+
+SELECT id, d FROM dt ORDER BY d, id;
+ id |       d       
+----+---------------
+  4 | -infinity
+  5 | 03-15-0044 BC
+  2 | 01-08-1999
+  1 | 02-29-2024
+  7 | 02-29-2024
+  3 | infinity
+  6 | 
+(7 rows)
+
+SELECT id, ts FROM dt ORDER BY ts DESC NULLS LAST, id;
+ id |               ts                
+----+---------------------------------
+  3 | infinity
+  7 | Thu Feb 29 13:45:01.123457 2024
+  1 | Thu Feb 29 13:45:01.123456 2024
+  2 | Fri Jan 08 04:05:06 1999
+  5 | Fri Mar 15 12:00:00 0044 BC
+  4 | -infinity
+  6 | 
+(7 rows)
+
+SELECT id, tz FROM dt ORDER BY tz NULLS FIRST, id;
+ id |               tz                
+----+---------------------------------
+  6 | 
+  4 | -infinity
+  5 | Fri Mar 15 04:07:02 0044 LMT BC
+  2 | Fri Jan 08 01:05:06 1999 PST
+  1 | Mon Jul 01 05:00:00 2024 PDT
+  7 | Mon Jul 01 05:00:00 2024 PDT
+  3 | infinity
+(7 rows)
+
+SELECT DISTINCT d FROM dt ORDER BY d;
+       d       
+---------------
+ -infinity
+ 03-15-0044 BC
+ 01-08-1999
+ 02-29-2024
+ infinity
+ 
+(6 rows)
+
+SELECT tz, count(*) FROM dt GROUP BY tz ORDER BY tz;
+               tz                | count 
+---------------------------------+-------
+ -infinity                       |     1
+ Fri Mar 15 04:07:02 0044 LMT BC |     1
+ Fri Jan 08 01:05:06 1999 PST    |     1
+ Mon Jul 01 05:00:00 2024 PDT    |     2
+ infinity                        |     1
+                                 |     1
+(6 rows)
+
+SELECT count(DISTINCT ts) FROM dt;
+ count 
+-------
+     6
+(1 row)
+
+CREATE TABLE ud (d date PRIMARY KEY);
+INSERT INTO ud VALUES ('2024-02-29'), ('Feb 29 2024');
+ERROR:  duplicate key value violates unique constraint "ud_pkey"
+DETAIL:  Key (d)=(02-29-2024) already exists.
+CREATE TABLE utz (tz timestamptz UNIQUE);
+INSERT INTO utz VALUES ('2024-07-01 12:00:00+00');
+INSERT INTO utz VALUES ('2024-07-01 05:00:00-07');
+ERROR:  duplicate key value violates unique constraint "utz_tz_key"
+DETAIL:  Key (tz)=(Mon Jul 01 05:00:00 2024 PDT) already exists.
+INSERT INTO utz VALUES ('2024-07-01 12:00:00.000001+00');
+CREATE INDEX dt_ts ON dt (ts);
+SELECT id, ts FROM dt ORDER BY ts, id;
+ id |               ts                
+----+---------------------------------
+  4 | -infinity
+  5 | Fri Mar 15 12:00:00 0044 BC
+  2 | Fri Jan 08 04:05:06 1999
+  1 | Thu Feb 29 13:45:01.123456 2024
+  7 | Thu Feb 29 13:45:01.123457 2024
+  3 | infinity
+  6 | 
+(7 rows)
+
+-- the same stored instants in another zone and style
+SET TimeZone = 'UTC';
+SET DateStyle = ISO;
+SELECT * FROM dt ORDER BY id;
+ id |       d       |             ts             |            tz             
+----+---------------+----------------------------+---------------------------
+  1 | 2024-02-29    | 2024-02-29 13:45:01.123456 | 2024-07-01 12:00:00+00
+  2 | 1999-01-08    | 1999-01-08 04:05:06        | 1999-01-08 09:05:06+00
+  3 | infinity      | infinity                   | infinity
+  4 | -infinity     | -infinity                  | -infinity
+  5 | 0044-03-15 BC | 0044-03-15 12:00:00 BC     | 0044-03-15 12:00:00+00 BC
+  6 |               |                            | 
+  7 | 2024-02-29    | 2024-02-29 13:45:01.123457 | 2024-07-01 12:00:00+00
+(7 rows)
+
+RESET TimeZone;
+RESET DateStyle;
+-- COPY in text form
+COPY dt TO stdout;
+1	02-29-2024	Thu Feb 29 13:45:01.123456 2024	Mon Jul 01 05:00:00 2024 PDT
+2	01-08-1999	Fri Jan 08 04:05:06 1999	Fri Jan 08 01:05:06 1999 PST
+3	infinity	infinity	infinity
+4	-infinity	-infinity	-infinity
+5	03-15-0044 BC	Fri Mar 15 12:00:00 0044 BC	Fri Mar 15 04:07:02 0044 LMT BC
+6	\N	\N	\N
+7	02-29-2024	Thu Feb 29 13:45:01.123457 2024	Mon Jul 01 05:00:00 2024 PDT
+CREATE TABLE dt2 (id int, d date, ts timestamp, tz timestamptz);
+COPY dt2 FROM stdin;
+SELECT * FROM dt2 ORDER BY id;
+ id |     d      |             ts             |              tz              
+----+------------+----------------------------+------------------------------
+  1 | 02-29-2024 | Thu Feb 29 13:45:01.5 2024 | Mon Jul 01 05:00:00 2024 PDT
+  2 | 01-08-1999 | Fri Jan 08 04:05:06 1999   | Thu Jan 07 19:05:06 1999 PST
+  3 | infinity   | -infinity                  | Wed Dec 31 16:00:00 1969 PST
+  4 |            |                            | 
+(4 rows)
+
+COPY dt2 FROM stdin;
+ERROR:  date/time field value out of range: "2024-02-30"
+CONTEXT:  COPY dt2, line 1, column d: "2024-02-30"
+SET DateStyle = ISO, DMY;
+COPY dt2 TO stdout;
+1	2024-02-29	2024-02-29 13:45:01.5	2024-07-01 05:00:00-07
+2	1999-01-08	1999-01-08 04:05:06	1999-01-07 19:05:06-08
+3	infinity	-infinity	1969-12-31 16:00:00-08
+4	\N	\N	\N
+RESET DateStyle;
+DROP TABLE dt, dt2, ud, utz;

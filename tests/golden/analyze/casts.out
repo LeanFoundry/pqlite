@@ -1,0 +1,229 @@
+-- explicit casts, and the errors of their input functions
+SET search_path = pg_catalog;
+SELECT '1'::int4;
+ int4 
+------
+    1
+(1 row)
+
+SELECT 'abc'::int4;
+ERROR:  invalid input syntax for type integer: "abc"
+LINE 1: SELECT 'abc'::int4;
+               ^
+SELECT '2147483648'::int4;
+ERROR:  value "2147483648" is out of range for type integer
+LINE 1: SELECT '2147483648'::int4;
+               ^
+SELECT 2147483648::int4;
+ERROR:  integer out of range
+SELECT '7'::int2;
+ int2 
+------
+    7
+(1 row)
+
+SELECT '40000'::int2;
+ERROR:  value "40000" is out of range for type smallint
+LINE 1: SELECT '40000'::int2;
+               ^
+SELECT 100000::int2;
+ERROR:  smallint out of range
+SELECT 1::int2::int8;
+ int8 
+------
+    1
+(1 row)
+
+SELECT 1::int8::int2;
+ int2 
+------
+    1
+(1 row)
+
+SELECT 1::bool;
+ bool 
+------
+ t
+(1 row)
+
+SELECT 0::bool;
+ bool 
+------
+ f
+(1 row)
+
+SELECT true::int4;
+ int4 
+------
+    1
+(1 row)
+
+SELECT true::text;
+ text 
+------
+ true
+(1 row)
+
+SELECT 1::text;
+ text 
+------
+ 1
+(1 row)
+
+SELECT 't'::bool;
+ bool 
+------
+ t
+(1 row)
+
+SELECT 'yes'::bool;
+ bool 
+------
+ t
+(1 row)
+
+SELECT 'maybe'::bool;
+ERROR:  invalid input syntax for type boolean: "maybe"
+LINE 1: SELECT 'maybe'::bool;
+               ^
+SELECT 1::oid;
+ oid 
+-----
+   1
+(1 row)
+
+SELECT '-1'::oid;
+    oid     
+------------
+ 4294967295
+(1 row)
+
+SELECT 'abc'::oid;
+ERROR:  invalid input syntax for type oid: "abc"
+LINE 1: SELECT 'abc'::oid;
+               ^
+SELECT 1::float4;
+ float4 
+--------
+      1
+(1 row)
+
+SELECT '1.5'::float8;
+ float8 
+--------
+    1.5
+(1 row)
+
+SELECT 'nan'::float8;
+ float8 
+--------
+    NaN
+(1 row)
+
+SELECT 'x'::varchar(3);
+ varchar 
+---------
+ x
+(1 row)
+
+SELECT 'abcdef'::varchar(3);
+ varchar 
+---------
+ abc
+(1 row)
+
+SELECT 'abcdef'::bpchar(3);
+ bpchar 
+--------
+ abc
+(1 row)
+
+SELECT 'abc'::char;
+ bpchar 
+--------
+ a
+(1 row)
+
+SELECT 'abc'::char(2);
+ bpchar 
+--------
+ ab
+(1 row)
+
+SELECT 'abc'::"char";
+ char 
+------
+ a
+(1 row)
+
+SELECT 65::"char";
+ char 
+------
+ A
+(1 row)
+
+SELECT 'abc'::text::name;
+ name 
+------
+ abc
+(1 row)
+
+SELECT '1'::text::int4;
+ int4 
+------
+    1
+(1 row)
+
+SELECT 'abc'::text::int4;
+ERROR:  invalid input syntax for type integer: "abc"
+SELECT CAST('12' AS int8);
+ int8 
+------
+   12
+(1 row)
+
+SELECT int4 '7';
+ int4 
+------
+    7
+(1 row)
+
+SELECT 'x'::nosuch;
+ERROR:  type "nosuch" does not exist
+LINE 1: SELECT 'x'::nosuch;
+                    ^
+SELECT '1'::int4::unknown;
+ERROR:  cannot cast type integer to unknown
+LINE 1: SELECT '1'::int4::unknown;
+                        ^
+SELECT NULL::int4;
+ int4 
+------
+     
+(1 row)
+
+SELECT NULL::varchar(3);
+ varchar 
+---------
+ 
+(1 row)
+
+SELECT relname::text FROM pg_class WHERE false;
+ relname 
+---------
+(0 rows)
+
+SELECT relname::int4 FROM pg_class WHERE false;
+ relname 
+---------
+(0 rows)
+
+SELECT relfrozenxid::int4 FROM pg_class WHERE false;
+ERROR:  cannot cast type xid to integer
+LINE 1: SELECT relfrozenxid::int4 FROM pg_class WHERE false;
+                           ^
+SELECT relpages::bool FROM pg_class WHERE false;
+ relpages 
+----------
+(0 rows)
+

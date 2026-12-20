@@ -1,0 +1,1 @@
+SELECT c1 FROM (SELECT 1 AS c1, count(*) AS cj FROM "pg_am" AS r1_1 HAVING (count(*) > 0))

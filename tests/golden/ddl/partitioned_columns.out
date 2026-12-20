@@ -1,0 +1,631 @@
+-- ADD, DROP, ALTER TYPE and RENAME of a column on partitioned tables: the column changes in every table of the tree
+CREATE TABLE pc (id int, c1 text, c2 int DEFAULT 5, c3 text) PARTITION BY LIST (c1);
+CREATE TABLE pc_a PARTITION OF pc FOR VALUES IN ('a') PARTITION BY RANGE (c2);
+CREATE TABLE pc_a1 PARTITION OF pc_a FOR VALUES FROM (0) TO (10);
+CREATE TABLE pc_a2 PARTITION OF pc_a DEFAULT;
+CREATE TABLE pc_b PARTITION OF pc FOR VALUES IN ('b');
+INSERT INTO pc VALUES (1, 'a', 1, 'x'), (2, 'a', 20, 'y'), (3, 'b', 3, 'z');
+-- ADD COLUMN: the column, with its default, in every partition at the number of the root's
+SELECT c.relname, a.attnum, a.attname, a.atttypid::regtype, a.attislocal, a.attinhcount, a.atthasdef FROM pg_class c JOIN pg_attribute a ON a.attrelid = c.oid WHERE c.relname ~ '^pc(_[a-z][0-9]?)?$' AND c.relkind IN ('r', 'p') AND a.attnum > 0 ORDER BY 1, 2;
+ relname | attnum | attname | atttypid | attislocal | attinhcount | atthasdef 
+---------+--------+---------+----------+------------+-------------+-----------
+ pc      |      1 | id      | integer  | t          |           0 | f
+ pc      |      2 | c1      | text     | t          |           0 | f
+ pc      |      3 | c2      | integer  | t          |           0 | t
+ pc      |      4 | c3      | text     | t          |           0 | f
+ pc_a    |      1 | id      | integer  | f          |           1 | f
+ pc_a    |      2 | c1      | text     | f          |           1 | f
+ pc_a    |      3 | c2      | integer  | f          |           1 | t
+ pc_a    |      4 | c3      | text     | f          |           1 | f
+ pc_a1   |      1 | id      | integer  | f          |           1 | f
+ pc_a1   |      2 | c1      | text     | f          |           1 | f
+ pc_a1   |      3 | c2      | integer  | f          |           1 | t
+ pc_a1   |      4 | c3      | text     | f          |           1 | f
+ pc_a2   |      1 | id      | integer  | f          |           1 | f
+ pc_a2   |      2 | c1      | text     | f          |           1 | f
+ pc_a2   |      3 | c2      | integer  | f          |           1 | t
+ pc_a2   |      4 | c3      | text     | f          |           1 | f
+ pc_b    |      1 | id      | integer  | f          |           1 | f
+ pc_b    |      2 | c1      | text     | f          |           1 | f
+ pc_b    |      3 | c2      | integer  | f          |           1 | t
+ pc_b    |      4 | c3      | text     | f          |           1 | f
+(20 rows)
+
+ALTER TABLE pc ADD COLUMN c4 int DEFAULT 7, ADD COLUMN c5 text;
+SELECT c.relname, a.attnum, a.attname, a.atttypid::regtype, a.attislocal, a.attinhcount, a.atthasdef FROM pg_class c JOIN pg_attribute a ON a.attrelid = c.oid WHERE c.relname ~ '^pc(_[a-z][0-9]?)?$' AND c.relkind IN ('r', 'p') AND a.attnum > 3 ORDER BY 1, 2;
+ relname | attnum | attname | atttypid | attislocal | attinhcount | atthasdef 
+---------+--------+---------+----------+------------+-------------+-----------
+ pc      |      4 | c3      | text     | t          |           0 | f
+ pc      |      5 | c4      | integer  | t          |           0 | t
+ pc      |      6 | c5      | text     | t          |           0 | f
+ pc_a    |      4 | c3      | text     | f          |           1 | f
+ pc_a    |      5 | c4      | integer  | f          |           1 | t
+ pc_a    |      6 | c5      | text     | f          |           1 | f
+ pc_a1   |      4 | c3      | text     | f          |           1 | f
+ pc_a1   |      5 | c4      | integer  | f          |           1 | t
+ pc_a1   |      6 | c5      | text     | f          |           1 | f
+ pc_a2   |      4 | c3      | text     | f          |           1 | f
+ pc_a2   |      5 | c4      | integer  | f          |           1 | t
+ pc_a2   |      6 | c5      | text     | f          |           1 | f
+ pc_b    |      4 | c3      | text     | f          |           1 | f
+ pc_b    |      5 | c4      | integer  | f          |           1 | t
+ pc_b    |      6 | c5      | text     | f          |           1 | f
+(15 rows)
+
+SELECT c.relname, a.attname, pg_get_expr(d.adbin, d.adrelid) AS def FROM pg_class c JOIN pg_attrdef d ON d.adrelid = c.oid JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = d.adnum WHERE c.relname ~ '^pc(_[a-z][0-9]?)?$' ORDER BY 1, 2;
+ relname | attname | def 
+---------+---------+-----
+ pc      | c2      | 5
+ pc      | c4      | 7
+ pc_a    | c2      | 5
+ pc_a    | c4      | 7
+ pc_a1   | c2      | 5
+ pc_a1   | c4      | 7
+ pc_a2   | c2      | 5
+ pc_a2   | c4      | 7
+ pc_b    | c2      | 5
+ pc_b    | c4      | 7
+(10 rows)
+
+SELECT tableoid::regclass, * FROM pc ORDER BY id;
+ tableoid | id | c1 | c2 | c3 | c4 | c5 
+----------+----+----+----+----+----+----
+ pc_a1    |  1 | a  |  1 | x  |  7 | 
+ pc_a2    |  2 | a  | 20 | y  |  7 | 
+ pc_b     |  3 | b  |  3 | z  |  7 | 
+(3 rows)
+
+SELECT * FROM pc_a1;
+ id | c1 | c2 | c3 | c4 | c5 
+----+----+----+----+----+----
+  1 | a  |  1 | x  |  7 | 
+(1 row)
+
+INSERT INTO pc (id, c1, c5) VALUES (4, 'b', 'new');
+SELECT tableoid::regclass, * FROM pc_b ORDER BY id;
+ tableoid | id | c1 | c2 | c3 | c4 | c5  
+----------+----+----+----+----+----+-----
+ pc_b     |  3 | b  |  3 | z  |  7 | 
+ pc_b     |  4 | b  |  5 |    |  7 | new
+(2 rows)
+
+ALTER TABLE pc ADD COLUMN IF NOT EXISTS c4 int;
+NOTICE:  column "c4" of relation "pc" already exists, skipping
+ALTER TABLE pc ADD COLUMN c6 text DEFAULT 'q' || 'r', ADD COLUMN c7 numeric(8,2) DEFAULT 1.5, ADD COLUMN c8 int GENERATED ALWAYS AS (id * 2) STORED;
+SELECT tableoid::regclass, id, c6, c7, c8 FROM pc ORDER BY id;
+ tableoid | id | c6 |  c7  | c8 
+----------+----+----+------+----
+ pc_a1    |  1 | qr | 1.50 |  2
+ pc_a2    |  2 | qr | 1.50 |  4
+ pc_b     |  3 | qr | 1.50 |  6
+ pc_b     |  4 | qr | 1.50 |  8
+(4 rows)
+
+SELECT c.relname, a.attname, a.attgenerated, pg_get_expr(d.adbin, d.adrelid) AS def FROM pg_class c JOIN pg_attribute a ON a.attrelid = c.oid JOIN pg_attrdef d ON d.adrelid = c.oid AND d.adnum = a.attnum WHERE c.relname ~ '^pc(_[a-z][0-9]?)?$' AND c.relkind IN ('r', 'p') AND a.attnum > 6 ORDER BY 1, 2;
+ relname | attname | attgenerated |           def            
+---------+---------+--------------+--------------------------
+ pc      | c6      |              | ('q'::text || 'r'::text)
+ pc      | c7      |              | 1.5
+ pc      | c8      | s            | (id * 2)
+ pc_a    | c6      |              | ('q'::text || 'r'::text)
+ pc_a    | c7      |              | 1.5
+ pc_a    | c8      | s            | (id * 2)
+ pc_a1   | c6      |              | ('q'::text || 'r'::text)
+ pc_a1   | c7      |              | 1.5
+ pc_a1   | c8      | s            | (id * 2)
+ pc_a2   | c6      |              | ('q'::text || 'r'::text)
+ pc_a2   | c7      |              | 1.5
+ pc_a2   | c8      | s            | (id * 2)
+ pc_b    | c6      |              | ('q'::text || 'r'::text)
+ pc_b    | c7      |              | 1.5
+ pc_b    | c8      | s            | (id * 2)
+(15 rows)
+
+-- the errors: ONLY with partitions, a partition, a name that is taken
+ALTER TABLE ONLY pc ADD COLUMN z int;
+ERROR:  column must be added to child tables too
+ALTER TABLE ONLY pc ADD COLUMN z int NOT NULL;
+ERROR:  column must be added to child tables too
+ALTER TABLE pc_a ADD COLUMN z int;
+ERROR:  cannot add column to a partition
+ALTER TABLE pc_a1 ADD COLUMN IF NOT EXISTS id int;
+ERROR:  cannot add column to a partition
+ALTER TABLE pc ADD COLUMN c4 int;
+ERROR:  column "c4" of relation "pc" already exists
+ALTER TABLE pc ADD COLUMN xmin int;
+ERROR:  column name "xmin" conflicts with a system column name
+ALTER TABLE pc ADD COLUMN z nope;
+ERROR:  type "nope" does not exist
+LINE 1: ALTER TABLE pc ADD COLUMN z nope;
+                                    ^
+ALTER TABLE pc ADD COLUMN z int, ADD COLUMN z int;
+ERROR:  column "z" of relation "pc" already exists
+SELECT count(*) FROM pg_attribute WHERE attname = 'z' AND attrelid IN ('pc'::regclass, 'pc_a'::regclass, 'pc_a1'::regclass, 'pc_a2'::regclass, 'pc_b'::regclass);
+ count 
+-------
+     0
+(1 row)
+
+-- a table without partitions takes ONLY, and gives the column to a partition made later
+CREATE TABLE pe (a int, b text) PARTITION BY LIST (a);
+ALTER TABLE ONLY pe ADD COLUMN c int DEFAULT 3;
+CREATE TABLE pe1 PARTITION OF pe FOR VALUES IN (1);
+INSERT INTO pe (a) VALUES (1);
+SELECT * FROM pe;
+ a | b | c 
+---+---+---
+ 1 |   | 3
+(1 row)
+
+SELECT attname, attnum FROM pg_attribute WHERE attrelid = 'pe1'::regclass AND attnum > 0 ORDER BY attnum;
+ attname | attnum 
+---------+--------
+ a       |      1
+ b       |      2
+ c       |      3
+(3 rows)
+
+-- DROP COLUMN goes down the tree; the key columns of any level stay
+ALTER TABLE pc DROP COLUMN c1;
+ERROR:  cannot drop column "c1" because it is part of the partition key of relation "pc"
+ALTER TABLE pc DROP COLUMN c2;
+ERROR:  cannot drop column "c2" because it is part of the partition key of relation "pc_a"
+ALTER TABLE pc_b DROP COLUMN c3;
+ERROR:  cannot drop inherited column "c3"
+ALTER TABLE pc_a1 DROP COLUMN c2;
+ERROR:  cannot drop inherited column "c2"
+ALTER TABLE ONLY pc DROP COLUMN c3;
+ERROR:  cannot drop column from only the partitioned table when partitions exist
+HINT:  Do not specify the ONLY keyword.
+ALTER TABLE ONLY pc_a DROP COLUMN c3;
+ERROR:  cannot drop inherited column "c3"
+ALTER TABLE pc DROP COLUMN xmin;
+ERROR:  cannot drop system column "xmin"
+ALTER TABLE pc DROP COLUMN nope;
+ERROR:  column "nope" of relation "pc" does not exist
+ALTER TABLE pc DROP COLUMN IF EXISTS nope;
+NOTICE:  column "nope" of relation "pc" does not exist, skipping
+ALTER TABLE pc_b DROP COLUMN IF EXISTS nope;
+NOTICE:  column "nope" of relation "pc_b" does not exist, skipping
+ALTER TABLE pc DROP COLUMN c3, DROP COLUMN c5;
+SELECT c.relname, a.attnum, a.attname, a.atttypid::regtype, a.attisdropped FROM pg_class c JOIN pg_attribute a ON a.attrelid = c.oid WHERE c.relname = 'pc' AND a.attnum > 0 ORDER BY 1, 2;
+ relname | attnum |           attname            | atttypid | attisdropped 
+---------+--------+------------------------------+----------+--------------
+ pc      |      1 | id                           | integer  | f
+ pc      |      2 | c1                           | text     | f
+ pc      |      3 | c2                           | integer  | f
+ pc      |      4 | ........pg.dropped.4........ | -        | t
+ pc      |      5 | c4                           | integer  | f
+ pc      |      6 | ........pg.dropped.6........ | -        | t
+ pc      |      7 | c6                           | text     | f
+ pc      |      8 | c7                           | numeric  | f
+ pc      |      9 | c8                           | integer  | f
+(9 rows)
+
+SELECT c.relname, a.attname, a.attnum FROM pg_class c JOIN pg_attribute a ON a.attrelid = c.oid WHERE c.relname ~ '^pc(_[a-z][0-9]?)?$' AND c.relkind IN ('r', 'p') AND a.attnum > 0 AND NOT a.attisdropped ORDER BY 1, a.attnum;
+ relname | attname | attnum 
+---------+---------+--------
+ pc      | id      |      1
+ pc      | c1      |      2
+ pc      | c2      |      3
+ pc      | c4      |      5
+ pc      | c6      |      7
+ pc      | c7      |      8
+ pc      | c8      |      9
+ pc_a    | id      |      1
+ pc_a    | c1      |      2
+ pc_a    | c2      |      3
+ pc_a    | c4      |      5
+ pc_a    | c6      |      7
+ pc_a    | c7      |      8
+ pc_a    | c8      |      9
+ pc_a1   | id      |      1
+ pc_a1   | c1      |      2
+ pc_a1   | c2      |      3
+ pc_a1   | c4      |      5
+ pc_a1   | c6      |      7
+ pc_a1   | c7      |      8
+ pc_a1   | c8      |      9
+ pc_a2   | id      |      1
+ pc_a2   | c1      |      2
+ pc_a2   | c2      |      3
+ pc_a2   | c4      |      5
+ pc_a2   | c6      |      7
+ pc_a2   | c7      |      8
+ pc_a2   | c8      |      9
+ pc_b    | id      |      1
+ pc_b    | c1      |      2
+ pc_b    | c2      |      3
+ pc_b    | c4      |      5
+ pc_b    | c6      |      7
+ pc_b    | c7      |      8
+ pc_b    | c8      |      9
+(35 rows)
+
+SELECT count(*) FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname ~ '^pc(_[a-z][0-9]?)?$' AND c.relkind IN ('r', 'p') AND a.attisdropped;
+ count 
+-------
+    10
+(1 row)
+
+SELECT tableoid::regclass, * FROM pc ORDER BY id;
+ tableoid | id | c1 | c2 | c4 | c6 |  c7  | c8 
+----------+----+----+----+----+----+------+----
+ pc_a1    |  1 | a  |  1 |  7 | qr | 1.50 |  2
+ pc_a2    |  2 | a  | 20 |  7 | qr | 1.50 |  4
+ pc_b     |  3 | b  |  3 |  7 | qr | 1.50 |  6
+ pc_b     |  4 | b  |  5 |  7 | qr | 1.50 |  8
+(4 rows)
+
+INSERT INTO pc (id, c1, c4) VALUES (5, 'a', 9);
+SELECT * FROM pc_a1 ORDER BY id;
+ id | c1 | c2 | c4 | c6 |  c7  | c8 
+----+----+----+----+----+------+----
+  1 | a  |  1 |  7 | qr | 1.50 |  2
+  5 | a  |  5 |  9 | qr | 1.50 | 10
+(2 rows)
+
+-- a new column of a dropped one's name, and a partition made after the drop
+ALTER TABLE pc ADD COLUMN c3 date DEFAULT '2026-12-18';
+CREATE TABLE pc_c PARTITION OF pc FOR VALUES IN ('c');
+INSERT INTO pc (id, c1) VALUES (6, 'c');
+SELECT tableoid::regclass, * FROM pc ORDER BY id;
+ tableoid | id | c1 | c2 | c4 | c6 |  c7  | c8 |     c3     
+----------+----+----+----+----+----+------+----+------------
+ pc_a1    |  1 | a  |  1 |  7 | qr | 1.50 |  2 | 12-18-2026
+ pc_a2    |  2 | a  | 20 |  7 | qr | 1.50 |  4 | 12-18-2026
+ pc_b     |  3 | b  |  3 |  7 | qr | 1.50 |  6 | 12-18-2026
+ pc_b     |  4 | b  |  5 |  7 | qr | 1.50 |  8 | 12-18-2026
+ pc_a1    |  5 | a  |  5 |  9 | qr | 1.50 | 10 | 12-18-2026
+ pc_c     |  6 | c  |  5 |  7 | qr | 1.50 | 12 | 12-18-2026
+(6 rows)
+
+SELECT c.relname, a.attname FROM pg_class c JOIN pg_attribute a ON a.attrelid = c.oid WHERE c.relname = 'pc_c' AND a.attnum > 0 AND NOT a.attisdropped ORDER BY a.attnum;
+ relname | attname 
+---------+---------
+ pc_c    | id
+ pc_c    | c1
+ pc_c    | c2
+ pc_c    | c4
+ pc_c    | c6
+ pc_c    | c7
+ pc_c    | c8
+ pc_c    | c3
+(8 rows)
+
+-- what depends on a column of a partition keeps it
+CREATE VIEW pc_v AS SELECT id, c4 FROM pc_b;
+ALTER TABLE pc DROP COLUMN c4;
+ERROR:  cannot drop desired object(s) because other objects depend on them
+DETAIL:  view pc_v depends on column c4 of table pc_b
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+ALTER TABLE pc DROP COLUMN c4 CASCADE;
+NOTICE:  drop cascades to view pc_v
+CREATE INDEX pc_c6_idx ON pc (c6);
+SELECT indexname FROM pg_indexes WHERE tablename = 'pc';
+ indexname 
+-----------
+ pc_c6_idx
+(1 row)
+
+ALTER TABLE pc DROP COLUMN c6;
+SELECT indexname FROM pg_indexes WHERE tablename = 'pc';
+ indexname 
+-----------
+(0 rows)
+
+CREATE TABLE pt (id int, k text, r int, v int DEFAULT 5, w text DEFAULT 'x' CHECK (length(w) < 5)) PARTITION BY LIST (k);
+CREATE TABLE pt_a PARTITION OF pt FOR VALUES IN ('a') PARTITION BY RANGE (r);
+CREATE TABLE pt_a1 PARTITION OF pt_a FOR VALUES FROM (0) TO (10);
+CREATE TABLE pt_a2 PARTITION OF pt_a DEFAULT;
+CREATE TABLE pt_b PARTITION OF pt FOR VALUES IN ('b');
+CREATE INDEX pt_v_idx ON pt (v);
+INSERT INTO pt VALUES (1, 'a', 1, 10, 'p'), (2, 'a', 20, 20, 'q'), (3, 'b', 3, 30, 'r');
+SELECT c.relname, a.attname, a.atttypid::regtype, a.atttypmod, a.attcollation FROM pg_class c JOIN pg_attribute a ON a.attrelid = c.oid WHERE c.relname ~ '^pt(_[a-z][0-9]?)?$' AND c.relkind IN ('r', 'p') AND a.attname IN ('v', 'w') ORDER BY 1, 2;
+ relname | attname | atttypid | atttypmod | attcollation 
+---------+---------+----------+-----------+--------------
+ pt      | v       | integer  |        -1 |            0
+ pt      | w       | text     |        -1 |          100
+ pt_a    | v       | integer  |        -1 |            0
+ pt_a    | w       | text     |        -1 |          100
+ pt_a1   | v       | integer  |        -1 |            0
+ pt_a1   | w       | text     |        -1 |          100
+ pt_a2   | v       | integer  |        -1 |            0
+ pt_a2   | w       | text     |        -1 |          100
+ pt_b    | v       | integer  |        -1 |            0
+ pt_b    | w       | text     |        -1 |          100
+(10 rows)
+
+ALTER TABLE pt ALTER COLUMN v TYPE bigint, ALTER COLUMN w TYPE varchar(8);
+SELECT c.relname, a.attname, a.atttypid::regtype, a.atttypmod FROM pg_class c JOIN pg_attribute a ON a.attrelid = c.oid WHERE c.relname ~ '^pt(_[a-z][0-9]?)?$' AND c.relkind IN ('r', 'p') AND a.attname IN ('v', 'w') ORDER BY 1, 2;
+ relname | attname |     atttypid      | atttypmod 
+---------+---------+-------------------+-----------
+ pt      | v       | bigint            |        -1
+ pt      | w       | character varying |        12
+ pt_a    | v       | bigint            |        -1
+ pt_a    | w       | character varying |        12
+ pt_a1   | v       | bigint            |        -1
+ pt_a1   | w       | character varying |        12
+ pt_a2   | v       | bigint            |        -1
+ pt_a2   | w       | character varying |        12
+ pt_b    | v       | bigint            |        -1
+ pt_b    | w       | character varying |        12
+(10 rows)
+
+SELECT c.relname, a.attname, pg_get_expr(d.adbin, d.adrelid) AS def FROM pg_class c JOIN pg_attrdef d ON d.adrelid = c.oid JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = d.adnum WHERE c.relname ~ '^pt(_[a-z][0-9]?)?$' ORDER BY 1, 2;
+ relname | attname |    def    
+---------+---------+-----------
+ pt      | v       | 5
+ pt      | w       | 'x'::text
+ pt_a    | v       | 5
+ pt_a    | w       | 'x'::text
+ pt_a1   | v       | 5
+ pt_a1   | w       | 'x'::text
+ pt_a2   | v       | 5
+ pt_a2   | w       | 'x'::text
+ pt_b    | v       | 5
+ pt_b    | w       | 'x'::text
+(10 rows)
+
+SELECT c.relname, conname FROM pg_constraint co JOIN pg_class c ON c.oid = co.conrelid WHERE c.relname ~ '^pt(_[a-z][0-9]?)?$' ORDER BY 1, 2;
+ relname |  conname   
+---------+------------
+ pt      | pt_w_check
+ pt_a    | pt_w_check
+ pt_a1   | pt_w_check
+ pt_a2   | pt_w_check
+ pt_b    | pt_w_check
+(5 rows)
+
+SELECT tableoid::regclass, id, v, pg_typeof(v), w, pg_typeof(w) FROM pt ORDER BY id;
+ tableoid | id | v  | pg_typeof | w |     pg_typeof     
+----------+----+----+-----------+---+-------------------
+ pt_a1    |  1 | 10 | bigint    | p | character varying
+ pt_a2    |  2 | 20 | bigint    | q | character varying
+ pt_b     |  3 | 30 | bigint    | r | character varying
+(3 rows)
+
+INSERT INTO pt VALUES (4, 'b', 4, 9000000000, 'abcdefgh');
+ERROR:  new row for relation "pt_b" violates check constraint "pt_w_check"
+DETAIL:  Failing row contains (4, b, 4, 9000000000, abcdefgh).
+SELECT indexname, indexdef FROM pg_indexes WHERE tablename = 'pt';
+ indexname |                        indexdef                         
+-----------+---------------------------------------------------------
+ pt_v_idx  | CREATE INDEX pt_v_idx ON ONLY public.pt USING btree (v)
+(1 row)
+
+SELECT v FROM pt WHERE v > 15 ORDER BY v;
+ v  
+----
+ 20
+ 30
+(2 rows)
+
+-- USING sees the column of each partition
+ALTER TABLE pt ALTER COLUMN id TYPE text USING id::text || '!';
+SELECT tableoid::regclass, id FROM pt ORDER BY 2;
+ tableoid | id 
+----------+----
+ pt_a1    | 1!
+ pt_a2    | 2!
+ pt_b     | 3!
+(3 rows)
+
+ALTER TABLE pt ALTER COLUMN v TYPE int USING v / 10, ALTER COLUMN w SET DEFAULT 'zz';
+SELECT tableoid::regclass, v, w FROM pt ORDER BY 2;
+ tableoid | v | w 
+----------+---+---
+ pt_a1    | 1 | p
+ pt_a2    | 2 | q
+ pt_b     | 3 | r
+(3 rows)
+
+SELECT c.relname, a.attname, pg_get_expr(d.adbin, d.adrelid) AS def FROM pg_class c JOIN pg_attrdef d ON d.adrelid = c.oid JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = d.adnum WHERE c.relname ~ '^pt(_[a-z][0-9]?)?$' AND c.relkind IN ('r', 'p') AND a.attname = 'v' ORDER BY 1, 2;
+ relname | attname | def 
+---------+---------+-----
+ pt      | v       | 5
+ pt_a    | v       | 5
+ pt_a1   | v       | 5
+ pt_a2   | v       | 5
+ pt_b    | v       | 5
+(5 rows)
+
+-- the errors
+ALTER TABLE pt ALTER COLUMN k TYPE varchar;
+ERROR:  cannot alter column "k" because it is part of the partition key of relation "pt"
+LINE 1: ALTER TABLE pt ALTER COLUMN k TYPE varchar;
+                                    ^
+ALTER TABLE pt ALTER COLUMN r TYPE bigint;
+ERROR:  cannot alter column "r" because it is part of the partition key of relation "pt_a"
+LINE 1: ALTER TABLE pt ALTER COLUMN r TYPE bigint;
+                                    ^
+ALTER TABLE pt_a ALTER COLUMN r TYPE bigint;
+ERROR:  cannot alter inherited column "r"
+LINE 1: ALTER TABLE pt_a ALTER COLUMN r TYPE bigint;
+                                      ^
+ALTER TABLE pt_b ALTER COLUMN w TYPE text;
+ERROR:  cannot alter inherited column "w"
+LINE 1: ALTER TABLE pt_b ALTER COLUMN w TYPE text;
+                                      ^
+ALTER TABLE ONLY pt ALTER COLUMN w TYPE text;
+ERROR:  type of inherited column "w" must be changed in child tables too
+ALTER TABLE ONLY pt_a ALTER COLUMN w TYPE text;
+ERROR:  cannot alter inherited column "w"
+LINE 1: ALTER TABLE ONLY pt_a ALTER COLUMN w TYPE text;
+                                           ^
+ALTER TABLE pt ALTER COLUMN nope TYPE text;
+ERROR:  column "nope" of relation "pt" does not exist
+ALTER TABLE pt ALTER COLUMN xmin TYPE text;
+ERROR:  cannot alter system column "xmin"
+LINE 1: ALTER TABLE pt ALTER COLUMN xmin TYPE text;
+                                    ^
+ALTER TABLE pt ALTER COLUMN w TYPE int;
+ERROR:  column "w" cannot be cast automatically to type integer
+HINT:  You might need to specify "USING w::integer".
+ALTER TABLE pt ALTER COLUMN w TYPE int USING w::int;
+ERROR:  default for column "w" cannot be cast automatically to type integer
+ALTER TABLE pt ALTER COLUMN v TYPE nope;
+ERROR:  type "nope" does not exist
+LINE 1: ALTER TABLE pt ALTER COLUMN v TYPE nope;
+                                           ^
+CREATE VIEW pt_v AS SELECT id, w FROM pt_b;
+ALTER TABLE pt ALTER COLUMN w TYPE text;
+ERROR:  cannot alter type of a column used by a view or rule
+DETAIL:  rule _RETURN on view pt_v depends on column "w"
+DROP VIEW pt_v;
+ALTER TABLE pt ALTER COLUMN w TYPE text;
+SELECT c.relname, a.attname, a.atttypid::regtype FROM pg_class c JOIN pg_attribute a ON a.attrelid = c.oid WHERE c.relname ~ '^pt(_[a-z][0-9]?)?$' AND c.relkind IN ('r', 'p') AND a.attname = 'w' ORDER BY 1, 2;
+ relname | attname | atttypid 
+---------+---------+----------
+ pt      | w       | text
+ pt_a    | w       | text
+ pt_a1   | w       | text
+ pt_a2   | w       | text
+ pt_b    | w       | text
+(5 rows)
+
+SELECT c.relname, conname, pg_get_constraintdef(co.oid) FROM pg_constraint co JOIN pg_class c ON c.oid = co.conrelid WHERE c.relname ~ '^pt(_[a-z][0-9]?)?$' ORDER BY 1, 2;
+ relname |  conname   |  pg_get_constraintdef   
+---------+------------+-------------------------
+ pt      | pt_w_check | CHECK ((length(w) < 5))
+ pt_a    | pt_w_check | CHECK ((length(w) < 5))
+ pt_a1   | pt_w_check | CHECK ((length(w) < 5))
+ pt_a2   | pt_w_check | CHECK ((length(w) < 5))
+ pt_b    | pt_w_check | CHECK ((length(w) < 5))
+(5 rows)
+
+-- a column of a partition that is not in the key of the root, and is in the key of a table below
+ALTER TABLE pt ALTER COLUMN k TYPE text;
+ERROR:  cannot alter column "k" because it is part of the partition key of relation "pt"
+LINE 1: ALTER TABLE pt ALTER COLUMN k TYPE text;
+                                    ^
+-- RENAME COLUMN goes down the tree
+ALTER TABLE pt RENAME COLUMN w TO ww;
+ALTER TABLE pt RENAME COLUMN k TO kk;
+ALTER TABLE pt RENAME COLUMN r TO rr;
+SELECT c.relname, a.attname, a.attnum FROM pg_class c JOIN pg_attribute a ON a.attrelid = c.oid WHERE c.relname ~ '^pt(_[a-z][0-9]?)?$' AND c.relkind IN ('r', 'p') AND a.attnum > 0 ORDER BY 1, 3;
+ relname | attname | attnum 
+---------+---------+--------
+ pt      | id      |      1
+ pt      | kk      |      2
+ pt      | rr      |      3
+ pt      | v       |      4
+ pt      | ww      |      5
+ pt_a    | id      |      1
+ pt_a    | kk      |      2
+ pt_a    | rr      |      3
+ pt_a    | v       |      4
+ pt_a    | ww      |      5
+ pt_a1   | id      |      1
+ pt_a1   | kk      |      2
+ pt_a1   | rr      |      3
+ pt_a1   | v       |      4
+ pt_a1   | ww      |      5
+ pt_a2   | id      |      1
+ pt_a2   | kk      |      2
+ pt_a2   | rr      |      3
+ pt_a2   | v       |      4
+ pt_a2   | ww      |      5
+ pt_b    | id      |      1
+ pt_b    | kk      |      2
+ pt_b    | rr      |      3
+ pt_b    | v       |      4
+ pt_b    | ww      |      5
+(25 rows)
+
+SELECT c.relname, pg_get_partkeydef(c.oid) FROM pg_class c WHERE c.relname ~ '^pt(_[a-z][0-9]?)?$' AND c.relkind = 'p' ORDER BY 1;
+ relname | pg_get_partkeydef 
+---------+-------------------
+ pt      | LIST (kk)
+ pt_a    | RANGE (rr)
+(2 rows)
+
+SELECT pg_get_partition_constraintdef('pt_a1'::regclass);
+                              pg_get_partition_constraintdef                              
+------------------------------------------------------------------------------------------
+ ((kk IS NOT NULL) AND (kk = 'a'::text) AND (rr IS NOT NULL) AND (rr >= 0) AND (rr < 10))
+(1 row)
+
+SELECT conname, pg_get_constraintdef(co.oid) FROM pg_constraint co WHERE conrelid = 'pt_a2'::regclass ORDER BY 1;
+  conname   |   pg_get_constraintdef   
+------------+--------------------------
+ pt_w_check | CHECK ((length(ww) < 5))
+(1 row)
+
+SELECT tableoid::regclass, id, kk, rr, ww FROM pt ORDER BY 1, 2;
+ tableoid | id | kk | rr | ww 
+----------+----+----+----+----
+ pt_a1    | 1! | a  |  1 | p
+ pt_a2    | 2! | a  | 20 | q
+ pt_b     | 3! | b  |  3 | r
+(3 rows)
+
+INSERT INTO pt (id, kk, rr) VALUES ('5', 'a', 5);
+SELECT * FROM pt_a1 ORDER BY 1;
+ id | kk | rr | v | ww 
+----+----+----+---+----
+ 1! | a  |  1 | 1 | p
+ 5  | a  |  5 | 5 | zz
+(2 rows)
+
+ALTER TABLE pt_b RENAME COLUMN id TO idx;
+ERROR:  cannot rename inherited column "id"
+ALTER TABLE pt_a1 RENAME COLUMN id TO idx;
+ERROR:  cannot rename inherited column "id"
+ALTER TABLE ONLY pt RENAME COLUMN id TO idx;
+ERROR:  inherited column "id" must be renamed in child tables too
+ALTER TABLE ONLY pt_a RENAME COLUMN id TO idx;
+ERROR:  inherited column "id" must be renamed in child tables too
+ALTER TABLE ONLY pt RENAME COLUMN nope TO idx;
+ERROR:  inherited column "nope" must be renamed in child tables too
+ALTER TABLE pt RENAME COLUMN nope TO idx;
+ERROR:  column "nope" does not exist
+ALTER TABLE pt RENAME COLUMN xmin TO idx;
+ERROR:  cannot rename system column "xmin"
+ALTER TABLE pt RENAME COLUMN id TO rr;
+ERROR:  column "rr" of relation "pt_a" already exists
+ALTER TABLE pt RENAME COLUMN id TO xmin;
+ERROR:  column name "xmin" conflicts with a system column name
+ALTER TABLE pt RENAME COLUMN id TO id;
+ERROR:  column "id" of relation "pt_a" already exists
+ALTER TABLE IF EXISTS pt_nope RENAME COLUMN id TO idx;
+NOTICE:  relation "pt_nope" does not exist, skipping
+ALTER TABLE pt RENAME id TO idx;
+SELECT idx, kk FROM pt ORDER BY 1;
+ idx | kk 
+-----+----
+ 1!  | a
+ 2!  | a
+ 3!  | b
+ 5   | a
+(4 rows)
+
+-- a view over the renamed column, and a statement that was prepared before
+CREATE VIEW pt_v2 AS SELECT idx, kk FROM pt;
+PREPARE pt_p AS SELECT * FROM pt WHERE v > 0;
+PREPARE pt_p2 AS SELECT idx FROM pt WHERE v > 0 ORDER BY idx;
+ALTER TABLE pt RENAME COLUMN idx TO id;
+SELECT * FROM pt_v2 ORDER BY 1;
+ idx | kk 
+-----+----
+ 1!  | a
+ 2!  | a
+ 3!  | b
+ 5   | a
+(4 rows)
+
+EXECUTE pt_p2;
+ERROR:  column "idx" does not exist
+HINT:  Perhaps you meant to reference the column "pt.id".
+EXECUTE pt_p;
+ERROR:  cached plan must not change result type
+ALTER TABLE pt ADD COLUMN extra int;
+EXECUTE pt_p2;
+ERROR:  column "idx" does not exist
+HINT:  Perhaps you meant to reference the column "pt.id".
+EXECUTE pt_p;
+ERROR:  cached plan must not change result type
+ALTER TABLE pt DROP COLUMN extra;
+EXECUTE pt_p2;
+ERROR:  column "idx" does not exist
+HINT:  Perhaps you meant to reference the column "pt.id".

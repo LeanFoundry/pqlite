@@ -1,0 +1,50 @@
+-- serial columns fill themselves from their sequences
+CREATE TABLE ddl_ds_t (a serial, b bigserial, c text);
+INSERT INTO ddl_ds_t (c) VALUES ('x'), ('y');
+INSERT INTO ddl_ds_t (a, c) VALUES (10, 'z');
+INSERT INTO ddl_ds_t (c) VALUES ('w') RETURNING a, b, c;
+ a | b | c 
+---+---+---
+ 3 | 4 | w
+(1 row)
+
+SELECT a, b, c FROM ddl_ds_t ORDER BY a;
+ a  | b | c 
+----+---+---
+  1 | 1 | x
+  2 | 2 | y
+  3 | 4 | w
+ 10 | 3 | z
+(4 rows)
+
+SELECT currval('ddl_ds_t_a_seq'), lastval();
+ currval | lastval 
+---------+---------
+       3 |       4
+(1 row)
+
+INSERT INTO ddl_ds_t (a, c) VALUES (NULL, 'n');
+ERROR:  null value in column "a" of relation "ddl_ds_t" violates not-null constraint
+DETAIL:  Failing row contains (null, 5, n).
+BEGIN;
+INSERT INTO ddl_ds_t (c) VALUES ('r');
+ROLLBACK;
+INSERT INTO ddl_ds_t (c) VALUES ('v') RETURNING a, b;
+ a | b 
+---+---
+ 5 | 7
+(1 row)
+
+UPDATE ddl_ds_t SET a = DEFAULT WHERE c = 'x' RETURNING a, c;
+ a | c 
+---+---
+ 6 | x
+(1 row)
+
+DROP TABLE ddl_ds_t;
+SELECT count(*) FROM pg_class WHERE relname LIKE 'ddl_ds%';
+ count 
+-------
+     0
+(1 row)
+

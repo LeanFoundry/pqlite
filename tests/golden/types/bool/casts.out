@@ -1,0 +1,35 @@
+-- casts between boolean and other types
+SELECT true::int4, false::int4, true::int2, true::int8;
+ERROR:  cannot cast type boolean to smallint
+LINE 1: SELECT true::int4, false::int4, true::int2, true::int8;
+                                            ^
+SELECT 0::bool, 1::bool, 2::bool, (-1)::bool, 0::int2::bool, 5::int8::bool;
+ERROR:  cannot cast type smallint to boolean
+LINE 1: ...ECT 0::bool, 1::bool, 2::bool, (-1)::bool, 0::int2::bool, 5:...
+                                                             ^
+SELECT true::text, false::text, true::varchar, true::bpchar, true::char(1);
+ text | text  | varchar | bpchar | bpchar 
+------+-------+---------+--------+--------
+ true | false | true    | true   | t
+(1 row)
+
+SELECT 'true'::text::bool, ' off '::varchar::bool, 'yes'::bpchar::bool;
+ bool | bool | bool 
+------+------+------
+ t    | f    | t
+(1 row)
+
+SELECT 'maybe'::text::bool;
+ERROR:  invalid input syntax for type boolean: "maybe"
+SELECT true::float8;
+ERROR:  cannot cast type boolean to double precision
+LINE 1: SELECT true::float8;
+                   ^
+SELECT 1.5::float8::bool;
+ERROR:  cannot cast type double precision to boolean
+LINE 1: SELECT 1.5::float8::bool;
+                          ^
+SELECT true::bytea;
+ERROR:  cannot cast type boolean to bytea
+LINE 1: SELECT true::bytea;
+                   ^

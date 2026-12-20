@@ -1,0 +1,245 @@
+-- DROP TABLE and DROP SCHEMA: catalog cleanup, RESTRICT and CASCADE, IF EXISTS, wrong kinds
+CREATE TABLE ddl_drop_a (a integer NOT NULL DEFAULT 1 CHECK (a > 0), b text DEFAULT 'x', CONSTRAINT ddl_drop_a_ab CHECK (b <> ''));
+SELECT oid AS a_oid, reltype AS a_type FROM pg_class WHERE relname = 'ddl_drop_a' \gset
+SELECT typarray AS a_array FROM pg_type WHERE oid = :a_type \gset
+DROP TABLE ddl_drop_a;
+SELECT relname FROM pg_class WHERE relname = 'ddl_drop_a' ORDER BY 1;
+ relname 
+---------
+(0 rows)
+
+SELECT count(*) FROM pg_attribute WHERE attrelid = :a_oid;
+ count 
+-------
+     0
+(1 row)
+
+SELECT count(*) FROM pg_attrdef WHERE adrelid = :a_oid;
+ count 
+-------
+     0
+(1 row)
+
+SELECT count(*) FROM pg_constraint WHERE conrelid = :a_oid;
+ count 
+-------
+     0
+(1 row)
+
+SELECT count(*) FROM pg_type WHERE oid IN (:a_type, :a_array) OR typrelid = :a_oid;
+ count 
+-------
+     0
+(1 row)
+
+SELECT count(*) FROM pg_depend WHERE objid IN (:a_oid, :a_type, :a_array) OR refobjid IN (:a_oid, :a_type, :a_array);
+ count 
+-------
+     0
+(1 row)
+
+SELECT count(*) FROM pg_type WHERE typname IN ('ddl_drop_a', '_ddl_drop_a');
+ count 
+-------
+     0
+(1 row)
+
+-- the name can be used again
+CREATE TABLE ddl_drop_a (z text);
+SELECT a.attname FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname = 'ddl_drop_a' AND a.attnum > 0 ORDER BY a.attnum;
+ attname 
+---------
+ z
+(1 row)
+
+-- several names, IF EXISTS
+CREATE TABLE ddl_drop_b (a integer);
+CREATE TABLE ddl_drop_c (a integer);
+DROP TABLE ddl_drop_a, ddl_drop_nosuch;
+ERROR:  table "ddl_drop_nosuch" does not exist
+SELECT relname FROM pg_class WHERE relname IN ('ddl_drop_a', 'ddl_drop_b', 'ddl_drop_c') ORDER BY 1;
+  relname   
+------------
+ ddl_drop_a
+ ddl_drop_b
+ ddl_drop_c
+(3 rows)
+
+DROP TABLE IF EXISTS ddl_drop_a, ddl_drop_nosuch, ddl_drop_b;
+NOTICE:  table "ddl_drop_nosuch" does not exist, skipping
+DROP TABLE IF EXISTS ddl_drop_nosuch_s.t;
+NOTICE:  schema "ddl_drop_nosuch_s" does not exist, skipping
+DROP TABLE IF EXISTS ddl_drop_nosuch_s.t, ddl_drop_c CASCADE;
+NOTICE:  schema "ddl_drop_nosuch_s" does not exist, skipping
+SELECT relname FROM pg_class WHERE relname IN ('ddl_drop_a', 'ddl_drop_b', 'ddl_drop_c') ORDER BY 1;
+ relname 
+---------
+(0 rows)
+
+DROP TABLE ddl_drop_nosuch;
+ERROR:  table "ddl_drop_nosuch" does not exist
+DROP TABLE ddl_drop_nosuch_s.t;
+ERROR:  schema "ddl_drop_nosuch_s" does not exist
+DROP TABLE ddl_drop_a;
+ERROR:  table "ddl_drop_a" does not exist
+-- schemas: RESTRICT lists the dependents, CASCADE drops them
+CREATE SCHEMA ddl_drop_s CREATE TABLE t2 (a integer CHECK (a > 0)) CREATE TABLE t1 (b text DEFAULT 'y');
+DROP SCHEMA ddl_drop_s;
+ERROR:  cannot drop schema ddl_drop_s because other objects depend on it
+DETAIL:  table ddl_drop_s.t2 depends on schema ddl_drop_s
+table ddl_drop_s.t1 depends on schema ddl_drop_s
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DROP SCHEMA ddl_drop_s RESTRICT;
+ERROR:  cannot drop schema ddl_drop_s because other objects depend on it
+DETAIL:  table ddl_drop_s.t2 depends on schema ddl_drop_s
+table ddl_drop_s.t1 depends on schema ddl_drop_s
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DROP SCHEMA ddl_drop_s CASCADE;
+NOTICE:  drop cascades to 2 other objects
+DETAIL:  drop cascades to table ddl_drop_s.t2
+drop cascades to table ddl_drop_s.t1
+SELECT nspname FROM pg_namespace WHERE nspname = 'ddl_drop_s' ORDER BY 1;
+ nspname 
+---------
+(0 rows)
+
+SELECT relname FROM pg_class WHERE relname IN ('t1', 't2') ORDER BY 1;
+ relname 
+---------
+(0 rows)
+
+CREATE SCHEMA ddl_drop_s1 CREATE TABLE t (a integer);
+DROP SCHEMA ddl_drop_s1 CASCADE;
+NOTICE:  drop cascades to table ddl_drop_s1.t
+CREATE SCHEMA ddl_drop_e;
+DROP SCHEMA ddl_drop_e;
+DROP SCHEMA ddl_drop_e;
+ERROR:  schema "ddl_drop_e" does not exist
+DROP SCHEMA IF EXISTS ddl_drop_e;
+NOTICE:  schema "ddl_drop_e" does not exist, skipping
+CREATE SCHEMA ddl_drop_s2;
+CREATE SCHEMA ddl_drop_s3 CREATE TABLE t (a integer);
+DROP SCHEMA ddl_drop_s2, ddl_drop_s3;
+ERROR:  cannot drop desired object(s) because other objects depend on them
+DETAIL:  table ddl_drop_s3.t depends on schema ddl_drop_s3
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DROP SCHEMA ddl_drop_s2, ddl_drop_s3 CASCADE;
+NOTICE:  drop cascades to table ddl_drop_s3.t
+SELECT nspname FROM pg_namespace WHERE nspname LIKE 'ddl_drop_s%' ORDER BY 1;
+ nspname 
+---------
+(0 rows)
+
+-- many dependents
+CREATE SCHEMA ddl_drop_m CREATE TABLE t1 (a integer) CREATE TABLE t2 (a integer) CREATE TABLE t3 (a integer) CREATE TABLE t4 (a integer) CREATE TABLE t5 (a integer) CREATE TABLE t6 (a integer) CREATE TABLE t7 (a integer) CREATE TABLE t8 (a integer) CREATE TABLE t9 (a integer) CREATE TABLE t10 (a integer) CREATE TABLE t11 (a integer) CREATE TABLE t12 (a integer);
+DROP SCHEMA ddl_drop_m;
+ERROR:  cannot drop schema ddl_drop_m because other objects depend on it
+DETAIL:  table ddl_drop_m.t1 depends on schema ddl_drop_m
+table ddl_drop_m.t2 depends on schema ddl_drop_m
+table ddl_drop_m.t3 depends on schema ddl_drop_m
+table ddl_drop_m.t4 depends on schema ddl_drop_m
+table ddl_drop_m.t5 depends on schema ddl_drop_m
+table ddl_drop_m.t6 depends on schema ddl_drop_m
+table ddl_drop_m.t7 depends on schema ddl_drop_m
+table ddl_drop_m.t8 depends on schema ddl_drop_m
+table ddl_drop_m.t9 depends on schema ddl_drop_m
+table ddl_drop_m.t10 depends on schema ddl_drop_m
+table ddl_drop_m.t11 depends on schema ddl_drop_m
+table ddl_drop_m.t12 depends on schema ddl_drop_m
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DROP SCHEMA ddl_drop_m CASCADE;
+NOTICE:  drop cascades to 12 other objects
+DETAIL:  drop cascades to table ddl_drop_m.t1
+drop cascades to table ddl_drop_m.t2
+drop cascades to table ddl_drop_m.t3
+drop cascades to table ddl_drop_m.t4
+drop cascades to table ddl_drop_m.t5
+drop cascades to table ddl_drop_m.t6
+drop cascades to table ddl_drop_m.t7
+drop cascades to table ddl_drop_m.t8
+drop cascades to table ddl_drop_m.t9
+drop cascades to table ddl_drop_m.t10
+drop cascades to table ddl_drop_m.t11
+drop cascades to table ddl_drop_m.t12
+-- notices follow client_min_messages
+CREATE SCHEMA ddl_drop_q CREATE TABLE t (a integer);
+SET client_min_messages = warning;
+DROP SCHEMA ddl_drop_q CASCADE;
+DROP TABLE IF EXISTS ddl_drop_nosuch;
+RESET client_min_messages;
+-- system objects
+DROP SCHEMA pg_catalog;
+ERROR:  cannot drop schema pg_catalog because it is required by the database system
+DROP TABLE pg_class;
+ERROR:  permission denied: "pg_class" is a system catalog
+DROP TABLE pg_catalog.pg_class;
+ERROR:  permission denied: "pg_class" is a system catalog
+-- wrong kinds
+CREATE TABLE ddl_drop_k (a integer);
+DROP INDEX ddl_drop_k;
+ERROR:  "ddl_drop_k" is not an index
+HINT:  Use DROP TABLE to remove a table.
+DROP SEQUENCE ddl_drop_k;
+ERROR:  "ddl_drop_k" is not a sequence
+HINT:  Use DROP TABLE to remove a table.
+DROP VIEW ddl_drop_k;
+ERROR:  "ddl_drop_k" is not a view
+HINT:  Use DROP TABLE to remove a table.
+DROP MATERIALIZED VIEW ddl_drop_k;
+ERROR:  "ddl_drop_k" is not a materialized view
+HINT:  Use DROP TABLE to remove a table.
+DROP FOREIGN TABLE ddl_drop_k;
+ERROR:  "ddl_drop_k" is not a foreign table
+HINT:  Use DROP TABLE to remove a table.
+DROP INDEX IF EXISTS ddl_drop_k;
+ERROR:  "ddl_drop_k" is not an index
+HINT:  Use DROP TABLE to remove a table.
+DROP INDEX IF EXISTS ddl_drop_nosuch;
+NOTICE:  index "ddl_drop_nosuch" does not exist, skipping
+DROP SEQUENCE IF EXISTS ddl_drop_nosuch;
+NOTICE:  sequence "ddl_drop_nosuch" does not exist, skipping
+DROP VIEW IF EXISTS ddl_drop_nosuch;
+NOTICE:  view "ddl_drop_nosuch" does not exist, skipping
+DROP INDEX ddl_drop_nosuch;
+ERROR:  index "ddl_drop_nosuch" does not exist
+DROP SEQUENCE ddl_drop_nosuch;
+ERROR:  sequence "ddl_drop_nosuch" does not exist
+DROP VIEW ddl_drop_nosuch;
+ERROR:  view "ddl_drop_nosuch" does not exist
+DROP TABLE pg_namespace_oid_index;
+ERROR:  "pg_namespace_oid_index" is not a table
+HINT:  Use DROP INDEX to remove an index.
+DROP TABLE ddl_drop_k;
+-- inside a transaction block
+CREATE TABLE ddl_drop_tx (a integer CHECK (a > 0));
+BEGIN;
+DROP TABLE ddl_drop_tx;
+SELECT relname FROM pg_class WHERE relname = 'ddl_drop_tx' ORDER BY 1;
+ relname 
+---------
+(0 rows)
+
+ROLLBACK;
+SELECT relname FROM pg_class WHERE relname = 'ddl_drop_tx' ORDER BY 1;
+   relname   
+-------------
+ ddl_drop_tx
+(1 row)
+
+SELECT con.conname FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid WHERE c.relname = 'ddl_drop_tx' ORDER BY 1;
+       conname       
+---------------------
+ ddl_drop_tx_a_check
+(1 row)
+
+BEGIN;
+DROP TABLE ddl_drop_tx;
+CREATE TABLE ddl_drop_tx (b text);
+COMMIT;
+SELECT a.attname FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname = 'ddl_drop_tx' AND a.attnum > 0 ORDER BY a.attnum;
+ attname 
+---------
+ b
+(1 row)
+
+DROP TABLE ddl_drop_tx;

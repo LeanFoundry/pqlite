@@ -1,0 +1,99 @@
+-- CREATE SCHEMA and ALTER SCHEMA ... RENAME
+CREATE SCHEMA ddl_schema_a;
+CREATE SCHEMA ddl_schema_a;
+ERROR:  schema "ddl_schema_a" already exists
+CREATE SCHEMA IF NOT EXISTS ddl_schema_a;
+NOTICE:  schema "ddl_schema_a" already exists, skipping
+CREATE SCHEMA pg_ddl_schema;
+ERROR:  unacceptable schema name "pg_ddl_schema"
+DETAIL:  The prefix "pg_" is reserved for system schemas.
+CREATE SCHEMA IF NOT EXISTS pg_ddl_schema;
+ERROR:  unacceptable schema name "pg_ddl_schema"
+DETAIL:  The prefix "pg_" is reserved for system schemas.
+CREATE SCHEMA ddl_schema_b AUTHORIZATION CURRENT_USER;
+CREATE SCHEMA ddl_schema_c AUTHORIZATION ddl_no_such_role;
+ERROR:  role "ddl_no_such_role" does not exist
+SELECT nspname FROM pg_namespace WHERE nspname LIKE 'ddl_schema%' ORDER BY 1;
+   nspname    
+--------------
+ ddl_schema_a
+ ddl_schema_b
+(2 rows)
+
+-- inside a transaction block
+BEGIN;
+CREATE SCHEMA ddl_schema_tx;
+SELECT nspname FROM pg_namespace WHERE nspname = 'ddl_schema_tx';
+    nspname    
+---------------
+ ddl_schema_tx
+(1 row)
+
+ROLLBACK;
+SELECT nspname FROM pg_namespace WHERE nspname = 'ddl_schema_tx';
+ nspname 
+---------
+(0 rows)
+
+BEGIN;
+CREATE SCHEMA ddl_schema_tx;
+COMMIT;
+SELECT nspname FROM pg_namespace WHERE nspname = 'ddl_schema_tx';
+    nspname    
+---------------
+ ddl_schema_tx
+(1 row)
+
+BEGIN;
+CREATE SCHEMA ddl_schema_a;
+ERROR:  schema "ddl_schema_a" already exists
+SELECT 1;
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK;
+-- an element of another schema fails and creates nothing
+CREATE SCHEMA ddl_schema_el CREATE TABLE other.t (a int);
+ERROR:  CREATE specifies a schema (other) different from the one being created (ddl_schema_el)
+SELECT nspname FROM pg_namespace WHERE nspname = 'ddl_schema_el';
+ nspname 
+---------
+(0 rows)
+
+-- rename
+ALTER SCHEMA ddl_schema_a RENAME TO ddl_schema_a2;
+ALTER SCHEMA ddl_schema_a RENAME TO ddl_schema_a3;
+ERROR:  schema "ddl_schema_a" does not exist
+ALTER SCHEMA ddl_schema_a2 RENAME TO ddl_schema_b;
+ERROR:  schema "ddl_schema_b" already exists
+ALTER SCHEMA ddl_schema_a2 RENAME TO pg_ddl_schema;
+ERROR:  unacceptable schema name "pg_ddl_schema"
+DETAIL:  The prefix "pg_" is reserved for system schemas.
+BEGIN;
+ALTER SCHEMA ddl_schema_b RENAME TO ddl_schema_b2;
+SELECT nspname FROM pg_namespace WHERE nspname LIKE 'ddl_schema_b%' ORDER BY 1;
+    nspname    
+---------------
+ ddl_schema_b2
+(1 row)
+
+ROLLBACK;
+SELECT nspname FROM pg_namespace WHERE nspname LIKE 'ddl_schema_b%' ORDER BY 1;
+   nspname    
+--------------
+ ddl_schema_b
+(1 row)
+
+SELECT nspname FROM pg_namespace WHERE nspname LIKE 'ddl_schema%' ORDER BY 1;
+    nspname    
+---------------
+ ddl_schema_a2
+ ddl_schema_b
+ ddl_schema_tx
+(3 rows)
+
+-- clean up
+DROP SCHEMA ddl_schema_a2, ddl_schema_b, ddl_schema_tx;
+SELECT nspname FROM pg_namespace WHERE nspname LIKE '%ddl_schema%' ORDER BY 1;
+ nspname 
+---------
+(0 rows)
+

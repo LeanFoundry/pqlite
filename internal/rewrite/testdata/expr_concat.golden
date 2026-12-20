@@ -1,0 +1,1 @@
+SELECT ('a' || pgv(-10, 23, 25, r1_1."relpages")) AS c1, (pgv(-10, 23, 25, r1_1."relpages") || 'a') AS c2, pgv(-43, r1_1."relname", pgv(-10, 23, 25, r1_1."relpages"), 'x') AS c3, (pgi(406, r1_1."relname") || 'x') AS c4 FROM "pg_class" AS r1_1 WHERE (r1_1."relname" = 'pg_class')

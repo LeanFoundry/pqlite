@@ -1,0 +1,262 @@
+-- enum types: CREATE TYPE AS ENUM, input and output, order, columns and keys, ALTER TYPE, DROP TYPE, catalog rows.
+CREATE TYPE mood AS ENUM ('sad', 'ok', 'happy');
+CREATE TYPE empty_e AS ENUM ();
+SELECT 'ok'::mood, pg_typeof('ok'::mood), 'happy'::mood::text, 'sad'::text::mood, format_type('mood'::regtype, NULL);
+ mood | pg_typeof | text  | mood | format_type 
+------+-----------+-------+------+-------------
+ ok   | mood      | happy | sad  | mood
+(1 row)
+
+SELECT 'sad'::mood < 'happy'::mood, 'happy'::mood > 'ok'::mood, 'ok'::mood = 'ok'::mood, 'ok'::mood <> 'sad'::mood, 'ok'::mood BETWEEN 'sad' AND 'happy';
+ ?column? | ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------+----------
+ t        | t        | t        | t        | t
+(1 row)
+
+SELECT enum_first(NULL::mood), enum_last(NULL::mood), enum_range(NULL::mood), enum_range('ok'::mood, NULL), enum_range('sad'::mood, 'ok'::mood), enum_range(NULL::empty_e);
+ enum_first | enum_last |   enum_range   | enum_range | enum_range | enum_range 
+------------+-----------+----------------+------------+------------+------------
+ sad        | happy     | {sad,ok,happy} | {ok,happy} | {sad,ok}   | {}
+(1 row)
+
+SELECT '{sad,happy}'::mood[], ARRAY['ok'::mood, 'sad'];
+    mood     |  array   
+-------------+----------
+ {sad,happy} | {ok,sad}
+(1 row)
+
+SELECT t.typname, t.typtype, t.typcategory, e.enumlabel, e.enumsortorder FROM pg_enum e JOIN pg_type t ON t.oid = e.enumtypid WHERE t.typname = 'mood' ORDER BY e.enumsortorder;
+ typname | typtype | typcategory | enumlabel | enumsortorder 
+---------+---------+-------------+-----------+---------------
+ mood    | e       | E           | sad       |             1
+ mood    | e       | E           | ok        |             2
+ mood    | e       | E           | happy     |             3
+(3 rows)
+
+CREATE TABLE person (id int PRIMARY KEY, name text, m mood NOT NULL DEFAULT 'ok', ms mood[]);
+INSERT INTO person VALUES (1, 'a', 'happy', '{sad,ok}'), (2, 'b', 'sad', NULL), (3, 'c', DEFAULT, '{}'), (4, 'd', 'happy', NULL);
+SELECT * FROM person ORDER BY m, id;
+ id | name |   m   |    ms    
+----+------+-------+----------
+  2 | b    | sad   | 
+  3 | c    | ok    | {}
+  1 | a    | happy | {sad,ok}
+  4 | d    | happy | 
+(4 rows)
+
+SELECT * FROM person WHERE m > 'sad' ORDER BY m DESC, id;
+ id | name |   m   |    ms    
+----+------+-------+----------
+  1 | a    | happy | {sad,ok}
+  4 | d    | happy | 
+  3 | c    | ok    | {}
+(3 rows)
+
+SELECT m, count(*) FROM person GROUP BY m ORDER BY m;
+   m   | count 
+-------+-------
+ sad   |     1
+ ok    |     1
+ happy |     2
+(3 rows)
+
+SELECT DISTINCT m FROM person ORDER BY 1;
+   m   
+-------
+ sad
+ ok
+ happy
+(3 rows)
+
+SELECT min(m), max(m) FROM person;
+ min |  max  
+-----+-------
+ sad | happy
+(1 row)
+
+SELECT id FROM person WHERE m IN ('ok', 'sad') ORDER BY id;
+ id 
+----
+  2
+  3
+(2 rows)
+
+SELECT id FROM person WHERE m = ANY ('{happy}'::mood[]) ORDER BY id;
+ id 
+----
+  1
+  4
+(2 rows)
+
+SELECT id FROM person WHERE 'sad' = ANY (ms) ORDER BY id;
+ id 
+----
+  1
+(1 row)
+
+CREATE INDEX person_m ON person (m);
+CREATE TABLE mood_ref (m mood PRIMARY KEY);
+INSERT INTO mood_ref VALUES ('sad'), ('happy');
+CREATE TABLE uses_ref (id int, m mood REFERENCES mood_ref);
+INSERT INTO uses_ref VALUES (1, 'happy');
+INSERT INTO uses_ref VALUES (2, 'ok');
+ERROR:  insert or update on table "uses_ref" violates foreign key constraint "uses_ref_m_fkey"
+DETAIL:  Key (m)=(ok) is not present in table "mood_ref".
+INSERT INTO mood_ref VALUES ('sad');
+ERROR:  duplicate key value violates unique constraint "mood_ref_pkey"
+DETAIL:  Key (m)=(sad) already exists.
+-- ALTER TYPE
+ALTER TYPE mood ADD VALUE 'ecstatic';
+ALTER TYPE mood ADD VALUE 'meh' BEFORE 'ok';
+ALTER TYPE mood ADD VALUE 'fine' AFTER 'ok';
+ALTER TYPE mood ADD VALUE IF NOT EXISTS 'meh';
+NOTICE:  enum label "meh" already exists, skipping
+SELECT enum_range(NULL::mood);
+            enum_range            
+----------------------------------
+ {sad,meh,ok,fine,happy,ecstatic}
+(1 row)
+
+SELECT e.enumlabel, e.enumsortorder FROM pg_enum e WHERE e.enumtypid = 'mood'::regtype ORDER BY e.enumsortorder;
+ enumlabel | enumsortorder 
+-----------+---------------
+ sad       |             1
+ meh       |           1.5
+ ok        |             2
+ fine      |           2.5
+ happy     |             3
+ ecstatic  |             4
+(6 rows)
+
+SELECT 'meh'::mood < 'ok'::mood, 'fine'::mood > 'ok'::mood, 'fine'::mood < 'happy'::mood, 'ecstatic'::mood > 'happy'::mood;
+ ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------
+ t        | t        | t        | t
+(1 row)
+
+INSERT INTO person VALUES (5, 'e', 'meh', NULL), (6, 'f', 'ecstatic', NULL), (7, 'g', 'fine', NULL);
+SELECT id, m FROM person ORDER BY m, id;
+ id |    m     
+----+----------
+  2 | sad
+  5 | meh
+  3 | ok
+  7 | fine
+  1 | happy
+  4 | happy
+  6 | ecstatic
+(7 rows)
+
+ALTER TYPE mood RENAME VALUE 'meh' TO 'blah';
+SELECT id, m FROM person WHERE id = 5;
+ id |  m   
+----+------
+  5 | blah
+(1 row)
+
+ALTER TYPE mood RENAME TO feeling;
+SELECT pg_typeof(m) FROM person WHERE id = 1;
+ pg_typeof 
+-----------
+ feeling
+(1 row)
+
+ALTER TYPE feeling RENAME TO mood;
+BEGIN;
+ALTER TYPE mood ADD VALUE 'tx_new';
+COMMIT;
+SELECT 'tx_new'::mood;
+  mood  
+--------
+ tx_new
+(1 row)
+
+BEGIN;
+CREATE TYPE tx_e AS ENUM ('a');
+ALTER TYPE tx_e ADD VALUE 'b';
+SELECT 'b'::tx_e;
+ tx_e 
+------
+ b
+(1 row)
+
+ROLLBACK;
+-- Errors.
+SELECT 'grumpy'::mood;
+ERROR:  invalid input value for enum mood: "grumpy"
+LINE 1: SELECT 'grumpy'::mood;
+               ^
+CREATE TYPE mood AS ENUM ('x');
+ERROR:  type "mood" already exists
+ALTER TYPE mood ADD VALUE 'ok';
+ERROR:  enum label "ok" already exists
+ALTER TYPE mood ADD VALUE 'zz' BEFORE 'nope';
+ERROR:  "nope" is not an existing enum label
+ALTER TYPE mood RENAME VALUE 'nope' TO 'x';
+ERROR:  "nope" is not an existing enum label
+ALTER TYPE mood RENAME VALUE 'ok' TO 'sad';
+ERROR:  enum label "sad" already exists
+CREATE TYPE other_e AS ENUM ('ok');
+SELECT 'ok'::mood = 'ok'::other_e;
+ERROR:  operator does not exist: mood = other_e
+LINE 1: SELECT 'ok'::mood = 'ok'::other_e;
+                          ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+SELECT 'ok'::mood + 1;
+ERROR:  operator does not exist: mood + integer
+LINE 1: SELECT 'ok'::mood + 1;
+                          ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+SELECT 1::mood;
+ERROR:  cannot cast type integer to mood
+LINE 1: SELECT 1::mood;
+                ^
+BEGIN;
+ALTER TYPE mood ADD VALUE 'unsafe';
+SELECT 'unsafe'::mood;
+ERROR:  unsafe use of new value "unsafe" of enum type mood
+LINE 1: SELECT 'unsafe'::mood;
+               ^
+HINT:  New enum values must be committed before they can be used.
+ROLLBACK;
+DROP TYPE mood;
+ERROR:  cannot drop type mood because other objects depend on it
+DETAIL:  column ms of table person depends on type mood[]
+column m of table person depends on type mood
+column m of table mood_ref depends on type mood
+column m of table uses_ref depends on type mood
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DROP TYPE IF EXISTS nope_e;
+NOTICE:  type "nope_e" does not exist, skipping
+DROP TYPE other_e, empty_e;
+-- ALTER COLUMN TYPE away from the enum, then drop
+ALTER TABLE person ALTER COLUMN m DROP DEFAULT;
+ALTER TABLE person ALTER COLUMN m TYPE text USING m::text;
+SELECT id, m FROM person ORDER BY id;
+ id |    m     
+----+----------
+  1 | happy
+  2 | sad
+  3 | ok
+  4 | happy
+  5 | blah
+  6 | ecstatic
+  7 | fine
+(7 rows)
+
+DROP TABLE uses_ref, mood_ref;
+DROP TYPE mood CASCADE;
+NOTICE:  drop cascades to column ms of table person
+SELECT id, name FROM person ORDER BY id;
+ id | name 
+----+------
+  1 | a
+  2 | b
+  3 | c
+  4 | d
+  5 | e
+  6 | f
+  7 | g
+(7 rows)
+
+DROP TABLE person;

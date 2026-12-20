@@ -1,0 +1,110 @@
+-- client_visible: current_database, the pg_*_is_visible family, pg_available_extensions, pg_prepared_xacts, CREATE EXTENSION of an installed extension.
+SELECT current_database(), pg_typeof(current_database());
+ current_database | pg_typeof 
+------------------+-----------
+ regression       | name
+(1 row)
+
+SELECT current_catalog;
+ current_catalog 
+-----------------
+ regression
+(1 row)
+
+CREATE TABLE cv_t (a int);
+CREATE TEMP TABLE cv_tmp (a int);
+SELECT pg_table_is_visible('cv_t'::regclass), pg_table_is_visible('cv_tmp'::regclass), pg_table_is_visible('pg_class'::regclass), pg_table_is_visible(0);
+ pg_table_is_visible | pg_table_is_visible | pg_table_is_visible | pg_table_is_visible 
+---------------------+---------------------+---------------------+---------------------
+ t                   | t                   | t                   | 
+(1 row)
+
+SELECT pg_type_is_visible('int4'::regtype), pg_type_is_visible('cv_t'::regtype), pg_type_is_visible(0);
+ pg_type_is_visible | pg_type_is_visible | pg_type_is_visible 
+--------------------+--------------------+--------------------
+ t                  | t                  | 
+(1 row)
+
+SELECT pg_function_is_visible((SELECT oid FROM pg_proc WHERE proname = 'lower' AND proargtypes = '25')), pg_function_is_visible(0);
+ pg_function_is_visible | pg_function_is_visible 
+------------------------+------------------------
+ t                      | 
+(1 row)
+
+SELECT pg_operator_is_visible((SELECT oid FROM pg_operator WHERE oprname = '=' AND oprleft = 23 AND oprright = 23));
+ pg_operator_is_visible 
+------------------------
+ t
+(1 row)
+
+SELECT pg_collation_is_visible(100), pg_opclass_is_visible((SELECT oid FROM pg_opclass WHERE opcname = 'int4_ops' AND opcmethod = 403)), pg_opfamily_is_visible((SELECT oid FROM pg_opfamily WHERE opfname = 'integer_ops' AND opfmethod = 403));
+ pg_collation_is_visible | pg_opclass_is_visible | pg_opfamily_is_visible 
+-------------------------+-----------------------+------------------------
+ t                       | t                     | t
+(1 row)
+
+CREATE SCHEMA cv_s;
+CREATE TABLE cv_s.hidden (a int);
+SELECT pg_table_is_visible('cv_s.hidden'::regclass);
+ pg_table_is_visible 
+---------------------
+ f
+(1 row)
+
+SET search_path = cv_s, public;
+SELECT pg_table_is_visible('cv_s.hidden'::regclass), pg_table_is_visible('cv_t'::regclass);
+ pg_table_is_visible | pg_table_is_visible 
+---------------------+---------------------
+ t                   | t
+(1 row)
+
+RESET search_path;
+SELECT c.relname FROM pg_class c WHERE c.relname IN ('cv_t', 'cv_tmp', 'hidden') AND pg_table_is_visible(c.oid) ORDER BY 1;
+ relname 
+---------
+ cv_t
+ cv_tmp
+(2 rows)
+
+SELECT t.typname FROM pg_type t WHERE t.typname = 'int4' ORDER BY pg_catalog.pg_type_is_visible(t.oid) DESC, t.oid DESC;
+ typname 
+---------
+ int4
+(1 row)
+
+SELECT name, default_version IS NOT NULL AS has_default, installed_version FROM pg_available_extensions WHERE name = 'plpgsql';
+  name   | has_default | installed_version 
+---------+-------------+-------------------
+ plpgsql | t           | 1.0
+(1 row)
+
+SELECT true FROM pg_available_extensions WHERE name = 'plpgsql';
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT count(*) FROM pg_prepared_xacts;
+ count 
+-------
+     0
+(1 row)
+
+SELECT transaction, gid, owner, database FROM pg_prepared_xacts;
+ transaction | gid | owner | database 
+-------------+-----+-------+----------
+(0 rows)
+
+CREATE EXTENSION IF NOT EXISTS plpgsql;
+NOTICE:  extension "plpgsql" already exists, skipping
+CREATE EXTENSION plpgsql;
+ERROR:  extension "plpgsql" already exists
+SELECT extname, extversion FROM pg_extension ORDER BY 1;
+ extname | extversion 
+---------+------------
+ plpgsql | 1.0
+(1 row)
+
+DROP SCHEMA cv_s CASCADE;
+NOTICE:  drop cascades to table cv_s.hidden
+DROP TABLE cv_t;

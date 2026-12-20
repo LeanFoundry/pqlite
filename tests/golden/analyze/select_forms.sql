@@ -1,0 +1,20 @@
+-- SELECT forms: joins, subqueries, VALUES, set operations and row locking
+SET search_path = pg_catalog;
+SELECT 1 AS a, 'x' AS b, NULL AS c;
+SELECT a.amname, l.lanname FROM pg_am a JOIN pg_language l ON l.lanname = 'sql' WHERE a.amname = 'hash';
+SELECT a.amname, l.lanname FROM pg_am a LEFT JOIN pg_language l ON l.lanname = a.amname WHERE a.amname < 'c' ORDER BY 1;
+SELECT * FROM (VALUES (1, 'one'), (2, 'two')) v(n, w) ORDER BY n;
+SELECT * FROM (SELECT amname FROM pg_am WHERE amtype = 't') s ORDER BY 1;
+SELECT amname FROM pg_am WHERE EXISTS (SELECT 1 FROM pg_language WHERE lanname = 'sql') ORDER BY 1 LIMIT 2;
+SELECT amname FROM pg_am WHERE amname IN (SELECT lanname FROM pg_language) OR amname = 'gin';
+SELECT (SELECT max(lanname) FROM pg_language) AS top;
+SELECT amname FROM pg_am WHERE amtype = 't' UNION SELECT lanname FROM pg_language WHERE lanname <> 'plpgsql' ORDER BY 1;
+SELECT amtype FROM pg_am UNION ALL SELECT 'x' ORDER BY 1 LIMIT 3;
+SELECT amname FROM pg_am INTERSECT SELECT 'btree' EXCEPT SELECT 'hash';
+SELECT n FROM (VALUES (1), (2)) v(n), LATERAL (SELECT n + 1 AS m) s ORDER BY 1;
+SELECT 1 UNION SELECT 1, 2;
+VALUES (1), (1, 2);
+SELECT amname FROM pg_am UNION SELECT lanname FROM pg_language ORDER BY length(amname);
+SELECT (SELECT amname, amtype FROM pg_am);
+SELECT amname FROM pg_am FOR UPDATE OF nosuch;
+SELECT DISTINCT amname FROM pg_am FOR SHARE;

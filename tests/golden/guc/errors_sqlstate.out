@@ -1,0 +1,135 @@
+-- the SQLSTATE of every error in errors.sql
+\set VERBOSITY sqlstate
+SET nonexistent_setting = 1;
+ERROR:  42704
+SHOW nonexistent_setting;
+ERROR:  42704
+RESET nonexistent_setting;
+ERROR:  42704
+SET extra_float_digits = 4;
+ERROR:  22023
+SET extra_float_digits = -16;
+ERROR:  22023
+SET extra_float_digits = 'abc';
+ERROR:  22023
+SET extra_float_digits = '';
+ERROR:  22023
+SET extra_float_digits = '1 2';
+ERROR:  22023
+SET extra_float_digits = '3000000000';
+ERROR:  22023
+SET statement_timeout = '5 parsecs';
+ERROR:  22023
+SET statement_timeout = '5s ms';
+ERROR:  22023
+SET statement_timeout = -1;
+ERROR:  22023
+SET statement_timeout = '3000000000';
+ERROR:  22023
+SET statement_timeout = '30 s s';
+ERROR:  22023
+SET statement_timeout = 'NaN';
+ERROR:  22023
+SET statement_timeout = on;
+ERROR:  22023
+SET standard_conforming_strings = maybe;
+ERROR:  22023
+SET standard_conforming_strings = 2;
+ERROR:  22023
+SET standard_conforming_strings = 'o';
+ERROR:  22023
+SET standard_conforming_strings = '';
+ERROR:  22023
+SET standard_conforming_strings = 'truee';
+ERROR:  22023
+SET intervalstyle = 'wrong';
+ERROR:  22023
+SET bytea_output = base64;
+ERROR:  22023
+SET synchronous_commit = 'sometimes';
+ERROR:  22023
+SET datestyle = 'foo';
+ERROR:  22023
+SET datestyle = 'iso, sql';
+ERROR:  22023
+SET datestyle = 'dmy, ymd';
+ERROR:  22023
+SET datestyle = 'iso,,dmy';
+ERROR:  22023
+SET datestyle = '"iso';
+ERROR:  22023
+SET timezone = 'Nowhere/Land';
+ERROR:  22023
+SET timezone = '';
+ERROR:  22023
+SET client_encoding = 'bogus';
+ERROR:  22023
+SET lc_monetary = 'xx_XX.nonsense';
+ERROR:  22023
+SET timezone_abbreviations = 'nofile';
+ERROR:  22023
+SET session_authorization = 'nobody';
+ERROR:  22023
+SET max_connections = 10;
+ERROR:  55P02
+SET max_prepared_transactions = 5;
+ERROR:  55P02
+SET authentication_timeout = 10;
+ERROR:  55P02
+SET server_version = '1.0';
+ERROR:  55P02
+SET server_encoding = 'LATIN1';
+ERROR:  55P02
+SET is_superuser = off;
+ERROR:  55P02
+SET integer_datetimes = off;
+ERROR:  55P02
+SET in_hot_standby = on;
+ERROR:  55P02
+RESET max_connections;
+ERROR:  55P02
+RESET server_version;
+ERROR:  55P02
+RESET transaction_read_only;
+ERROR:  0A000
+SET application_name = 'a', 'b';
+ERROR:  22023
+SET statement_timeout = 1, 2;
+ERROR:  22023
+SET search_path = a, b;
+SHOW search_path;
+ search_path 
+-------------
+ a, b
+(1 row)
+
+SHOW max_connections;
+ max_connections 
+-----------------
+ 100
+(1 row)
+
+SHOW authentication_timeout;
+ authentication_timeout 
+------------------------
+ 1min
+(1 row)
+
+SHOW application_name;
+ application_name 
+------------------
+ pg_regress
+(1 row)
+
+SHOW extra_float_digits;
+ extra_float_digits 
+--------------------
+ 1
+(1 row)
+
+SHOW statement_timeout;
+ statement_timeout 
+-------------------
+ 0
+(1 row)
+

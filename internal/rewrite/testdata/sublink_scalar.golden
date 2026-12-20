@@ -1,0 +1,1 @@
+SELECT (SELECT pga(-30, c1) FROM (SELECT * FROM (SELECT r2_1."oid" AS c1 FROM "pg_language" AS r2_1 WHERE (r2_1."lanname" = 'sql')) LIMIT 2)) AS c1

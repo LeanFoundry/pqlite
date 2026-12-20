@@ -1,0 +1,80 @@
+## valid multibyte names and value
+> Parse "ext_utf8_é" "SELECT $1 AS \"ü\"" [25]
+> Describe S "ext_utf8_é"
+> Bind "ext_utf8_ö" "ext_utf8_é" pformats=[] params=["héllo 日本語"] rformats=[]
+> Describe P "ext_utf8_ö"
+> Execute "ext_utf8_ö" 0
+> Sync
+< ParseComplete
+< ParameterDescription 25
+< RowDescription ü:25:-1:0
+< BindComplete
+< RowDescription ü:25:-1:0
+< DataRow "héllo 日本語"
+< CommandComplete SELECT 1
+< Ready I
+## invalid byte in the query
+> Parse "" "SELECT '\xff'" []
+> Sync
+< Error ERROR 22021 invalid byte sequence for encoding "UTF8": 0xff |  |  |  | 
+< Ready I
+## invalid byte in the statement name of Parse
+> Parse "ext_utf8_\xff" "SELECT 1" []
+> Sync
+< Error ERROR 22021 invalid byte sequence for encoding "UTF8": 0xff |  |  |  | 
+< Ready I
+## invalid byte in the portal name of Bind
+> Bind "ext_utf8_\xff" "ext_utf8_é" pformats=[] params=[] rformats=[]
+> Sync
+< Error ERROR 22021 invalid byte sequence for encoding "UTF8": 0xff |  |  |  | 
+< Ready I
+## invalid byte in the statement name of Bind
+> Bind "" "\xff" pformats=[] params=[] rformats=[]
+> Sync
+< Error ERROR 22021 invalid byte sequence for encoding "UTF8": 0xff |  |  |  | 
+< Ready I
+## names are checked before they are looked up
+> Bind "ext_utf8_\xff" "ext_utf8_nope" pformats=[] params=[] rformats=[]
+> Sync
+< Error ERROR 22021 invalid byte sequence for encoding "UTF8": 0xff |  |  |  | 
+< Ready I
+## invalid byte in a text value
+> Bind "" "ext_utf8_é" pformats=[] params=["a\xffb"] rformats=[]
+> Sync
+< Error ERROR 22021 invalid byte sequence for encoding "UTF8": 0xff |  |  | unnamed portal parameter $1 | 
+< Ready I
+## truncated sequence in a text value
+> Bind "" "ext_utf8_é" pformats=[] params=["\xe6\x97"] rformats=[]
+> Sync
+< Error ERROR 22021 invalid byte sequence for encoding "UTF8": 0xe6 0x97 |  |  | unnamed portal parameter $1 | 
+< Ready I
+## invalid byte in a value of a named portal
+> Bind "ext_utf8_p" "ext_utf8_é" pformats=[] params=["\xff"] rformats=[]
+> Sync
+< Error ERROR 22021 invalid byte sequence for encoding "UTF8": 0xff |  |  | portal "ext_utf8_p" parameter $1 | 
+< Ready I
+## invalid byte in a Describe statement name
+> Describe S "\xff"
+> Sync
+< Error ERROR 22021 invalid byte sequence for encoding "UTF8": 0xff |  |  |  | 
+< Ready I
+## invalid byte in a Describe portal name
+> Describe P "\xff"
+> Sync
+< Error ERROR 22021 invalid byte sequence for encoding "UTF8": 0xff |  |  |  | 
+< Ready I
+## invalid byte in an Execute portal name
+> Execute "\xff" 0
+> Sync
+< Error ERROR 22021 invalid byte sequence for encoding "UTF8": 0xff |  |  |  | 
+< Ready I
+## invalid byte in a Close statement name
+> Close S "\xff"
+> Sync
+< Error ERROR 22021 invalid byte sequence for encoding "UTF8": 0xff |  |  |  | 
+< Ready I
+## invalid byte in a Close portal name
+> Close P "\xff"
+> Sync
+< Error ERROR 22021 invalid byte sequence for encoding "UTF8": 0xff |  |  |  | 
+< Ready I

@@ -1,0 +1,730 @@
+-- pg_get_viewdef, \sv, \d+ and pg_views.definition of views over JSON_TABLE.
+CREATE VIEW jsonb_table_view2 AS
+SELECT * FROM
+	JSON_TABLE(
+		jsonb 'null', 'lax $[*]' PASSING 1 + 2 AS a, json '"foo"' AS "b c"
+		COLUMNS (
+			"int" int PATH '$',
+			"text" text PATH '$',
+			"char(4)" char(4) PATH '$',
+			"bool" bool PATH '$',
+			"numeric" numeric PATH '$'));
+CREATE VIEW jsonb_table_view3 AS
+SELECT * FROM
+	JSON_TABLE(
+		jsonb 'null', 'lax $[*]' PASSING 1 + 2 AS a, json '"foo"' AS "b c"
+		COLUMNS (
+			js json PATH '$',
+			jb jsonb PATH '$',
+			jst text    FORMAT JSON  PATH '$',
+			jsc char(4) FORMAT JSON  PATH '$',
+			jsv varchar(4) FORMAT JSON  PATH '$'));
+CREATE VIEW jsonb_table_view4 AS
+SELECT * FROM
+	JSON_TABLE(
+		jsonb 'null', 'lax $[*]' PASSING 1 + 2 AS a, json '"foo"' AS "b c"
+		COLUMNS (
+            jsb jsonb   FORMAT JSON PATH '$',
+            jsbq jsonb FORMAT JSON PATH '$' OMIT QUOTES,
+            aaa int, -- implicit path '$."aaa"',
+            aaa1 int PATH '$.aaa'));
+CREATE VIEW jsonb_table_view5 AS
+SELECT * FROM
+	JSON_TABLE(
+		jsonb 'null', 'lax $[*]' PASSING 1 + 2 AS a, json '"foo"' AS "b c"
+		COLUMNS (
+			exists1 bool EXISTS PATH '$.aaa',
+			exists2 int EXISTS PATH '$.aaa' TRUE ON ERROR,
+			exists3 text EXISTS PATH 'strict $.aaa' UNKNOWN ON ERROR));
+CREATE VIEW jsonb_table_view6 AS
+SELECT * FROM
+	JSON_TABLE(
+		jsonb 'null', 'lax $[*]' PASSING 1 + 2 AS a, json '"foo"' AS "b c"
+		COLUMNS (
+			js2 json PATH '$',
+			jsb2w jsonb PATH '$' WITH WRAPPER,
+			jsb2q jsonb PATH '$' OMIT QUOTES));
+\sv jsonb_table_view2
+CREATE OR REPLACE VIEW public.jsonb_table_view2 AS
+ SELECT "int",
+    text,
+    "char(4)",
+    bool,
+    "numeric"
+   FROM JSON_TABLE(
+            'null'::jsonb, '$[*]' AS json_table_path_0
+            PASSING
+                1 + 2 AS a,
+                '"foo"'::json AS "b c"
+            COLUMNS (
+                "int" integer PATH '$',
+                text text PATH '$',
+                "char(4)" character(4) PATH '$',
+                bool boolean PATH '$',
+                "numeric" numeric PATH '$'
+            )
+        )
+\sv jsonb_table_view3
+CREATE OR REPLACE VIEW public.jsonb_table_view3 AS
+ SELECT js,
+    jb,
+    jst,
+    jsc,
+    jsv
+   FROM JSON_TABLE(
+            'null'::jsonb, '$[*]' AS json_table_path_0
+            PASSING
+                1 + 2 AS a,
+                '"foo"'::json AS "b c"
+            COLUMNS (
+                js json PATH '$' WITHOUT WRAPPER KEEP QUOTES,
+                jb jsonb PATH '$' WITHOUT WRAPPER KEEP QUOTES,
+                jst text FORMAT JSON PATH '$' WITHOUT WRAPPER KEEP QUOTES,
+                jsc character(4) FORMAT JSON PATH '$' WITHOUT WRAPPER KEEP QUOTES,
+                jsv character varying(4) FORMAT JSON PATH '$' WITHOUT WRAPPER KEEP QUOTES
+            )
+        )
+\sv jsonb_table_view4
+CREATE OR REPLACE VIEW public.jsonb_table_view4 AS
+ SELECT jsb,
+    jsbq,
+    aaa,
+    aaa1
+   FROM JSON_TABLE(
+            'null'::jsonb, '$[*]' AS json_table_path_0
+            PASSING
+                1 + 2 AS a,
+                '"foo"'::json AS "b c"
+            COLUMNS (
+                jsb jsonb PATH '$' WITHOUT WRAPPER KEEP QUOTES,
+                jsbq jsonb PATH '$' WITHOUT WRAPPER OMIT QUOTES,
+                aaa integer PATH '$."aaa"',
+                aaa1 integer PATH '$."aaa"'
+            )
+        )
+\sv jsonb_table_view5
+CREATE OR REPLACE VIEW public.jsonb_table_view5 AS
+ SELECT exists1,
+    exists2,
+    exists3
+   FROM JSON_TABLE(
+            'null'::jsonb, '$[*]' AS json_table_path_0
+            PASSING
+                1 + 2 AS a,
+                '"foo"'::json AS "b c"
+            COLUMNS (
+                exists1 boolean EXISTS PATH '$."aaa"',
+                exists2 integer EXISTS PATH '$."aaa"' TRUE ON ERROR,
+                exists3 text EXISTS PATH 'strict $."aaa"' UNKNOWN ON ERROR
+            )
+        )
+\sv jsonb_table_view6
+CREATE OR REPLACE VIEW public.jsonb_table_view6 AS
+ SELECT js2,
+    jsb2w,
+    jsb2q
+   FROM JSON_TABLE(
+            'null'::jsonb, '$[*]' AS json_table_path_0
+            PASSING
+                1 + 2 AS a,
+                '"foo"'::json AS "b c"
+            COLUMNS (
+                js2 json PATH '$' WITHOUT WRAPPER KEEP QUOTES,
+                jsb2w jsonb PATH '$' WITH UNCONDITIONAL WRAPPER KEEP QUOTES,
+                jsb2q jsonb PATH '$' WITHOUT WRAPPER OMIT QUOTES
+            )
+        )
+SELECT pg_get_viewdef('jsonb_table_view2'::regclass, true);
+                     pg_get_viewdef                     
+--------------------------------------------------------
+  SELECT "int",                                        +
+     text,                                             +
+     "char(4)",                                        +
+     bool,                                             +
+     "numeric"                                         +
+    FROM JSON_TABLE(                                   +
+             'null'::jsonb, '$[*]' AS json_table_path_0+
+             PASSING                                   +
+                 1 + 2 AS a,                           +
+                 '"foo"'::json AS "b c"                +
+             COLUMNS (                                 +
+                 "int" integer PATH '$',               +
+                 text text PATH '$',                   +
+                 "char(4)" character(4) PATH '$',      +
+                 bool boolean PATH '$',                +
+                 "numeric" numeric PATH '$'            +
+             )                                         +
+         );
+(1 row)
+
+SELECT pg_get_viewdef('jsonb_table_view5'::regclass);
+                               pg_get_viewdef                               
+----------------------------------------------------------------------------
+  SELECT exists1,                                                          +
+     exists2,                                                              +
+     exists3                                                               +
+    FROM JSON_TABLE(                                                       +
+             'null'::jsonb, '$[*]' AS json_table_path_0                    +
+             PASSING                                                       +
+                 (1 + 2) AS a,                                             +
+                 '"foo"'::json AS "b c"                                    +
+             COLUMNS (                                                     +
+                 exists1 boolean EXISTS PATH '$."aaa"',                    +
+                 exists2 integer EXISTS PATH '$."aaa"' TRUE ON ERROR,      +
+                 exists3 text EXISTS PATH 'strict $."aaa"' UNKNOWN ON ERROR+
+             )                                                             +
+         );
+(1 row)
+
+SELECT definition FROM pg_views WHERE viewname = 'jsonb_table_view6';
+                                  definition                                  
+------------------------------------------------------------------------------
+  SELECT js2,                                                                +
+     jsb2w,                                                                  +
+     jsb2q                                                                   +
+    FROM JSON_TABLE(                                                         +
+             'null'::jsonb, '$[*]' AS json_table_path_0                      +
+             PASSING                                                         +
+                 (1 + 2) AS a,                                               +
+                 '"foo"'::json AS "b c"                                      +
+             COLUMNS (                                                       +
+                 js2 json PATH '$' WITHOUT WRAPPER KEEP QUOTES,              +
+                 jsb2w jsonb PATH '$' WITH UNCONDITIONAL WRAPPER KEEP QUOTES,+
+                 jsb2q jsonb PATH '$' WITHOUT WRAPPER OMIT QUOTES            +
+             )                                                               +
+         );
+(1 row)
+
+\d+ jsonb_table_view4
+                      View "public.jsonb_table_view4"
+ Column |  Type   | Collation | Nullable | Default | Storage  | Description 
+--------+---------+-----------+----------+---------+----------+-------------
+ jsb    | jsonb   |           |          |         | extended | 
+ jsbq   | jsonb   |           |          |         | extended | 
+ aaa    | integer |           |          |         | plain    | 
+ aaa1   | integer |           |          |         | plain    | 
+View definition:
+ SELECT jsb,
+    jsbq,
+    aaa,
+    aaa1
+   FROM JSON_TABLE(
+            'null'::jsonb, '$[*]' AS json_table_path_0
+            PASSING
+                1 + 2 AS a,
+                '"foo"'::json AS "b c"
+            COLUMNS (
+                jsb jsonb PATH '$' WITHOUT WRAPPER KEEP QUOTES,
+                jsbq jsonb PATH '$' WITHOUT WRAPPER OMIT QUOTES,
+                aaa integer PATH '$."aaa"',
+                aaa1 integer PATH '$."aaa"'
+            )
+        );
+
+DROP VIEW jsonb_table_view2, jsonb_table_view3, jsonb_table_view4, jsonb_table_view5, jsonb_table_view6;
+-- PASSING with a sublink
+CREATE VIEW jsonb_table_view_passing_sublink AS
+SELECT *
+FROM JSON_TABLE(
+	jsonb '[1,2,3]',
+	'$[*] ? (@ < $x)'
+		PASSING (SELECT 3) AS x
+		COLUMNS (a int PATH '$', b bool EXISTS PATH '$ ? (@ == $x - 1)')
+	) jt;
+\sv jsonb_table_view_passing_sublink
+CREATE OR REPLACE VIEW public.jsonb_table_view_passing_sublink AS
+ SELECT a,
+    b
+   FROM JSON_TABLE(
+            '[1, 2, 3]'::jsonb, '$[*]?(@ < $"x")' AS json_table_path_0
+            PASSING
+                ( SELECT 3) AS x
+            COLUMNS (
+                a integer PATH '$',
+                b boolean EXISTS PATH '$?(@ == $"x" - 1)'
+            )
+        ) jt
+DROP VIEW jsonb_table_view_passing_sublink;
+-- NESTED PATH, with generated and given path names
+CREATE VIEW jsonb_table_view_nested AS
+SELECT * FROM
+	JSON_TABLE(
+		jsonb 'null', 'lax $[*]' PASSING 1 + 2 AS a, json '"foo"' AS "b c"
+		COLUMNS (
+			id FOR ORDINALITY,
+			NESTED PATH '$[1]' AS p1 COLUMNS (
+				a1 int,
+				NESTED PATH '$[*]' AS "p1 1" COLUMNS (
+					a11 text
+				),
+				b1 text
+			),
+			NESTED PATH '$[2]' AS p2 COLUMNS (
+				NESTED PATH '$[*]' AS "p2:1" COLUMNS (
+					a21 text
+				),
+				NESTED PATH '$[*]' AS p22 COLUMNS (
+					a22 text
+				)
+			)
+		)
+	);
+\sv jsonb_table_view_nested
+CREATE OR REPLACE VIEW public.jsonb_table_view_nested AS
+ SELECT id,
+    a1,
+    b1,
+    a11,
+    a21,
+    a22
+   FROM JSON_TABLE(
+            'null'::jsonb, '$[*]' AS json_table_path_0
+            PASSING
+                1 + 2 AS a,
+                '"foo"'::json AS "b c"
+            COLUMNS (
+                id FOR ORDINALITY,
+                NESTED PATH '$[1]' AS p1
+                COLUMNS (
+                    a1 integer PATH '$."a1"',
+                    b1 text PATH '$."b1"',
+                    NESTED PATH '$[*]' AS "p1 1"
+                    COLUMNS (
+                        a11 text PATH '$."a11"'
+                    )
+                ),
+                NESTED PATH '$[2]' AS p2
+                COLUMNS (
+                    NESTED PATH '$[*]' AS "p2:1"
+                    COLUMNS (
+                        a21 text PATH '$."a21"'
+                    ),
+                    NESTED PATH '$[*]' AS p22
+                    COLUMNS (
+                        a22 text PATH '$."a22"'
+                    )
+                )
+            )
+        )
+DROP VIEW jsonb_table_view_nested;
+CREATE VIEW jt_unnamed AS
+SELECT * FROM
+	JSON_TABLE(
+		jsonb '{"a": [{"b": [1, 2]}, {"b": [3]}], "c": [4]}', '$'
+		COLUMNS (
+			NESTED PATH '$.a[*]' COLUMNS (
+				x int PATH '$.k' DEFAULT 5 ON EMPTY,
+				NESTED PATH '$.b[*]' COLUMNS (y int PATH '$')
+			),
+			NESTED PATH '$.c[*]' AS named COLUMNS (z int PATH '$'),
+			NESTED PATH '$.c[*]' COLUMNS (w int PATH '$')
+		)
+	) jt;
+\sv jt_unnamed
+CREATE OR REPLACE VIEW public.jt_unnamed AS
+ SELECT x,
+    y,
+    z,
+    w
+   FROM JSON_TABLE(
+            '{"a": [{"b": [1, 2]}, {"b": [3]}], "c": [4]}'::jsonb, '$' AS json_table_path_0
+            COLUMNS (
+                NESTED PATH '$."a"[*]' AS json_table_path_1
+                COLUMNS (
+                    x integer PATH '$."k"' DEFAULT 5 ON EMPTY,
+                    NESTED PATH '$."b"[*]' AS json_table_path_2
+                    COLUMNS (
+                        y integer PATH '$'
+                    )
+                ),
+                NESTED PATH '$."c"[*]' AS named
+                COLUMNS (
+                    z integer PATH '$'
+                ),
+                NESTED PATH '$."c"[*]' AS json_table_path_3
+                COLUMNS (
+                    w integer PATH '$'
+                )
+            )
+        ) jt
+SELECT * FROM jt_unnamed;
+ x | y | z | w 
+---+---+---+---
+ 5 | 1 |   |  
+ 5 | 2 |   |  
+ 5 | 3 |   |  
+   |   | 4 |  
+   |   |   | 4
+(5 rows)
+
+DROP VIEW jt_unnamed;
+CREATE TABLE s (js jsonb);
+CREATE OR REPLACE VIEW jsonb_table_view7 AS
+SELECT sub.* FROM s,
+	(values(23)) x(x),
+	generate_series(13, 13) y,
+	JSON_TABLE(js, '$' AS c1 PASSING x AS x, y AS y
+	COLUMNS (
+		xx1 int PATH '$.c',
+		NESTED PATH '$.a.za[2]' COLUMNS (NESTED PATH '$.z22[*]' as z22 COLUMNS (c int PATH '$' WITHOUT WRAPPER OMIT QUOTES)),
+		NESTED PATH '$.a.za[1]' COLUMNS (d json PATH '$ ? (@.z21[*] == ($"x" -1))' WITH WRAPPER),
+		NESTED PATH '$.a.za[0]' COLUMNS (NESTED PATH '$.z1[*] ? (@ >= ($"x" -2))' as z1 COLUMNS (a int PATH '$' KEEP QUOTES)),
+		NESTED PATH '$.a.za[1]' COLUMNS
+			(NESTED PATH '$.z21[*] ? (@ >= ($"y" +121))' as z21 COLUMNS (b int PATH '$ ? (@ > ($"x" +111))' DEFAULT 0 ON EMPTY))
+	)) sub;
+\sv jsonb_table_view7
+CREATE OR REPLACE VIEW public.jsonb_table_view7 AS
+ SELECT sub.xx1,
+    sub.c,
+    sub.d,
+    sub.a,
+    sub.b
+   FROM s,
+    ( VALUES (23)) x(x),
+    generate_series(13, 13) y(y),
+    LATERAL JSON_TABLE(
+            s.js, '$' AS c1
+            PASSING
+                x.x AS x,
+                y.y AS y
+            COLUMNS (
+                xx1 integer PATH '$."c"',
+                NESTED PATH '$."a"."za"[2]' AS json_table_path_0
+                COLUMNS (
+                    NESTED PATH '$."z22"[*]' AS z22
+                    COLUMNS (
+                        c integer PATH '$' WITHOUT WRAPPER OMIT QUOTES
+                    )
+                ),
+                NESTED PATH '$."a"."za"[1]' AS json_table_path_1
+                COLUMNS (
+                    d json PATH '$?(@."z21"[*] == $"x" - 1)' WITH UNCONDITIONAL WRAPPER KEEP QUOTES
+                ),
+                NESTED PATH '$."a"."za"[0]' AS json_table_path_2
+                COLUMNS (
+                    NESTED PATH '$."z1"[*]?(@ >= $"x" - 2)' AS z1
+                    COLUMNS (
+                        a integer PATH '$' WITHOUT WRAPPER KEEP QUOTES
+                    )
+                ),
+                NESTED PATH '$."a"."za"[1]' AS json_table_path_3
+                COLUMNS (
+                    NESTED PATH '$."z21"[*]?(@ >= $"y" + 121)' AS z21
+                    COLUMNS (
+                        b integer PATH '$?(@ > $"x" + 111)' DEFAULT 0 ON EMPTY
+                    )
+                )
+            )
+        ) sub
+DROP VIEW jsonb_table_view7;
+-- Default ON ERROR / ON EMPTY behavior is not printed
+CREATE VIEW json_table_view8 AS SELECT * from JSON_TABLE('"a"', '$' COLUMNS (a text PATH '$'));
+\sv json_table_view8;
+CREATE OR REPLACE VIEW public.json_table_view8 AS
+ SELECT a
+   FROM JSON_TABLE(
+            '"a"'::text, '$' AS json_table_path_0
+            COLUMNS (
+                a text PATH '$'
+            )
+        )
+CREATE VIEW json_table_view9 AS SELECT * from JSON_TABLE('"a"', '$' COLUMNS (a text PATH '$') ERROR ON ERROR);
+\sv json_table_view9;
+CREATE OR REPLACE VIEW public.json_table_view9 AS
+ SELECT a
+   FROM JSON_TABLE(
+            '"a"'::text, '$' AS json_table_path_0
+            COLUMNS (
+                a text PATH '$'
+            ) ERROR ON ERROR
+        )
+DROP VIEW json_table_view8, json_table_view9;
+CREATE VIEW json_table_view8 AS SELECT * from JSON_TABLE('"a"', '$' COLUMNS (a text PATH '$') EMPTY ON ERROR);
+\sv json_table_view8;
+CREATE OR REPLACE VIEW public.json_table_view8 AS
+ SELECT a
+   FROM JSON_TABLE(
+            '"a"'::text, '$' AS json_table_path_0
+            COLUMNS (
+                a text PATH '$'
+            )
+        )
+CREATE VIEW json_table_view9 AS SELECT * from JSON_TABLE('"a"', '$' COLUMNS (a text PATH '$') EMPTY ARRAY ON ERROR);
+\sv json_table_view9;
+CREATE OR REPLACE VIEW public.json_table_view9 AS
+ SELECT a
+   FROM JSON_TABLE(
+            '"a"'::text, '$' AS json_table_path_0
+            COLUMNS (
+                a text PATH '$'
+            )
+        )
+DROP VIEW json_table_view8, json_table_view9;
+-- Alias, column aliases, LATERAL, joins, columns of the table elsewhere in the query
+INSERT INTO s VALUES ('[{"k": 1, "v": "x"}, {"k": 2}]');
+CREATE VIEW jt_alias AS SELECT jt.k, jt.v FROM JSON_TABLE(jsonb '[{"k": 1, "v": "x"}]', '$[*]' COLUMNS (k int, v text)) AS jt (k, v);
+\sv jt_alias
+CREATE OR REPLACE VIEW public.jt_alias AS
+ SELECT k,
+    v
+   FROM JSON_TABLE(
+            '[{"k": 1, "v": "x"}]'::jsonb, '$[*]' AS json_table_path_0
+            COLUMNS (
+                k integer PATH '$."k"',
+                v text PATH '$."v"'
+            )
+        ) jt
+CREATE VIEW jt_alias2 AS SELECT a, b FROM JSON_TABLE(jsonb '[{"k": 1, "v": "x"}]', '$[*]' COLUMNS (k int, v text)) AS jt (a, b);
+\sv jt_alias2
+CREATE OR REPLACE VIEW public.jt_alias2 AS
+ SELECT a,
+    b
+   FROM JSON_TABLE(
+            '[{"k": 1, "v": "x"}]'::jsonb, '$[*]' AS json_table_path_0
+            COLUMNS (
+                k integer PATH '$."k"',
+                v text PATH '$."v"'
+            )
+        ) jt
+CREATE VIEW jt_alias3 AS SELECT * FROM JSON_TABLE(jsonb '[{"k": 1, "v": "x"}]', '$[*]' COLUMNS (k int, v text)) AS jt (a);
+\sv jt_alias3
+CREATE OR REPLACE VIEW public.jt_alias3 AS
+ SELECT a,
+    v
+   FROM JSON_TABLE(
+            '[{"k": 1, "v": "x"}]'::jsonb, '$[*]' AS json_table_path_0
+            COLUMNS (
+                k integer PATH '$."k"',
+                v text PATH '$."v"'
+            )
+        ) jt
+CREATE VIEW jt_noalias AS SELECT k, v FROM JSON_TABLE(jsonb '[{"k": 1, "v": "x"}]', '$[*]' COLUMNS (k int, v text));
+\sv jt_noalias
+CREATE OR REPLACE VIEW public.jt_noalias AS
+ SELECT k,
+    v
+   FROM JSON_TABLE(
+            '[{"k": 1, "v": "x"}]'::jsonb, '$[*]' AS json_table_path_0
+            COLUMNS (
+                k integer PATH '$."k"',
+                v text PATH '$."v"'
+            )
+        )
+CREATE VIEW jt_lat AS SELECT s.js, jt.* FROM s, JSON_TABLE(s.js, '$[*]' COLUMNS (k int PATH '$.k', v text PATH '$.v' DEFAULT 'none' ON EMPTY)) jt WHERE jt.k > 0;
+\sv jt_lat
+CREATE OR REPLACE VIEW public.jt_lat AS
+ SELECT s.js,
+    jt.k,
+    jt.v
+   FROM s,
+    LATERAL JSON_TABLE(
+            s.js, '$[*]' AS json_table_path_0
+            COLUMNS (
+                k integer PATH '$."k"',
+                v text PATH '$."v"' DEFAULT 'none'::text ON EMPTY
+            )
+        ) jt
+  WHERE jt.k > 0
+SELECT * FROM jt_lat ORDER BY k;
+               js               | k |  v   
+--------------------------------+---+------
+ [{"k": 1, "v": "x"}, {"k": 2}] | 1 | x
+ [{"k": 1, "v": "x"}, {"k": 2}] | 2 | none
+(2 rows)
+
+CREATE VIEW jt_left AS SELECT s.js, jt.* FROM s LEFT JOIN JSON_TABLE(s.js, '$[*]' COLUMNS (k int PATH '$.k' ERROR ON ERROR, v text PATH '$.v' ERROR ON EMPTY NULL ON ERROR)) jt ON true;
+\sv jt_left
+CREATE OR REPLACE VIEW public.jt_left AS
+ SELECT s.js,
+    jt.k,
+    jt.v
+   FROM s
+     LEFT JOIN LATERAL JSON_TABLE(
+            s.js, '$[*]' AS json_table_path_0
+            COLUMNS (
+                k integer PATH '$."k"' ERROR ON ERROR,
+                v text PATH '$."v"' ERROR ON EMPTY
+            )
+        ) jt ON true
+CREATE VIEW jt_two AS SELECT a.k, b.k AS k2 FROM JSON_TABLE(jsonb '[1]', '$[*]' COLUMNS (k int PATH '$')) a, JSON_TABLE(jsonb '[2]', '$[*]' COLUMNS (k int PATH '$')) b;
+\sv jt_two
+CREATE OR REPLACE VIEW public.jt_two AS
+ SELECT a.k,
+    b.k AS k2
+   FROM JSON_TABLE(
+            '[1]'::jsonb, '$[*]' AS json_table_path_0
+            COLUMNS (
+                k integer PATH '$'
+            )
+        ) a,
+    JSON_TABLE(
+            '[2]'::jsonb, '$[*]' AS json_table_path_0
+            COLUMNS (
+                k integer PATH '$'
+            )
+        ) b
+DROP VIEW jt_alias, jt_alias2, jt_alias3, jt_noalias, jt_lat, jt_left, jt_two;
+-- ON ERROR and ON EMPTY of every kind, wrappers and quotes, types with a typmod
+CREATE VIEW jt_opts AS SELECT * FROM JSON_TABLE(jsonb '[{"a": 1}]', 'strict $[*]' AS root PASSING 7 AS "Mix", 'x'::text AS t
+	COLUMNS (
+		i int PATH '$.a' ERROR ON EMPTY DEFAULT 9 ON ERROR,
+		n numeric(8,2) PATH '$.a' DEFAULT 1.5 ON EMPTY,
+		t varchar(5) PATH '$.t' NULL ON EMPTY ERROR ON ERROR,
+		q text FORMAT JSON PATH '$.a' WITH CONDITIONAL WRAPPER,
+		q2 jsonb PATH '$.a' WITH UNCONDITIONAL WRAPPER EMPTY ARRAY ON EMPTY,
+		q3 jsonb PATH '$.a' EMPTY OBJECT ON ERROR,
+		q4 text PATH '$.a' OMIT QUOTES,
+		q5 text FORMAT JSON PATH '$.a' KEEP QUOTES,
+		e1 bool EXISTS PATH '$.a' ERROR ON ERROR,
+		e2 int EXISTS PATH '$.zz' UNKNOWN ON ERROR,
+		ts timestamp(3) PATH '$.ts',
+		"Quoted Col" int PATH '$."Quoted Col"',
+		o FOR ORDINALITY
+	) ERROR ON ERROR);
+\sv jt_opts
+CREATE OR REPLACE VIEW public.jt_opts AS
+ SELECT i,
+    n,
+    t,
+    q,
+    q2,
+    q3,
+    q4,
+    q5,
+    e1,
+    e2,
+    ts,
+    "Quoted Col",
+    o
+   FROM JSON_TABLE(
+            '[{"a": 1}]'::jsonb, 'strict $[*]' AS root
+            PASSING
+                7 AS "Mix",
+                'x'::text AS t
+            COLUMNS (
+                i integer PATH '$."a"' ERROR ON EMPTY DEFAULT 9 ON ERROR,
+                n numeric(8,2) PATH '$."a"' DEFAULT 1.5::numeric(8,2) ON EMPTY,
+                t character varying(5) PATH '$."t"' ERROR ON ERROR,
+                q text FORMAT JSON PATH '$."a"' WITH CONDITIONAL WRAPPER KEEP QUOTES,
+                q2 jsonb PATH '$."a"' WITH UNCONDITIONAL WRAPPER KEEP QUOTES EMPTY ARRAY ON EMPTY,
+                q3 jsonb PATH '$."a"' WITHOUT WRAPPER KEEP QUOTES EMPTY OBJECT ON ERROR,
+                q4 text FORMAT JSON PATH '$."a"' WITHOUT WRAPPER OMIT QUOTES,
+                q5 text FORMAT JSON PATH '$."a"' WITHOUT WRAPPER KEEP QUOTES,
+                e1 boolean EXISTS PATH '$."a"' ERROR ON ERROR,
+                e2 integer EXISTS PATH '$."zz"' UNKNOWN ON ERROR,
+                ts timestamp(3) without time zone PATH '$."ts"',
+                "Quoted Col" integer PATH '$."Quoted Col"',
+                o FOR ORDINALITY
+            ) ERROR ON ERROR
+        )
+SELECT pg_get_viewdef('jt_opts'::regclass, true);
+                                           pg_get_viewdef                                           
+----------------------------------------------------------------------------------------------------
+  SELECT i,                                                                                        +
+     n,                                                                                            +
+     t,                                                                                            +
+     q,                                                                                            +
+     q2,                                                                                           +
+     q3,                                                                                           +
+     q4,                                                                                           +
+     q5,                                                                                           +
+     e1,                                                                                           +
+     e2,                                                                                           +
+     ts,                                                                                           +
+     "Quoted Col",                                                                                 +
+     o                                                                                             +
+    FROM JSON_TABLE(                                                                               +
+             '[{"a": 1}]'::jsonb, 'strict $[*]' AS root                                            +
+             PASSING                                                                               +
+                 7 AS "Mix",                                                                       +
+                 'x'::text AS t                                                                    +
+             COLUMNS (                                                                             +
+                 i integer PATH '$."a"' ERROR ON EMPTY DEFAULT 9 ON ERROR,                         +
+                 n numeric(8,2) PATH '$."a"' DEFAULT 1.5::numeric(8,2) ON EMPTY,                   +
+                 t character varying(5) PATH '$."t"' ERROR ON ERROR,                               +
+                 q text FORMAT JSON PATH '$."a"' WITH CONDITIONAL WRAPPER KEEP QUOTES,             +
+                 q2 jsonb PATH '$."a"' WITH UNCONDITIONAL WRAPPER KEEP QUOTES EMPTY ARRAY ON EMPTY,+
+                 q3 jsonb PATH '$."a"' WITHOUT WRAPPER KEEP QUOTES EMPTY OBJECT ON ERROR,          +
+                 q4 text FORMAT JSON PATH '$."a"' WITHOUT WRAPPER OMIT QUOTES,                     +
+                 q5 text FORMAT JSON PATH '$."a"' WITHOUT WRAPPER KEEP QUOTES,                     +
+                 e1 boolean EXISTS PATH '$."a"' ERROR ON ERROR,                                    +
+                 e2 integer EXISTS PATH '$."zz"' UNKNOWN ON ERROR,                                 +
+                 ts timestamp(3) without time zone PATH '$."ts"',                                  +
+                 "Quoted Col" integer PATH '$."Quoted Col"',                                       +
+                 o FOR ORDINALITY                                                                  +
+             ) ERROR ON ERROR                                                                      +
+         );
+(1 row)
+
+DROP VIEW jt_opts;
+-- The document and the path as expressions
+CREATE VIEW jt_expr AS SELECT * FROM JSON_TABLE('{"a": [1, 2]}'::jsonb || '{"b": 3}'::jsonb, '$.a[*] ? (@ > $lo)' PASSING (SELECT count(*) FROM s) AS lo COLUMNS (x int PATH '$')) jt;
+\sv jt_expr
+CREATE OR REPLACE VIEW public.jt_expr AS
+ SELECT x
+   FROM JSON_TABLE(
+            '{"a": [1, 2]}'::jsonb || '{"b": 3}'::jsonb, '$."a"[*]?(@ > $"lo")' AS json_table_path_0
+            PASSING
+                ( SELECT count(*) AS count
+                   FROM s) AS lo
+            COLUMNS (
+                x integer PATH '$'
+            )
+        ) jt
+CREATE VIEW jt_text AS SELECT * FROM JSON_TABLE('[1,2]', '$[*]' COLUMNS (x int PATH '$')) jt;
+\sv jt_text
+CREATE OR REPLACE VIEW public.jt_text AS
+ SELECT x
+   FROM JSON_TABLE(
+            '[1,2]'::text, '$[*]' AS json_table_path_0
+            COLUMNS (
+                x integer PATH '$'
+            )
+        ) jt
+CREATE VIEW jt_sub AS SELECT * FROM (SELECT * FROM JSON_TABLE(jsonb '[1]', '$[*]' COLUMNS (x int PATH '$')) jt WHERE x > 0) sub, s;
+\sv jt_sub
+CREATE OR REPLACE VIEW public.jt_sub AS
+ SELECT sub.x,
+    s.js
+   FROM ( SELECT jt.x
+           FROM JSON_TABLE(
+                    '[1]'::jsonb, '$[*]' AS json_table_path_0
+                    COLUMNS (
+                        x integer PATH '$'
+                    )
+                ) jt
+          WHERE jt.x > 0) sub,
+    s
+CREATE VIEW jt_outer AS SELECT (SELECT max(jt.x) FROM JSON_TABLE(s.js, '$[*]' COLUMNS (x int PATH '$.k')) jt) AS m FROM s;
+\sv jt_outer
+CREATE OR REPLACE VIEW public.jt_outer AS
+ SELECT ( SELECT max(jt.x) AS max
+           FROM JSON_TABLE(
+                    s.js, '$[*]' AS json_table_path_0
+                    COLUMNS (
+                        x integer PATH '$."k"'
+                    )
+                ) jt) AS m
+   FROM s
+DROP VIEW jt_expr, jt_text, jt_sub, jt_outer;
+DROP TABLE s;
+-- An EXISTS column of a domain over integer is a JSON_TABLE column like any other
+CREATE DOMAIN dint AS int CHECK (VALUE > 0);
+CREATE VIEW jt_dom AS SELECT * FROM JSON_TABLE(jsonb '[1]', '$[*]' COLUMNS (a dint EXISTS PATH '$', b dint EXISTS PATH '$.x' ERROR ON ERROR, c int PATH '$'));
+\sv jt_dom
+CREATE OR REPLACE VIEW public.jt_dom AS
+ SELECT a,
+    b,
+    c
+   FROM JSON_TABLE(
+            '[1]'::jsonb, '$[*]' AS json_table_path_0
+            COLUMNS (
+                a dint EXISTS PATH '$',
+                b dint EXISTS PATH '$."x"' ERROR ON ERROR,
+                c integer PATH '$'
+            )
+        )
+SELECT * FROM jt_dom;
+ERROR:  value for domain dint violates check constraint "dint_check"
+DROP VIEW jt_dom;
+DROP DOMAIN dint;

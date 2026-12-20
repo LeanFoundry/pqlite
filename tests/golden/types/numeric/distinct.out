@@ -1,0 +1,484 @@
+-- SELECT DISTINCT and set operations over numeric: equal values of different scale are duplicates
+CREATE TABLE num_d (id int, v numeric, w numeric);
+INSERT INTO num_d VALUES (1, 1.5, 10), (2, 2.5, 10), (3, 1.5, 20), (4, 'NaN', 10), (5, 'NaN', 10), (6, 'Infinity', 20), (7, 'Infinity', 20), (8, '-Infinity', 10), (9, NULL, 10), (10, NULL, 10), (11, 2.5, 20), (12, 0, 10), (13, 0, 10), (14, -3, 30), (15, 100, NULL), (16, 100, NULL);
+-- DISTINCT over one column: NaN, infinities and the two NULLs
+SELECT DISTINCT v FROM num_d ORDER BY v;
+     v     
+-----------
+ -Infinity
+        -3
+         0
+       1.5
+       2.5
+       100
+  Infinity
+       NaN
+          
+(9 rows)
+
+SELECT DISTINCT v FROM num_d ORDER BY v DESC;
+     v     
+-----------
+          
+       NaN
+  Infinity
+       100
+       2.5
+       1.5
+         0
+        -3
+ -Infinity
+(9 rows)
+
+SELECT DISTINCT v FROM num_d WHERE v = 'NaN';
+  v  
+-----
+ NaN
+(1 row)
+
+SELECT DISTINCT v FROM num_d WHERE v IS NULL;
+ v 
+---
+  
+(1 row)
+
+SELECT DISTINCT w FROM num_d ORDER BY w;
+ w  
+----
+ 10
+ 20
+ 30
+   
+(4 rows)
+
+-- DISTINCT over (id, v) keeps every row, over (v, w) and (w, v) removes the repeats
+SELECT DISTINCT id, v FROM num_d WHERE id < 8 ORDER BY id;
+ id |    v     
+----+----------
+  1 |      1.5
+  2 |      2.5
+  3 |      1.5
+  4 |      NaN
+  5 |      NaN
+  6 | Infinity
+  7 | Infinity
+(7 rows)
+
+SELECT DISTINCT v, w FROM num_d ORDER BY v, w;
+     v     | w  
+-----------+----
+ -Infinity | 10
+        -3 | 30
+         0 | 10
+       1.5 | 10
+       1.5 | 20
+       2.5 | 10
+       2.5 | 20
+       100 |   
+  Infinity | 20
+       NaN | 10
+           | 10
+(11 rows)
+
+SELECT DISTINCT w, v FROM num_d ORDER BY w, v;
+ w  |     v     
+----+-----------
+ 10 | -Infinity
+ 10 |         0
+ 10 |       1.5
+ 10 |       2.5
+ 10 |       NaN
+ 10 |          
+ 20 |       1.5
+ 20 |       2.5
+ 20 |  Infinity
+ 30 |        -3
+    |       100
+(11 rows)
+
+-- ORDER BY and LIMIT
+SELECT DISTINCT v FROM num_d ORDER BY v DESC LIMIT 3;
+    v     
+----------
+         
+      NaN
+ Infinity
+(3 rows)
+
+SELECT DISTINCT v FROM num_d ORDER BY v LIMIT 3 OFFSET 2;
+  v  
+-----
+   0
+ 1.5
+ 2.5
+(3 rows)
+
+SELECT DISTINCT v, w FROM num_d WHERE v IS NOT NULL ORDER BY v DESC, w NULLS FIRST LIMIT 4;
+    v     | w  
+----------+----
+      NaN | 10
+ Infinity | 20
+      100 |   
+      2.5 | 10
+(4 rows)
+
+-- in a sub-select, under count(*), in IN and in a join
+SELECT v FROM (SELECT DISTINCT v FROM num_d) s WHERE v > 0 ORDER BY v;
+    v     
+----------
+      1.5
+      2.5
+      100
+ Infinity
+      NaN
+(5 rows)
+
+SELECT count(*) FROM (SELECT DISTINCT v FROM num_d) s;
+ count 
+-------
+     9
+(1 row)
+
+SELECT count(*), count(v) FROM (SELECT DISTINCT v FROM num_d) s;
+ count | count 
+-------+-------
+     9 |     8
+(1 row)
+
+SELECT count(*) FROM (SELECT DISTINCT v, w FROM num_d) s;
+ count 
+-------
+    11
+(1 row)
+
+SELECT id FROM num_d WHERE v IN (SELECT DISTINCT v FROM num_d WHERE w = 30) ORDER BY id;
+ id 
+----
+ 14
+(1 row)
+
+SELECT s.v, d.id FROM (SELECT DISTINCT v FROM num_d WHERE v > 0) s JOIN num_d d ON d.v = s.v WHERE d.id < 5 ORDER BY d.id;
+  v  | id 
+-----+----
+ 1.5 |  1
+ 2.5 |  2
+ 1.5 |  3
+ NaN |  4
+(4 rows)
+
+-- set operations with duplicates in both inputs
+CREATE TABLE num_sa (v numeric);
+INSERT INTO num_sa VALUES (1.5), (1.5), (2.5), ('NaN'), ('NaN'), (NULL), (NULL), (0), ('Infinity'), (-3);
+CREATE TABLE num_sb (v numeric);
+INSERT INTO num_sb VALUES (1.5), (2.5), (2.5), ('NaN'), (NULL), ('Infinity'), ('Infinity'), (7), ('-Infinity');
+CREATE TABLE num_sc (v numeric);
+INSERT INTO num_sc VALUES (2.5), ('NaN'), (0);
+SELECT v FROM num_sa UNION SELECT v FROM num_sb ORDER BY v;
+     v     
+-----------
+ -Infinity
+        -3
+         0
+       1.5
+       2.5
+         7
+  Infinity
+       NaN
+          
+(9 rows)
+
+SELECT v FROM num_sa UNION ALL SELECT v FROM num_sb ORDER BY v;
+     v     
+-----------
+ -Infinity
+        -3
+         0
+       1.5
+       1.5
+       1.5
+       2.5
+       2.5
+       2.5
+         7
+  Infinity
+  Infinity
+  Infinity
+       NaN
+       NaN
+       NaN
+          
+          
+          
+(19 rows)
+
+SELECT v FROM num_sa INTERSECT SELECT v FROM num_sb ORDER BY v;
+    v     
+----------
+      1.5
+      2.5
+ Infinity
+      NaN
+         
+(5 rows)
+
+SELECT v FROM num_sa EXCEPT SELECT v FROM num_sb ORDER BY v;
+ v  
+----
+ -3
+  0
+(2 rows)
+
+SELECT v FROM num_sb EXCEPT SELECT v FROM num_sa ORDER BY v;
+     v     
+-----------
+ -Infinity
+         7
+(2 rows)
+
+SELECT v FROM num_sa EXCEPT ALL SELECT v FROM num_sb ORDER BY v;
+  v  
+-----
+  -3
+   0
+ 1.5
+ NaN
+    
+(5 rows)
+
+SELECT v FROM num_sb EXCEPT ALL SELECT v FROM num_sa ORDER BY v;
+     v     
+-----------
+ -Infinity
+       2.5
+         7
+  Infinity
+(4 rows)
+
+SELECT count(*) FROM (SELECT v FROM num_sa UNION SELECT v FROM num_sb) s;
+ count 
+-------
+     9
+(1 row)
+
+SELECT count(*) FROM (SELECT v FROM num_sa UNION ALL SELECT v FROM num_sb) s;
+ count 
+-------
+    19
+(1 row)
+
+SELECT count(*) FROM (SELECT v FROM num_sa INTERSECT SELECT v FROM num_sb) s;
+ count 
+-------
+     5
+(1 row)
+
+SELECT count(*) FROM (SELECT v FROM num_sa EXCEPT SELECT v FROM num_sb) s;
+ count 
+-------
+     2
+(1 row)
+
+SELECT count(*) FROM (SELECT v FROM num_sa EXCEPT ALL SELECT v FROM num_sb) s;
+ count 
+-------
+     5
+(1 row)
+
+-- nested operations
+(SELECT v FROM num_sa UNION SELECT v FROM num_sb) EXCEPT SELECT v FROM num_sc ORDER BY v;
+     v     
+-----------
+ -Infinity
+        -3
+       1.5
+         7
+  Infinity
+          
+(6 rows)
+
+SELECT v FROM num_sa UNION SELECT v FROM num_sb UNION SELECT v FROM num_sc ORDER BY v;
+     v     
+-----------
+ -Infinity
+        -3
+         0
+       1.5
+       2.5
+         7
+  Infinity
+       NaN
+          
+(9 rows)
+
+SELECT v FROM num_sa EXCEPT (SELECT v FROM num_sb INTERSECT SELECT v FROM num_sc) ORDER BY v;
+    v     
+----------
+       -3
+        0
+      1.5
+ Infinity
+         
+(5 rows)
+
+SELECT v FROM (SELECT v FROM num_sa UNION SELECT v FROM num_sb) s WHERE v > 1 ORDER BY v;
+    v     
+----------
+      1.5
+      2.5
+        7
+ Infinity
+      NaN
+(5 rows)
+
+-- set operation with ORDER BY and LIMIT
+SELECT v FROM num_sa UNION SELECT v FROM num_sb ORDER BY v DESC LIMIT 3;
+    v     
+----------
+         
+      NaN
+ Infinity
+(3 rows)
+
+SELECT v FROM num_sa UNION SELECT v FROM num_sb ORDER BY v LIMIT 2 OFFSET 1;
+ v  
+----
+ -3
+  0
+(2 rows)
+
+SELECT v FROM num_sa EXCEPT ALL SELECT v FROM num_sc ORDER BY v DESC LIMIT 4;
+    v     
+----------
+         
+         
+      NaN
+ Infinity
+(4 rows)
+
+-- two columns
+SELECT id, v FROM num_d WHERE id < 8 UNION SELECT id, v FROM num_d WHERE id > 5 ORDER BY id;
+ id |     v     
+----+-----------
+  1 |       1.5
+  2 |       2.5
+  3 |       1.5
+  4 |       NaN
+  5 |       NaN
+  6 |  Infinity
+  7 |  Infinity
+  8 | -Infinity
+  9 |          
+ 10 |          
+ 11 |       2.5
+ 12 |         0
+ 13 |         0
+ 14 |        -3
+ 15 |       100
+ 16 |       100
+(16 rows)
+
+SELECT id, v FROM num_d WHERE id < 8 INTERSECT SELECT id, v FROM num_d WHERE id > 5 ORDER BY id;
+ id |    v     
+----+----------
+  6 | Infinity
+  7 | Infinity
+(2 rows)
+
+SELECT w, v FROM num_d WHERE id < 8 EXCEPT SELECT w, v FROM num_d WHERE id > 5 ORDER BY w, v;
+ w  |  v  
+----+-----
+ 10 | 1.5
+ 10 | 2.5
+ 10 | NaN
+ 20 | 1.5
+(4 rows)
+
+-- equal values of different scale, inserted as 1, 1.0, 1.00: which one a result shows is the server's choice
+CREATE TABLE num_ma (v numeric, w numeric);
+INSERT INTO num_ma VALUES (1, 5);
+INSERT INTO num_ma VALUES (1.0, 5);
+INSERT INTO num_ma VALUES (1.00, 5);
+CREATE TABLE num_mb (v numeric);
+INSERT INTO num_mb VALUES (1.000);
+INSERT INTO num_mb VALUES (1.0000);
+CREATE TABLE num_mc (v numeric);
+INSERT INTO num_mc VALUES (2);
+SELECT DISTINCT v FROM num_ma;
+ v 
+---
+ 1
+(1 row)
+
+SELECT count(*) FROM (SELECT DISTINCT v FROM num_ma) s;
+ count 
+-------
+     1
+(1 row)
+
+SELECT DISTINCT v, w FROM num_ma;
+ v | w 
+---+---
+ 1 | 5
+(1 row)
+
+SELECT count(*) FROM (SELECT DISTINCT v, w FROM num_ma) s;
+ count 
+-------
+     1
+(1 row)
+
+SELECT v FROM num_ma UNION SELECT v FROM num_mb;
+ v 
+---
+ 1
+(1 row)
+
+SELECT count(*) FROM (SELECT v FROM num_ma UNION SELECT v FROM num_mb) s;
+ count 
+-------
+     1
+(1 row)
+
+SELECT v FROM num_ma INTERSECT SELECT v FROM num_mb;
+ v 
+---
+ 1
+(1 row)
+
+SELECT count(*) FROM (SELECT v FROM num_ma INTERSECT SELECT v FROM num_mb) s;
+ count 
+-------
+     1
+(1 row)
+
+SELECT v FROM num_ma EXCEPT SELECT v FROM num_mc;
+ v 
+---
+ 1
+(1 row)
+
+SELECT count(*) FROM (SELECT v FROM num_ma EXCEPT SELECT v FROM num_mc) s;
+ count 
+-------
+     1
+(1 row)
+
+SELECT v FROM num_ma EXCEPT ALL SELECT v FROM num_mb;
+ v 
+---
+ 1
+(1 row)
+
+SELECT count(*) FROM (SELECT v FROM num_ma EXCEPT ALL SELECT v FROM num_mb) s;
+ count 
+-------
+     1
+(1 row)
+
+DROP TABLE num_mc;
+DROP TABLE num_mb;
+DROP TABLE num_ma;
+DROP TABLE num_sc;
+DROP TABLE num_sb;
+DROP TABLE num_sa;
+DROP TABLE num_d;

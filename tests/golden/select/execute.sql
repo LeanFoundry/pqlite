@@ -1,0 +1,27 @@
+-- SQL-level PREPARE and EXECUTE, as poolers and scripts send them.
+CREATE TABLE ex (id int PRIMARY KEY, t text, n numeric);
+PREPARE ins (int, text, numeric) AS INSERT INTO ex VALUES ($1, $2, $3) RETURNING id;
+EXECUTE ins(1, 'a', 1.5);
+EXECUTE ins(2, NULL, 2);
+EXECUTE ins (3, 'c', '3.25');
+PREPARE sel (int) AS SELECT id, t, n FROM ex WHERE id >= $1 ORDER BY id;
+EXECUTE sel(2);
+EXECUTE sel(1 + 1);
+PREPARE upd AS UPDATE ex SET n = n * 2 WHERE id = 1;
+EXECUTE upd;
+SELECT n FROM ex WHERE id = 1;
+PREPARE noargs AS SELECT count(*) FROM ex;
+EXECUTE noargs;
+EXECUTE noargs();
+EXECUTE sel('2');
+EXECUTE sel(2, 3);
+EXECUTE sel;
+EXECUTE nosuch(1);
+EXECUTE sel('x');
+EXECUTE ins(1, 'dup', 0);
+BEGIN;
+EXECUTE ins(4, 'd', 4);
+ROLLBACK;
+SELECT count(*) FROM ex;
+DEALLOCATE ALL;
+DROP TABLE ex;

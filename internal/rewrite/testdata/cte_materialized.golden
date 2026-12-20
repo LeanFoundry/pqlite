@@ -1,0 +1,1 @@
+WITH pqlite_c1 AS MATERIALIZED (SELECT r2_1."oid" AS c1 FROM "pg_am" AS r2_1) SELECT c1 FROM (SELECT count(*) AS c1, count(*) AS cj FROM pqlite_c1 AS r1_1)

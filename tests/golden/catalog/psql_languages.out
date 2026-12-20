@@ -1,0 +1,21 @@
+-- psql's \dL lists the languages that have a call handler
+\dL
+                      List of languages
+  Name   |  Owner   | Trusted |         Description          
+---------+----------+---------+------------------------------
+ plpgsql | postgres | t       | PL/pgSQL procedural language
+(1 row)
+
+\dL plpgsql
+                      List of languages
+  Name   |  Owner   | Trusted |         Description          
+---------+----------+---------+------------------------------
+ plpgsql | postgres | t       | PL/pgSQL procedural language
+(1 row)
+
+\dL nonesuch
+          List of languages
+ Name | Owner | Trusted | Description 
+------+-------+---------+-------------
+(0 rows)
+

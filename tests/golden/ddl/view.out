@@ -1,0 +1,258 @@
+-- CREATE [OR REPLACE] VIEW: catalog rows, querying views, errors, DROP VIEW
+CREATE TABLE ddl_view_t (a integer, b text, c bigint);
+CREATE VIEW ddl_view_v AS SELECT a, b FROM ddl_view_t WHERE a > 0;
+SELECT c.relkind, c.relnatts, c.relhasrules, c.relam = 0 AS no_am FROM pg_class c WHERE c.relname = 'ddl_view_v' ORDER BY 1;
+ relkind | relnatts | relhasrules | no_am 
+---------+----------+-------------+-------
+ v       |        2 | t           | t
+(1 row)
+
+SELECT a.attnum, a.attname, t.typname, a.attnotnull FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_type t ON t.oid = a.atttypid WHERE c.relname = 'ddl_view_v' ORDER BY a.attnum;
+ attnum | attname | typname | attnotnull 
+--------+---------+---------+------------
+      1 | a       | int4    | f
+      2 | b       | text    | f
+(2 rows)
+
+SELECT t.typname, t.typtype FROM pg_type t JOIN pg_class c ON c.oid = t.typrelid WHERE c.relname = 'ddl_view_v' ORDER BY 1;
+  typname   | typtype 
+------------+---------
+ ddl_view_v | c
+(1 row)
+
+SELECT count(*) FROM pg_type WHERE typname = '_ddl_view_v';
+ count 
+-------
+     1
+(1 row)
+
+SELECT r.rulename, r.ev_type, r.is_instead, r.ev_enabled FROM pg_rewrite r JOIN pg_class c ON c.oid = r.ev_class WHERE c.relname = 'ddl_view_v' ORDER BY 1;
+ rulename | ev_type | is_instead | ev_enabled 
+----------+---------+------------+------------
+ _RETURN  | 1       | t          | O
+(1 row)
+
+SELECT d.deptype, c.relname, d.refobjsubid FROM pg_depend d JOIN pg_rewrite r ON d.classid = 2618 AND d.objid = r.oid JOIN pg_class v ON v.oid = r.ev_class JOIN pg_class c ON d.refclassid = 1259 AND c.oid = d.refobjid WHERE v.relname = 'ddl_view_v' ORDER BY 1, 2, 3;
+ deptype |  relname   | refobjsubid 
+---------+------------+-------------
+ i       | ddl_view_v |           0
+ n       | ddl_view_t |           1
+ n       | ddl_view_t |           2
+(3 rows)
+
+SELECT a, b FROM ddl_view_v ORDER BY a;
+ a | b 
+---+---
+(0 rows)
+
+-- column names, constants, expressions
+CREATE VIEW ddl_view_c (x, y) AS SELECT 1, 'two', 3::bigint AS z;
+SELECT * FROM ddl_view_c;
+ x |  y  | z 
+---+-----+---
+ 1 | two | 3
+(1 row)
+
+SELECT a.attname, t.typname FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_type t ON t.oid = a.atttypid WHERE c.relname = 'ddl_view_c' ORDER BY a.attnum;
+ attname | typname 
+---------+---------
+ x       | int4
+ y       | text
+ z       | int8
+(3 rows)
+
+CREATE VIEW ddl_view_e AS SELECT a + 1, upper(b), length(b) FROM ddl_view_t;
+SELECT a.attname FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname = 'ddl_view_e' ORDER BY a.attnum;
+ attname  
+----------
+ ?column?
+ upper
+ length
+(3 rows)
+
+CREATE VIEW ddl_view_vals AS SELECT * FROM (VALUES (1, 'a'), (2, 'b'), (3, NULL)) v(n, s);
+SELECT n, s FROM ddl_view_vals WHERE n > 1 ORDER BY n;
+ n | s 
+---+---
+ 2 | b
+ 3 | 
+(2 rows)
+
+SELECT v.n, w.n FROM ddl_view_vals v JOIN ddl_view_vals w ON w.n = v.n + 1 ORDER BY 1;
+ n | n 
+---+---
+ 1 | 2
+ 2 | 3
+(2 rows)
+
+SELECT count(*), max(s) FROM ddl_view_vals;
+ count | max 
+-------+-----
+     3 | b
+(1 row)
+
+SELECT n FROM ddl_view_vals WHERE n IN (SELECT n FROM ddl_view_vals WHERE s IS NULL);
+ n 
+---
+ 3
+(1 row)
+
+-- a view over a view
+CREATE VIEW ddl_view_vv AS SELECT n * 10 AS m, s FROM ddl_view_vals WHERE s IS NOT NULL;
+SELECT m, s FROM ddl_view_vv ORDER BY m;
+ m  | s 
+----+---
+ 10 | a
+ 20 | b
+(2 rows)
+
+SELECT d.deptype, c.relname FROM pg_depend d JOIN pg_rewrite r ON d.classid = 2618 AND d.objid = r.oid JOIN pg_class v ON v.oid = r.ev_class JOIN pg_class c ON d.refclassid = 1259 AND c.oid = d.refobjid WHERE v.relname = 'ddl_view_vv' AND d.refobjsubid = 0 ORDER BY 1, 2;
+ deptype |   relname   
+---------+-------------
+ i       | ddl_view_vv
+(1 row)
+
+-- a view in another schema, and search_path at creation
+CREATE SCHEMA ddl_view_s;
+CREATE VIEW ddl_view_s.v AS SELECT n FROM ddl_view_vals;
+SELECT n FROM ddl_view_s.v ORDER BY n;
+ n 
+---
+ 1
+ 2
+ 3
+(3 rows)
+
+SET search_path = ddl_view_s;
+SELECT n FROM v ORDER BY n;
+ n 
+---
+ 1
+ 2
+ 3
+(3 rows)
+
+RESET search_path;
+-- OR REPLACE
+CREATE OR REPLACE VIEW ddl_view_v AS SELECT a, b, c FROM ddl_view_t;
+SELECT a.attname FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname = 'ddl_view_v' ORDER BY a.attnum;
+ attname 
+---------
+ a
+ b
+ c
+(3 rows)
+
+CREATE OR REPLACE VIEW ddl_view_v AS SELECT a, b FROM ddl_view_t;
+ERROR:  cannot drop columns from view
+CREATE OR REPLACE VIEW ddl_view_v AS SELECT a, c AS b, b AS c FROM ddl_view_t;
+ERROR:  cannot change data type of view column "b" from text to bigint
+CREATE OR REPLACE VIEW ddl_view_v AS SELECT a, b, c::integer FROM ddl_view_t;
+ERROR:  cannot change data type of view column "c" from bigint to integer
+CREATE OR REPLACE VIEW ddl_view_v AS SELECT a AS z, b, c FROM ddl_view_t;
+ERROR:  cannot change name of view column "a" to "z"
+HINT:  Use ALTER VIEW ... RENAME COLUMN ... to change name of view column instead.
+CREATE OR REPLACE VIEW ddl_view_t AS SELECT 1;
+ERROR:  "ddl_view_t" is not a view
+CREATE OR REPLACE VIEW ddl_view_new AS SELECT 1 AS one;
+SELECT one FROM ddl_view_new;
+ one 
+-----
+   1
+(1 row)
+
+-- errors
+CREATE VIEW ddl_view_v AS SELECT 1;
+ERROR:  relation "ddl_view_v" already exists
+CREATE VIEW ddl_view_x AS SELECT a, a FROM ddl_view_t;
+ERROR:  column "a" specified more than once
+CREATE VIEW ddl_view_x (p, q, r) AS SELECT 1, 2;
+ERROR:  CREATE VIEW specifies more column names than columns
+CREATE VIEW ddl_view_x AS SELECT nosuch FROM ddl_view_t;
+ERROR:  column "nosuch" does not exist
+LINE 1: CREATE VIEW ddl_view_x AS SELECT nosuch FROM ddl_view_t;
+                                         ^
+CREATE VIEW ddl_view_x AS SELECT * FROM ddl_view_nosuch;
+ERROR:  relation "ddl_view_nosuch" does not exist
+LINE 1: CREATE VIEW ddl_view_x AS SELECT * FROM ddl_view_nosuch;
+                                                ^
+CREATE VIEW ddl_view_nosuch_s.x AS SELECT 1;
+ERROR:  schema "ddl_view_nosuch_s" does not exist
+CREATE VIEW ddl_view_x AS SELECT 1 AS a INTO ddl_view_y;
+ERROR:  views must not contain SELECT INTO
+SELECT count(*) FROM pg_class WHERE relname LIKE 'ddl_view_x%';
+ count 
+-------
+     0
+(1 row)
+
+-- inside a transaction block
+BEGIN;
+CREATE VIEW ddl_view_tx AS SELECT 1 AS a;
+SELECT a FROM ddl_view_tx;
+ a 
+---
+ 1
+(1 row)
+
+ROLLBACK;
+SELECT count(*) FROM pg_class WHERE relname = 'ddl_view_tx';
+ count 
+-------
+     0
+(1 row)
+
+SELECT count(*) FROM pg_rewrite r LEFT JOIN pg_class c ON c.oid = r.ev_class WHERE c.oid IS NULL;
+ count 
+-------
+     0
+(1 row)
+
+-- DROP VIEW
+DROP TABLE ddl_view_c;
+ERROR:  "ddl_view_c" is not a table
+HINT:  Use DROP VIEW to remove a view.
+DROP VIEW ddl_view_t;
+ERROR:  "ddl_view_t" is not a view
+HINT:  Use DROP TABLE to remove a table.
+DROP VIEW ddl_view_c, ddl_view_nosuch;
+ERROR:  view "ddl_view_nosuch" does not exist
+DROP VIEW IF EXISTS ddl_view_c, ddl_view_nosuch;
+NOTICE:  view "ddl_view_nosuch" does not exist, skipping
+DROP VIEW ddl_view_vals;
+ERROR:  cannot drop view ddl_view_vals because other objects depend on it
+DETAIL:  view ddl_view_vv depends on view ddl_view_vals
+view ddl_view_s.v depends on view ddl_view_vals
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DROP VIEW ddl_view_new, ddl_view_e;
+SELECT relname FROM pg_class WHERE relname LIKE 'ddl_view%' ORDER BY 1;
+    relname    
+---------------
+ ddl_view_t
+ ddl_view_v
+ ddl_view_vals
+ ddl_view_vv
+(4 rows)
+
+DROP SCHEMA ddl_view_s CASCADE;
+NOTICE:  drop cascades to view ddl_view_s.v
+DROP VIEW ddl_view_vv, ddl_view_vals, ddl_view_v;
+DROP TABLE ddl_view_t;
+SELECT count(*) FROM pg_class WHERE relname LIKE 'ddl_view%';
+ count 
+-------
+     0
+(1 row)
+
+SELECT count(*) FROM pg_type WHERE typname LIKE 'ddl_view%';
+ count 
+-------
+     0
+(1 row)
+
+SELECT count(*) FROM pg_rewrite r LEFT JOIN pg_class c ON c.oid = r.ev_class WHERE c.oid IS NULL;
+ count 
+-------
+     0
+(1 row)
+

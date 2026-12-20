@@ -1,0 +1,41 @@
+-- named prepared statements: \parse, \bind_named, \close_prepared
+SELECT $1::int + 1 AS r \parse ext_named_s
+\bind_named ext_named_s 1 \g
+ r 
+---
+ 2
+(1 row)
+
+\bind_named ext_named_s 41 \g
+ r  
+----
+ 42
+(1 row)
+
+SELECT $1::text AS r \parse ext_named_s
+ERROR:  prepared statement "ext_named_s" already exists
+\bind_named ext_named_s 2 \g
+ r 
+---
+ 3
+(1 row)
+
+\bind_named ext_named_nope 1 \g
+ERROR:  prepared statement "ext_named_nope" does not exist
+SELECT 1 AS one \parse ext_named_t
+\bind_named ext_named_t \g
+ one 
+-----
+   1
+(1 row)
+
+\bind_named ext_named_t 5 \g
+ERROR:  bind message supplies 1 parameters, but prepared statement "ext_named_t" requires 0
+\close_prepared ext_named_s
+\bind_named ext_named_s 1 \g
+ERROR:  prepared statement "ext_named_s" does not exist
+\close_prepared ext_named_s
+\close_prepared ext_named_nope
+\close_prepared ext_named_t
+\bind_named ext_named_t \g
+ERROR:  prepared statement "ext_named_t" does not exist

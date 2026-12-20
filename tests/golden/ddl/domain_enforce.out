@@ -1,0 +1,213 @@
+-- values that become values of a domain: INSERT, UPDATE, defaults, casts, functions and PL/pgSQL
+CREATE DOMAIN ddl_dme_pos AS integer CHECK (VALUE > 0);
+CREATE DOMAIN ddl_dme_even AS ddl_dme_pos CONSTRAINT ddl_dme_even_chk CHECK (VALUE % 2 = 0);
+CREATE DOMAIN ddl_dme_nn AS text NOT NULL DEFAULT 'none';
+CREATE DOMAIN ddl_dme_nn2 AS integer NOT NULL;
+CREATE DOMAIN ddl_dme_len AS varchar(5) CHECK (length(VALUE) >= 2);
+CREATE DOMAIN ddl_dme_num AS numeric(8,2);
+CREATE DOMAIN ddl_dme_twochecks AS integer CONSTRAINT b_second CHECK (VALUE < 10) CONSTRAINT a_first CHECK (VALUE > 20);
+CREATE TABLE ddl_dme_t (id integer, p ddl_dme_pos, e ddl_dme_even, n ddl_dme_nn, l ddl_dme_len, m ddl_dme_num);
+INSERT INTO ddl_dme_t VALUES (1, 5, 4, 'x', 'ab', 1.25);
+INSERT INTO ddl_dme_t (id) VALUES (2);
+SELECT * FROM ddl_dme_t ORDER BY id;
+ id | p | e |  n   | l  |  m   
+----+---+---+------+----+------
+  1 | 5 | 4 | x    | ab | 1.25
+  2 |   |   | none |    |     
+(2 rows)
+
+INSERT INTO ddl_dme_t (id, p) VALUES (3, 0);
+ERROR:  value for domain ddl_dme_pos violates check constraint "ddl_dme_pos_check"
+INSERT INTO ddl_dme_t (id, e) VALUES (3, 3);
+ERROR:  value for domain ddl_dme_even violates check constraint "ddl_dme_even_chk"
+INSERT INTO ddl_dme_t (id, e) VALUES (3, -2);
+ERROR:  value for domain ddl_dme_even violates check constraint "ddl_dme_pos_check"
+INSERT INTO ddl_dme_t (id, n) VALUES (3, NULL);
+ERROR:  domain ddl_dme_nn does not allow null values
+INSERT INTO ddl_dme_t (id, l) VALUES (3, 'a');
+ERROR:  value for domain ddl_dme_len violates check constraint "ddl_dme_len_check"
+INSERT INTO ddl_dme_t (id, l) VALUES (3, 'abcdef');
+ERROR:  value too long for type character varying(5)
+INSERT INTO ddl_dme_t (id, p) VALUES (3, NULL);
+UPDATE ddl_dme_t SET p = -1 WHERE id = 1;
+ERROR:  value for domain ddl_dme_pos violates check constraint "ddl_dme_pos_check"
+UPDATE ddl_dme_t SET n = NULL WHERE id = 1;
+ERROR:  domain ddl_dme_nn does not allow null values
+UPDATE ddl_dme_t SET e = 8 WHERE id = 1;
+SELECT id, p, e FROM ddl_dme_t ORDER BY id;
+ id | p | e 
+----+---+---
+  1 | 5 | 8
+  2 |   |  
+  3 |   |  
+(3 rows)
+
+-- casts, parameters and expressions
+SELECT 5::ddl_dme_pos;
+ ddl_dme_pos 
+-------------
+           5
+(1 row)
+
+SELECT 0::ddl_dme_pos;
+ERROR:  value for domain ddl_dme_pos violates check constraint "ddl_dme_pos_check"
+SELECT NULL::ddl_dme_pos;
+ ddl_dme_pos 
+-------------
+            
+(1 row)
+
+SELECT NULL::ddl_dme_nn;
+ERROR:  domain ddl_dme_nn does not allow null values
+SELECT 3::ddl_dme_even;
+ERROR:  value for domain ddl_dme_even violates check constraint "ddl_dme_even_chk"
+SELECT '4'::ddl_dme_even;
+ ddl_dme_even 
+--------------
+            4
+(1 row)
+
+SELECT 25::ddl_dme_twochecks;
+ERROR:  value for domain ddl_dme_twochecks violates check constraint "b_second"
+SELECT 5::ddl_dme_twochecks;
+ERROR:  value for domain ddl_dme_twochecks violates check constraint "a_first"
+SELECT CAST(1.256 AS ddl_dme_num);
+ ddl_dme_num 
+-------------
+        1.26
+(1 row)
+
+SELECT pg_typeof(1::ddl_dme_pos), pg_typeof(1.5::ddl_dme_num);
+  pg_typeof  |  pg_typeof  
+-------------+-------------
+ ddl_dme_pos | ddl_dme_num
+(1 row)
+
+SELECT 3::ddl_dme_pos + 4;
+ ?column? 
+----------
+        7
+(1 row)
+
+SELECT (3::ddl_dme_pos) = 3, (3::ddl_dme_pos) < 4;
+ ?column? | ?column? 
+----------+----------
+ t        | t
+(1 row)
+
+PREPARE ddl_dme_ins(integer) AS INSERT INTO ddl_dme_t (id, p) VALUES (10, $1);
+EXECUTE ddl_dme_ins(7);
+EXECUTE ddl_dme_ins(-7);
+ERROR:  value for domain ddl_dme_pos violates check constraint "ddl_dme_pos_check"
+SELECT id, p FROM ddl_dme_t WHERE id = 10;
+ id | p 
+----+---
+ 10 | 7
+(1 row)
+
+-- functions and PL/pgSQL
+CREATE FUNCTION ddl_dme_f(x ddl_dme_pos) RETURNS ddl_dme_pos LANGUAGE sql AS 'SELECT x * 2';
+SELECT ddl_dme_f(4);
+ ddl_dme_f 
+-----------
+         8
+(1 row)
+
+SELECT ddl_dme_f(0);
+ERROR:  value for domain ddl_dme_pos violates check constraint "ddl_dme_pos_check"
+CREATE FUNCTION ddl_dme_g(x integer) RETURNS ddl_dme_pos LANGUAGE sql AS 'SELECT x - 10';
+SELECT ddl_dme_g(11);
+ ddl_dme_g 
+-----------
+         1
+(1 row)
+
+SELECT ddl_dme_g(3);
+ERROR:  value for domain ddl_dme_pos violates check constraint "ddl_dme_pos_check"
+CREATE FUNCTION ddl_dme_h(x integer) RETURNS integer LANGUAGE plpgsql AS $$
+DECLARE v ddl_dme_pos := 1;
+BEGIN
+  v := x;
+  RETURN v;
+END $$;
+SELECT ddl_dme_h(3);
+ ddl_dme_h 
+-----------
+         3
+(1 row)
+
+SELECT ddl_dme_h(-3);
+ERROR:  value for domain ddl_dme_pos violates check constraint "ddl_dme_pos_check"
+CONTEXT:  PL/pgSQL function ddl_dme_h(integer) line 4 at assignment
+SELECT ddl_dme_h(NULL);
+ ddl_dme_h 
+-----------
+          
+(1 row)
+
+CREATE FUNCTION ddl_dme_k() RETURNS integer LANGUAGE plpgsql AS $$
+DECLARE v ddl_dme_nn2;
+BEGIN
+  RETURN 1;
+END $$;
+SELECT ddl_dme_k();
+ERROR:  domain ddl_dme_nn2 does not allow null values
+CONTEXT:  PL/pgSQL function ddl_dme_k() line 2 during statement block local variable initialization
+-- ordering and indexes follow the base type
+CREATE TABLE ddl_dme_o (a ddl_dme_num, b ddl_dme_len);
+INSERT INTO ddl_dme_o VALUES (10, 'bb'), (9.5, 'ab'), (9.50, 'cc'), (2, 'dd');
+SELECT a, count(*) FROM ddl_dme_o GROUP BY a ORDER BY a;
+   a   | count 
+-------+-------
+  2.00 |     1
+  9.50 |     2
+ 10.00 |     1
+(3 rows)
+
+SELECT a, b FROM ddl_dme_o ORDER BY a, b;
+   a   | b  
+-------+----
+  2.00 | dd
+  9.50 | ab
+  9.50 | cc
+ 10.00 | bb
+(4 rows)
+
+CREATE UNIQUE INDEX ddl_dme_o_b ON ddl_dme_o (b);
+INSERT INTO ddl_dme_o VALUES (1, 'bb');
+ERROR:  duplicate key value violates unique constraint "ddl_dme_o_b"
+DETAIL:  Key (b)=(bb) already exists.
+-- the default of a column that has none is the default of its domain
+CREATE TABLE ddl_dme_d (a ddl_dme_nn, b ddl_dme_pos DEFAULT 3);
+INSERT INTO ddl_dme_d DEFAULT VALUES;
+SELECT * FROM ddl_dme_d;
+  a   | b 
+------+---
+ none | 3
+(1 row)
+
+ALTER TABLE ddl_dme_d ADD COLUMN c ddl_dme_nn;
+SELECT * FROM ddl_dme_d;
+  a   | b |  c   
+------+---+------
+ none | 3 | none
+(1 row)
+
+ALTER TABLE ddl_dme_d ADD COLUMN d ddl_dme_nn2;
+ERROR:  domain ddl_dme_nn2 does not allow null values
+DELETE FROM ddl_dme_d;
+ALTER TABLE ddl_dme_d ADD COLUMN d ddl_dme_nn2;
+-- COPY
+COPY ddl_dme_t (id, p) FROM STDIN;
+SELECT id, p FROM ddl_dme_t WHERE id >= 20 ORDER BY id;
+ id | p 
+----+---
+ 20 | 3
+(1 row)
+
+-- a client sees a domain column as its base type
+SELECT a, b FROM ddl_dme_o LIMIT 0;
+ a | b 
+---+---
+(0 rows)
+

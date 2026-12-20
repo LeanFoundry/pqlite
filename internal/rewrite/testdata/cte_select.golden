@@ -1,0 +1,1 @@
+WITH pqlite_c1 AS (SELECT r2_1."oid" AS c1, r2_1."relname" AS c2 FROM "pg_class" AS r2_1 WHERE (r2_1."relpages" > 150)) SELECT r1_1.c1 AS c1, r1_1.c2 AS c2 FROM pqlite_c1 AS r1_1 ORDER BY c1 NULLS LAST

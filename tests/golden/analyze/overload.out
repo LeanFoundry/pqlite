@@ -1,0 +1,233 @@
+-- operator and function overload resolution on the core types; pg_typeof shows the choice
+SET search_path = pg_catalog;
+SELECT pg_typeof(1::int2 + 1::int2);
+ pg_typeof 
+-----------
+ smallint
+(1 row)
+
+SELECT pg_typeof(1::int2 + 1::int4);
+ pg_typeof 
+-----------
+ integer
+(1 row)
+
+SELECT pg_typeof(1::int2 + 1::int8);
+ pg_typeof 
+-----------
+ bigint
+(1 row)
+
+SELECT pg_typeof(1::int2 + 1::float4);
+    pg_typeof     
+------------------
+ double precision
+(1 row)
+
+SELECT pg_typeof(1::int2 + 1::float8);
+    pg_typeof     
+------------------
+ double precision
+(1 row)
+
+SELECT pg_typeof(1::int4 + 1::int8);
+ pg_typeof 
+-----------
+ bigint
+(1 row)
+
+SELECT pg_typeof(1::int4 + 1::float4);
+    pg_typeof     
+------------------
+ double precision
+(1 row)
+
+SELECT pg_typeof(1::int4 + 1::float8);
+    pg_typeof     
+------------------
+ double precision
+(1 row)
+
+SELECT pg_typeof(1::int8 + 1::float4);
+    pg_typeof     
+------------------
+ double precision
+(1 row)
+
+SELECT pg_typeof(1::float4 + 1::float4);
+ pg_typeof 
+-----------
+ real
+(1 row)
+
+SELECT pg_typeof(1::float4 + 1::float8);
+    pg_typeof     
+------------------
+ double precision
+(1 row)
+
+SELECT pg_typeof(1 + 1);
+ pg_typeof 
+-----------
+ integer
+(1 row)
+
+SELECT pg_typeof(1 + 2 * 3);
+ pg_typeof 
+-----------
+ integer
+(1 row)
+
+SELECT pg_typeof(2147483648 + 1);
+ pg_typeof 
+-----------
+ bigint
+(1 row)
+
+SELECT pg_typeof(1 < 2::float4);
+ pg_typeof 
+-----------
+ boolean
+(1 row)
+
+SELECT pg_typeof(1::int2 = 1::int8);
+ pg_typeof 
+-----------
+ boolean
+(1 row)
+
+SELECT pg_typeof('a'::name || 'b');
+ pg_typeof 
+-----------
+ text
+(1 row)
+
+SELECT pg_typeof('a' || 1);
+ pg_typeof 
+-----------
+ text
+(1 row)
+
+SELECT pg_typeof(1 || 'a');
+ pg_typeof 
+-----------
+ text
+(1 row)
+
+SELECT pg_typeof(1 OPERATOR(pg_catalog.+) 2);
+ pg_typeof 
+-----------
+ integer
+(1 row)
+
+SELECT pg_typeof(abs(1::int2));
+ pg_typeof 
+-----------
+ smallint
+(1 row)
+
+SELECT pg_typeof(abs(1::int8));
+ pg_typeof 
+-----------
+ bigint
+(1 row)
+
+SELECT pg_typeof(abs(1::float4));
+ pg_typeof 
+-----------
+ real
+(1 row)
+
+SELECT pg_typeof(abs(1::float8));
+    pg_typeof     
+------------------
+ double precision
+(1 row)
+
+SELECT pg_typeof(abs('1'));
+    pg_typeof     
+------------------
+ double precision
+(1 row)
+
+SELECT pg_typeof(abs(NULL));
+    pg_typeof     
+------------------
+ double precision
+(1 row)
+
+SELECT pg_typeof(power(2, 3));
+    pg_typeof     
+------------------
+ double precision
+(1 row)
+
+SELECT pg_typeof(mod(5::int2, 2::int8));
+ pg_typeof 
+-----------
+ bigint
+(1 row)
+
+SELECT pg_typeof(substr('abc', 1));
+ pg_typeof 
+-----------
+ text
+(1 row)
+
+SELECT pg_typeof(concat('a', 1));
+ pg_typeof 
+-----------
+ text
+(1 row)
+
+SELECT pg_typeof(length('abc'));
+ pg_typeof 
+-----------
+ integer
+(1 row)
+
+SELECT pg_typeof(upper(NULL));
+ pg_typeof 
+-----------
+ text
+(1 row)
+
+SELECT pg_typeof(int8(1));
+ pg_typeof 
+-----------
+ bigint
+(1 row)
+
+SELECT pg_typeof(float8(1));
+    pg_typeof     
+------------------
+ double precision
+(1 row)
+
+SELECT pg_typeof(text(1));
+ pg_typeof 
+-----------
+ text
+(1 row)
+
+SELECT pg_typeof(bool(1));
+ pg_typeof 
+-----------
+ boolean
+(1 row)
+
+SELECT pg_typeof(relname || 'x') FROM pg_class WHERE false;
+ pg_typeof 
+-----------
+(0 rows)
+
+SELECT pg_typeof(relpages + '1') FROM pg_class WHERE false;
+ pg_typeof 
+-----------
+(0 rows)
+
+SELECT pg_typeof(abs(relpages)) FROM pg_class WHERE false;
+ pg_typeof 
+-----------
+(0 rows)
+

@@ -1,0 +1,345 @@
+# Recorded from PostgreSQL 18.7 (Debian 18.7-1.pgdg12+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+# by `go test -tags pgrecord -run TestRecord ./internal/catalog` (record_test.go) on 2026-11-25. Do not edit.
+# where oid < 12000 AND (oid::int8 % 10 = 0 OR oid IN (177, 1258, 1726)) AND proargdefaults IS NULL
+#cols	oid	proname	pronamespace	proowner	prolang	procost	prorows	provariadic	prosupport	prokind	prosecdef	proleakproof	proisstrict	proretset	provolatile	proparallel	pronargs	pronargdefaults	prorettype	proargtypes	proallargtypes	proargmodes	proargnames	proargdefaults	protrftypes	prosrc	probin	prosqlbody	proconfig
+"40"	"int2vectorin"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"22"	"2275"	\N	\N	\N	\N	\N	"int2vectorin"	\N	\N	\N
+"50"	"xidin"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"28"	"2275"	\N	\N	\N	\N	\N	"xidin"	\N	\N	\N
+"60"	"booleq"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"16 16"	\N	\N	\N	\N	\N	"booleq"	\N	\N	\N
+"70"	"charne"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"18 18"	\N	\N	\N	\N	\N	"charne"	\N	\N	\N
+"90"	"pg_ddl_command_send"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"17"	"32"	\N	\N	\N	\N	\N	"pg_ddl_command_send"	\N	\N	\N
+"110"	"unknownout"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"2275"	"705"	\N	\N	\N	\N	\N	"unknownout"	\N	\N	\N
+"120"	"lseg_out"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"2275"	"601"	\N	\N	\N	\N	\N	"lseg_out"	\N	\N	\N
+"130"	"box_le"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"603 603"	\N	\N	\N	\N	\N	"box_le"	\N	\N	\N
+"140"	"areajoinsel"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"5"	"0"	"701"	"2281 26 2281 21 2281"	\N	\N	\N	\N	\N	"areajoinsel"	\N	\N	\N
+"150"	"int4ge"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"23 23"	\N	\N	\N	\N	\N	"int4ge"	\N	\N	\N
+"160"	"int24lt"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"21 23"	\N	\N	\N	\N	\N	"int24lt"	\N	\N	\N
+"170"	"int24mul"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"23"	"21 23"	\N	\N	\N	\N	\N	"int24mul"	\N	\N	\N
+"177"	"int4pl"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"23"	"23 23"	\N	\N	\N	\N	\N	"int4pl"	\N	\N	\N
+"180"	"int2mi"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"21"	"21 21"	\N	\N	\N	\N	\N	"int2mi"	\N	\N	\N
+"190"	"box_overright"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"603 603"	\N	\N	\N	\N	\N	"box_overright"	\N	\N	\N
+"200"	"float4in"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"700"	"2275"	\N	\N	\N	\N	\N	"float4in"	\N	\N	\N
+"220"	"float8um"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"701"	"701"	\N	\N	\N	\N	\N	"float8um"	\N	\N	\N
+"230"	"dsqrt"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"701"	"701"	\N	\N	\N	\N	\N	"dsqrt"	\N	\N	\N
+"240"	"nameeqtext"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"19 25"	\N	\N	\N	\N	\N	"nameeqtext"	\N	\N	\N
+"250"	"textgename"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"25 19"	\N	\N	\N	\N	\N	"textgename"	\N	\N	\N
+"280"	"float48div"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"701"	"700 701"	\N	\N	\N	\N	\N	"float48div"	\N	\N	\N
+"290"	"float4le"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"700 700"	\N	\N	\N	\N	\N	"float4le"	\N	\N	\N
+"300"	"float48ne"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"700 701"	\N	\N	\N	\N	\N	"float48ne"	\N	\N	\N
+"310"	"float84ge"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"701 700"	\N	\N	\N	\N	\N	"float84ge"	\N	\N	\N
+"320"	"width_bucket"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"4"	"0"	"23"	"701 701 701 23"	\N	\N	\N	\N	\N	"width_bucket_float8"	\N	\N	\N
+"330"	"bthandler"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"s"	"1"	"0"	"325"	"2281"	\N	\N	\N	\N	\N	"bthandler"	\N	\N	\N
+"340"	"poly_contain"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"604 604"	\N	\N	\N	\N	\N	"poly_contain"	\N	\N	\N
+"350"	"btint2cmp"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"23"	"21 21"	\N	\N	\N	\N	\N	"btint2cmp"	\N	\N	\N
+"360"	"bttextcmp"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"23"	"25 25"	\N	\N	\N	\N	\N	"bttextcmp"	\N	\N	\N
+"370"	"path_distance"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"701"	"602 602"	\N	\N	\N	\N	\N	"path_distance"	\N	\N	\N
+"380"	"dist_sp"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"701"	"601 600"	\N	\N	\N	\N	\N	"dist_sp"	\N	\N	\N
+"390"	"array_ne"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"2277 2277"	\N	\N	\N	\N	\N	"array_ne"	\N	\N	\N
+"400"	"hashtext"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"23"	"25"	\N	\N	\N	\N	\N	"hashtext"	\N	\N	\N
+"440"	"num_nonnulls"	"11"	"10"	"12"	"1"	"0"	"2276"	"0"	"f"	"f"	"f"	"f"	"f"	"i"	"s"	"1"	"0"	"23"	"2276"	"{2276}"	"{v}"	\N	\N	\N	"pg_num_nonnulls"	\N	\N	\N
+"450"	"hashint4"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"23"	"23"	\N	\N	\N	\N	\N	"hashint4"	\N	\N	\N
+"460"	"int8in"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"20"	"2275"	\N	\N	\N	\N	\N	"int8in"	\N	\N	\N
+"470"	"int8gt"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"20 20"	\N	\N	\N	\N	\N	"int8gt"	\N	\N	\N
+"480"	"int4"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"23"	"20"	\N	\N	\N	\N	\N	"int84"	\N	\N	\N
+"680"	"oidvectorge"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"30 30"	\N	\N	\N	\N	\N	"oidvectorge"	\N	\N	\N
+"710"	"getpgusername"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"0"	"0"	"19"	""	\N	\N	\N	\N	\N	"current_user"	\N	\N	\N
+"720"	"octet_length"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"23"	"17"	\N	\N	\N	\N	\N	"byteaoctetlen"	\N	\N	\N
+"730"	"text"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"25"	"869"	\N	\N	\N	\N	\N	"network_show"	\N	\N	\N
+"740"	"text_lt"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"25 25"	\N	\N	\N	\N	\N	"text_lt"	\N	\N	\N
+"750"	"array_in"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"3"	"0"	"2277"	"2275 26 23"	\N	\N	\N	\N	\N	"array_in"	\N	\N	\N
+"770"	"int2larger"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"21"	"21 21"	\N	\N	\N	\N	\N	"int2larger"	\N	\N	\N
+"780"	"hash_numeric_extended"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"20"	"1700 20"	\N	\N	\N	\N	\N	"hash_numeric_extended"	\N	\N	\N
+"810"	"pg_client_encoding"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"0"	"0"	"19"	""	\N	\N	\N	\N	\N	"pg_client_encoding"	\N	\N	\N
+"830"	"macaddr_eq"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"829 829"	\N	\N	\N	\N	\N	"macaddr_eq"	\N	\N	\N
+"840"	"int82div"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"20"	"20 21"	\N	\N	\N	\N	\N	"int82div"	\N	\N	\N
+"850"	"textlike"	"11"	"10"	"12"	"1"	"0"	"0"	"1023"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"25 25"	\N	\N	\N	\N	\N	"textlike"	\N	\N	\N
+"860"	"bpchar"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"1042"	"18"	\N	\N	\N	\N	\N	"char_bpchar"	\N	\N	\N
+"870"	"lower"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"25"	"25"	\N	\N	\N	\N	\N	"lower"	\N	\N	\N
+"880"	"rpad"	"11"	"10"	"14"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"25"	"25 23"	\N	\N	\N	\N	\N	""	\N	"{QUERY :commandType 1 :querySource 0 :canSetTag true :utilityStmt <> :resultRelation 0 :hasAggs false :hasWindowFuncs false :hasTargetSRFs false :hasSubLinks false :hasDistinctOn false :hasRecursive false :hasModifyingCTE false :hasForUpdate false :hasRowSecurity false :hasGroupRTE false :isReturn true :cteList <> :rtable <> :rteperminfos <> :jointree {FROMEXPR :fromlist <> :quals <>} :mergeActionList <> :mergeTargetRelation 0 :mergeJoinCondition <> :targetList ({TARGETENTRY :expr {FUNCEXPR :funcid 874 :funcresulttype 25 :funcretset false :funcvariadic false :funcformat 0 :funccollid 100 :inputcollid 100 :args ({PARAM :paramkind 0 :paramid 1 :paramtype 25 :paramtypmod -1 :paramcollid 100 :location -1} {PARAM :paramkind 0 :paramid 2 :paramtype 23 :paramtypmod -1 :paramcollid 0 :location -1} {CONST :consttype 25 :consttypmod -1 :constcollid 100 :constlen -1 :constbyval false :constisnull false :location -1 :constvalue 5 [ 20 0 0 0 32 ]}) :location -1} :resno 1 :resname <> :ressortgroupref 0 :resorigtbl 0 :resorigcol 0 :resjunk false}) :override 0 :onConflict <> :returningOldAlias <> :returningNewAlias <> :returningList <> :groupClause <> :groupDistinct false :groupingSets <> :havingQual <> :windowClause <> :distinctClause <> :sortClause <> :limitOffset <> :limitCount <> :limitOption 0 :rowMarks <> :setOperations <> :constraintDeps <> :withCheckOptions <> :stmt_location -1 :stmt_len -1}"	\N
+"890"	"cash_lt"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"790 790"	\N	\N	\N	\N	\N	"cash_lt"	\N	\N	\N
+"910"	"inet_in"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"869"	"2275"	\N	\N	\N	\N	\N	"inet_in"	\N	\N	\N
+"920"	"network_eq"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"869 869"	\N	\N	\N	\N	\N	"network_eq"	\N	\N	\N
+"930"	"network_supeq"	"11"	"10"	"12"	"1"	"0"	"0"	"1173"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"869 869"	\N	\N	\N	\N	\N	"network_supeq"	\N	\N	\N
+"940"	"mod"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"21"	"21 21"	\N	\N	\N	\N	\N	"int2mod"	\N	\N	\N
+"960"	"on_sl"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"601 628"	\N	\N	\N	\N	\N	"on_sl"	\N	\N	\N
+"980"	"box_intersect"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"603"	"603 603"	\N	\N	\N	\N	\N	"box_intersect"	\N	\N	\N
+"990"	"point_horiz"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"600 600"	\N	\N	\N	\N	\N	"point_horiz"	\N	\N	\N
+"1030"	"gist_point_compress"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"2281"	"2281"	\N	\N	\N	\N	\N	"gist_point_compress"	\N	\N	\N
+"1050"	"bpcharle"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"1042 1042"	\N	\N	\N	\N	\N	"bpcharle"	\N	\N	\N
+"1080"	"hashbpchar"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"23"	"1042"	\N	\N	\N	\N	\N	"hashbpchar"	\N	\N	\N
+"1090"	"date_ge"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"1082 1082"	\N	\N	\N	\N	\N	"date_ge"	\N	\N	\N
+"1140"	"date_mi"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"23"	"1082 1082"	\N	\N	\N	\N	\N	"date_mi"	\N	\N	\N
+"1150"	"timestamptz_in"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"3"	"0"	"1184"	"2275 26 23"	\N	\N	\N	\N	\N	"timestamptz_in"	\N	\N	\N
+"1160"	"interval_in"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"3"	"0"	"1186"	"2275 26 23"	\N	\N	\N	\N	\N	"interval_in"	\N	\N	\N
+"1170"	"interval_mi"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"1186"	"1186 1186"	\N	\N	\N	\N	\N	"interval_mi"	\N	\N	\N
+"1190"	"timestamptz_mi_interval"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"2"	"0"	"1184"	"1184 1186"	\N	\N	\N	\N	\N	"timestamptz_mi_interval"	\N	\N	\N
+"1200"	"interval"	"11"	"10"	"12"	"1"	"0"	"0"	"3918"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"1186"	"1186 23"	\N	\N	\N	\N	\N	"interval_scale"	\N	\N	\N
+"1230"	"int8abs"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"20"	"20"	\N	\N	\N	\N	\N	"int8abs"	\N	\N	\N
+"1240"	"nameicregexeq"	"11"	"10"	"12"	"1"	"0"	"0"	"1024"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"19 25"	\N	\N	\N	\N	\N	"nameicregexeq"	\N	\N	\N
+"1250"	"unique_key_recheck"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"s"	"0"	"0"	"2279"	""	\N	\N	\N	\N	\N	"unique_key_recheck"	\N	\N	\N
+"1258"	"textcat"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"25"	"25 25"	\N	\N	\N	\N	\N	"textcat"	\N	\N	\N
+"1280"	"int48mul"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"20"	"23 20"	\N	\N	\N	\N	\N	"int48mul"	\N	\N	\N
+"1290"	"quote_nullable"	"11"	"10"	"14"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"f"	"f"	"s"	"s"	"1"	"0"	"25"	"2283"	\N	\N	\N	\N	\N	"select pg_catalog.quote_nullable($1::pg_catalog.text)"	\N	\N	\N
+"1300"	"positionsel"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"4"	"0"	"701"	"2281 26 2281 23"	\N	\N	\N	\N	\N	"positionsel"	\N	\N	\N
+"1310"	"overlaps"	"11"	"10"	"14"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"f"	"f"	"i"	"s"	"4"	"0"	"16"	"1083 1083 1083 1186"	\N	\N	\N	\N	\N	""	\N	"{QUERY :commandType 1 :querySource 0 :canSetTag true :utilityStmt <> :resultRelation 0 :hasAggs false :hasWindowFuncs false :hasTargetSRFs false :hasSubLinks false :hasDistinctOn false :hasRecursive false :hasModifyingCTE false :hasForUpdate false :hasRowSecurity false :hasGroupRTE false :isReturn true :cteList <> :rtable <> :rteperminfos <> :jointree {FROMEXPR :fromlist <> :quals <>} :mergeActionList <> :mergeTargetRelation 0 :mergeJoinCondition <> :targetList ({TARGETENTRY :expr {FUNCEXPR :funcid 1308 :funcresulttype 16 :funcretset false :funcvariadic false :funcformat 3 :funccollid 0 :inputcollid 0 :args ({PARAM :paramkind 0 :paramid 1 :paramtype 1083 :paramtypmod -1 :paramcollid 0 :location -1} {PARAM :paramkind 0 :paramid 2 :paramtype 1083 :paramtypmod -1 :paramcollid 0 :location -1} {PARAM :paramkind 0 :paramid 3 :paramtype 1083 :paramtypmod -1 :paramcollid 0 :location -1} {OPEXPR :opno 1800 :opfuncid 1747 :opresulttype 1083 :opretset false :opcollid 0 :inputcollid 0 :args ({PARAM :paramkind 0 :paramid 3 :paramtype 1083 :paramtypmod -1 :paramcollid 0 :location -1} {PARAM :paramkind 0 :paramid 4 :paramtype 1186 :paramtypmod -1 :paramcollid 0 :location -1}) :location -1}) :location -1} :resno 1 :resname <> :ressortgroupref 0 :resorigtbl 0 :resorigcol 0 :resjunk false}) :override 0 :onConflict <> :returningOldAlias <> :returningNewAlias <> :returningList <> :groupClause <> :groupDistinct false :groupingSets <> :havingQual <> :windowClause <> :distinctClause <> :sortClause <> :limitOffset <> :limitCount <> :limitOption 0 :rowMarks <> :setOperations <> :constraintDeps <> :withCheckOptions <> :stmt_location -1 :stmt_len -1}"	\N
+"1340"	"log"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"701"	"701"	\N	\N	\N	\N	\N	"dlog10"	\N	\N	\N
+"1350"	"timetz_in"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"3"	"0"	"1266"	"2275 26 23"	\N	\N	\N	\N	\N	"timetz_in"	\N	\N	\N
+"1370"	"interval"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"1"	"0"	"1186"	"1083"	\N	\N	\N	\N	\N	"time_interval"	\N	\N	\N
+"1380"	"timetz_smaller"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"1266"	"1266 1266"	\N	\N	\N	\N	\N	"timetz_smaller"	\N	\N	\N
+"1390"	"isfinite"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"16"	"1186"	\N	\N	\N	\N	\N	"interval_finite"	\N	\N	\N
+"1400"	"name"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"1"	"0"	"19"	"1043"	\N	\N	\N	\N	\N	"text_name"	\N	\N	\N
+"1410"	"isvertical"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"16"	"601"	\N	\N	\N	\N	\N	"lseg_vertical"	\N	\N	\N
+"1430"	"isclosed"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"16"	"602"	\N	\N	\N	\N	\N	"path_isclosed"	\N	\N	\N
+"1440"	"point"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"600"	"701 701"	\N	\N	\N	\N	\N	"construct_point"	\N	\N	\N
+"1450"	"circle_in"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"718"	"2275"	\N	\N	\N	\N	\N	"circle_in"	\N	\N	\N
+"1460"	"circle_below"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"718 718"	\N	\N	\N	\N	\N	"circle_below"	\N	\N	\N
+"1470"	"radius"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"701"	"718"	\N	\N	\N	\N	\N	"circle_radius"	\N	\N	\N
+"1480"	"box"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"603"	"718"	\N	\N	\N	\N	\N	"circle_box"	\N	\N	\N
+"1490"	"line_in"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"628"	"2275"	\N	\N	\N	\N	\N	"line_in"	\N	\N	\N
+"1530"	"length"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"701"	"601"	\N	\N	\N	\N	\N	"lseg_length"	\N	\N	\N
+"1540"	"point"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"600"	"604"	\N	\N	\N	\N	\N	"poly_center"	\N	\N	\N
+"1570"	"notlike"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"25 25"	\N	\N	\N	\N	\N	"textnlike"	\N	\N	\N
+"1580"	"varbit_out"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"2275"	"1562"	\N	\N	\N	\N	\N	"varbit_out"	\N	\N	\N
+"1600"	"asin"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"701"	"701"	\N	\N	\N	\N	\N	"dasin"	\N	\N	\N
+"1610"	"pi"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"0"	"0"	"701"	""	\N	\N	\N	\N	\N	"dpi"	\N	\N	\N
+"1620"	"ascii"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"23"	"25"	\N	\N	\N	\N	\N	"ascii"	\N	\N	\N
+"1640"	"pg_get_viewdef"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"r"	"1"	"0"	"25"	"25"	\N	\N	\N	\N	\N	"pg_get_viewdef_name"	\N	\N	\N
+"1650"	"RI_FKey_setnull_del"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"s"	"0"	"0"	"2279"	""	\N	\N	\N	\N	\N	"RI_FKey_setnull_del"	\N	\N	\N
+"1660"	"bpchariclike"	"11"	"10"	"12"	"1"	"0"	"0"	"1025"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"1042 25"	\N	\N	\N	\N	\N	"texticlike"	\N	\N	\N
+"1670"	"varbitle"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"1562 1562"	\N	\N	\N	\N	\N	"bitle"	\N	\N	\N
+"1680"	"substring"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"3"	"0"	"1560"	"1560 23 23"	\N	\N	\N	\N	\N	"bitsubstr"	\N	\N	\N
+"1690"	"time_mi_time"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"1186"	"1083 1083"	\N	\N	\N	\N	\N	"time_mi_time"	\N	\N	\N
+"1710"	"trunc"	"11"	"10"	"14"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"1700"	"1700"	\N	\N	\N	\N	\N	""	\N	"{QUERY :commandType 1 :querySource 0 :canSetTag true :utilityStmt <> :resultRelation 0 :hasAggs false :hasWindowFuncs false :hasTargetSRFs false :hasSubLinks false :hasDistinctOn false :hasRecursive false :hasModifyingCTE false :hasForUpdate false :hasRowSecurity false :hasGroupRTE false :isReturn true :cteList <> :rtable <> :rteperminfos <> :jointree {FROMEXPR :fromlist <> :quals <>} :mergeActionList <> :mergeTargetRelation 0 :mergeJoinCondition <> :targetList ({TARGETENTRY :expr {FUNCEXPR :funcid 1709 :funcresulttype 1700 :funcretset false :funcvariadic false :funcformat 0 :funccollid 0 :inputcollid 0 :args ({PARAM :paramkind 0 :paramid 1 :paramtype 1700 :paramtypmod -1 :paramcollid 0 :location -1} {CONST :consttype 23 :consttypmod -1 :constcollid 0 :constlen 4 :constbyval true :constisnull false :location -1 :constvalue 4 [ 0 0 0 0 0 0 0 0 ]}) :location -1} :resno 1 :resname <> :ressortgroupref 0 :resorigtbl 0 :resorigcol 0 :resjunk false}) :override 0 :onConflict <> :returningOldAlias <> :returningNewAlias <> :returningList <> :groupClause <> :groupDistinct false :groupingSets <> :havingQual <> :windowClause <> :distinctClause <> :sortClause <> :limitOffset <> :limitCount <> :limitOption 0 :rowMarks <> :setOperations <> :constraintDeps <> :withCheckOptions <> :stmt_location -1 :stmt_len -1}"	\N
+"1720"	"numeric_gt"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"1700 1700"	\N	\N	\N	\N	\N	"numeric_gt"	\N	\N	\N
+"1726"	"numeric_mul"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"1700"	"1700 1700"	\N	\N	\N	\N	\N	"numeric_mul"	\N	\N	\N
+"1730"	"sqrt"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"1700"	"1700"	\N	\N	\N	\N	\N	"numeric_sqrt"	\N	\N	\N
+"1740"	"numeric"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"1"	"0"	"1700"	"23"	\N	\N	\N	\N	\N	"int4_numeric"	\N	\N	\N
+"1750"	"timetz_mi_interval"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"1266"	"1266 1186"	\N	\N	\N	\N	\N	"timetz_mi_interval"	\N	\N	\N
+"1770"	"to_char"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"2"	"0"	"25"	"1184 25"	\N	\N	\N	\N	\N	"timestamptz_to_char"	\N	\N	\N
+"1780"	"to_date"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"2"	"0"	"1082"	"25 25"	\N	\N	\N	\N	\N	"to_date"	\N	\N	\N
+"1810"	"bit_length"	"11"	"10"	"14"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"23"	"17"	\N	\N	\N	\N	\N	""	\N	"{QUERY :commandType 1 :querySource 0 :canSetTag true :utilityStmt <> :resultRelation 0 :hasAggs false :hasWindowFuncs false :hasTargetSRFs false :hasSubLinks false :hasDistinctOn false :hasRecursive false :hasModifyingCTE false :hasForUpdate false :hasRowSecurity false :hasGroupRTE false :isReturn true :cteList <> :rtable <> :rteperminfos <> :jointree {FROMEXPR :fromlist <> :quals <>} :mergeActionList <> :mergeTargetRelation 0 :mergeJoinCondition <> :targetList ({TARGETENTRY :expr {OPEXPR :opno 514 :opfuncid 141 :opresulttype 23 :opretset false :opcollid 0 :inputcollid 0 :args ({FUNCEXPR :funcid 720 :funcresulttype 23 :funcretset false :funcvariadic false :funcformat 0 :funccollid 0 :inputcollid 0 :args ({PARAM :paramkind 0 :paramid 1 :paramtype 17 :paramtypmod -1 :paramcollid 0 :location -1}) :location -1} {CONST :consttype 23 :consttypmod -1 :constcollid 0 :constlen 4 :constbyval true :constisnull false :location -1 :constvalue 4 [ 8 0 0 0 0 0 0 0 ]}) :location -1} :resno 1 :resname <> :ressortgroupref 0 :resorigtbl 0 :resorigcol 0 :resjunk false}) :override 0 :onConflict <> :returningOldAlias <> :returningNewAlias <> :returningList <> :groupClause <> :groupDistinct false :groupingSets <> :havingQual <> :windowClause <> :distinctClause <> :sortClause <> :limitOffset <> :limitCount <> :limitOption 0 :rowMarks <> :setOperations <> :constraintDeps <> :withCheckOptions <> :stmt_location -1 :stmt_len -1}"	\N
+"1820"	"icregexeqsel"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"4"	"0"	"701"	"2281 26 2281 23"	\N	\N	\N	\N	\N	"icregexeqsel"	\N	\N	\N
+"1830"	"float8_avg"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"701"	"1022"	\N	\N	\N	\N	\N	"float8_avg"	\N	\N	\N
+"1840"	"int2_sum"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"f"	"f"	"i"	"s"	"2"	"0"	"20"	"20 21"	\N	\N	\N	\N	\N	"int2_sum"	\N	\N	\N
+"1850"	"int28eq"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"21 20"	\N	\N	\N	\N	\N	"int28eq"	\N	\N	\N
+"1860"	"int82le"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"20 21"	\N	\N	\N	\N	\N	"int82le"	\N	\N	\N
+"1900"	"int4xor"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"23"	"23 23"	\N	\N	\N	\N	\N	"int4xor"	\N	\N	\N
+"1910"	"int8up"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"20"	"20"	\N	\N	\N	\N	\N	"int8up"	\N	\N	\N
+"1930"	"pg_stat_get_tuples_fetched"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"r"	"1"	"0"	"20"	"26"	\N	\N	\N	\N	\N	"pg_stat_get_tuples_fetched"	\N	\N	\N
+"1940"	"pg_stat_get_backend_activity"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"r"	"1"	"0"	"25"	"23"	\N	\N	\N	\N	\N	"pg_stat_get_backend_activity"	\N	\N	\N
+"1950"	"byteale"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"17 17"	\N	\N	\N	\N	\N	"byteale"	\N	\N	\N
+"1980"	"numeric_div_trunc"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"1700"	"1700 1700"	\N	\N	\N	\N	\N	"numeric_div_trunc"	\N	\N	\N
+"2010"	"length"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"23"	"17"	\N	\N	\N	\N	\N	"byteaoctetlen"	\N	\N	\N
+"2020"	"date_trunc"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"1114"	"25 1114"	\N	\N	\N	\N	\N	"timestamp_trunc"	\N	\N	\N
+"2050"	"max"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"a"	"f"	"f"	"f"	"f"	"i"	"s"	"1"	"0"	"2277"	"2277"	\N	\N	\N	\N	\N	"aggregate_dummy"	\N	\N	\N
+"2070"	"timezone"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"1184"	"1186 1114"	\N	\N	\N	\N	\N	"timestamp_izone"	\N	\N	\N
+"2080"	"pg_type_is_visible"	"11"	"10"	"12"	"10"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"1"	"0"	"16"	"26"	\N	\N	\N	\N	\N	"pg_type_is_visible"	\N	\N	\N
+"2090"	"to_hex"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"25"	"20"	\N	\N	\N	\N	\N	"to_hex64"	\N	\N	\N
+"2100"	"avg"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"a"	"f"	"f"	"f"	"f"	"i"	"s"	"1"	"0"	"1700"	"20"	\N	\N	\N	\N	\N	"aggregate_dummy"	\N	\N	\N
+"2110"	"sum"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"a"	"f"	"f"	"f"	"f"	"i"	"s"	"1"	"0"	"700"	"700"	\N	\N	\N	\N	\N	"aggregate_dummy"	\N	\N	\N
+"2120"	"max"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"a"	"f"	"f"	"f"	"f"	"i"	"s"	"1"	"0"	"701"	"701"	\N	\N	\N	\N	\N	"aggregate_dummy"	\N	\N	\N
+"2130"	"max"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"a"	"f"	"f"	"f"	"f"	"i"	"s"	"1"	"0"	"1700"	"1700"	\N	\N	\N	\N	\N	"aggregate_dummy"	\N	\N	\N
+"2140"	"min"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"a"	"f"	"f"	"f"	"f"	"i"	"s"	"1"	"0"	"1266"	"1266"	\N	\N	\N	\N	\N	"aggregate_dummy"	\N	\N	\N
+"2150"	"variance"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"a"	"f"	"f"	"f"	"f"	"i"	"s"	"1"	"0"	"1700"	"21"	\N	\N	\N	\N	\N	"aggregate_dummy"	\N	\N	\N
+"2160"	"text_pattern_lt"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"25 25"	\N	\N	\N	\N	\N	"text_pattern_lt"	\N	\N	\N
+"2170"	"width_bucket"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"4"	"0"	"23"	"1700 1700 1700 23"	\N	\N	\N	\N	\N	"width_bucket_numeric"	\N	\N	\N
+"2180"	"btbpchar_pattern_cmp"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"23"	"1042 1042"	\N	\N	\N	\N	\N	"btbpchar_pattern_cmp"	\N	\N	\N
+"2190"	"btint24cmp"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"23"	"21 23"	\N	\N	\N	\N	\N	"btint24cmp"	\N	\N	\N
+"2220"	"regtypein"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"1"	"0"	"2206"	"2275"	\N	\N	\N	\N	\N	"regtypein"	\N	\N	\N
+"2230"	"pg_stat_clear_snapshot"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"f"	"f"	"v"	"r"	"0"	"0"	"2278"	""	\N	\N	\N	\N	\N	"pg_stat_clear_snapshot"	\N	\N	\N
+"2240"	"bit_and"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"a"	"f"	"f"	"f"	"f"	"i"	"s"	"1"	"0"	"20"	"20"	\N	\N	\N	\N	\N	"aggregate_dummy"	\N	\N	\N
+"2250"	"has_database_privilege"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"3"	"0"	"16"	"19 25 25"	\N	\N	\N	\N	\N	"has_database_privilege_name_name"	\N	\N	\N
+"2260"	"has_function_privilege"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"2"	"0"	"16"	"25 25"	\N	\N	\N	\N	\N	"has_function_privilege_name"	\N	\N	\N
+"2270"	"has_schema_privilege"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"3"	"0"	"16"	"26 25 25"	\N	\N	\N	\N	\N	"has_schema_privilege_id_name"	\N	\N	\N
+"2290"	"record_in"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"3"	"0"	"2249"	"2275 26 23"	\N	\N	\N	\N	\N	"record_in"	\N	\N	\N
+"2300"	"trigger_in"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"f"	"f"	"i"	"s"	"1"	"0"	"2279"	"2275"	\N	\N	\N	\N	\N	"trigger_in"	\N	\N	\N
+"2310"	"sign"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"701"	"701"	\N	\N	\N	\N	\N	"dsign"	\N	\N	\N
+"2320"	"ceiling"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"701"	"701"	\N	\N	\N	\N	\N	"dceil"	\N	\N	\N
+"2340"	"date_eq_timestamp"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"1082 1114"	\N	\N	\N	\N	\N	"date_eq_timestamp"	\N	\N	\N
+"2370"	"timestamp_cmp_date"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"23"	"1114 1082"	\N	\N	\N	\N	\N	"timestamp_cmp_date"	\N	\N	\N
+"2380"	"timestamptz_gt_date"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"2"	"0"	"16"	"1184 1082"	\N	\N	\N	\N	\N	"timestamptz_gt_date"	\N	\N	\N
+"2390"	"has_tablespace_privilege"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"3"	"0"	"16"	"19 25 25"	\N	\N	\N	\N	\N	"has_tablespace_privilege_name_name"	\N	\N	\N
+"2400"	"array_recv"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"3"	"0"	"2277"	"2281 26 23"	\N	\N	\N	\N	\N	"array_recv"	\N	\N	\N
+"2410"	"int2vectorrecv"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"22"	"2281"	\N	\N	\N	\N	\N	"int2vectorrecv"	\N	\N	\N
+"2420"	"oidvectorrecv"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"30"	"2281"	\N	\N	\N	\N	\N	"oidvectorrecv"	\N	\N	\N
+"2430"	"bpcharrecv"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"3"	"0"	"1042"	"2281 26 23"	\N	\N	\N	\N	\N	"bpcharrecv"	\N	\N	\N
+"2440"	"xidrecv"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"28"	"2281"	\N	\N	\N	\N	\N	"xidrecv"	\N	\N	\N
+"2450"	"regoperatorrecv"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"2204"	"2281"	\N	\N	\N	\N	\N	"regoperatorrecv"	\N	\N	\N
+"2460"	"numeric_recv"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"3"	"0"	"1700"	"2281 26 23"	\N	\N	\N	\N	\N	"numeric_recv"	\N	\N	\N
+"2470"	"time_recv"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"3"	"0"	"1083"	"2281 26 23"	\N	\N	\N	\N	\N	"time_recv"	\N	\N	\N
+"2480"	"lseg_recv"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"601"	"2281"	\N	\N	\N	\N	\N	"lseg_recv"	\N	\N	\N
+"2490"	"circle_recv"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"718"	"2281"	\N	\N	\N	\N	\N	"circle_recv"	\N	\N	\N
+"2500"	"cstring_recv"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"1"	"0"	"2275"	"2281"	\N	\N	\N	\N	\N	"cstring_recv"	\N	\N	\N
+"2510"	"pg_prepared_statement"	"11"	"10"	"12"	"1"	"1000"	"0"	"0"	"f"	"f"	"f"	"t"	"t"	"s"	"r"	"0"	"0"	"2249"	""	"{25,25,1184,2211,2211,16,20,20}"	"{o,o,o,o,o,o,o,o}"	"{name,statement,prepare_time,parameter_types,result_types,from_sql,generic_plans,custom_plans}"	\N	\N	"pg_prepared_statement"	\N	\N	\N
+"2520"	"timestamp_lt_timestamptz"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"2"	"0"	"16"	"1114 1184"	\N	\N	\N	\N	\N	"timestamp_lt_timestamptz"	\N	\N	\N
+"2530"	"timestamptz_gt_timestamp"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"2"	"0"	"16"	"1184 1114"	\N	\N	\N	\N	\N	"timestamptz_gt_timestamp"	\N	\N	\N
+"2550"	"integer_pl_date"	"11"	"10"	"14"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"1082"	"23 1082"	\N	\N	\N	\N	\N	""	\N	"{QUERY :commandType 1 :querySource 0 :canSetTag true :utilityStmt <> :resultRelation 0 :hasAggs false :hasWindowFuncs false :hasTargetSRFs false :hasSubLinks false :hasDistinctOn false :hasRecursive false :hasModifyingCTE false :hasForUpdate false :hasRowSecurity false :hasGroupRTE false :isReturn true :cteList <> :rtable <> :rteperminfos <> :jointree {FROMEXPR :fromlist <> :quals <>} :mergeActionList <> :mergeTargetRelation 0 :mergeJoinCondition <> :targetList ({TARGETENTRY :expr {OPEXPR :opno 1100 :opfuncid 1141 :opresulttype 1082 :opretset false :opcollid 0 :inputcollid 0 :args ({PARAM :paramkind 0 :paramid 2 :paramtype 1082 :paramtypmod -1 :paramcollid 0 :location -1} {PARAM :paramkind 0 :paramid 1 :paramtype 23 :paramtypmod -1 :paramcollid 0 :location -1}) :location -1} :resno 1 :resname <> :ressortgroupref 0 :resorigtbl 0 :resorigcol 0 :resjunk false}) :override 0 :onConflict <> :returningOldAlias <> :returningNewAlias <> :returningList <> :groupClause <> :groupDistinct false :groupingSets <> :havingQual <> :windowClause <> :distinctClause <> :sortClause <> :limitOffset <> :limitCount <> :limitOption 0 :rowMarks <> :setOperations <> :constraintDeps <> :withCheckOptions <> :stmt_location -1 :stmt_len -1}"	\N
+"2560"	"pg_postmaster_start_time"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"0"	"0"	"1184"	""	\N	\N	\N	\N	\N	"pg_postmaster_start_time"	\N	\N	\N
+"2580"	"float8"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"701"	"3802"	\N	\N	\N	\N	\N	"jsonb_float8"	\N	\N	\N
+"2630"	"inetpl"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"869"	"869 20"	\N	\N	\N	\N	\N	"inetpl"	\N	\N	\N
+"2700"	"gin_cmp_prefix"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"4"	"0"	"23"	"25 25 21 2281"	\N	\N	\N	\N	\N	"gin_cmp_prefix"	\N	\N	\N
+"2710"	"pg_has_role"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"2"	"0"	"16"	"26 25"	\N	\N	\N	\N	\N	"pg_has_role_id"	\N	\N	\N
+"2720"	"var_pop"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"a"	"f"	"f"	"f"	"f"	"i"	"s"	"1"	"0"	"1700"	"21"	\N	\N	\N	\N	\N	"aggregate_dummy"	\N	\N	\N
+"2730"	"pg_get_triggerdef"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"2"	"0"	"25"	"26 16"	\N	\N	\N	\N	\N	"pg_get_triggerdef_ext"	\N	\N	\N
+"2740"	"numeric_avg_serialize"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"17"	"2281"	\N	\N	\N	\N	\N	"numeric_avg_serialize"	\N	\N	\N
+"2760"	"pg_stat_get_db_tuples_inserted"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"r"	"1"	"0"	"20"	"26"	\N	\N	\N	\N	\N	"pg_stat_get_db_tuples_inserted"	\N	\N	\N
+"2770"	"pg_stat_get_checkpointer_num_requested"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"r"	"0"	"0"	"20"	""	\N	\N	\N	\N	\N	"pg_stat_get_checkpointer_num_requested"	\N	\N	\N
+"2790"	"tidgt"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"27 27"	\N	\N	\N	\N	\N	"tidgt"	\N	\N	\N
+"2810"	"float8_regr_avgx"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"701"	"1022"	\N	\N	\N	\N	\N	"float8_regr_avgx"	\N	\N	\N
+"2820"	"regr_syy"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"a"	"f"	"f"	"f"	"f"	"i"	"s"	"2"	"0"	"701"	"701 701"	\N	\N	\N	\N	\N	"aggregate_dummy"	\N	\N	\N
+"2850"	"pg_walfile_name_offset"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"2249"	"3220"	"{3220,25,23}"	"{i,o,o}"	"{lsn,file_name,file_offset}"	\N	\N	"pg_walfile_name_offset"	\N	\N	\N
+"2880"	"pg_advisory_lock"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"r"	"1"	"0"	"2278"	"20"	\N	\N	\N	\N	\N	"pg_advisory_lock_int8"	\N	\N	\N
+"2890"	"pg_advisory_unlock"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"r"	"2"	"0"	"16"	"23 23"	\N	\N	\N	\N	\N	"pg_advisory_unlock_int4"	\N	\N	\N
+"2900"	"xmlconcat2"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"f"	"f"	"i"	"s"	"2"	"0"	"142"	"142 142"	\N	\N	\N	\N	\N	"xmlconcat2"	\N	\N	\N
+"2910"	"timetypmodout"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"2275"	"23"	\N	\N	\N	\N	\N	"timetypmodout"	\N	\N	\N
+"2920"	"bittypmodout"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"2275"	"23"	\N	\N	\N	\N	\N	"bittypmodout"	\N	\N	\N
+"2930"	"query_to_xml_and_xmlschema"	"11"	"10"	"12"	"100"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"u"	"4"	"0"	"142"	"25 16 16 25"	\N	\N	"{query,nulls,tableforest,targetns}"	\N	\N	"query_to_xml_and_xmlschema"	\N	\N	\N
+"2940"	"txid_snapshot_out"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"2275"	"2970"	\N	\N	\N	\N	\N	"pg_snapshot_out"	\N	\N	\N
+"2960"	"uuid_cmp"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"2"	"0"	"23"	"2950 2950"	\N	\N	\N	\N	\N	"uuid_cmp"	\N	\N	\N
+"2980"	"pg_stat_get_function_self_time"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"r"	"1"	"0"	"701"	"26"	\N	\N	\N	\N	\N	"pg_stat_get_function_self_time"	\N	\N	\N
+"3000"	"has_foreign_data_wrapper_privilege"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"3"	"0"	"16"	"19 25 25"	\N	\N	\N	\N	\N	"has_foreign_data_wrapper_privilege_name_name"	\N	\N	\N
+"3010"	"has_server_privilege"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"2"	"0"	"16"	"25 25"	\N	\N	\N	\N	\N	"has_server_privilege_name"	\N	\N	\N
+"3020"	"has_column_privilege"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"3"	"0"	"16"	"25 25 25"	\N	\N	\N	\N	\N	"has_column_privilege_name_name"	\N	\N	\N
+"3030"	"overlay"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"4"	"0"	"1560"	"1560 1560 23 23"	\N	\N	\N	\N	\N	"bitoverlay"	\N	\N	\N
+"3040"	"pg_stat_get_xact_tuples_inserted"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"r"	"1"	"0"	"20"	"26"	\N	\N	\N	\N	\N	"pg_stat_get_xact_tuples_inserted"	\N	\N	\N
+"3050"	"xpath_exists"	"11"	"10"	"14"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"25 142"	\N	\N	\N	\N	\N	""	\N	"{QUERY :commandType 1 :querySource 0 :canSetTag true :utilityStmt <> :resultRelation 0 :hasAggs false :hasWindowFuncs false :hasTargetSRFs false :hasSubLinks false :hasDistinctOn false :hasRecursive false :hasModifyingCTE false :hasForUpdate false :hasRowSecurity false :hasGroupRTE false :isReturn true :cteList <> :rtable <> :rteperminfos <> :jointree {FROMEXPR :fromlist <> :quals <>} :mergeActionList <> :mergeTargetRelation 0 :mergeJoinCondition <> :targetList ({TARGETENTRY :expr {FUNCEXPR :funcid 3049 :funcresulttype 16 :funcretset false :funcvariadic false :funcformat 0 :funccollid 0 :inputcollid 100 :args ({PARAM :paramkind 0 :paramid 1 :paramtype 25 :paramtypmod -1 :paramcollid 100 :location -1} {PARAM :paramkind 0 :paramid 2 :paramtype 142 :paramtypmod -1 :paramcollid 0 :location -1} {CONST :consttype 1009 :consttypmod -1 :constcollid 100 :constlen -1 :constbyval false :constisnull false :location -1 :constvalue 16 [ 64 0 0 0 0 0 0 0 0 0 0 0 25 0 0 0 ]}) :location -1} :resno 1 :resname <> :ressortgroupref 0 :resorigtbl 0 :resorigcol 0 :resjunk false}) :override 0 :onConflict <> :returningOldAlias <> :returningNewAlias <> :returningList <> :groupClause <> :groupDistinct false :groupingSets <> :havingQual <> :windowClause <> :distinctClause <> :sortClause <> :limitOffset <> :limitCount <> :limitOption 0 :rowMarks <> :setOperations <> :constraintDeps <> :withCheckOptions <> :stmt_location -1 :stmt_len -1}"	\N
+"3060"	"left"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"25"	"25 23"	\N	\N	\N	\N	\N	"text_left"	\N	\N	\N
+"3070"	"pg_stat_get_db_conflict_all"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"r"	"1"	"0"	"20"	"26"	\N	\N	\N	\N	\N	"pg_stat_get_db_conflict_all"	\N	\N	\N
+"3090"	"pg_advisory_xact_lock_shared"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"r"	"1"	"0"	"2278"	"20"	\N	\N	\N	\N	\N	"pg_advisory_xact_lock_shared_int8"	\N	\N	\N
+"3100"	"row_number"	"11"	"10"	"12"	"1"	"0"	"0"	"6233"	"w"	"f"	"f"	"f"	"f"	"i"	"s"	"0"	"0"	"20"	""	\N	\N	\N	\N	\N	"window_row_number"	\N	\N	\N
+"3110"	"lead"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"w"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"2283"	"2283 23"	\N	\N	\N	\N	\N	"window_lead_with_offset"	\N	\N	\N
+"3120"	"void_recv"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"2278"	"2281"	\N	\N	\N	\N	\N	"void_recv"	\N	\N	\N
+"3130"	"btint4sortsupport"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"2278"	"2281"	\N	\N	\N	\N	\N	"btint4sortsupport"	\N	\N	\N
+"3140"	"has_type_privilege"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"3"	"0"	"16"	"26 25 25"	\N	\N	\N	\N	\N	"has_type_privilege_id_name"	\N	\N	\N
+"3150"	"pg_stat_get_db_temp_files"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"r"	"1"	"0"	"20"	"26"	\N	\N	\N	\N	\N	"pg_stat_get_db_temp_files"	\N	\N	\N
+"3160"	"pg_stat_get_checkpointer_write_time"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"r"	"0"	"0"	"701"	""	\N	\N	\N	\N	\N	"pg_stat_get_checkpointer_write_time"	\N	\N	\N
+"3170"	"lo_lseek64"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"u"	"3"	"0"	"20"	"23 20 23"	\N	\N	\N	\N	\N	"be_lo_lseek64"	\N	\N	\N
+"3180"	"json_object_agg_transfn"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"f"	"f"	"s"	"s"	"3"	"0"	"2281"	"2281 2276 2276"	\N	\N	\N	\N	\N	"json_object_agg_transfn"	\N	\N	\N
+"3200"	"json_build_object"	"11"	"10"	"12"	"1"	"0"	"2276"	"0"	"f"	"f"	"f"	"f"	"f"	"s"	"s"	"1"	"0"	"114"	"2276"	"{2276}"	"{v}"	\N	\N	\N	"json_build_object"	\N	\N	\N
+"3210"	"jsonb_typeof"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"25"	"3802"	\N	\N	\N	\N	\N	"jsonb_typeof"	\N	\N	\N
+"3230"	"pg_lsn_out"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"2275"	"3220"	\N	\N	\N	\N	\N	"pg_lsn_out"	\N	\N	\N
+"3260"	"generate_series"	"11"	"10"	"12"	"1"	"1000"	"0"	"6357"	"f"	"f"	"f"	"t"	"t"	"i"	"s"	"2"	"0"	"1700"	"1700 1700"	\N	\N	\N	\N	\N	"generate_series_numeric"	\N	\N	\N
+"3270"	"jsonb_object_agg"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"a"	"f"	"f"	"f"	"f"	"i"	"s"	"2"	"0"	"3802"	"2276 2276"	\N	\N	"{key,value}"	\N	\N	"aggregate_dummy"	\N	\N	\N
+"3280"	"gist_circle_distance"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"5"	"0"	"701"	"2281 718 21 26 2281"	\N	\N	\N	\N	\N	"gist_circle_distance"	\N	\N	\N
+"3290"	"dist_cpoint"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"701"	"718 600"	\N	\N	\N	\N	\N	"dist_cpoint"	\N	\N	\N
+"3300"	"uuid_sortsupport"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"2278"	"2281"	\N	\N	\N	\N	\N	"uuid_sortsupport"	\N	\N	\N
+"3320"	"setweight"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"3"	"0"	"3614"	"3614 18 1009"	\N	\N	\N	\N	\N	"tsvector_setweight_by_filter"	\N	\N	\N
+"3330"	"pg_current_wal_flush_lsn"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"s"	"0"	"0"	"3220"	""	\N	\N	\N	\N	\N	"pg_current_wal_flush_lsn"	\N	\N	\N
+"3340"	"numeric_poly_deserialize"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"2281"	"17 2281"	\N	\N	\N	\N	\N	"numeric_poly_deserialize"	\N	\N	\N
+"3360"	"txid_status"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"s"	"1"	"0"	"25"	"20"	\N	\N	\N	\N	\N	"pg_xact_status"	\N	\N	\N
+"3390"	"numeric_poly_var_pop"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"f"	"f"	"i"	"s"	"1"	"0"	"1700"	"2281"	\N	\N	\N	\N	\N	"numeric_poly_var_pop"	\N	\N	\N
+"3400"	"pg_config"	"11"	"10"	"12"	"1"	"23"	"0"	"0"	"f"	"f"	"f"	"t"	"t"	"s"	"r"	"0"	"0"	"2249"	""	"{25,25}"	"{o,o}"	"{name,setting}"	\N	\N	"pg_config"	\N	\N	\N
+"3410"	"timetz_hash_extended"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"20"	"1266 20"	\N	\N	\N	\N	\N	"timetz_hash_extended"	\N	\N	\N
+"3420"	"sha256"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"t"	"t"	"f"	"i"	"s"	"1"	"0"	"17"	"17"	\N	\N	\N	\N	\N	"sha256_bytea"	\N	\N	\N
+"3450"	"int2"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"21"	"3802"	\N	\N	\N	\N	\N	"jsonb_int2"	\N	\N	\N
+"3460"	"lo_put"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"u"	"3"	"0"	"2278"	"26 20 17"	\N	\N	\N	\N	\N	"be_lo_put"	\N	\N	\N
+"3470"	"spg_range_quad_choose"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"2278"	"2281 2281"	\N	\N	\N	\N	\N	"spg_range_quad_choose"	\N	\N	\N
+"3480"	"gin_compare_jsonb"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"23"	"25 25"	\N	\N	\N	\N	\N	"gin_compare_jsonb"	\N	\N	\N
+"3490"	"jsonb_to_record"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"1"	"0"	"2249"	"3802"	\N	\N	\N	\N	\N	"jsonb_to_record"	\N	\N	\N
+"3510"	"enum_lt"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"3500 3500"	\N	\N	\N	\N	\N	"enum_lt"	\N	\N	\N
+"3530"	"enum_range"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"f"	"f"	"s"	"s"	"2"	"0"	"2277"	"3500 3500"	\N	\N	\N	\N	\N	"enum_range_bounds"	\N	\N	\N
+"3540"	"format"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"f"	"f"	"s"	"s"	"1"	"0"	"25"	"25"	\N	\N	\N	\N	\N	"text_format_nv"	\N	\N	\N
+"3560"	"networksel"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"4"	"0"	"701"	"2281 26 2281 23"	\N	\N	\N	\N	\N	"networksel"	\N	\N	\N
+"3570"	"int2_avg_accum_inv"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"1016"	"1016 21"	\N	\N	\N	\N	\N	"int2_avg_accum_inv"	\N	\N	\N
+"3590"	"binary_upgrade_set_next_pg_authid_oid"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"r"	"1"	"0"	"2278"	"26"	\N	\N	\N	\N	\N	"binary_upgrade_set_next_pg_authid_oid"	\N	\N	\N
+"3610"	"tsvectorin"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"3614"	"2275"	\N	\N	\N	\N	\N	"tsvectorin"	\N	\N	\N
+"3620"	"tsvector_ge"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"3614 3614"	\N	\N	\N	\N	\N	"tsvector_ge"	\N	\N	\N
+"3640"	"tsquerysend"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"17"	"3615"	\N	\N	\N	\N	\N	"tsquerysend"	\N	\N	\N
+"3650"	"gtsvector_picksplit"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"2281"	"2281 2281"	\N	\N	\N	\N	\N	"gtsvector_picksplit"	\N	\N	\N
+"3670"	"tsquery_or"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"3615"	"3615 3615"	\N	\N	\N	\N	\N	"tsquery_or"	\N	\N	\N
+"3690"	"ts_stat"	"11"	"10"	"12"	"10"	"10000"	"0"	"0"	"f"	"f"	"f"	"t"	"t"	"v"	"u"	"2"	"0"	"2249"	"25 25"	"{25,25,25,23,23}"	"{i,i,o,o,o}"	"{query,weights,word,ndoc,nentry}"	\N	\N	"ts_stat2"	\N	\N	\N
+"3700"	"gtsquery_penalty"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"3"	"0"	"2281"	"2281 2281 2281"	\N	\N	\N	\N	\N	"gtsquery_penalty"	\N	\N	\N
+"3710"	"ts_rank_cd"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"700"	"3614 3615"	\N	\N	\N	\N	\N	"ts_rankcd_tt"	\N	\N	\N
+"3720"	"prsd_headline"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"3"	"0"	"2281"	"2281 2281 3615"	\N	\N	\N	\N	\N	"prsd_headline"	\N	\N	\N
+"3740"	"thesaurus_init"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"2281"	"2281"	\N	\N	\N	\N	\N	"thesaurus_init"	\N	\N	\N
+"3750"	"to_tsquery"	"11"	"10"	"12"	"100"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"1"	"0"	"3615"	"25"	\N	\N	\N	\N	\N	"to_tsquery"	\N	\N	\N
+"3760"	"ts_match_tt"	"11"	"10"	"12"	"100"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"2"	"0"	"16"	"25 25"	\N	\N	\N	\N	\N	"ts_match_tt"	\N	\N	\N
+"3780"	"pg_drop_replication_slot"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"u"	"1"	"0"	"2278"	"19"	\N	\N	\N	\N	\N	"pg_drop_replication_slot"	\N	\N	\N
+"3790"	"gtsvector_consistent"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"5"	"0"	"16"	"2281 3642 23 26 2281"	\N	\N	\N	\N	\N	"gtsvector_consistent_oldsig"	\N	\N	\N
+"3800"	"pg_current_logfile"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"f"	"f"	"v"	"s"	"0"	"0"	"25"	""	\N	\N	\N	\N	\N	"pg_current_logfile"	\N	\N	\N
+"3810"	"pg_is_in_recovery"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"s"	"0"	"0"	"16"	""	\N	\N	\N	\N	\N	"pg_is_in_recovery"	\N	\N	\N
+"3820"	"pg_last_wal_receive_lsn"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"s"	"0"	"0"	"3220"	""	\N	\N	\N	\N	\N	"pg_last_wal_receive_lsn"	\N	\N	\N
+"3830"	"pg_last_xact_replay_timestamp"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"s"	"0"	"0"	"1184"	""	\N	\N	\N	\N	\N	"pg_last_xact_replay_timestamp"	\N	\N	\N
+"3840"	"int4range"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"f"	"f"	"i"	"s"	"2"	"0"	"3904"	"23 23"	\N	\N	\N	\N	\N	"range_constructor2"	\N	\N	\N
+"3850"	"isempty"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"16"	"3831"	\N	\N	\N	\N	\N	"range_empty"	\N	\N	\N
+"3860"	"elem_contained_by_range"	"11"	"10"	"12"	"1"	"0"	"0"	"6346"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"2283 3831"	\N	\N	\N	\N	\N	"elem_contained_by_range"	\N	\N	\N
+"3870"	"range_cmp"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"23"	"3831 3831"	\N	\N	\N	\N	\N	"range_cmp"	\N	\N	\N
+"3880"	"range_gist_picksplit"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"2281"	"2281 2281"	\N	\N	\N	\N	\N	"range_gist_picksplit"	\N	\N	\N
+"3920"	"ginarraytriconsistent"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"7"	"0"	"18"	"2281 21 2277 23 2281 2281 2281"	\N	\N	\N	\N	\N	"ginarraytriconsistent"	\N	\N	\N
+"3930"	"tstzrange_subdiff"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"701"	"1184 1184"	\N	\N	\N	\N	\N	"tstzrange_subdiff"	\N	\N	\N
+"3940"	"jsonb_extract_path_text"	"11"	"10"	"12"	"1"	"0"	"25"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"25"	"3802 1009"	"{3802,1009}"	"{i,v}"	"{from_json,path_elems}"	\N	\N	"jsonb_extract_path_text"	\N	\N	\N
+"3950"	"json_array_element_text"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"25"	"114 23"	\N	\N	"{from_json,element_index}"	\N	\N	"json_array_element_text"	\N	\N	\N
+"3970"	"ordered_set_transition"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"f"	"f"	"i"	"s"	"2"	"0"	"2281"	"2281 2276"	\N	\N	\N	\N	\N	"ordered_set_transition"	\N	\N	\N
+"3980"	"percentile_cont"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"a"	"f"	"f"	"f"	"f"	"i"	"s"	"2"	"0"	"1022"	"1022 701"	\N	\N	\N	\N	\N	"aggregate_dummy"	\N	\N	\N
+"3990"	"cume_dist"	"11"	"10"	"12"	"1"	"0"	"2276"	"0"	"a"	"f"	"f"	"f"	"f"	"i"	"s"	"1"	"0"	"701"	"2276"	"{2276}"	"{v}"	\N	\N	\N	"aggregate_dummy"	\N	\N	\N
+"4010"	"jsonb_path_exists_opr"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"3802 4072"	\N	\N	\N	\N	\N	"jsonb_path_exists_opr"	\N	\N	\N
+"4020"	"spg_quad_picksplit"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"2278"	"2281 2281"	\N	\N	\N	\N	\N	"spg_quad_picksplit"	\N	\N	\N
+"4030"	"spg_text_inner_consistent"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"2278"	"2281 2281"	\N	\N	\N	\N	\N	"spg_text_inner_consistent"	\N	\N	\N
+"4040"	"jsonb_gt"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"3802 3802"	\N	\N	\N	\N	\N	"jsonb_gt"	\N	\N	\N
+"4050"	"jsonb_contained"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"3802 3802"	\N	\N	\N	\N	\N	"jsonb_contained"	\N	\N	\N
+"4100"	"pg_get_shmem_allocations_numa"	"11"	"10"	"12"	"1"	"50"	"0"	"0"	"f"	"f"	"f"	"t"	"t"	"v"	"s"	"0"	"0"	"2249"	""	"{25,23,20}"	"{o,o,o}"	"{name,numa_node,size}"	\N	\N	"pg_get_shmem_allocations_numa"	\N	\N	\N
+"4110"	"macaddr8_in"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"774"	"2275"	\N	\N	\N	\N	\N	"macaddr8_in"	\N	\N	\N
+"4120"	"macaddr8_not"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"774"	"774"	\N	\N	\N	\N	\N	"macaddr8_not"	\N	\N	\N
+"4130"	"in_range"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"5"	"0"	"16"	"21 21 20 16 16"	\N	\N	\N	\N	\N	"in_range_int2_int8"	\N	\N	\N
+"4140"	"in_range"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"5"	"0"	"16"	"700 700 701 16 16"	\N	\N	\N	\N	\N	"in_range_float4_float8"	\N	\N	\N
+"4190"	"min"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"a"	"f"	"f"	"f"	"f"	"i"	"s"	"1"	"0"	"3220"	"3220"	\N	\N	\N	\N	\N	"aggregate_dummy"	\N	\N	\N
+"4210"	"to_tsvector"	"11"	"10"	"12"	"100"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"1"	"0"	"3614"	"114"	\N	\N	\N	\N	\N	"json_string_to_tsvector"	\N	\N	\N
+"4220"	"pg_copy_physical_replication_slot"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"u"	"3"	"0"	"2249"	"19 19 16"	"{19,19,16,19,3220}"	"{i,i,i,o,o}"	"{src_slot_name,dst_slot_name,temporary,slot_name,lsn}"	\N	\N	"pg_copy_physical_replication_slot_a"	\N	\N	\N
+"4230"	"anymultirange_out"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"1"	"0"	"2275"	"4537"	\N	\N	\N	\N	\N	"anymultirange_out"	\N	\N	\N
+"4240"	"lower_inf"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"16"	"4537"	\N	\N	\N	\N	\N	"multirange_lower_inf"	\N	\N	\N
+"4250"	"multirange_contains_range"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"4537 3831"	\N	\N	\N	\N	\N	"multirange_contains_range"	\N	\N	\N
+"4260"	"multirange_before_multirange"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"16"	"4537 4537"	\N	\N	\N	\N	\N	"multirange_before_multirange"	\N	\N	\N
+"4270"	"multirange_union"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"4537"	"4537 4537"	\N	\N	\N	\N	\N	"multirange_union"	\N	\N	\N
+"4280"	"int4multirange"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"0"	"0"	"4451"	""	\N	\N	\N	\N	\N	"multirange_constructor0"	\N	\N	\N
+"4290"	"tstzmultirange"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"4534"	"3910"	\N	\N	\N	\N	\N	"multirange_constructor1"	\N	\N	\N
+"4300"	"range_agg_finalfn"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"f"	"f"	"i"	"s"	"2"	"0"	"4537"	"2281 3831"	\N	\N	\N	\N	\N	"range_agg_finalfn"	\N	\N	\N
+"4310"	"koi8r_to_win1251"	"11"	"10"	"13"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"6"	"0"	"23"	"23 23 2275 2281 23 16"	\N	\N	\N	\N	\N	"koi8r_to_win1251"	"$libdir/cyrillic_and_mic"	\N	\N
+"4320"	"iso_to_win866"	"11"	"10"	"13"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"6"	"0"	"23"	"23 23 2275 2281 23 16"	\N	\N	\N	\N	\N	"iso_to_win866"	"$libdir/cyrillic_and_mic"	\N	\N
+"4330"	"euc_kr_to_mic"	"11"	"10"	"13"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"6"	"0"	"23"	"23 23 2275 2281 23 16"	\N	\N	\N	\N	\N	"euc_kr_to_mic"	"$libdir/euc_kr_and_mic"	\N	\N
+"4340"	"win1250_to_mic"	"11"	"10"	"13"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"6"	"0"	"23"	"23 23 2275 2281 23 16"	\N	\N	\N	\N	\N	"win1250_to_mic"	"$libdir/latin2_and_win1250"	\N	\N
+"4360"	"euc_cn_to_utf8"	"11"	"10"	"13"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"6"	"0"	"23"	"23 23 2275 2281 23 16"	\N	\N	\N	\N	\N	"euc_cn_to_utf8"	"$libdir/utf8_and_euc_cn"	\N	\N
+"4370"	"gbk_to_utf8"	"11"	"10"	"13"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"6"	"0"	"23"	"23 23 2275 2281 23 16"	\N	\N	\N	\N	\N	"gbk_to_utf8"	"$libdir/utf8_and_gbk"	\N	\N
+"4380"	"uhc_to_utf8"	"11"	"10"	"13"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"6"	"0"	"23"	"23 23 2275 2281 23 16"	\N	\N	\N	\N	\N	"uhc_to_utf8"	"$libdir/utf8_and_uhc"	\N	\N
+"4390"	"binary_upgrade_set_next_multirange_pg_type_oid"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"r"	"1"	"0"	"2278"	"26"	\N	\N	\N	\N	\N	"binary_upgrade_set_next_multirange_pg_type_oid"	\N	\N	\N
+"4450"	"range_intersect_agg"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"a"	"f"	"f"	"f"	"f"	"i"	"s"	"1"	"0"	"3831"	"3831"	\N	\N	\N	\N	\N	"aggregate_dummy"	\N	\N	\N
+"4620"	"brin_minmax_multi_options"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"f"	"f"	"i"	"s"	"1"	"0"	"2278"	"2281"	\N	\N	\N	\N	\N	"brin_minmax_multi_options"	\N	\N	\N
+"4630"	"brin_minmax_multi_distance_time"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"701"	"2281 2281"	\N	\N	\N	\N	\N	"brin_minmax_multi_distance_time"	\N	\N	\N
+"4640"	"brin_minmax_multi_summary_recv"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"1"	"0"	"4601"	"2281"	\N	\N	\N	\N	\N	"brin_minmax_multi_summary_recv"	\N	\N	\N
+"5010"	"spg_bbox_quad_config"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"2278"	"2281 2281"	\N	\N	\N	\N	\N	"spg_bbox_quad_config"	\N	\N	\N
+"5020"	"pg_mcv_list_recv"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"1"	"0"	"5017"	"2281"	\N	\N	\N	\N	\N	"pg_mcv_list_recv"	\N	\N	\N
+"5030"	"pg_ls_tmpdir"	"11"	"10"	"12"	"10"	"20"	"0"	"0"	"f"	"f"	"f"	"t"	"t"	"v"	"s"	"1"	"0"	"2249"	"26"	"{26,25,20,1184}"	"{i,o,o,o}"	"{tablespace,name,size,modification}"	\N	\N	"pg_ls_tmpdir_1arg"	\N	\N	\N
+"5040"	"matchingsel"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"4"	"0"	"701"	"2281 26 2281 23"	\N	\N	\N	\N	\N	"matchingsel"	\N	\N	\N
+"5050"	"btvarstrequalimage"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"16"	"26"	\N	\N	\N	\N	\N	"btvarstrequalimage"	\N	\N	\N
+"5060"	"pg_current_xact_id_if_assigned"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"u"	"0"	"0"	"5069"	""	\N	\N	\N	\N	\N	"pg_current_xact_id_if_assigned"	\N	\N	\N
+"5070"	"xid8in"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"5069"	"2275"	\N	\N	\N	\N	\N	"xid8in"	\N	\N	\N
+"5090"	"anycompatiblearray_recv"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"1"	"0"	"5078"	"2281"	\N	\N	\N	\N	\N	"anycompatiblearray_recv"	\N	\N	\N
+"5100"	"min"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"a"	"f"	"f"	"f"	"f"	"i"	"s"	"1"	"0"	"5069"	"5069"	\N	\N	\N	\N	\N	"aggregate_dummy"	\N	\N	\N
+"6010"	"pg_replication_origin_xact_setup"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"r"	"2"	"0"	"2278"	"3220 1184"	\N	\N	\N	\N	\N	"pg_replication_origin_xact_setup"	\N	\N	\N
+"6120"	"pg_get_replica_identity_index"	"11"	"10"	"12"	"10"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"1"	"0"	"2205"	"2205"	\N	\N	\N	\N	\N	"pg_get_replica_identity_index"	\N	\N	\N
+"6160"	"string_to_table"	"11"	"10"	"12"	"1"	"1000"	"0"	"0"	"f"	"f"	"f"	"f"	"t"	"i"	"s"	"2"	"0"	"25"	"25 25"	\N	\N	\N	\N	\N	"text_to_table"	\N	\N	\N
+"6170"	"pg_stat_reset_replication_slot"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"f"	"f"	"v"	"s"	"1"	"0"	"2278"	"25"	\N	\N	\N	\N	\N	"pg_stat_reset_replication_slot"	\N	\N	\N
+"6180"	"raw_array_subscript_handler"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"2281"	"2281"	\N	\N	\N	\N	\N	"raw_array_subscript_handler"	\N	\N	\N
+"6190"	"pg_stat_get_db_sessions_fatal"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"r"	"1"	"0"	"20"	"26"	\N	\N	\N	\N	\N	"pg_stat_get_db_sessions_fatal"	\N	\N	\N
+"6200"	"extract"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"1700"	"25 1083"	\N	\N	\N	\N	\N	"extract_time"	\N	\N	\N
+"6210"	"pg_input_is_valid"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"2"	"0"	"16"	"25 25"	\N	\N	\N	\N	\N	"pg_input_is_valid"	\N	\N	\N
+"6220"	"erfc"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"701"	"701"	\N	\N	\N	\N	\N	"derfc"	\N	\N	\N
+"6230"	"pg_stat_have_stats"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"r"	"3"	"0"	"16"	"25 26 20"	\N	\N	\N	\N	\N	"pg_stat_have_stats"	\N	\N	\N
+"6240"	"pg_settings_get_flags"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"1"	"0"	"1009"	"25"	\N	\N	\N	\N	\N	"pg_settings_get_flags"	\N	\N	\N
+"6250"	"pg_ident_file_mappings"	"11"	"10"	"12"	"1"	"1000"	"0"	"0"	"f"	"f"	"f"	"t"	"t"	"v"	"s"	"0"	"0"	"2249"	""	"{23,25,23,25,25,25,25}"	"{o,o,o,o,o,o,o}"	"{map_number,file_name,line_number,map_name,sys_name,pg_username,error}"	\N	\N	"pg_ident_file_mappings"	\N	\N	\N
+"6260"	"regexp_instr"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"5"	"0"	"23"	"25 25 23 23 23"	\N	\N	"{string,pattern,start,N,endoption}"	\N	\N	"regexp_instr_no_flags"	\N	\N	\N
+"6270"	"pg_ls_logicalsnapdir"	"11"	"10"	"12"	"10"	"20"	"0"	"0"	"f"	"f"	"f"	"t"	"t"	"v"	"s"	"0"	"0"	"2249"	""	"{25,20,1184}"	"{o,o,o}"	"{name,size,modification}"	\N	\N	"pg_ls_logicalsnapdir"	\N	\N	\N
+"6280"	"json_object_agg_strict"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"a"	"f"	"f"	"f"	"f"	"s"	"s"	"2"	"0"	"114"	"2276 2276"	\N	\N	"{key,value}"	\N	\N	"aggregate_dummy"	\N	\N	\N
+"6290"	"jsonb_object_agg_unique_strict"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"a"	"f"	"f"	"f"	"f"	"i"	"s"	"2"	"0"	"3802"	"2276 2276"	\N	\N	"{key,value}"	\N	\N	"aggregate_dummy"	\N	\N	\N
+"6300"	"string_agg_serialize"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"17"	"2281"	\N	\N	\N	\N	\N	"string_agg_serialize"	\N	\N	\N
+"6310"	"pg_stat_get_lastscan"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"r"	"1"	"0"	"1184"	"26"	\N	\N	\N	\N	\N	"pg_stat_get_lastscan"	\N	\N	\N
+"6320"	"binary_upgrade_replorigin_advance"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"f"	"f"	"v"	"u"	"2"	"0"	"2278"	"25 3220"	\N	\N	\N	\N	\N	"binary_upgrade_replorigin_advance"	\N	\N	\N
+"6330"	"to_bin"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"25"	"23"	\N	\N	\N	\N	\N	"to_bin32"	\N	\N	\N
+"6340"	"random"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"r"	"2"	"0"	"20"	"20 20"	\N	\N	"{min,max}"	\N	\N	"int8random"	\N	\N	\N
+"6350"	"has_largeobject_privilege"	"11"	"10"	"12"	"10"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"s"	"3"	"0"	"16"	"26 26 25"	\N	\N	\N	\N	\N	"has_largeobject_privilege_id_id"	\N	\N	\N
+"6360"	"pg_stat_get_total_analyze_time"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"s"	"r"	"1"	"0"	"701"	"26"	\N	\N	\N	\N	\N	"pg_stat_get_total_analyze_time"	\N	\N	\N
+"6370"	"int2"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"21"	"17"	\N	\N	\N	\N	\N	"bytea_int2"	\N	\N	\N
+"6380"	"array_subscript_handler_support"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"2281"	"2281"	\N	\N	\N	\N	\N	"array_subscript_handler_support"	\N	\N	\N
+"6390"	"array_sort"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"3"	"0"	"2277"	"2277 16 16"	\N	\N	"{array,descending,nulls_first}"	\N	\N	"array_sort_order_nulls_first"	\N	\N	\N
+"6400"	"pg_ls_summariesdir"	"11"	"10"	"12"	"10"	"20"	"0"	"0"	"f"	"f"	"f"	"t"	"t"	"v"	"s"	"0"	"0"	"2249"	""	"{25,20,1184}"	"{o,o,o}"	"{name,size,modification}"	\N	\N	"pg_ls_summariesdir"	\N	\N	\N
+"6410"	"uuid_skipsupport"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"1"	"0"	"2278"	"2281"	\N	\N	\N	\N	\N	"uuid_skipsupport"	\N	\N	\N
+"6420"	"hashxidextended"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"i"	"s"	"2"	"0"	"20"	"28 20"	\N	\N	\N	\N	\N	"hashxidextended"	\N	\N	\N
+"6430"	"uuidv7"	"11"	"10"	"12"	"1"	"0"	"0"	"0"	"f"	"f"	"f"	"t"	"f"	"v"	"s"	"1"	"0"	"2950"	"1186"	\N	\N	"{shift}"	\N	\N	"uuidv7_interval"	\N	\N	\N

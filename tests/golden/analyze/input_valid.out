@@ -1,0 +1,151 @@
+-- valid and invalid input per type
+SELECT pg_input_is_valid('34', 'int2'), pg_input_is_valid('asdf', 'int2'), pg_input_is_valid('50000', 'int2');
+ pg_input_is_valid | pg_input_is_valid | pg_input_is_valid 
+-------------------+-------------------+-------------------
+ t                 | f                 | f
+(1 row)
+
+SELECT pg_input_is_valid('34', 'int4'), pg_input_is_valid(' 34 ', 'integer'), pg_input_is_valid('1e3', 'int4'), pg_input_is_valid('3000000000', 'int4');
+ pg_input_is_valid | pg_input_is_valid | pg_input_is_valid | pg_input_is_valid 
+-------------------+-------------------+-------------------+-------------------
+ t                 | t                 | f                 | f
+(1 row)
+
+SELECT pg_input_is_valid('9223372036854775808', 'int8'), pg_input_is_valid('-9223372036854775808', 'bigint');
+ pg_input_is_valid | pg_input_is_valid 
+-------------------+-------------------
+ f                 | t
+(1 row)
+
+SELECT pg_input_is_valid('1.5', 'numeric'), pg_input_is_valid('1e', 'numeric'), pg_input_is_valid('1234.5', 'numeric(5,2)'), pg_input_is_valid('123.45', 'numeric(5,2)');
+ pg_input_is_valid | pg_input_is_valid | pg_input_is_valid | pg_input_is_valid 
+-------------------+-------------------+-------------------+-------------------
+ t                 | f                 | f                 | t
+(1 row)
+
+SELECT pg_input_is_valid('NaN', 'float8'), pg_input_is_valid('1e400', 'float8'), pg_input_is_valid('1e40', 'float4'), pg_input_is_valid('x', 'real');
+ pg_input_is_valid | pg_input_is_valid | pg_input_is_valid | pg_input_is_valid 
+-------------------+-------------------+-------------------+-------------------
+ t                 | f                 | f                 | f
+(1 row)
+
+SELECT pg_input_is_valid('true', 'bool'), pg_input_is_valid('yes', 'boolean'), pg_input_is_valid('maybe', 'bool');
+ pg_input_is_valid | pg_input_is_valid | pg_input_is_valid 
+-------------------+-------------------+-------------------
+ t                 | t                 | f
+(1 row)
+
+SELECT pg_input_is_valid('abc', 'text'), pg_input_is_valid('abcd', 'varchar(3)'), pg_input_is_valid('abcd', 'char(3)'), pg_input_is_valid('abc', 'character varying(3)');
+ pg_input_is_valid | pg_input_is_valid | pg_input_is_valid | pg_input_is_valid 
+-------------------+-------------------+-------------------+-------------------
+ t                 | f                 | f                 | t
+(1 row)
+
+SELECT pg_input_is_valid('\x41', 'bytea'), pg_input_is_valid('\x4', 'bytea');
+ pg_input_is_valid | pg_input_is_valid 
+-------------------+-------------------
+ t                 | f
+(1 row)
+
+SELECT pg_input_is_valid('2024-02-29', 'date'), pg_input_is_valid('2023-02-29', 'date'), pg_input_is_valid('garbage', 'date'), pg_input_is_valid('6874898-01-01', 'date');
+ pg_input_is_valid | pg_input_is_valid | pg_input_is_valid | pg_input_is_valid 
+-------------------+-------------------+-------------------+-------------------
+ t                 | f                 | f                 | f
+(1 row)
+
+SELECT pg_input_is_valid('25:00:00', 'time'), pg_input_is_valid('12:00', 'time(2)'), pg_input_is_valid('15:36:39 America/New_York', 'timetz');
+ pg_input_is_valid | pg_input_is_valid | pg_input_is_valid 
+-------------------+-------------------+-------------------
+ f                 | t                 | f
+(1 row)
+
+SELECT pg_input_is_valid('now', 'timestamp'), pg_input_is_valid('2001-01-01 00:00 Nehwon/Lankhmar', 'timestamptz'), pg_input_is_valid('294277-01-01', 'timestamp');
+ pg_input_is_valid | pg_input_is_valid | pg_input_is_valid 
+-------------------+-------------------+-------------------
+ t                 | f                 | f
+(1 row)
+
+SELECT pg_input_is_valid('1 day', 'interval'), pg_input_is_valid('1 fortnight', 'interval'), pg_input_is_valid('@ 30 eons ago', 'interval'), pg_input_is_valid('1 2', 'interval day to minute');
+ pg_input_is_valid | pg_input_is_valid | pg_input_is_valid | pg_input_is_valid 
+-------------------+-------------------+-------------------+-------------------
+ t                 | f                 | f                 | f
+(1 row)
+
+SELECT pg_input_is_valid('{1,2}', 'int4[]'), pg_input_is_valid('{1,x}', 'int4[]'), pg_input_is_valid('{1,2', 'integer[]');
+ pg_input_is_valid | pg_input_is_valid | pg_input_is_valid 
+-------------------+-------------------+-------------------
+ t                 | f                 | f
+(1 row)
+
+SELECT pg_input_is_valid('pg_class', 'regclass'), pg_input_is_valid('int4', 'regtype');
+ pg_input_is_valid | pg_input_is_valid 
+-------------------+-------------------
+ t                 | t
+(1 row)
+
+-- NULL arguments and qualified names
+SELECT pg_input_is_valid(NULL, 'int4'), pg_input_is_valid('1', NULL);
+ pg_input_is_valid | pg_input_is_valid 
+-------------------+-------------------
+                   | 
+(1 row)
+
+SELECT pg_input_is_valid('1', 'pg_catalog.int4'), pg_input_is_valid('1', ' int4 '), pg_input_is_valid('1', 'INT4');
+ pg_input_is_valid | pg_input_is_valid | pg_input_is_valid 
+-------------------+-------------------+-------------------
+ t                 | t                 | t
+(1 row)
+
+SELECT pg_input_is_valid('1', '"int4"'), pg_input_is_valid('1', 'double precision'), pg_input_is_valid('1', 'timestamp(3) with time zone');
+ pg_input_is_valid | pg_input_is_valid | pg_input_is_valid 
+-------------------+-------------------+-------------------
+ t                 | t                 | f
+(1 row)
+
+-- column arguments
+CREATE TABLE iv (s text, t text);
+INSERT INTO iv VALUES ('1', 'int4'), ('x', 'int4'), ('2024-01-01', 'date'), ('2024-13-01', 'date'), (NULL, 'date');
+SELECT s, t, pg_input_is_valid(s, t) FROM iv ORDER BY s NULLS LAST, t;
+     s      |  t   | pg_input_is_valid 
+------------+------+-------------------
+ 1          | int4 | t
+ 2024-01-01 | date | t
+ 2024-13-01 | date | f
+ x          | int4 | f
+            | date | 
+(5 rows)
+
+DROP TABLE iv;
+-- the type name itself is not soft
+SELECT pg_input_is_valid('1', 'nosuchtype');
+ERROR:  type "nosuchtype" does not exist
+SELECT pg_input_is_valid('1', 'int4(');
+ERROR:  syntax error at end of input
+LINE 1: SELECT pg_input_is_valid('1', 'int4(');
+             ^
+CONTEXT:  invalid type name "int4("
+SELECT pg_input_is_valid('1', '');
+ERROR:  invalid type name ""
+SELECT pg_input_is_valid('1', 'int4, int4');
+ERROR:  syntax error at or near ","
+LINE 1: SELECT pg_input_is_valid('1', 'int4, int4');
+            ^
+CONTEXT:  invalid type name "int4, int4"
+SELECT pg_input_is_valid('1', 'numeric(1000)');
+ pg_input_is_valid 
+-------------------
+ t
+(1 row)
+
+SELECT pg_input_is_valid('1', 'int4(2)');
+ERROR:  type modifier is not allowed for type "int4"
+SELECT pg_input_is_valid(1, 'int4');
+ERROR:  function pg_input_is_valid(integer, unknown) does not exist
+LINE 1: SELECT pg_input_is_valid(1, 'int4');
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT pg_input_is_valid('1');
+ERROR:  function pg_input_is_valid(unknown) does not exist
+LINE 1: SELECT pg_input_is_valid('1');
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.

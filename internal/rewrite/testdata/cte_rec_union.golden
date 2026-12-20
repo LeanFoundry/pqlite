@@ -1,0 +1,1 @@
+WITH RECURSIVE pqlite_c1(c1) AS (SELECT * FROM (SELECT r3_1.c1 AS c1 FROM (SELECT column1 AS c1 FROM (VALUES (1))) AS r3_1) UNION SELECT pgi(-1, pgi(156, r3_1.c1, 3) + 1) AS c1 FROM pqlite_c1 AS r3_1) SELECT r1_1.c1 AS c1 FROM pqlite_c1 AS r1_1 ORDER BY c1 NULLS LAST

@@ -1,0 +1,1 @@
+SELECT pgv(-3, 23, r1_1."relpages") AS c1, pgv(-3, 19, r1_1."relname") AS c2, pgv(-3, 23, pgi(-1, r1_1."relpages" + 1)) AS c3 FROM "pg_class" AS r1_1 WHERE (r1_1."relname" = 'pg_class')

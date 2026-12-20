@@ -1,0 +1,203 @@
+-- basic forms
+CREATE TABLE t1 (id serial PRIMARY KEY, v text);
+CREATE TABLE t2 (id serial, v text);
+INSERT INTO t1 (v) VALUES ('a'), ('b');
+INSERT INTO t2 (v) VALUES ('a'), ('b');
+TRUNCATE t1;
+SELECT count(*) FROM t1;
+ count 
+-------
+     0
+(1 row)
+
+INSERT INTO t1 (v) VALUES ('c') RETURNING id;
+ id 
+----
+  3
+(1 row)
+
+TRUNCATE TABLE t1, t2 RESTART IDENTITY;
+INSERT INTO t1 (v) VALUES ('d') RETURNING id;
+ id 
+----
+  1
+(1 row)
+
+INSERT INTO t2 (v) VALUES ('d') RETURNING id;
+ id 
+----
+  1
+(1 row)
+
+TRUNCATE t2 CONTINUE IDENTITY;
+INSERT INTO t2 (v) VALUES ('e') RETURNING id;
+ id 
+----
+  2
+(1 row)
+
+TRUNCATE ONLY t1;
+TRUNCATE t1 *;
+TRUNCATE public.t1, t1;
+SELECT count(*) FROM t1;
+ count 
+-------
+     0
+(1 row)
+
+-- transactions
+INSERT INTO t1 (v) VALUES ('f');
+BEGIN;
+TRUNCATE t1 RESTART IDENTITY;
+SELECT count(*) FROM t1;
+ count 
+-------
+     0
+(1 row)
+
+ROLLBACK;
+SELECT id, v FROM t1;
+ id | v 
+----+---
+  2 | f
+(1 row)
+
+INSERT INTO t1 (v) VALUES ('g') RETURNING id;
+ id 
+----
+  3
+(1 row)
+
+BEGIN;
+TRUNCATE t1;
+INSERT INTO t1 (v) VALUES ('h');
+COMMIT;
+SELECT v FROM t1;
+ v 
+---
+ h
+(1 row)
+
+BEGIN;
+SAVEPOINT s;
+TRUNCATE t1;
+ROLLBACK TO s;
+SELECT v FROM t1;
+ v 
+---
+ h
+(1 row)
+
+COMMIT;
+-- foreign keys
+CREATE TABLE p (id int PRIMARY KEY);
+CREATE TABLE c (id int, pid int REFERENCES p);
+CREATE TABLE gc (cid int, ppid int REFERENCES p);
+INSERT INTO p VALUES (1), (2);
+INSERT INTO c VALUES (1, 1);
+TRUNCATE p;
+ERROR:  cannot truncate a table referenced in a foreign key constraint
+DETAIL:  Table "c" references "p".
+HINT:  Truncate table "c" at the same time, or use TRUNCATE ... CASCADE.
+TRUNCATE p RESTRICT;
+ERROR:  cannot truncate a table referenced in a foreign key constraint
+DETAIL:  Table "c" references "p".
+HINT:  Truncate table "c" at the same time, or use TRUNCATE ... CASCADE.
+TRUNCATE c;
+TRUNCATE p;
+ERROR:  cannot truncate a table referenced in a foreign key constraint
+DETAIL:  Table "c" references "p".
+HINT:  Truncate table "c" at the same time, or use TRUNCATE ... CASCADE.
+INSERT INTO p VALUES (1);
+ERROR:  duplicate key value violates unique constraint "p_pkey"
+DETAIL:  Key (id)=(1) already exists.
+INSERT INTO c VALUES (1, 1);
+INSERT INTO gc VALUES (1, 1);
+TRUNCATE p, c;
+ERROR:  cannot truncate a table referenced in a foreign key constraint
+DETAIL:  Table "gc" references "p".
+HINT:  Truncate table "gc" at the same time, or use TRUNCATE ... CASCADE.
+TRUNCATE p CASCADE;
+NOTICE:  truncate cascades to table "c"
+NOTICE:  truncate cascades to table "gc"
+SELECT (SELECT count(*) FROM p), (SELECT count(*) FROM c), (SELECT count(*) FROM gc);
+ count | count | count 
+-------+-------+-------
+     0 |     0 |     0
+(1 row)
+
+TRUNCATE p, c, gc;
+CREATE TABLE self (id int PRIMARY KEY, up int REFERENCES self);
+INSERT INTO self VALUES (1, NULL), (2, 1);
+TRUNCATE self;
+SELECT count(*) FROM self;
+ count 
+-------
+     0
+(1 row)
+
+-- errors
+TRUNCATE nosuch;
+ERROR:  relation "nosuch" does not exist
+TRUNCATE t1, nosuch;
+ERROR:  relation "nosuch" does not exist
+CREATE VIEW v1 AS SELECT * FROM t1;
+TRUNCATE v1;
+ERROR:  "v1" is not a table
+CREATE SEQUENCE sq;
+TRUNCATE sq;
+ERROR:  "sq" is not a table
+TRUNCATE pg_catalog.pg_class;
+ERROR:  permission denied: "pg_class" is a system catalog
+TRUNCATE;
+ERROR:  syntax error at or near ";"
+LINE 1: TRUNCATE;
+                ^
+-- temp tables and the search path
+CREATE TEMP TABLE tt (x int);
+INSERT INTO tt VALUES (1);
+TRUNCATE tt;
+SELECT count(*) FROM tt;
+ count 
+-------
+     0
+(1 row)
+
+CREATE TEMP TABLE t1 (x int);
+INSERT INTO t1 VALUES (5);
+TRUNCATE t1;
+SELECT count(*) FROM t1, public.t1 p;
+ count 
+-------
+     0
+(1 row)
+
+SELECT count(*) FROM public.t1;
+ count 
+-------
+     1
+(1 row)
+
+DROP TABLE t1;
+-- a sequence owned by a column of another table
+CREATE TABLE o1 (id serial);
+CREATE TABLE o2 (id int DEFAULT nextval('o1_id_seq'));
+INSERT INTO o1 DEFAULT VALUES;
+INSERT INTO o2 DEFAULT VALUES;
+TRUNCATE o2 RESTART IDENTITY;
+INSERT INTO o2 DEFAULT VALUES RETURNING id;
+ id 
+----
+  3
+(1 row)
+
+TRUNCATE o1 RESTART IDENTITY;
+INSERT INTO o2 DEFAULT VALUES RETURNING id;
+ id 
+----
+  1
+(1 row)
+
+DROP TABLE o2, o1, self, gc, c, p, t1, t2 CASCADE;
+NOTICE:  drop cascades to view v1
+DROP SEQUENCE sq;

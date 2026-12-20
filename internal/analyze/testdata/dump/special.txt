@@ -1,0 +1,153 @@
+-- SELECT CASE 1 WHEN 1 THEN 'a' ELSE 'b' END AS x
+CaseExpr casetype=25 casecollid=100 | loc=7
+  arg:
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=12
+  when:
+    OpExpr opno=96 opfuncid=65 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=14
+      CaseTestExpr typeid=23 typemod=-1 collation=0
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=19
+  then:
+    Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="a" loc=26
+  else:
+    Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="b" loc=35
+
+-- SELECT CASE WHEN true THEN 1 END AS x
+CaseExpr casetype=23 casecollid=0 | loc=7
+  when:
+    Const consttype=16 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=17
+  then:
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=27
+  else:
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=true | val=null loc=-1
+
+-- SELECT CASE WHEN 1 THEN 1 END AS x
+ERROR 42804 pos=18: argument of CASE/WHEN must be type boolean, not type integer
+
+-- SELECT CASE WHEN true THEN 1 ELSE 'a' END AS x
+ERROR 22P02 pos=35: invalid input syntax for type integer: "a"
+
+-- SELECT COALESCE(1, 2) AS x
+CoalesceExpr coalescetype=23 coalescecollid=0 | loc=7
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=16
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=19
+
+-- SELECT NULLIF(1, 2) AS x
+NullIfExpr opno=96 opfuncid=65 opresulttype=23 opcollid=0 inputcollid=0 | vol=i loc=7
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=14
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=17
+
+-- SELECT GREATEST(1, 2) AS x
+MinMaxExpr minmaxtype=23 minmaxcollid=0 inputcollid=0 op=0 | loc=7
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=16
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=19
+
+-- SELECT 1 BETWEEN 0 AND 2 AS x
+BoolExpr boolop=and | loc=9
+  OpExpr opno=525 opfuncid=150 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=9
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=0 loc=17
+  OpExpr opno=523 opfuncid=149 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=9
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=23
+
+-- SELECT 1 NOT BETWEEN 0 AND 2 AS x
+BoolExpr boolop=or | loc=9
+  OpExpr opno=97 opfuncid=66 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=9
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=0 loc=21
+  OpExpr opno=521 opfuncid=147 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=9
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=27
+
+-- SELECT 1 BETWEEN SYMMETRIC 2 AND 0 AS x
+BoolExpr boolop=or | loc=9
+  BoolExpr boolop=and | loc=9
+    OpExpr opno=525 opfuncid=150 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=9
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=27
+    OpExpr opno=523 opfuncid=149 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=9
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=0 loc=33
+  BoolExpr boolop=and | loc=9
+    OpExpr opno=525 opfuncid=150 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=9
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=0 loc=33
+    OpExpr opno=523 opfuncid=149 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=9
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=27
+
+-- SELECT 1 IS DISTINCT FROM 2 AS x
+DistinctExpr opno=96 opfuncid=65 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=9
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=26
+
+-- SELECT 1 IS NOT DISTINCT FROM NULL AS x
+NullTest nulltesttype=0 argisrow=false | loc=9
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+
+-- SELECT 1 IN (1, 2) AS x
+ScalarArrayOpExpr opno=96 opfuncid=65 useor=true inputcollid=0 | vol=i loc=9
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+  ArrayExpr array_typeid=1007 array_collid=0 element_typeid=23 multidims=false | loc=-1
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=13
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=16
+
+-- SELECT 1 NOT IN (1, 2) AS x
+ScalarArrayOpExpr opno=518 opfuncid=144 useor=false inputcollid=0 | vol=i loc=9
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+  ArrayExpr array_typeid=1007 array_collid=0 element_typeid=23 multidims=false | loc=-1
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=17
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=20
+
+-- SELECT NOT true AS x
+BoolExpr boolop=not | loc=7
+  Const consttype=16 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=11
+
+-- SELECT true AND false AS x
+BoolExpr boolop=and | loc=12
+  Const consttype=16 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+  Const consttype=16 consttypmod=-1 constcollid=0 constisnull=false | val=0 loc=16
+
+-- SELECT 1 IS NULL AS x
+NullTest nulltesttype=0 argisrow=false | loc=9
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+
+-- SELECT true IS NOT UNKNOWN AS x
+BooleanTest booltesttype=5 | loc=12
+  Const consttype=16 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+
+-- SELECT CURRENT_USER AS x
+SQLValueFunction op=10 type=19 typmod=-1 | loc=7
+
+-- SELECT CURRENT_DATE AS x
+SQLValueFunction op=0 type=1082 typmod=-1 | loc=7
+
+-- SELECT COALESCE(relname, 'x') AS x FROM pg_class
+CoalesceExpr coalescetype=19 coalescecollid=950 | loc=7
+  Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=16
+  Const consttype=19 consttypmod=-1 constcollid=950 constisnull=false | val="x" loc=25
+
+-- SELECT relname IN ('a', 'b') AS x FROM pg_class
+ScalarArrayOpExpr opno=93 opfuncid=62 useor=true inputcollid=950 | vol=i loc=15
+  Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+  ArrayExpr array_typeid=1003 array_collid=950 element_typeid=19 multidims=false | loc=-1
+    Const consttype=19 consttypmod=-1 constcollid=950 constisnull=false | val="a" loc=19
+    Const consttype=19 consttypmod=-1 constcollid=950 constisnull=false | val="b" loc=24
+
+-- SELECT CASE relkind WHEN 'r' THEN 1 ELSE 0 END AS x FROM pg_class
+CaseExpr casetype=23 casecollid=0 | loc=7
+  arg:
+    Var varno=1 varattno=18 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=12
+  when:
+    OpExpr opno=92 opfuncid=61 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=20
+      CaseTestExpr typeid=18 typemod=-1 collation=0
+      Const consttype=18 consttypmod=-1 constcollid=0 constisnull=false | val="r" loc=25
+  then:
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=34
+  else:
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=0 loc=41
+
+-- SELECT relpages IS DISTINCT FROM 1 AS x FROM pg_class
+DistinctExpr opno=96 opfuncid=65 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=16
+  Var varno=1 varattno=10 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=33

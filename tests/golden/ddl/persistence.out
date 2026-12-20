@@ -1,0 +1,137 @@
+CREATE UNLOGGED TABLE per_t1 (id serial PRIMARY KEY, a int UNIQUE, b int GENERATED ALWAYS AS IDENTITY, c text);
+CREATE INDEX per_t1_c ON per_t1 (c);
+SELECT relname, relkind, relpersistence FROM pg_class WHERE relname LIKE 'per\_t1%' ORDER BY relname;
+    relname    | relkind | relpersistence 
+---------------+---------+----------------
+ per_t1        | r       | u
+ per_t1_a_key  | i       | u
+ per_t1_b_seq  | S       | u
+ per_t1_c      | i       | u
+ per_t1_id_seq | S       | u
+ per_t1_pkey   | i       | u
+(6 rows)
+
+ALTER TABLE per_t1 SET LOGGED;
+SELECT relname, relkind, relpersistence FROM pg_class WHERE relname LIKE 'per\_t1%' ORDER BY relname;
+    relname    | relkind | relpersistence 
+---------------+---------+----------------
+ per_t1        | r       | p
+ per_t1_a_key  | i       | p
+ per_t1_b_seq  | S       | p
+ per_t1_c      | i       | p
+ per_t1_id_seq | S       | p
+ per_t1_pkey   | i       | p
+(6 rows)
+
+ALTER TABLE per_t1 SET LOGGED;
+ALTER TABLE per_t1 SET UNLOGGED;
+SELECT relname, relkind, relpersistence FROM pg_class WHERE relname LIKE 'per\_t1%' ORDER BY relname;
+    relname    | relkind | relpersistence 
+---------------+---------+----------------
+ per_t1        | r       | u
+ per_t1_a_key  | i       | u
+ per_t1_b_seq  | S       | u
+ per_t1_c      | i       | u
+ per_t1_id_seq | S       | u
+ per_t1_pkey   | i       | u
+(6 rows)
+
+ALTER TABLE per_t1 SET UNLOGGED;
+ALTER TABLE per_t1 SET UNLOGGED, SET LOGGED;
+ALTER TABLE per_t1 SET LOGGED, SET UNLOGGED;
+ALTER TABLE per_t1 SET LOGGED, SET LOGGED;
+ERROR:  cannot change persistence setting twice
+SELECT relname, relpersistence FROM pg_class WHERE relname = 'per_t1';
+ relname | relpersistence 
+---------+----------------
+ per_t1  | u
+(1 row)
+
+ALTER TABLE per_t1 SET LOGGED, SET UNLOGGED;
+ERROR:  cannot change persistence setting twice
+ALTER TABLE IF EXISTS per_nosuch SET LOGGED;
+NOTICE:  relation "per_nosuch" does not exist, skipping
+ALTER TABLE per_nosuch SET LOGGED;
+ERROR:  relation "per_nosuch" does not exist
+CREATE TEMP TABLE per_tmp (a int);
+ALTER TABLE per_tmp SET LOGGED;
+ERROR:  cannot change logged status of table "per_tmp" because it is temporary
+ALTER TABLE per_tmp SET UNLOGGED;
+ERROR:  cannot change logged status of table "per_tmp" because it is temporary
+CREATE VIEW per_v AS SELECT * FROM per_t1;
+ALTER TABLE per_v SET LOGGED;
+ERROR:  ALTER action SET LOGGED cannot be performed on relation "per_v"
+DETAIL:  This operation is not supported for views.
+ALTER VIEW per_v SET UNLOGGED;
+ERROR:  ALTER action SET UNLOGGED cannot be performed on relation "per_v"
+DETAIL:  This operation is not supported for views.
+ALTER TABLE per_t1_c SET LOGGED;
+ERROR:  ALTER action SET LOGGED cannot be performed on relation "per_t1_c"
+DETAIL:  This operation is not supported for indexes.
+CREATE SEQUENCE per_s1;
+ALTER TABLE per_s1 SET LOGGED;
+ALTER SEQUENCE per_s1 SET UNLOGGED;
+SELECT relname, relpersistence FROM pg_class WHERE relname = 'per_s1';
+ relname | relpersistence 
+---------+----------------
+ per_s1  | u
+(1 row)
+
+ALTER SEQUENCE per_s1 SET UNLOGGED;
+CREATE TABLE per_p (id int PRIMARY KEY);
+CREATE UNLOGGED TABLE per_u (id int PRIMARY KEY);
+CREATE TABLE per_c1 (pid int REFERENCES per_p);
+CREATE UNLOGGED TABLE per_c2 (pid int REFERENCES per_u);
+CREATE UNLOGGED TABLE per_c3 (pid int REFERENCES per_p);
+CREATE TABLE per_c4 (pid int REFERENCES per_u);
+ERROR:  constraints on permanent tables may reference only permanent tables
+ALTER TABLE per_c2 SET LOGGED;
+ERROR:  could not change table "per_c2" to logged because it references unlogged table "per_u"
+ALTER TABLE per_p SET UNLOGGED;
+ERROR:  could not change table "per_p" to unlogged because it references logged table "per_c1"
+ALTER TABLE per_c1 SET UNLOGGED;
+ALTER TABLE per_p SET UNLOGGED;
+ALTER TABLE per_u SET LOGGED;
+ALTER TABLE per_c3 SET LOGGED;
+ERROR:  could not change table "per_c3" to logged because it references unlogged table "per_p"
+ALTER TABLE per_c3 SET UNLOGGED;
+CREATE TABLE per_self (id int PRIMARY KEY, up int REFERENCES per_self);
+ALTER TABLE per_self SET UNLOGGED;
+SELECT relname, relpersistence FROM pg_class WHERE relname LIKE 'per\_%' AND relkind = 'r' ORDER BY relname;
+ relname  | relpersistence 
+----------+----------------
+ per_c1   | u
+ per_c2   | u
+ per_c3   | u
+ per_p    | u
+ per_self | u
+ per_t1   | u
+ per_tmp  | t
+ per_u    | p
+(8 rows)
+
+BEGIN;
+ALTER TABLE per_self SET LOGGED;
+ROLLBACK;
+SELECT relname, relpersistence FROM pg_class WHERE relname = 'per_self';
+ relname  | relpersistence 
+----------+----------------
+ per_self | u
+(1 row)
+
+INSERT INTO per_t1 (a, c) VALUES (1, 'x');
+ALTER TABLE per_t1 SET LOGGED;
+SELECT id, a, b, c FROM per_t1;
+ id | a | b | c 
+----+---+---+---
+  1 | 1 | 1 | x
+(1 row)
+
+INSERT INTO per_t1 (a, c) VALUES (2, 'y');
+SELECT id, a, b, c FROM per_t1 ORDER BY id;
+ id | a | b | c 
+----+---+---+---
+  1 | 1 | 1 | x
+  2 | 2 | 2 | y
+(2 rows)
+

@@ -1,0 +1,13 @@
+sessionPreupdateHash hashes the rowid of a table that a session records by
+rowid with the type byte, as sessionChangeHash does when the hash table grows;
+before, a row changed again after a grow got a second change in the changeset.
+--- sqlite3.c
++++ sqlite3.c
+@@ -235631,6 +235631,7 @@
+ 
+   assert( pTab->nTotalCol==pSession->hook.xCount(pSession->hook.pCtx) );
+   if( pTab->bRowid ){
++    h = sessionHashAppendType(h, SQLITE_INTEGER);
+     h = sessionHashAppendI64(h, iRowid);
+   }else{
+     assert( *pbNullPK==0 );

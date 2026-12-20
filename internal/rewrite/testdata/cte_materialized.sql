@@ -1,0 +1,1 @@
+WITH t AS MATERIALIZED (SELECT oid FROM pg_am) SELECT count(*) FROM t

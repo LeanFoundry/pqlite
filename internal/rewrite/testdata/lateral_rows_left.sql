@@ -1,0 +1,1 @@
+SELECT n, m FROM (VALUES (1)) v(n) LEFT JOIN LATERAL (SELECT n + 1 AS m) s ON true

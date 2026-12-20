@@ -1,0 +1,8 @@
+pqlite
+Copyright 2026 Fajar Nugraha
+
+pqlite contains code ported from PostgreSQL 18.7 and data taken from it:
+Portions Copyright (c) 1996-2026, PostgreSQL Global Development Group
+Portions Copyright (c) 1994, The Regents of the University of California
+Those portions are under the PostgreSQL License, in
+third_party/postgres/COPYRIGHT.

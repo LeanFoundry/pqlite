@@ -1,0 +1,2 @@
+SELECT c1 FROM (SELECT r1_1."amtype" AS c1, rank() OVER (ORDER BY r1_1."amtype" NULLS LAST) AS rk, row_number() OVER (ORDER BY r1_1."amtype" NULLS LAST) AS rn FROM "pg_am" AS r1_1 WHERE (r1_1."amname" = ?1)) WHERE rk <= pgv(-46, 2, NULL, pgi(481, (SELECT pga(-30, c1) FROM (SELECT * FROM (SELECT -1 AS c1) LIMIT 2)))) AND rn > pgv(-46, 1, NULL, pgi(481, (SELECT pga(-30, c1) FROM (SELECT * FROM (SELECT -1 AS c1) LIMIT 2)))) ORDER BY c1 NULLS LAST LIMIT -1 + 0 * pgv(-46, 1, NULL, pgi(481, (SELECT pga(-30, c1) FROM (SELECT * FROM (SELECT -1 AS c1) LIMIT 2))))
+-- fails: 2201W

@@ -1,0 +1,1 @@
+ERROR 2201W: row count cannot be null in FETCH FIRST ... WITH TIES clause

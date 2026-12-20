@@ -1,0 +1,136 @@
+-- date_trunc on timestamp
+SELECT date_trunc('year', '2024-08-15 13:45:01.123456'::timestamp), date_trunc('quarter', '2024-08-15 13:45'::timestamp), date_trunc('month', '2024-08-15 13:45'::timestamp), date_trunc('week', '2024-08-15 13:45'::timestamp), date_trunc('day', '2024-08-15 13:45'::timestamp);
+        date_trunc        |        date_trunc        |        date_trunc        |        date_trunc        |        date_trunc        
+--------------------------+--------------------------+--------------------------+--------------------------+--------------------------
+ Mon Jan 01 00:00:00 2024 | Mon Jul 01 00:00:00 2024 | Thu Aug 01 00:00:00 2024 | Mon Aug 12 00:00:00 2024 | Thu Aug 15 00:00:00 2024
+(1 row)
+
+SELECT date_trunc('hour', '2024-08-15 13:45:01.5'::timestamp), date_trunc('minute', '2024-08-15 13:45:01.5'::timestamp), date_trunc('second', '2024-08-15 13:45:01.5'::timestamp), date_trunc('milliseconds', '2024-08-15 13:45:01.123456'::timestamp), date_trunc('microseconds', '2024-08-15 13:45:01.123456'::timestamp);
+        date_trunc        |        date_trunc        |        date_trunc        |          date_trunc          |           date_trunc            
+--------------------------+--------------------------+--------------------------+------------------------------+---------------------------------
+ Thu Aug 15 13:00:00 2024 | Thu Aug 15 13:45:00 2024 | Thu Aug 15 13:45:01 2024 | Thu Aug 15 13:45:01.123 2024 | Thu Aug 15 13:45:01.123456 2024
+(1 row)
+
+SELECT date_trunc('decade', '2024-08-15'::timestamp), date_trunc('century', '2024-08-15'::timestamp), date_trunc('millennium', '2024-08-15'::timestamp), date_trunc('century', '0044-03-15 BC'::timestamp), date_trunc('decade', '0044-03-15 BC'::timestamp), date_trunc('YEAR', 'infinity'::timestamp);
+        date_trunc        |        date_trunc        |        date_trunc        |         date_trunc          |         date_trunc          | date_trunc 
+--------------------------+--------------------------+--------------------------+-----------------------------+-----------------------------+------------
+ Wed Jan 01 00:00:00 2020 | Mon Jan 01 00:00:00 2001 | Mon Jan 01 00:00:00 2001 | Tue Jan 01 00:00:00 0100 BC | Sun Jan 01 00:00:00 0051 BC | infinity
+(1 row)
+
+SELECT date_trunc('timezone', '2024-08-15'::timestamp);
+ERROR:  unit "timezone" not supported for type timestamp without time zone
+SELECT date_trunc('fortnight', '2024-08-15'::timestamp);
+ERROR:  unit "fortnight" not recognized for type timestamp without time zone
+-- date_trunc on timestamptz: in the session zone, or in a named zone
+SELECT date_trunc('day', '2024-03-10 12:00'::timestamptz), date_trunc('day', '2024-11-03 12:00'::timestamptz), date_trunc('hour', '2024-11-03 01:30 PST'::timestamptz), date_trunc('month', '2024-07-01 02:00+00'::timestamptz), date_trunc('week', '2024-07-01 12:00+00'::timestamptz);
+          date_trunc          |          date_trunc          |          date_trunc          |          date_trunc          |          date_trunc          
+------------------------------+------------------------------+------------------------------+------------------------------+------------------------------
+ Sun Mar 10 00:00:00 2024 PST | Sun Nov 03 00:00:00 2024 PDT | Sun Nov 03 01:00:00 2024 PST | Sat Jun 01 00:00:00 2024 PDT | Mon Jul 01 00:00:00 2024 PDT
+(1 row)
+
+SELECT date_trunc('day', '2024-07-01 02:00+00'::timestamptz, 'Asia/Tokyo'), date_trunc('month', '2024-07-01 02:00+00'::timestamptz, 'UTC'), date_trunc('day', '2024-03-31 12:00+00'::timestamptz, 'Europe/London'), date_trunc('hour', 'infinity'::timestamptz, 'UTC');
+          date_trunc          |          date_trunc          |          date_trunc          | date_trunc 
+------------------------------+------------------------------+------------------------------+------------
+ Sun Jun 30 08:00:00 2024 PDT | Sun Jun 30 17:00:00 2024 PDT | Sat Mar 30 17:00:00 2024 PDT | infinity
+(1 row)
+
+SELECT date_trunc('day', '2024-07-01'::timestamptz, 'Mars/Olympus');
+ERROR:  time zone "Mars/Olympus" not recognized
+-- date_trunc on interval
+SELECT date_trunc('year', '3 years 14 mons 40 days 25:59:59.5'::interval), date_trunc('month', '3 years 14 mons 40 days'::interval), date_trunc('day', '40 days 25:00'::interval), date_trunc('hour', '25:59:59.5'::interval), date_trunc('minute', '-25:59:59.5'::interval), date_trunc('second', '1.5 sec'::interval), date_trunc('decade', '25 years'::interval), date_trunc('hour', 'infinity'::interval);
+ date_trunc |    date_trunc    | date_trunc | date_trunc |       date_trunc       | date_trunc | date_trunc | date_trunc 
+------------+------------------+------------+------------+------------------------+------------+------------+------------
+ @ 4 years  | @ 4 years 2 mons | @ 40 days  | @ 25 hours | @ 25 hours 59 mins ago | @ 1 sec    | @ 20 years | infinity
+(1 row)
+
+SELECT date_trunc('week', '15 days'::interval);
+ERROR:  unit "week" not supported for type interval
+DETAIL:  Months usually have fractional weeks.
+-- date_bin
+SELECT date_bin('15 minutes', '2024-08-15 13:47:11'::timestamp, '2024-01-01'::timestamp), date_bin('1 hour', '2024-08-15 13:47'::timestamp, '2024-01-01 00:30'::timestamp), date_bin('1 day', '2024-08-15 13:47'::timestamp, '2030-01-01'::timestamp), date_bin('10 seconds', '1999-12-31 23:59:59.5'::timestamp, '2000-01-01'::timestamp);
+         date_bin         |         date_bin         |         date_bin         |         date_bin         
+--------------------------+--------------------------+--------------------------+--------------------------
+ Thu Aug 15 13:45:00 2024 | Thu Aug 15 13:30:00 2024 | Thu Aug 15 00:00:00 2024 | Fri Dec 31 23:59:50 1999
+(1 row)
+
+SELECT date_bin('1 day', '2024-07-01 02:00+00'::timestamptz, '2024-01-01 00:00+00'::timestamptz), date_bin('6 hours', '2024-03-10 12:00'::timestamptz, '2001-01-01'::timestamptz);
+           date_bin           |           date_bin           
+------------------------------+------------------------------
+ Sun Jun 30 17:00:00 2024 PDT | Sun Mar 10 07:00:00 2024 PDT
+(1 row)
+
+SELECT date_bin('1 mon', '2024-08-15'::timestamp, '2024-01-01'::timestamp);
+ERROR:  timestamps cannot be binned into intervals containing months or years
+SELECT date_bin('0 days', '2024-08-15'::timestamp, '2024-01-01'::timestamp);
+ERROR:  stride must be greater than zero
+SELECT date_bin('-1 hour', '2024-08-15'::timestamp, '2024-01-01'::timestamp);
+ERROR:  stride must be greater than zero
+SELECT date_bin('1 hour', 'infinity'::timestamp, '2024-01-01'::timestamp);
+ date_bin 
+----------
+ infinity
+(1 row)
+
+-- AT TIME ZONE and timezone()
+SELECT '2024-07-01 12:00'::timestamp AT TIME ZONE 'UTC', '2024-07-01 12:00'::timestamp AT TIME ZONE 'Asia/Tokyo', '2024-07-01 12:00+00'::timestamptz AT TIME ZONE 'Asia/Tokyo', '2024-07-01 12:00+00'::timestamptz AT TIME ZONE 'EST';
+           timezone           |           timezone           |         timezone         |         timezone         
+------------------------------+------------------------------+--------------------------+--------------------------
+ Mon Jul 01 05:00:00 2024 PDT | Sun Jun 30 20:00:00 2024 PDT | Mon Jul 01 21:00:00 2024 | Mon Jul 01 07:00:00 2024
+(1 row)
+
+SELECT '2024-03-10 02:30'::timestamp AT TIME ZONE 'America/New_York', '2024-11-03 01:30'::timestamp AT TIME ZONE 'America/New_York', '2024-07-01 12:00'::timestamp AT TIME ZONE '+05', '2024-07-01 12:00'::timestamp AT TIME ZONE '<+0330>-03:30';
+           timezone           |           timezone           |           timezone           |           timezone           
+------------------------------+------------------------------+------------------------------+------------------------------
+ Sat Mar 09 23:30:00 2024 PST | Sat Nov 02 23:30:00 2024 PDT | Mon Jul 01 10:00:00 2024 PDT | Mon Jul 01 01:30:00 2024 PDT
+(1 row)
+
+SELECT '2024-07-01 12:00'::timestamp AT TIME ZONE INTERVAL '05:30', '2024-07-01 12:00+00'::timestamptz AT TIME ZONE INTERVAL '-08:00', timezone('UTC', '2024-07-01 12:00'::timestamp), timezone(INTERVAL '1 hour', '2024-07-01 12:00+00'::timestamptz);
+           timezone           |         timezone         |           timezone           |         timezone         
+------------------------------+--------------------------+------------------------------+--------------------------
+ Sun Jun 30 23:30:00 2024 PDT | Mon Jul 01 04:00:00 2024 | Mon Jul 01 05:00:00 2024 PDT | Mon Jul 01 13:00:00 2024
+(1 row)
+
+SELECT 'infinity'::timestamp AT TIME ZONE 'UTC', '-infinity'::timestamptz AT TIME ZONE 'UTC';
+ timezone | timezone  
+----------+-----------
+ infinity | -infinity
+(1 row)
+
+SELECT '2024-07-01 12:00'::timestamp AT TIME ZONE 'Mars/Olympus';
+ERROR:  time zone "Mars/Olympus" not recognized
+SELECT '2024-07-01 12:00'::timestamp AT TIME ZONE INTERVAL '1 day';
+ERROR:  interval time zone "@ 1 day" must not include months or days
+SELECT '2024-07-01 12:00'::timestamp AT LOCAL, '2024-07-01 12:00+00'::timestamptz AT LOCAL;
+           timezone           |         timezone         
+------------------------------+--------------------------
+ Mon Jul 01 12:00:00 2024 PDT | Mon Jul 01 05:00:00 2024
+(1 row)
+
+SET TimeZone = 'Asia/Kolkata';
+SELECT '2024-07-01 12:00'::timestamp AT LOCAL, '2024-07-01 12:00+00'::timestamptz AT LOCAL, pg_typeof('2024-07-01 12:00+00'::timestamptz AT LOCAL);
+           timezone           |         timezone         |          pg_typeof          
+------------------------------+--------------------------+-----------------------------
+ Mon Jul 01 12:00:00 2024 IST | Mon Jul 01 17:30:00 2024 | timestamp without time zone
+(1 row)
+
+RESET TimeZone;
+-- over columns
+CREATE TABLE tz (id int, ts timestamp, tz timestamptz);
+INSERT INTO tz VALUES (1, '2024-03-10 01:59:59', '2024-03-10 09:59:59+00'), (2, '2024-03-10 03:00', '2024-03-10 10:00+00'), (3, '2024-11-03 01:30', '2024-11-03 08:30+00'), (4, '2024-11-03 01:30', '2024-11-03 09:30+00');
+SELECT id, date_trunc('hour', tz), tz AT TIME ZONE 'UTC', ts AT TIME ZONE 'America/Los_Angeles', date_bin('30 minutes', ts, '2024-01-01') FROM tz ORDER BY id;
+ id |          date_trunc          |         timezone         |           timezone           |         date_bin         
+----+------------------------------+--------------------------+------------------------------+--------------------------
+  1 | Sun Mar 10 01:00:00 2024 PST | Sun Mar 10 09:59:59 2024 | Sun Mar 10 01:59:59 2024 PST | Sun Mar 10 01:30:00 2024
+  2 | Sun Mar 10 03:00:00 2024 PDT | Sun Mar 10 10:00:00 2024 | Sun Mar 10 03:00:00 2024 PDT | Sun Mar 10 03:00:00 2024
+  3 | Sun Nov 03 01:00:00 2024 PDT | Sun Nov 03 08:30:00 2024 | Sun Nov 03 01:30:00 2024 PST | Sun Nov 03 01:30:00 2024
+  4 | Sun Nov 03 01:00:00 2024 PST | Sun Nov 03 09:30:00 2024 | Sun Nov 03 01:30:00 2024 PST | Sun Nov 03 01:30:00 2024
+(4 rows)
+
+SELECT date_trunc('day', tz) AS d, count(*) FROM tz GROUP BY 1 ORDER BY 1;
+              d               | count 
+------------------------------+-------
+ Sun Mar 10 00:00:00 2024 PST |     2
+ Sun Nov 03 00:00:00 2024 PDT |     2
+(2 rows)
+
+DROP TABLE tz;

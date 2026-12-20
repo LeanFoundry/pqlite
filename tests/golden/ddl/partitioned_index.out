@@ -1,0 +1,109 @@
+-- indexes, primary keys and foreign keys of partitioned tables: the roots only, a partition has clones in PostgreSQL
+CREATE TABLE pai_s (cache_name varchar NOT NULL, id uuid NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), payload jsonb, PRIMARY KEY (cache_name, id)) PARTITION BY LIST (cache_name);
+CREATE TABLE pai_k (cache_name varchar NOT NULL, id uuid NOT NULL, key text NOT NULL, PRIMARY KEY (cache_name, key), FOREIGN KEY (cache_name, id) REFERENCES pai_s (cache_name, id) ON DELETE CASCADE) PARTITION BY LIST (cache_name);
+CREATE INDEX IF NOT EXISTS pai_k_id_idx ON pai_k (cache_name, id);
+CREATE INDEX IF NOT EXISTS pai_k_id_idx ON pai_k (cache_name, id);
+NOTICE:  relation "pai_k_id_idx" already exists, skipping
+CREATE TABLE pai_s_a PARTITION OF pai_s FOR VALUES IN ('a');
+CREATE TABLE pai_k_a PARTITION OF pai_k FOR VALUES IN ('a');
+SELECT c.relname, c.relkind, c.relhasindex, c.relispartition, c.relam FROM pg_class c WHERE c.relname IN ('pai_s', 'pai_k', 'pai_s_pkey', 'pai_k_pkey', 'pai_k_id_idx') ORDER BY 1;
+   relname    | relkind | relhasindex | relispartition | relam 
+--------------+---------+-------------+----------------+-------
+ pai_k        | p       | t           | f              |     0
+ pai_k_id_idx | I       | f           | f              |   403
+ pai_k_pkey   | I       | f           | f              |   403
+ pai_s        | p       | t           | f              |     0
+ pai_s_pkey   | I       | f           | f              |   403
+(5 rows)
+
+SELECT indrelid::regclass, indexrelid::regclass, indnatts, indnkeyatts, indisunique, indisprimary, indisvalid, indisready, indislive, indkey, indclass, indcollation, indoption FROM pg_index WHERE indrelid IN ('pai_s'::regclass, 'pai_k'::regclass) ORDER BY 2;
+ indrelid |  indexrelid  | indnatts | indnkeyatts | indisunique | indisprimary | indisvalid | indisready | indislive | indkey |  indclass  | indcollation | indoption 
+----------+--------------+----------+-------------+-------------+--------------+------------+------------+-----------+--------+------------+--------------+-----------
+ pai_s    | pai_s_pkey   |        2 |           2 | t           | t            | t          | t          | t         | 1 2    | 3126 10065 | 100 0        | 0 0
+ pai_k    | pai_k_pkey   |        2 |           2 | t           | t            | t          | t          | t         | 1 3    | 3126 3126  | 100 100      | 0 0
+ pai_k    | pai_k_id_idx |        2 |           2 | f           | f            | t          | t          | t         | 1 2    | 3126 10065 | 100 0        | 0 0
+(3 rows)
+
+SELECT conrelid::regclass, conname, contype, conindid::regclass, confrelid::regclass, confupdtype, confdeltype, conkey, confkey, connoinherit, conislocal, coninhcount FROM pg_constraint WHERE conrelid IN ('pai_s'::regclass, 'pai_k'::regclass) AND conislocal ORDER BY 1, 2;
+ conrelid |          conname          | contype |  conindid  | confrelid | confupdtype | confdeltype | conkey | confkey | connoinherit | conislocal | coninhcount 
+----------+---------------------------+---------+------------+-----------+-------------+-------------+--------+---------+--------------+------------+-------------
+ pai_s    | pai_s_cache_name_not_null | n       | -          | -         |             |             | {1}    |         | f            | t          |           0
+ pai_s    | pai_s_created_at_not_null | n       | -          | -         |             |             | {3}    |         | f            | t          |           0
+ pai_s    | pai_s_id_not_null         | n       | -          | -         |             |             | {2}    |         | f            | t          |           0
+ pai_s    | pai_s_pkey                | p       | pai_s_pkey | -         |             |             | {1,2}  |         | t            | t          |           0
+ pai_k    | pai_k_cache_name_id_fkey  | f       | pai_s_pkey | pai_s     | a           | c           | {1,2}  | {1,2}   | f            | t          |           0
+ pai_k    | pai_k_cache_name_not_null | n       | -          | -         |             |             | {1}    |         | f            | t          |           0
+ pai_k    | pai_k_id_not_null         | n       | -          | -         |             |             | {2}    |         | f            | t          |           0
+ pai_k    | pai_k_key_not_null        | n       | -          | -         |             |             | {3}    |         | f            | t          |           0
+ pai_k    | pai_k_pkey                | p       | pai_k_pkey | -         |             |             | {1,3}  |         | t            | t          |           0
+(9 rows)
+
+SELECT indexrelid::regclass, pg_get_indexdef(indexrelid) FROM pg_index WHERE indrelid IN ('pai_s'::regclass, 'pai_k'::regclass) ORDER BY 1;
+  indexrelid  |                                  pg_get_indexdef                                  
+--------------+-----------------------------------------------------------------------------------
+ pai_s_pkey   | CREATE UNIQUE INDEX pai_s_pkey ON ONLY public.pai_s USING btree (cache_name, id)
+ pai_k_pkey   | CREATE UNIQUE INDEX pai_k_pkey ON ONLY public.pai_k USING btree (cache_name, key)
+ pai_k_id_idx | CREATE INDEX pai_k_id_idx ON ONLY public.pai_k USING btree (cache_name, id)
+(3 rows)
+
+-- the partition key must be in a unique index
+CREATE TABLE pai_e1 (a int, b int, PRIMARY KEY (b)) PARTITION BY LIST (a);
+ERROR:  unique constraint on partitioned table must include all partitioning columns
+DETAIL:  PRIMARY KEY constraint on table "pai_e1" lacks column "a" which is part of the partition key.
+CREATE TABLE pai_e2 (a int, b int, UNIQUE (b)) PARTITION BY LIST (a);
+ERROR:  unique constraint on partitioned table must include all partitioning columns
+DETAIL:  UNIQUE constraint on table "pai_e2" lacks column "a" which is part of the partition key.
+CREATE TABLE pai_e3 (a int, b int) PARTITION BY LIST (a);
+CREATE UNIQUE INDEX ON pai_e3 (b);
+ERROR:  unique constraint on partitioned table must include all partitioning columns
+DETAIL:  UNIQUE constraint on table "pai_e3" lacks column "a" which is part of the partition key.
+CREATE UNIQUE INDEX ON pai_e3 ((a + b));
+ERROR:  unique constraint on partitioned table must include all partitioning columns
+DETAIL:  UNIQUE constraint on table "pai_e3" lacks column "a" which is part of the partition key.
+CREATE UNIQUE INDEX ON pai_e3 (a, b);
+CREATE INDEX ON pai_e3 (b);
+CREATE INDEX ON pai_e3 (b) WHERE b > 1;
+CREATE INDEX ON pai_e3 ((b + 1));
+CREATE INDEX CONCURRENTLY ON pai_e3 (b);
+ERROR:  cannot create index on partitioned table "pai_e3" concurrently
+SELECT c.relname, c.relkind, c.relispartition FROM pg_class c WHERE c.relname LIKE 'pai\_e3\_%' AND c.relkind = 'I' ORDER BY 1;
+     relname     | relkind | relispartition 
+-----------------+---------+----------------
+ pai_e3_a_b_idx  | I       | f
+ pai_e3_b_idx    | I       | f
+ pai_e3_b_idx1   | I       | f
+ pai_e3_expr_idx | I       | f
+(4 rows)
+
+-- other statements on a partitioned index
+ALTER INDEX pai_k_id_idx RENAME TO pai_k_id_idx2;
+COMMENT ON INDEX pai_k_id_idx2 IS 'c';
+SELECT obj_description('pai_k_id_idx2'::regclass, 'pg_class');
+ obj_description 
+-----------------
+ c
+(1 row)
+
+ALTER INDEX pai_k_id_idx2 OWNER TO CURRENT_USER;
+ERROR:  cannot change owner of index "pai_k_id_idx2"
+HINT:  Change the ownership of the index's table instead.
+ALTER INDEX pai_k_id_idx2 SET (fillfactor = 70);
+ERROR:  ALTER action SET cannot be performed on relation "pai_k_id_idx2"
+DETAIL:  This operation is not supported for partitioned indexes.
+DROP INDEX pai_k_id_idx2;
+DROP INDEX pai_k_pkey;
+ERROR:  cannot drop index pai_k_pkey because constraint pai_k_pkey on table pai_k requires it
+HINT:  You can drop constraint pai_k_pkey on table pai_k instead.
+SELECT indexrelid::regclass FROM pg_index WHERE indrelid = 'pai_k'::regclass ORDER BY 1;
+ indexrelid 
+------------
+ pai_k_pkey
+(1 row)
+
+CREATE TABLE pai_f (a varchar, b uuid, FOREIGN KEY (a, b) REFERENCES pai_s (cache_name, id));
+SELECT conrelid::regclass, conname, contype, confrelid::regclass, connoinherit FROM pg_constraint WHERE conrelid = 'pai_f'::regclass AND contype = 'f' AND conislocal;
+ conrelid |    conname     | contype | confrelid | connoinherit 
+----------+----------------+---------+-----------+--------------
+ pai_f    | pai_f_a_b_fkey | f       | pai_s     | t
+(1 row)
+

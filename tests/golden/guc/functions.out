@@ -1,0 +1,244 @@
+-- current_setting() and set_config()
+SELECT current_setting('application_name');
+ current_setting 
+-----------------
+ pg_regress
+(1 row)
+
+SELECT current_setting('APPLICATION_NAME');
+ current_setting 
+-----------------
+ pg_regress
+(1 row)
+
+SELECT current_setting('statement_timeout');
+ current_setting 
+-----------------
+ 0
+(1 row)
+
+SELECT current_setting('nonexistent_setting');
+ERROR:  unrecognized configuration parameter "nonexistent_setting"
+SELECT current_setting('nonexistent_setting', true);
+ current_setting 
+-----------------
+ 
+(1 row)
+
+SELECT current_setting('nonexistent_setting', false);
+ERROR:  unrecognized configuration parameter "nonexistent_setting"
+SELECT current_setting('foo.bar');
+ERROR:  unrecognized configuration parameter "foo.bar"
+SELECT current_setting('foo.bar', true);
+ current_setting 
+-----------------
+ 
+(1 row)
+
+SELECT current_setting('foo.bar', NULL);
+ current_setting 
+-----------------
+ 
+(1 row)
+
+SELECT current_setting(NULL);
+ current_setting 
+-----------------
+ 
+(1 row)
+
+SELECT set_config('application_name', 'via_set_config', false);
+   set_config   
+----------------
+ via_set_config
+(1 row)
+
+SELECT current_setting('application_name');
+ current_setting 
+-----------------
+ via_set_config
+(1 row)
+
+SELECT set_config('Application_Name', 'mixed case', false);
+ set_config 
+------------
+ mixed case
+(1 row)
+
+SHOW application_name;
+ application_name 
+------------------
+ mixed case
+(1 row)
+
+SELECT set_config('application_name', NULL, false);
+ set_config 
+------------
+ pg_regress
+(1 row)
+
+SELECT set_config('statement_timeout', '30s', false);
+ set_config 
+------------
+ 30s
+(1 row)
+
+SELECT set_config('statement_timeout', '1500', false);
+ set_config 
+------------
+ 1500ms
+(1 row)
+
+SELECT set_config('statement_timeout', NULL, false);
+ set_config 
+------------
+ 0
+(1 row)
+
+SELECT set_config('DateStyle', 'german', false);
+ set_config  
+-------------
+ German, DMY
+(1 row)
+
+SELECT set_config('extra_float_digits', 'abc', false);
+ERROR:  invalid value for parameter "extra_float_digits": "abc"
+SELECT set_config('extra_float_digits', '9', false);
+ERROR:  9 is outside the valid range for parameter "extra_float_digits" (-15 .. 3)
+SELECT set_config('nonexistent_setting', '1', false);
+ERROR:  unrecognized configuration parameter "nonexistent_setting"
+SELECT set_config('max_connections', '5', false);
+ERROR:  parameter "max_connections" cannot be changed without restarting the server
+SELECT set_config(NULL, 'x', false);
+ERROR:  SET requires parameter name
+SELECT set_config('application_name', 'null_is_local', NULL);
+  set_config   
+---------------
+ null_is_local
+(1 row)
+
+SHOW application_name;
+ application_name 
+------------------
+ null_is_local
+(1 row)
+
+SELECT set_config('foo.bar', 'placeholder', false);
+ set_config  
+-------------
+ placeholder
+(1 row)
+
+SELECT current_setting('foo.bar');
+ current_setting 
+-----------------
+ placeholder
+(1 row)
+
+SELECT set_config('foo.bar', NULL, false);
+ set_config 
+------------
+ 
+(1 row)
+
+SELECT current_setting('foo.bar');
+ current_setting 
+-----------------
+ 
+(1 row)
+
+SELECT current_setting('foo.bar', true);
+ current_setting 
+-----------------
+ 
+(1 row)
+
+SELECT set_config('bad name.x', '1', false);
+ERROR:  invalid configuration parameter name "bad name.x"
+DETAIL:  Custom parameter names must be two or more simple identifiers separated by dots.
+SELECT set_config('foo.bar', 'a', false);
+ set_config 
+------------
+ a
+(1 row)
+
+SELECT set_config('foo.bar', 'b', true);
+ set_config 
+------------
+ b
+(1 row)
+
+SHOW foo.bar;
+ foo.bar 
+---------
+ a
+(1 row)
+
+RESET ALL;
+-- is_local = true outside a transaction block lasts for the statement only
+SELECT set_config('application_name', 'local_autocommit', true);
+    set_config    
+------------------
+ local_autocommit
+(1 row)
+
+SHOW application_name;
+ application_name 
+------------------
+ pg_regress
+(1 row)
+
+BEGIN;
+SELECT set_config('application_name', 'cfg_local', true);
+ set_config 
+------------
+ cfg_local
+(1 row)
+
+SHOW application_name;
+ application_name 
+------------------
+ cfg_local
+(1 row)
+
+COMMIT;
+SHOW application_name;
+ application_name 
+------------------
+ pg_regress
+(1 row)
+
+BEGIN;
+SELECT set_config('application_name', 'cfg_session', false);
+ set_config  
+-------------
+ cfg_session
+(1 row)
+
+SELECT current_setting('application_name');
+ current_setting 
+-----------------
+ cfg_session
+(1 row)
+
+ROLLBACK;
+SHOW application_name;
+ application_name 
+------------------
+ pg_regress
+(1 row)
+
+BEGIN;
+SELECT set_config('application_name', 'cfg_session', false);
+ set_config  
+-------------
+ cfg_session
+(1 row)
+
+COMMIT;
+SHOW application_name;
+ application_name 
+------------------
+ cfg_session
+(1 row)
+

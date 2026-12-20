@@ -1,0 +1,363 @@
+-- result scale of each operator
+SELECT 1.5 + 2.25, 1.5 - 2.25, 1.5 * 2.25, 1.5 / 2.25, 1.5 % 2.25, -1.50, +1.50;
+ ?column? | ?column? | ?column? |        ?column?        | ?column? | ?column? | ?column? 
+----------+----------+----------+------------------------+----------+----------+----------
+     3.75 |    -0.75 |    3.375 | 0.66666666666666666667 |     1.50 |    -1.50 |     1.50
+(1 row)
+
+SELECT 1.000 + 2.5, 100 * 0.001, 0.1 + 0.2, 0.1 * 0.1, 10000 - 0.0001, 99999999999999999999 + 1, 0.5 - 0.50;
+ ?column? | ?column? | ?column? | ?column? | ?column?  |       ?column?        | ?column? 
+----------+----------+----------+----------+-----------+-----------------------+----------
+    3.500 |    0.100 |      0.3 |     0.01 | 9999.9999 | 100000000000000000000 |     0.00
+(1 row)
+
+SELECT 123456789.123456789 * 987654321.987654321, 1.5e10 * 1.5e10, 0.000001 * 0.000001;
+               ?column?                |       ?column?        |    ?column?    
+---------------------------------------+-----------------------+----------------
+ 121932631356500531.347203169112635269 | 225000000000000000000 | 0.000000000001
+(1 row)
+
+SELECT 1 / 3.0, 10 / 3.0, 1.0 / 3, 2 / 3.00000, 1::numeric / 3, 1e10::numeric / 7, 100 / 3.0, 1 / 7.0000000000000000000000000001;
+        ?column?        |      ?column?      |        ?column?        |        ?column?        |        ?column?        |      ?column?       |      ?column?       |            ?column?            
+------------------------+--------------------+------------------------+------------------------+------------------------+---------------------+---------------------+--------------------------------
+ 0.33333333333333333333 | 3.3333333333333333 | 0.33333333333333333333 | 0.66666666666666666667 | 0.33333333333333333333 | 1428571428.57142857 | 33.3333333333333333 | 0.1428571428571428571428571429
+(1 row)
+
+SELECT 7.5 % 2, 7 % 2.5, -7 % 3.0, 7 % -3.0, 7.50 % 2.5, 0.3 % 0.1;
+ ?column? | ?column? | ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------+----------+----------
+      1.5 |      2.0 |     -1.0 |      1.0 |     0.00 |      0.0
+(1 row)
+
+SELECT 12.0 ^ 2, 2 ^ 0.5, 2.5 ^ 3, 10.0 ^ -3, @ -1.5, @ 1.50;
+      ?column?      |      ?column?      |      ?column?      |       ?column?        | ?column? | ?column? 
+--------------------+--------------------+--------------------+-----------------------+----------+----------
+ 144.00000000000000 | 1.4142135623730950 | 15.625000000000000 | 0.0010000000000000000 |      1.5 |     1.50
+(1 row)
+
+SELECT 1.5 + 1.5, pg_typeof(1.5 + 1), pg_typeof(1.5 * 1.5::float8), pg_typeof(1 / 3.0);
+ ?column? | pg_typeof |    pg_typeof     | pg_typeof 
+----------+-----------+------------------+-----------
+      3.0 | numeric   | double precision | numeric
+(1 row)
+
+-- NaN and infinity
+SELECT 'NaN'::numeric + 1, 'NaN'::numeric * 0, 'NaN'::numeric - 'NaN', 'NaN'::numeric / 0, 'NaN'::numeric % 5, -'NaN'::numeric;
+ ?column? | ?column? | ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------+----------+----------
+      NaN |      NaN |      NaN |      NaN |      NaN |      NaN
+(1 row)
+
+SELECT 'Infinity'::numeric + 1, 'Infinity'::numeric - 1, 'Infinity'::numeric * 2, 'Infinity'::numeric * -2, 'Infinity'::numeric / 2, 1 / 'Infinity'::numeric, -'Infinity'::numeric;
+ ?column? | ?column? | ?column? | ?column?  | ?column? | ?column? | ?column?  
+----------+----------+----------+-----------+----------+----------+-----------
+ Infinity | Infinity | Infinity | -Infinity | Infinity |        0 | -Infinity
+(1 row)
+
+SELECT 'Infinity'::numeric + 'Infinity', 'Infinity'::numeric - '-Infinity', '-Infinity'::numeric - 'Infinity', 'Infinity'::numeric % 5, 5 % 'Infinity'::numeric, -5 % 'Infinity'::numeric;
+ ?column? | ?column? | ?column?  | ?column? | ?column? | ?column? 
+----------+----------+-----------+----------+----------+----------
+ Infinity | Infinity | -Infinity |      NaN |        5 |       -5
+(1 row)
+
+SELECT 'Infinity'::numeric - 'Infinity';
+ ?column? 
+----------
+      NaN
+(1 row)
+
+SELECT 'Infinity'::numeric * 0;
+ ?column? 
+----------
+      NaN
+(1 row)
+
+SELECT 'Infinity'::numeric / 'Infinity';
+ ?column? 
+----------
+      NaN
+(1 row)
+
+SELECT 'Infinity'::numeric % 'Infinity';
+ ?column? 
+----------
+      NaN
+(1 row)
+
+SELECT 'Infinity'::numeric / 0;
+ERROR:  division by zero
+-- division by zero
+SELECT 1 / 0.0;
+ERROR:  division by zero
+SELECT 1 % 0.0;
+ERROR:  division by zero
+SELECT 1.5 / 0;
+ERROR:  division by zero
+SELECT 0 / 0.0;
+ERROR:  division by zero
+SELECT div(1, 0);
+ERROR:  division by zero
+SELECT mod(1, 0.00);
+ERROR:  division by zero
+-- overflow
+SELECT repeat('9', 131072)::numeric + 1;
+ERROR:  value overflows numeric format
+SELECT repeat('9', 131072)::numeric * 10;
+ERROR:  value overflows numeric format
+SELECT repeat('9', 131072)::numeric - -1;
+ERROR:  value overflows numeric format
+-- round, trunc, ceil, floor, abs, sign
+SELECT round(2.5), round(3.5), round(-2.5), round(0.5), round(1.2345, 2), round(1.5, 0), round(1234.5678, -2), round(1.995, 2), round(-1.995, 2), round(0.004, 2);
+ round | round | round | round | round | round | round | round | round | round 
+-------+-------+-------+-------+-------+-------+-------+-------+-------+-------
+     3 |     4 |    -3 |     1 |  1.23 |     2 |  1200 |  2.00 | -2.00 |  0.00
+(1 row)
+
+SELECT round(1.5, 5), round(1234, 2), round(1234, -2), round(1250, -2), round(1350, -2), round(0, 2), round(99.5), round(9.99, 1), round(99999.99999, 4);
+  round  |  round  | round | round | round | round | round | round |    round    
+---------+---------+-------+-------+-------+-------+-------+-------+-------------
+ 1.50000 | 1234.00 |  1200 |  1300 |  1400 |  0.00 |   100 |  10.0 | 100000.0000
+(1 row)
+
+SELECT round('NaN'::numeric), round('Infinity'::numeric), round('-Infinity'::numeric, 2), round('NaN'::numeric, 2), round(1.5, -5000), round(15, -1), round(-15, -1);
+ round |  round   |   round   | round | round | round | round 
+-------+----------+-----------+-------+-------+-------+-------
+   NaN | Infinity | -Infinity |   NaN |     0 |    20 |   -20
+(1 row)
+
+SELECT length(round(1.5, 2147483647)::text), length(round(1.5, 16383)::text), length(round(1.5, 16384)::text);
+ length | length | length 
+--------+--------+--------
+  16385 |  16385 |  16385
+(1 row)
+
+SELECT round(1.5, -2147483648), round(1.5, -2147483647), round(12345, -3000);
+ round | round | round 
+-------+-------+-------
+     0 |     0 |     0
+(1 row)
+
+SELECT trunc(1.99), trunc(-1.99), trunc(1.2345, 2), trunc(1234.5, -2), trunc(1.5, 2), trunc(0.999, 0), trunc(1.5, -5000), trunc(-0.5), trunc(99.99, 1);
+ trunc | trunc | trunc | trunc | trunc | trunc | trunc | trunc | trunc 
+-------+-------+-------+-------+-------+-------+-------+-------+-------
+     1 |    -1 |  1.23 |  1200 |  1.50 |     0 |     0 |     0 |  99.9
+(1 row)
+
+SELECT trunc('NaN'::numeric), trunc('Infinity'::numeric, 2), trunc('-Infinity'::numeric), length(trunc(1.5, 2147483647)::text);
+ trunc |  trunc   |   trunc   | length 
+-------+----------+-----------+--------
+   NaN | Infinity | -Infinity |  16385
+(1 row)
+
+SELECT ceil(1.2), ceil(-1.2), ceil(1.0), ceil(0.0001), ceil(-0.0001), ceiling(1.2), ceil('NaN'::numeric), ceil('Infinity'::numeric), ceil(1234.000);
+ ceil | ceil | ceil | ceil | ceil | ceiling | ceil |   ceil   | ceil 
+------+------+------+------+------+---------+------+----------+------
+    2 |   -1 |    1 |    1 |    0 |       2 |  NaN | Infinity | 1234
+(1 row)
+
+SELECT floor(1.2), floor(-1.2), floor(1.0), floor(0.0001), floor(-0.0001), floor('NaN'::numeric), floor('-Infinity'::numeric), floor(-1234.000);
+ floor | floor | floor | floor | floor | floor |   floor   | floor 
+-------+-------+-------+-------+-------+-------+-----------+-------
+     1 |    -2 |     1 |     0 |    -1 |   NaN | -Infinity | -1234
+(1 row)
+
+SELECT abs(-1.50), abs(1.50), abs(0.00), abs('NaN'::numeric), abs('-Infinity'::numeric), @ -2.5, sign(-2.5), sign(2.5), sign(0.0), sign('NaN'::numeric), sign('-Infinity'::numeric), sign('Infinity'::numeric);
+ abs  | abs  | abs  | abs |   abs    | ?column? | sign | sign | sign | sign | sign | sign 
+------+------+------+-----+----------+----------+------+------+------+------+------+------
+ 1.50 | 1.50 | 0.00 | NaN | Infinity |      2.5 |   -1 |    1 |    0 |  NaN |   -1 |    1
+(1 row)
+
+-- div, mod, gcd, lcm, factorial
+SELECT div(7, 2), div(-7, 2), div(7.5, 2), div(7, -2), div(7.5, 2.5), div(0, 5), div('NaN'::numeric, 1), div('Infinity'::numeric, 2), div(1, 'Infinity'::numeric);
+ div | div | div | div | div | div | div |   div    | div 
+-----+-----+-----+-----+-----+-----+-----+----------+-----
+   3 |  -3 |   3 |  -3 |   3 |   0 | NaN | Infinity |   0
+(1 row)
+
+SELECT mod(7::numeric, 2), mod((-7)::numeric, 2), mod(7.5, 2), mod(7::numeric, -2), mod(0::numeric, 5), mod(5.00, 2), mod('NaN'::numeric, 1), mod(1, 'Infinity'::numeric);
+ mod | mod | mod | mod | mod | mod  | mod | mod 
+-----+-----+-----+-----+-----+------+-----+-----
+   1 |  -1 | 1.5 |   1 |   0 | 1.00 | NaN |   1
+(1 row)
+
+SELECT gcd(12::numeric, 18), gcd((-12)::numeric, 18), gcd(0::numeric, 0), gcd(0::numeric, 5), gcd(1.5, 0.25), gcd(12.0, 18), gcd('NaN'::numeric, 1), gcd('Infinity'::numeric, 1);
+ gcd | gcd | gcd | gcd | gcd  | gcd | gcd | gcd 
+-----+-----+-----+-----+------+-----+-----+-----
+   6 |   6 |   0 |   5 | 0.25 | 6.0 | NaN | NaN
+(1 row)
+
+SELECT lcm(12::numeric, 18), lcm((-12)::numeric, 18), lcm(0::numeric, 5), lcm(1.5, 0.25), lcm(12.0, 18), lcm('NaN'::numeric, 1), lcm('Infinity'::numeric, 1);
+ lcm | lcm | lcm | lcm  | lcm  | lcm | lcm 
+-----+-----+-----+------+------+-----+-----
+  36 |  36 |   0 | 1.50 | 36.0 | NaN | NaN
+(1 row)
+
+SELECT factorial(0), factorial(1), factorial(5), factorial(20), factorial(25), factorial(70);
+ factorial | factorial | factorial |      factorial      |         factorial          |                                               factorial                                               
+-----------+-----------+-----------+---------------------+----------------------------+-------------------------------------------------------------------------------------------------------
+         1 |         1 |       120 | 2432902008176640000 | 15511210043330985984000000 | 11978571669969891796072783721689098736458938142546425857555362864628009582789845319680000000000000000
+(1 row)
+
+SELECT factorial(-1);
+ERROR:  factorial of a negative number is undefined
+SELECT factorial(32178);
+ERROR:  value overflows numeric format
+-- scale, min_scale, trim_scale
+SELECT scale(1.2345), scale(100), scale(0.00), scale(1e-10), scale('NaN'::numeric), scale('Infinity'::numeric), scale(-1.50);
+ scale | scale | scale | scale | scale | scale | scale 
+-------+-------+-------+-------+-------+-------+-------
+     4 |     0 |     2 |    10 |       |       |     2
+(1 row)
+
+SELECT min_scale(1.2300), min_scale(0), min_scale(0.000), min_scale(100), min_scale(1e-10), min_scale('NaN'::numeric), min_scale(12.3456);
+ min_scale | min_scale | min_scale | min_scale | min_scale | min_scale | min_scale 
+-----------+-----------+-----------+-----------+-----------+-----------+-----------
+         2 |         0 |         0 |         0 |        10 |           |         4
+(1 row)
+
+SELECT trim_scale(1.2300), trim_scale(100.00), trim_scale(0.000), trim_scale(1e-10), trim_scale('NaN'::numeric), trim_scale(-5.500), trim_scale(10);
+ trim_scale | trim_scale | trim_scale |  trim_scale  | trim_scale | trim_scale | trim_scale 
+------------+------------+------------+--------------+------------+------------+------------
+       1.23 |        100 |          0 | 0.0000000001 |        NaN |       -5.5 |         10
+(1 row)
+
+-- sqrt, exp, ln, log, power
+SELECT sqrt(2::numeric), sqrt(4::numeric), sqrt(0::numeric), sqrt(2.0000), sqrt(1e10), sqrt(0.0001), sqrt(1e-10), sqrt(123456789.123456789), sqrt(0.0), sqrt('NaN'::numeric), sqrt('Infinity'::numeric);
+       sqrt        |       sqrt        |       sqrt        |       sqrt        |        sqrt        |        sqrt         |          sqrt           |       sqrt        |       sqrt        | sqrt |   sqrt   
+-------------------+-------------------+-------------------+-------------------+--------------------+---------------------+-------------------------+-------------------+-------------------+------+----------
+ 1.414213562373095 | 2.000000000000000 | 0.000000000000000 | 1.414213562373095 | 100000.00000000000 | 0.01000000000000000 | 0.000010000000000000000 | 11111.11106611111 | 0.000000000000000 |  NaN | Infinity
+(1 row)
+
+SELECT sqrt((-1)::numeric);
+ERROR:  cannot take square root of a negative number
+SELECT sqrt('-Infinity'::numeric);
+ERROR:  cannot take square root of a negative number
+SELECT exp(1::numeric), exp(0::numeric), exp((-1)::numeric), exp(10::numeric), exp(100::numeric), exp(0.5), exp(1.000), exp((-100)::numeric), exp('NaN'::numeric), exp('Infinity'::numeric), exp('-Infinity'::numeric);
+        exp         |        exp         |        exp         |        exp         |                     exp                      |        exp         |        exp         |                              exp                              | exp |   exp    | exp 
+--------------------+--------------------+--------------------+--------------------+----------------------------------------------+--------------------+--------------------+---------------------------------------------------------------+-----+----------+-----
+ 2.7182818284590452 | 1.0000000000000000 | 0.3678794411714423 | 22026.465794806717 | 26881171418161354484126255515800135873611119 | 1.6487212707001281 | 2.7182818284590452 | 0.00000000000000000000000000000000000000000003720075976020836 | NaN | Infinity |   0
+(1 row)
+
+SELECT exp(10000::numeric);
+ERROR:  value overflows numeric format
+SELECT exp(7000::numeric);
+ERROR:  value overflows numeric format
+SELECT ln(2::numeric), ln(1.0), ln(10::numeric), ln(0.5), ln(1e100), ln(123456789::numeric), ln(1.0000001), ln('NaN'::numeric), ln('Infinity'::numeric);
+         ln         |         ln         |         ln         |         ln          |         ln         |         ln         |            ln             | ln  |    ln    
+--------------------+--------------------+--------------------+---------------------+--------------------+--------------------+---------------------------+-----+----------
+ 0.6931471805599453 | 0.0000000000000000 | 2.3025850929940457 | -0.6931471805599453 | 230.25850929940457 | 18.631401766168018 | 0.00000009999999500000033 | NaN | Infinity
+(1 row)
+
+SELECT ln(0::numeric);
+ERROR:  cannot take logarithm of zero
+SELECT ln((-1)::numeric);
+ERROR:  cannot take logarithm of a negative number
+SELECT ln('-Infinity'::numeric);
+ERROR:  cannot take logarithm of a negative number
+SELECT log(100::numeric), log10(1000::numeric), log(2, 8), log(1.5, 3), log(10, 1000), log(0.5, 0.25), log10(0.001), log10(1::numeric), log(2.5), log('NaN'::numeric), log('Infinity'::numeric), log10('Infinity'::numeric);
+        log         |       log10        |        log         |        log         |        log         |        log         |        log10        |       log10        |        log         | log |   log    |  log10   
+--------------------+--------------------+--------------------+--------------------+--------------------+--------------------+---------------------+--------------------+--------------------+-----+----------+----------
+ 2.0000000000000000 | 3.0000000000000000 | 3.0000000000000000 | 2.7095112913514548 | 3.0000000000000000 | 2.0000000000000000 | -3.0000000000000000 | 0.0000000000000000 | 0.3979400086720376 | NaN | Infinity | Infinity
+(1 row)
+
+SELECT log(0::numeric);
+ERROR:  cannot take logarithm of zero
+CONTEXT:  SQL function "log" statement 1
+SELECT log((-1)::numeric);
+ERROR:  cannot take logarithm of a negative number
+CONTEXT:  SQL function "log" statement 1
+SELECT log(0, 5);
+ERROR:  cannot take logarithm of zero
+SELECT log(1, 5);
+ERROR:  division by zero
+SELECT log(2, 0);
+ERROR:  cannot take logarithm of zero
+SELECT log(-2, 5);
+ERROR:  cannot take logarithm of a negative number
+SELECT log10(0::numeric);
+ERROR:  cannot take logarithm of zero
+CONTEXT:  SQL function "log10" statement 1
+SELECT log10((-1)::numeric);
+ERROR:  cannot take logarithm of a negative number
+CONTEXT:  SQL function "log10" statement 1
+SELECT power(2::numeric, 10), power(2, 0.5), power(2::numeric, -2), power(0::numeric, 0), power(2.5, 3), power(10::numeric, -3), power(1.1, 100), power(0::numeric, 5), power(1::numeric, 1000000), power((-2)::numeric, 3), power((-2)::numeric, 4), power(4, 0.5);
+       power        |       power        |       power        |       power        |       power        |         power         |       power        |       power        |       power        |        power        |       power        |       power        
+--------------------+--------------------+--------------------+--------------------+--------------------+-----------------------+--------------------+--------------------+--------------------+---------------------+--------------------+--------------------
+ 1024.0000000000000 | 1.4142135623730950 | 0.2500000000000000 | 1.0000000000000000 | 15.625000000000000 | 0.0010000000000000000 | 13780.612339822270 | 0.0000000000000000 | 1.0000000000000000 | -8.0000000000000000 | 16.000000000000000 | 2.0000000000000000
+(1 row)
+
+SELECT power(2, 10.0), power(2.0, 10), power(1.5, 2), power(10::numeric, 20), power(10::numeric, -20), power(0.5, 10), power(100, 0.5), power(2::numeric, 100);
+       power        |       power        |       power        |         power         |                 power                  |         power         |       power        |              power              
+--------------------+--------------------+--------------------+-----------------------+----------------------------------------+-----------------------+--------------------+---------------------------------
+ 1024.0000000000000 | 1024.0000000000000 | 2.2500000000000000 | 100000000000000000000 | 0.000000000000000000010000000000000000 | 0.0009765625000000000 | 10.000000000000000 | 1267650600228229401496703205376
+(1 row)
+
+SELECT power('NaN'::numeric, 0), power(1, 'NaN'::numeric), power('NaN'::numeric, 2), power('Infinity'::numeric, 2), power('Infinity'::numeric, -2), power(2, 'Infinity'::numeric), power(0.5, 'Infinity'::numeric), power(2, '-Infinity'::numeric);
+ power | power | power |  power   | power |  power   | power | power 
+-------+-------+-------+----------+-------+----------+-------+-------
+     1 |     1 |   NaN | Infinity |     0 | Infinity |     0 |     0
+(1 row)
+
+SELECT power(-1, 'Infinity'::numeric);
+ power 
+-------
+     1
+(1 row)
+
+SELECT power('-Infinity'::numeric, 3), power('-Infinity'::numeric, 2), power('-Infinity'::numeric, 0), power('-Infinity'::numeric, -3);
+   power   |  power   | power | power 
+-----------+----------+-------+-------
+ -Infinity | Infinity |     1 |     0
+(1 row)
+
+SELECT power('-Infinity'::numeric, 0.5);
+ERROR:  a negative number raised to a non-integer power yields a complex result
+SELECT power(0::numeric, -1);
+ERROR:  zero raised to a negative power is undefined
+SELECT power(-8, 1 / 3.0);
+ERROR:  a negative number raised to a non-integer power yields a complex result
+SELECT power(10::numeric, 200000);
+ERROR:  value overflows numeric format
+SELECT power(2, 'Infinity'::numeric) = 'Infinity'::numeric;
+ ?column? 
+----------
+ t
+(1 row)
+
+-- width_bucket
+SELECT width_bucket(5.35, 0.024, 10.06, 5), width_bucket((-1)::numeric, 0, 10, 5), width_bucket(11::numeric, 0, 10, 5), width_bucket(0::numeric, 0, 10, 5), width_bucket(10::numeric, 0, 10, 5), width_bucket(9.99, 0, 10, 5);
+ width_bucket | width_bucket | width_bucket | width_bucket | width_bucket | width_bucket 
+--------------+--------------+--------------+--------------+--------------+--------------
+            3 |            0 |            6 |            1 |            6 |            5
+(1 row)
+
+SELECT width_bucket(5::numeric, 10, 0, 5), width_bucket(11::numeric, 10, 0, 5), width_bucket((-1)::numeric, 10, 0, 5), width_bucket(10::numeric, 10, 0, 5), width_bucket(0::numeric, 10, 0, 5), width_bucket(5.5, 10, 0, 100);
+ width_bucket | width_bucket | width_bucket | width_bucket | width_bucket | width_bucket 
+--------------+--------------+--------------+--------------+--------------+--------------
+            3 |            0 |            6 |            1 |            6 |           46
+(1 row)
+
+SELECT width_bucket('NaN'::numeric, 0, 10, 5);
+ERROR:  operand, lower bound, and upper bound cannot be NaN
+SELECT width_bucket(5, 'NaN'::numeric, 10, 5);
+ERROR:  operand, lower bound, and upper bound cannot be NaN
+SELECT width_bucket('Infinity'::numeric, 0, 10, 5);
+ width_bucket 
+--------------
+            6
+(1 row)
+
+SELECT width_bucket(5, 0, 'Infinity'::numeric, 5);
+ERROR:  lower and upper bounds must be finite
+SELECT width_bucket(5::numeric, 0, 10, 0);
+ERROR:  count must be greater than zero
+SELECT width_bucket(5::numeric, 0, 10, -1);
+ERROR:  count must be greater than zero
+SELECT width_bucket(5::numeric, 3, 3, 5);
+ERROR:  lower bound cannot equal upper bound
+SELECT width_bucket(5::numeric, 0, 10, 2147483647);
+ width_bucket 
+--------------
+   1073741824
+(1 row)
+

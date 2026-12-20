@@ -1,0 +1,110 @@
+-- PREPARE TRANSACTION is refused when max_prepared_transactions is 0
+SHOW max_prepared_transactions;
+ max_prepared_transactions 
+---------------------------
+ 0
+(1 row)
+
+CREATE TABLE tx_pr (id int PRIMARY KEY, note text);
+INSERT INTO tx_pr VALUES (1, 'one');
+-- in a block: 55000 with a HINT, the transaction is rolled back and the session idle
+BEGIN;
+INSERT INTO tx_pr VALUES (2, 'two');
+PREPARE TRANSACTION 'x';
+ERROR:  prepared transactions are disabled
+HINT:  Set "max_prepared_transactions" to a nonzero value.
+SELECT id, note FROM tx_pr ORDER BY id;
+ id | note 
+----+------
+  1 | one
+(1 row)
+
+ROLLBACK;
+WARNING:  there is no transaction in progress
+INSERT INTO tx_pr VALUES (2, 'two');
+SELECT id, note FROM tx_pr ORDER BY id;
+ id | note 
+----+------
+  1 | one
+  2 | two
+(2 rows)
+
+DELETE FROM tx_pr WHERE id = 2;
+-- with a savepoint open
+BEGIN;
+INSERT INTO tx_pr VALUES (2, 'two');
+SAVEPOINT a;
+INSERT INTO tx_pr VALUES (3, 'three');
+PREPARE TRANSACTION 'x';
+ERROR:  prepared transactions are disabled
+HINT:  Set "max_prepared_transactions" to a nonzero value.
+SELECT id, note FROM tx_pr ORDER BY id;
+ id | note 
+----+------
+  1 | one
+(1 row)
+
+ROLLBACK;
+WARNING:  there is no transaction in progress
+-- outside a block
+PREPARE TRANSACTION 'x';
+WARNING:  there is no transaction in progress
+SELECT id, note FROM tx_pr ORDER BY id;
+ id | note 
+----+------
+  1 | one
+(1 row)
+
+-- in a failed block: the tag is ROLLBACK
+\set QUIET off
+BEGIN;
+BEGIN
+INSERT INTO tx_pr VALUES (1, 'duplicate');
+ERROR:  duplicate key value violates unique constraint "tx_pr_pkey"
+DETAIL:  Key (id)=(1) already exists.
+PREPARE TRANSACTION 'x';
+ROLLBACK
+\set QUIET on
+SELECT id, note FROM tx_pr ORDER BY id;
+ id | note 
+----+------
+  1 | one
+(1 row)
+
+ROLLBACK;
+WARNING:  there is no transaction in progress
+-- COMMIT PREPARED and ROLLBACK PREPARED outside a block: 42704
+COMMIT PREPARED 'x';
+ERROR:  prepared transaction with identifier "x" does not exist
+ROLLBACK PREPARED 'x';
+ERROR:  prepared transaction with identifier "x" does not exist
+SELECT id, note FROM tx_pr ORDER BY id;
+ id | note 
+----+------
+  1 | one
+(1 row)
+
+-- inside a block: 25001
+BEGIN;
+COMMIT PREPARED 'x';
+ERROR:  COMMIT PREPARED cannot run inside a transaction block
+ROLLBACK;
+BEGIN;
+ROLLBACK PREPARED 'x';
+ERROR:  ROLLBACK PREPARED cannot run inside a transaction block
+ROLLBACK;
+BEGIN;
+INSERT INTO tx_pr VALUES (2, 'two');
+SAVEPOINT a;
+COMMIT PREPARED 'x';
+ERROR:  COMMIT PREPARED cannot run inside a transaction block
+ROLLBACK TO a;
+COMMIT;
+SELECT id, note FROM tx_pr ORDER BY id;
+ id | note 
+----+------
+  1 | one
+  2 | two
+(2 rows)
+
+DROP TABLE tx_pr;

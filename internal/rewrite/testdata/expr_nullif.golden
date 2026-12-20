@@ -1,0 +1,1 @@
+SELECT CASE WHEN (r1_1."relpages" = 1) THEN NULL ELSE r1_1."relpages" END AS c1, CASE WHEN (r1_1."relname" = (pgi(406, r1_1."relname") || 'x')) THEN NULL ELSE r1_1."relname" END AS c2 FROM "pg_class" AS r1_1 WHERE (r1_1."relname" = 'pg_class')

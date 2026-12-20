@@ -1,0 +1,1 @@
+WITH t AS NOT MATERIALIZED (SELECT oid FROM pg_am) SELECT count(*) FROM t WHERE oid > 2

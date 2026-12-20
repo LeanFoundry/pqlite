@@ -1,0 +1,1 @@
+SELECT x FROM (VALUES (1.0)) v(x) WHERE x IN (SELECT y FROM (VALUES (1.00)) w(y))

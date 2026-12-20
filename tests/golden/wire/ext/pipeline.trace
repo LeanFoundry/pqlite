@@ -1,0 +1,169 @@
+## setup
+> Query "CREATE TABLE ext_pipeline_t (a integer PRIMARY KEY, b text NOT NULL)"
+< CommandComplete CREATE TABLE
+< Ready I
+## prepare
+> Parse "ext_pipeline_i" "INSERT INTO ext_pipeline_t VALUES ($1, $2)" []
+> Parse "ext_pipeline_dup" "INSERT INTO ext_pipeline_t VALUES (1, 'dup')" []
+> Sync
+< ParseComplete
+< ParseComplete
+< Ready I
+## two inserts and a failing third
+> Bind "" "ext_pipeline_i" pformats=[] params=["1","one"] rformats=[]
+> Execute "" 0
+> Bind "" "ext_pipeline_i" pformats=[] params=["2","two"] rformats=[]
+> Execute "" 0
+> Bind "" "ext_pipeline_dup" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< CommandComplete INSERT 0 1
+< BindComplete
+< CommandComplete INSERT 0 1
+< BindComplete
+< Error ERROR 23505 duplicate key value violates unique constraint "ext_pipeline_t_pkey" | Key (a)=(1) already exists. |  |  | 
+< Ready I
+## nothing was inserted
+> Query "SELECT a, b FROM ext_pipeline_t ORDER BY a"
+< RowDescription a:23:-1:0:1,b:25:-1:0:2
+< CommandComplete SELECT 0
+< Ready I
+## two inserts commit at Sync
+> Bind "" "ext_pipeline_i" pformats=[] params=["1","one"] rformats=[]
+> Execute "" 0
+> Bind "" "ext_pipeline_i" pformats=[] params=["2","two"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< CommandComplete INSERT 0 1
+< BindComplete
+< CommandComplete INSERT 0 1
+< Ready I
+## both rows are there
+> Query "SELECT a, b FROM ext_pipeline_t ORDER BY a"
+< RowDescription a:23:-1:0:1,b:25:-1:0:2
+< DataRow "1"|"one"
+< DataRow "2"|"two"
+< CommandComplete SELECT 2
+< Ready I
+## BEGIN inside a pipeline
+> Parse "" "BEGIN" []
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Bind "" "ext_pipeline_i" pformats=[] params=["3","three"] rformats=[]
+> Execute "" 0
+> Sync
+< ParseComplete
+< BindComplete
+< CommandComplete BEGIN
+< BindComplete
+< CommandComplete INSERT 0 1
+< Ready T
+## a second Sync inside the block
+> Bind "" "ext_pipeline_i" pformats=[] params=["4","four"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< CommandComplete INSERT 0 1
+< Ready T
+## rollback
+> Query "ROLLBACK"
+< CommandComplete ROLLBACK
+< Ready I
+## only the first group was committed
+> Query "SELECT a, b FROM ext_pipeline_t ORDER BY a"
+< RowDescription a:23:-1:0:1,b:25:-1:0:2
+< DataRow "1"|"one"
+< DataRow "2"|"two"
+< CommandComplete SELECT 2
+< Ready I
+## two Syncs in one step
+> Bind "" "ext_pipeline_i" pformats=[] params=["5","five"] rformats=[]
+> Execute "" 0
+> Sync
+> Bind "" "ext_pipeline_i" pformats=[] params=["6","six"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< CommandComplete INSERT 0 1
+< Ready I
+< BindComplete
+< CommandComplete INSERT 0 1
+< Ready I
+## the second group fails alone
+> Bind "" "ext_pipeline_i" pformats=[] params=["7","seven"] rformats=[]
+> Execute "" 0
+> Sync
+> Bind "" "ext_pipeline_dup" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< CommandComplete INSERT 0 1
+< Ready I
+< BindComplete
+< Error ERROR 23505 duplicate key value violates unique constraint "ext_pipeline_t_pkey" | Key (a)=(1) already exists. |  |  | 
+< Ready I
+## rows of the groups that committed
+> Query "SELECT a, b FROM ext_pipeline_t ORDER BY a"
+< RowDescription a:23:-1:0:1,b:25:-1:0:2
+< DataRow "1"|"one"
+< DataRow "2"|"two"
+< DataRow "5"|"five"
+< DataRow "6"|"six"
+< DataRow "7"|"seven"
+< CommandComplete SELECT 5
+< Ready I
+## Flush after the first statement
+> Parse "" "SELECT $1::text" [25]
+> Bind "" "" pformats=[] params=["a"] rformats=[]
+> Execute "" 0
+> Flush
+< ParseComplete
+< BindComplete
+< DataRow "a"
+< CommandComplete SELECT 1
+## Flush after the second statement
+> Bind "" "" pformats=[] params=["b"] rformats=[]
+> Execute "" 0
+> Flush
+< BindComplete
+< DataRow "b"
+< CommandComplete SELECT 1
+## the third statement and Sync
+> Bind "" "" pformats=[] params=["c"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< DataRow "c"
+< CommandComplete SELECT 1
+< Ready I
+## VACUUM alone
+> Parse "" "VACUUM ext_pipeline_t" []
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Sync
+< ParseComplete
+< BindComplete
+< CommandComplete VACUUM
+< Ready I
+## VACUUM as the second statement
+> Parse "" "SELECT 1" []
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Parse "" "VACUUM ext_pipeline_t" []
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Sync
+< ParseComplete
+< BindComplete
+< DataRow "1"
+< CommandComplete SELECT 1
+< ParseComplete
+< BindComplete
+< Error ERROR 25001 VACUUM cannot run inside a transaction block |  |  |  | 
+< Ready I
+## teardown
+> Query "DROP TABLE ext_pipeline_t"
+< CommandComplete DROP TABLE
+< Ready I

@@ -1,0 +1,194 @@
+-- casts between numeric and the other types
+SELECT 1::int2::numeric, (-5)::int4::numeric, 9223372036854775807::int8::numeric, (-9223372036854775808)::int8::numeric, 0::int4::numeric;
+ numeric | numeric |       numeric       |       numeric        | numeric 
+---------+---------+---------------------+----------------------+---------
+       1 |      -5 | 9223372036854775807 | -9223372036854775808 |       0
+(1 row)
+
+SELECT pg_typeof(1::int2::numeric), pg_typeof(1::int4::numeric), pg_typeof(1::int8::numeric), 1::int4::numeric + 0.5;
+ pg_typeof | pg_typeof | pg_typeof | ?column? 
+-----------+-----------+-----------+----------
+ numeric   | numeric   | numeric   |      1.5
+(1 row)
+
+-- numeric to integer rounds half away from zero
+SELECT 1.5::int4, 2.5::int4, 3.5::int4, (-1.5)::int4, (-2.5)::int4, 0.5::int2, 0.49::int8, (-0.5)::int4, (-0.49)::int4, 1.4999::int2;
+ int4 | int4 | int4 | int4 | int4 | int2 | int8 | int4 | int4 | int2 
+------+------+------+------+------+------+------+------+------+------
+    2 |    3 |    4 |   -2 |   -3 |    1 |    0 |   -1 |    0 |    1
+(1 row)
+
+SELECT 32767.4::int2, (-32768.4)::int2, 2147483647.4::int4, (-2147483648.4)::int4, 9223372036854775807.4::int8, (-9223372036854775808.4)::int8, 1e3::int4, 100.00::int2;
+ int2  |  int2  |    int4    |    int4     |        int8         |         int8         | int4 | int2 
+-------+--------+------------+-------------+---------------------+----------------------+------+------
+ 32767 | -32768 | 2147483647 | -2147483648 | 9223372036854775807 | -9223372036854775808 | 1000 |  100
+(1 row)
+
+SELECT 32767.5::int2;
+ERROR:  smallint out of range
+SELECT (-32768.5)::int2;
+ERROR:  smallint out of range
+SELECT 32768::numeric::int2;
+ERROR:  smallint out of range
+SELECT (-32769)::numeric::int2;
+ERROR:  smallint out of range
+SELECT 2147483647.5::int4;
+ERROR:  integer out of range
+SELECT (-2147483648.5)::int4;
+ERROR:  integer out of range
+SELECT 2147483648::numeric::int4;
+ERROR:  integer out of range
+SELECT 9223372036854775807.5::int8;
+ERROR:  bigint out of range
+SELECT (-9223372036854775808.5)::int8;
+ERROR:  bigint out of range
+SELECT 9223372036854775808::int8;
+ERROR:  bigint out of range
+SELECT 1e30::numeric::int8;
+ERROR:  bigint out of range
+SELECT 'NaN'::numeric::int2;
+ERROR:  cannot convert NaN to smallint
+SELECT 'NaN'::numeric::int4;
+ERROR:  cannot convert NaN to integer
+SELECT 'NaN'::numeric::int8;
+ERROR:  cannot convert NaN to bigint
+SELECT 'Infinity'::numeric::int2;
+ERROR:  cannot convert infinity to smallint
+SELECT 'Infinity'::numeric::int4;
+ERROR:  cannot convert infinity to integer
+SELECT '-Infinity'::numeric::int8;
+ERROR:  cannot convert infinity to bigint
+-- floating point: 15 significant digits for double precision, 6 for real
+SELECT 1.5::float8::numeric, 0.1::float8::numeric, 1e15::float8::numeric, 123456789.123456789::float8::numeric, 1e-5::float8::numeric, 1e20::float8::numeric, 0::float8::numeric, (-2.5)::float8::numeric, 100::float8::numeric;
+ numeric | numeric |     numeric      |     numeric      | numeric |        numeric        | numeric | numeric | numeric 
+---------+---------+------------------+------------------+---------+-----------------------+---------+---------+---------
+     1.5 |     0.1 | 1000000000000000 | 123456789.123457 | 0.00001 | 100000000000000000000 |       0 |    -2.5 |     100
+(1 row)
+
+SELECT 0.1::float4::numeric, 16777216::float4::numeric, 1.5::float4::numeric, 3.4028235e38::float4::numeric = 3.40282e38::numeric, 1.23456789::float4::numeric, 1e-5::float4::numeric, (-0.1)::float4::numeric;
+ numeric | numeric  | numeric | ?column? | numeric | numeric | numeric 
+---------+----------+---------+----------+---------+---------+---------
+     0.1 | 16777200 |     1.5 | t        | 1.23457 | 0.00001 |    -0.1
+(1 row)
+
+SELECT 'NaN'::float8::numeric, 'Infinity'::float8::numeric, '-Infinity'::float8::numeric, 'NaN'::float4::numeric, 'Infinity'::float4::numeric, '-Infinity'::float4::numeric;
+ numeric | numeric  |  numeric  | numeric | numeric  |  numeric  
+---------+----------+-----------+---------+----------+-----------
+     NaN | Infinity | -Infinity |     NaN | Infinity | -Infinity
+(1 row)
+
+SELECT pg_typeof(1.5::float8::numeric), pg_typeof(1.5::numeric::float8), pg_typeof(1.5::numeric::float4);
+ pg_typeof |    pg_typeof     | pg_typeof 
+-----------+------------------+-----------
+ numeric   | double precision | real
+(1 row)
+
+SELECT 1.5::numeric::float8, 0.1::numeric::float8, 1e20::numeric::float8, 123456789.123456789::numeric::float8, 1.5::numeric::float4, 0.1::numeric::float4, 16777217::numeric::float4, (-2.5)::numeric::float8, 0::numeric::float8;
+ float8 | float8 | float8 |       float8       | float4 | float4 |    float4     | float8 | float8 
+--------+--------+--------+--------------------+--------+--------+---------------+--------+--------
+    1.5 |    0.1 |  1e+20 | 123456789.12345679 |    1.5 |    0.1 | 1.6777216e+07 |   -2.5 |      0
+(1 row)
+
+SELECT 'NaN'::numeric::float8, 'Infinity'::numeric::float8, '-Infinity'::numeric::float8, 'NaN'::numeric::float4, 'Infinity'::numeric::float4, '-Infinity'::numeric::float4;
+ float8 |  float8  |  float8   | float4 |  float4  |  float4   
+--------+----------+-----------+--------+----------+-----------
+    NaN | Infinity | -Infinity |    NaN | Infinity | -Infinity
+(1 row)
+
+SELECT 1e39::numeric::float4;
+ERROR:  "1000000000000000000000000000000000000000" is out of range for type real
+SELECT 1e400::numeric::float8;
+ERROR:  "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000" is out of range for type double precision
+SELECT (-1e39)::numeric::float4;
+ERROR:  "-1000000000000000000000000000000000000000" is out of range for type real
+SELECT 1.5::numeric + 1.5::float8, 1.5::numeric * 2::float4, 1.5::numeric = 1.5::float8, 0.1::numeric = 0.1::float8;
+ ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------
+        3 |        3 | t        | t
+(1 row)
+
+-- text and varchar go through the input and output functions
+SELECT 1.50::numeric::text, 1.5::numeric::varchar, 'NaN'::numeric::text, '-Infinity'::numeric::text, 1e3::numeric::text, 0.00::numeric::text;
+ text | varchar | text |   text    | text | text 
+------+---------+------+-----------+------+------
+ 1.50 | 1.5     | NaN  | -Infinity | 1000 | 0.00
+(1 row)
+
+SELECT '12.50'::text::numeric, ' 7 '::varchar::numeric, '1e3'::text::numeric, 'NaN'::text::numeric, '-0'::text::numeric, '0x10'::text::numeric, '1_000'::text::numeric;
+ numeric | numeric | numeric | numeric | numeric | numeric | numeric 
+---------+---------+---------+---------+---------+---------+---------
+   12.50 |       7 |    1000 |     NaN |       0 |      16 |    1000
+(1 row)
+
+SELECT 'abc'::text::numeric;
+ERROR:  invalid input syntax for type numeric: "abc"
+SELECT ''::text::numeric;
+ERROR:  invalid input syntax for type numeric: ""
+SELECT '1.5x'::varchar::numeric;
+ERROR:  invalid input syntax for type numeric: "1.5x"
+-- no cast to or from boolean
+SELECT 1::numeric::bool;
+ERROR:  cannot cast type numeric to boolean
+LINE 1: SELECT 1::numeric::bool;
+                         ^
+SELECT true::numeric;
+ERROR:  cannot cast type boolean to numeric
+LINE 1: SELECT true::numeric;
+                   ^
+SELECT 1.5::bool;
+ERROR:  cannot cast type numeric to boolean
+LINE 1: SELECT 1.5::bool;
+                  ^
+-- assignment casts: INSERT and UPDATE round to the column's integer type
+CREATE TABLE num_cast (i2 int2, i4 int4, i8 int8, f4 float4, f8 float8, n numeric, t text, v varchar(8));
+INSERT INTO num_cast(i2) VALUES (1.5);
+INSERT INTO num_cast(i4) VALUES (2.5);
+INSERT INTO num_cast(i8) VALUES (-2.5);
+INSERT INTO num_cast(i2) VALUES (32767.5);
+ERROR:  smallint out of range
+INSERT INTO num_cast(f4, f8, n) VALUES (1.1, 1.1, 1.1);
+INSERT INTO num_cast(n) VALUES (1::int2), (2::int4), (3::int8), (4.5::float4), (0.1::float8);
+INSERT INTO num_cast(t, v) VALUES (1.50, 2.50);
+INSERT INTO num_cast(v) VALUES (123456789.5);
+ERROR:  value too long for type character varying(8)
+SELECT i2, i4, i8, f4, f8, n, t, v FROM num_cast ORDER BY n, i2, i4, i8;
+ i2 | i4 | i8 | f4  | f8  |  n  |  t   |  v   
+----+----+----+-----+-----+-----+------+------
+    |    |    |     |     | 0.1 |      | 
+    |    |    |     |     |   1 |      | 
+    |    |    | 1.1 | 1.1 | 1.1 |      | 
+    |    |    |     |     |   2 |      | 
+    |    |    |     |     |   3 |      | 
+    |    |    |     |     | 4.5 |      | 
+  2 |    |    |     |     |     |      | 
+    |  3 |    |     |     |     |      | 
+    |    | -3 |     |     |     |      | 
+    |    |    |     |     |     | 1.50 | 2.50
+(10 rows)
+
+SELECT i2 + 1.5, i4 * 2.5, i8 - 0.5 FROM num_cast WHERE i2 IS NOT NULL OR i4 IS NOT NULL OR i8 IS NOT NULL ORDER BY i2, i4, i8;
+ ?column? | ?column? | ?column? 
+----------+----------+----------
+      3.5 |          |         
+          |      7.5 |         
+          |          |     -3.5
+(3 rows)
+
+UPDATE num_cast SET n = i4 WHERE i4 IS NOT NULL;
+UPDATE num_cast SET i4 = n WHERE n = 3;
+SELECT i2, i4, i8, n FROM num_cast ORDER BY n, i2, i4, i8;
+ i2 | i4 | i8 |  n  
+----+----+----+-----
+    |    |    | 0.1
+    |    |    |   1
+    |    |    | 1.1
+    |    |    |   2
+    |  3 |    |   3
+    |  3 |    |   3
+    |    |    | 4.5
+  2 |    |    |    
+    |    | -3 |    
+    |    |    |    
+(10 rows)
+
+DROP TABLE num_cast;

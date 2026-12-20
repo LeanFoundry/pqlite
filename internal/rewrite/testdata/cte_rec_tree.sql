@@ -1,0 +1,1 @@
+WITH RECURSIVE sub AS (SELECT oid, relname, 0 AS depth FROM pg_class WHERE oid = 2 UNION ALL SELECT c.oid, c.relname, s.depth + 1 FROM pg_class c JOIN sub s ON c.relnamespace = s.oid) SELECT * FROM sub ORDER BY depth, oid

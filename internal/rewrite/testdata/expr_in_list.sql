@@ -1,0 +1,1 @@
+SELECT relname IN ('a'::text, 'b'::text), relpages NOT IN (1, 2), relname::char(10) IN ('a'::char(10), 'b'::char(10)), relpages IN (1, 2, relnatts), set_config('pqlite.x', 'y', false) IN ('a', 'b') FROM pg_class WHERE relname = 'pg_class'

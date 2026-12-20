@@ -1,0 +1,737 @@
+-- DETACH PARTITION: the kinds of relation and the errors
+CREATE TABLE pdt_e (a int, b text) PARTITION BY LIST (a);
+CREATE TABLE pdt_e1 PARTITION OF pdt_e FOR VALUES IN (1);
+CREATE TABLE pdt_e_other (a int, b text) PARTITION BY LIST (a);
+CREATE TABLE pdt_e_other1 PARTITION OF pdt_e_other FOR VALUES IN (1);
+CREATE TABLE pdt_e_plain (a int, b text);
+CREATE VIEW pdt_e_view AS SELECT 1 AS a;
+CREATE INDEX pdt_e_idx ON pdt_e (b);
+CREATE INDEX pdt_e_own ON pdt_e1 (a);
+ALTER TABLE pdt_e_plain DETACH PARTITION pdt_e1;
+ERROR:  ALTER action DETACH PARTITION cannot be performed on relation "pdt_e_plain"
+DETAIL:  This operation is not supported for tables.
+ALTER TABLE pdt_e_view DETACH PARTITION pdt_e1;
+ERROR:  ALTER action DETACH PARTITION cannot be performed on relation "pdt_e_view"
+DETAIL:  This operation is not supported for views.
+ALTER TABLE pdt_e_idx DETACH PARTITION pdt_e1;
+ERROR:  ALTER action DETACH PARTITION cannot be performed on relation "pdt_e_idx"
+DETAIL:  This operation is not supported for partitioned indexes.
+ALTER TABLE pdt_e DETACH PARTITION pdt_e_nosuch;
+ERROR:  relation "pdt_e_nosuch" does not exist
+ALTER TABLE pdt_e DETACH PARTITION pdt_e_plain;
+ERROR:  relation "pdt_e_plain" is not a partition of relation "pdt_e"
+ALTER TABLE pdt_e DETACH PARTITION pdt_e_other1;
+ERROR:  relation "pdt_e_other1" is not a partition of relation "pdt_e"
+ALTER TABLE pdt_e DETACH PARTITION pdt_e;
+ERROR:  relation "pdt_e" is not a partition of relation "pdt_e"
+ALTER TABLE pdt_e DETACH PARTITION pdt_e_view;
+ERROR:  relation "pdt_e_view" is not a partition of relation "pdt_e"
+ALTER TABLE pdt_e DETACH PARTITION pdt_e_idx;
+ERROR:  cannot open relation "pdt_e_idx"
+DETAIL:  This operation is not supported for partitioned indexes.
+ALTER TABLE pdt_e DETACH PARTITION pdt_e_own;
+ERROR:  cannot open relation "pdt_e_own"
+DETAIL:  This operation is not supported for indexes.
+ALTER TABLE pdt_e DETACH PARTITION pdt_e_idx FINALIZE;
+ERROR:  cannot open relation "pdt_e_idx"
+DETAIL:  This operation is not supported for partitioned indexes.
+ALTER TABLE pdt_e DETACH PARTITION pdt_e_own CONCURRENTLY;
+ERROR:  cannot open relation "pdt_e_own"
+DETAIL:  This operation is not supported for indexes.
+ALTER TABLE pdt_e DETACH PARTITION pdt_e_nosuch FINALIZE;
+ERROR:  relation "pdt_e_nosuch" does not exist
+ALTER TABLE pdt_e DETACH PARTITION pdt_e_plain FINALIZE;
+ERROR:  relation "pdt_e_plain" is not a partition of relation "pdt_e"
+ALTER TABLE pdt_e DETACH PARTITION pdt_e1 FINALIZE;
+ERROR:  cannot complete detaching partition "pdt_e1"
+DETAIL:  There's no pending concurrent detach.
+ALTER TABLE pdt_e_plain DETACH PARTITION pdt_e1 FINALIZE;
+ERROR:  ALTER action DETACH PARTITION ... FINALIZE cannot be performed on relation "pdt_e_plain"
+DETAIL:  This operation is not supported for tables.
+ALTER TABLE IF EXISTS pdt_e_nosuch DETACH PARTITION pdt_e1;
+NOTICE:  relation "pdt_e_nosuch" does not exist, skipping
+BEGIN;
+ALTER TABLE pdt_e DETACH PARTITION pdt_e1 CONCURRENTLY;
+ERROR:  ALTER TABLE ... DETACH CONCURRENTLY cannot run inside a transaction block
+ROLLBACK;
+BEGIN;
+ALTER TABLE pdt_e DETACH PARTITION pdt_e_nosuch CONCURRENTLY;
+ERROR:  ALTER TABLE ... DETACH CONCURRENTLY cannot run inside a transaction block
+ROLLBACK;
+CREATE TABLE pdt_e_def PARTITION OF pdt_e DEFAULT;
+ALTER TABLE pdt_e DETACH PARTITION pdt_e1 CONCURRENTLY;
+ERROR:  cannot detach partitions concurrently when a default partition exists
+ALTER TABLE pdt_e DETACH PARTITION pdt_e_nosuch CONCURRENTLY;
+ERROR:  cannot detach partitions concurrently when a default partition exists
+ALTER TABLE pdt_e DETACH PARTITION pdt_e_def CONCURRENTLY;
+ERROR:  cannot detach partitions concurrently when a default partition exists
+SELECT relname, relispartition FROM pg_class WHERE relname LIKE 'pdt\_e%' AND relkind IN ('r', 'p') ORDER BY 1;
+   relname    | relispartition 
+--------------+----------------
+ pdt_e        | f
+ pdt_e1       | t
+ pdt_e_def    | t
+ pdt_e_other  | f
+ pdt_e_other1 | t
+ pdt_e_plain  | f
+(6 rows)
+
+-- a partition with rows: the catalog before and after
+CREATE TABLE pdt_t (id int NOT NULL, v text, n int DEFAULT 7, CONSTRAINT pdt_t_v CHECK (v <> 'x'), CONSTRAINT pdt_t_pos CHECK (id > 0)) PARTITION BY LIST (id);
+CREATE TABLE pdt_t1 PARTITION OF pdt_t FOR VALUES IN (1, 2);
+CREATE TABLE pdt_t2 PARTITION OF pdt_t FOR VALUES IN (3);
+ALTER TABLE pdt_t2 ADD CONSTRAINT pdt_t2_own CHECK (n < 100);
+INSERT INTO pdt_t VALUES (1, 'one', 10), (2, 'two', 20), (3, 'three', 30);
+SELECT relname, relispartition, relhassubclass, relchecks, pg_get_expr(relpartbound, oid) FROM pg_class WHERE relname IN ('pdt_t', 'pdt_t1', 'pdt_t2') ORDER BY 1;
+ relname | relispartition | relhassubclass | relchecks |     pg_get_expr      
+---------+----------------+----------------+-----------+----------------------
+ pdt_t   | f              | t              |         2 | 
+ pdt_t1  | t              | f              |         2 | FOR VALUES IN (1, 2)
+ pdt_t2  | t              | f              |         3 | FOR VALUES IN (3)
+(3 rows)
+
+SELECT c.relname, a.attname, a.attnotnull, a.attislocal, a.attinhcount, a.atthasdef FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname IN ('pdt_t1', 'pdt_t2') AND a.attnum > 0 ORDER BY 1, a.attnum;
+ relname | attname | attnotnull | attislocal | attinhcount | atthasdef 
+---------+---------+------------+------------+-------------+-----------
+ pdt_t1  | id      | t          | f          |           1 | f
+ pdt_t1  | v       | f          | f          |           1 | f
+ pdt_t1  | n       | f          | f          |           1 | t
+ pdt_t2  | id      | t          | f          |           1 | f
+ pdt_t2  | v       | f          | f          |           1 | f
+ pdt_t2  | n       | f          | f          |           1 | t
+(6 rows)
+
+SELECT c.relname, k.conname, k.contype, k.conislocal, k.coninhcount, k.conparentid <> 0 AS has_parent FROM pg_constraint k JOIN pg_class c ON c.oid = k.conrelid WHERE c.relname IN ('pdt_t1', 'pdt_t2') ORDER BY 1, 2;
+ relname |      conname      | contype | conislocal | coninhcount | has_parent 
+---------+-------------------+---------+------------+-------------+------------
+ pdt_t1  | pdt_t_id_not_null | n       | f          |           1 | f
+ pdt_t1  | pdt_t_pos         | c       | f          |           1 | f
+ pdt_t1  | pdt_t_v           | c       | f          |           1 | f
+ pdt_t2  | pdt_t2_own        | c       | t          |           0 | f
+ pdt_t2  | pdt_t_id_not_null | n       | f          |           1 | f
+ pdt_t2  | pdt_t_pos         | c       | f          |           1 | f
+ pdt_t2  | pdt_t_v           | c       | f          |           1 | f
+(7 rows)
+
+SELECT c.relname AS child, p.relname AS parent, inhseqno FROM pg_inherits JOIN pg_class c ON c.oid = inhrelid JOIN pg_class p ON p.oid = inhparent WHERE p.relname = 'pdt_t' ORDER BY 1;
+ child  | parent | inhseqno 
+--------+--------+----------
+ pdt_t1 | pdt_t  |        1
+ pdt_t2 | pdt_t  |        1
+(2 rows)
+
+SELECT objid::regclass, refobjid::regclass, refobjsubid, deptype FROM pg_depend WHERE classid = 'pg_class'::regclass AND objid IN ('pdt_t1'::regclass, 'pdt_t2'::regclass) AND refclassid = 'pg_class'::regclass ORDER BY 1, 2, 3;
+ objid  | refobjid | refobjsubid | deptype 
+--------+----------+-------------+---------
+ pdt_t1 | pdt_t    |           0 | a
+ pdt_t2 | pdt_t    |           0 | a
+(2 rows)
+
+ALTER TABLE pdt_t DETACH PARTITION pdt_t1;
+SELECT relname, relispartition, relhassubclass, relchecks, pg_get_expr(relpartbound, oid) FROM pg_class WHERE relname IN ('pdt_t', 'pdt_t1', 'pdt_t2') ORDER BY 1;
+ relname | relispartition | relhassubclass | relchecks |    pg_get_expr    
+---------+----------------+----------------+-----------+-------------------
+ pdt_t   | f              | t              |         2 | 
+ pdt_t1  | f              | f              |         2 | 
+ pdt_t2  | t              | f              |         3 | FOR VALUES IN (3)
+(3 rows)
+
+SELECT c.relname, a.attname, a.attnotnull, a.attislocal, a.attinhcount, a.atthasdef FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname IN ('pdt_t1', 'pdt_t2') AND a.attnum > 0 ORDER BY 1, a.attnum;
+ relname | attname | attnotnull | attislocal | attinhcount | atthasdef 
+---------+---------+------------+------------+-------------+-----------
+ pdt_t1  | id      | t          | t          |           0 | f
+ pdt_t1  | v       | f          | t          |           0 | f
+ pdt_t1  | n       | f          | t          |           0 | t
+ pdt_t2  | id      | t          | f          |           1 | f
+ pdt_t2  | v       | f          | f          |           1 | f
+ pdt_t2  | n       | f          | f          |           1 | t
+(6 rows)
+
+SELECT c.relname, k.conname, k.contype, k.conislocal, k.coninhcount, k.conparentid <> 0 AS has_parent FROM pg_constraint k JOIN pg_class c ON c.oid = k.conrelid WHERE c.relname IN ('pdt_t1', 'pdt_t2') ORDER BY 1, 2;
+ relname |      conname      | contype | conislocal | coninhcount | has_parent 
+---------+-------------------+---------+------------+-------------+------------
+ pdt_t1  | pdt_t_id_not_null | n       | t          |           0 | f
+ pdt_t1  | pdt_t_pos         | c       | t          |           0 | f
+ pdt_t1  | pdt_t_v           | c       | t          |           0 | f
+ pdt_t2  | pdt_t2_own        | c       | t          |           0 | f
+ pdt_t2  | pdt_t_id_not_null | n       | f          |           1 | f
+ pdt_t2  | pdt_t_pos         | c       | f          |           1 | f
+ pdt_t2  | pdt_t_v           | c       | f          |           1 | f
+(7 rows)
+
+SELECT c.relname AS child, p.relname AS parent, inhseqno FROM pg_inherits JOIN pg_class c ON c.oid = inhrelid JOIN pg_class p ON p.oid = inhparent WHERE p.relname = 'pdt_t' ORDER BY 1;
+ child  | parent | inhseqno 
+--------+--------+----------
+ pdt_t2 | pdt_t  |        1
+(1 row)
+
+SELECT objid::regclass, refobjid::regclass, refobjsubid, deptype FROM pg_depend WHERE classid = 'pg_class'::regclass AND objid IN ('pdt_t1'::regclass, 'pdt_t2'::regclass) AND refclassid = 'pg_class'::regclass ORDER BY 1, 2, 3;
+ objid  | refobjid | refobjsubid | deptype 
+--------+----------+-------------+---------
+ pdt_t2 | pdt_t    |           0 | a
+(1 row)
+
+SELECT tableoid::regclass, * FROM pdt_t ORDER BY id;
+ tableoid | id |   v   | n  
+----------+----+-------+----
+ pdt_t2   |  3 | three | 30
+(1 row)
+
+SELECT tableoid::regclass, * FROM pdt_t1 ORDER BY id;
+ tableoid | id |  v  | n  
+----------+----+-----+----
+ pdt_t1   |  1 | one | 10
+ pdt_t1   |  2 | two | 20
+(2 rows)
+
+INSERT INTO pdt_t VALUES (1, 'back');
+ERROR:  no partition of relation "pdt_t" found for row
+DETAIL:  Partition key of the failing row contains (id) = (1).
+INSERT INTO pdt_t1 VALUES (5, 'five'), (1, 'x');
+ERROR:  new row for relation "pdt_t1" violates check constraint "pdt_t_v"
+DETAIL:  Failing row contains (1, x, 7).
+INSERT INTO pdt_t1 VALUES (0, 'zero');
+ERROR:  new row for relation "pdt_t1" violates check constraint "pdt_t_pos"
+DETAIL:  Failing row contains (0, zero, 7).
+UPDATE pdt_t1 SET id = 2 WHERE id = 5;
+SELECT tableoid::regclass, * FROM pdt_t1 ORDER BY id;
+ tableoid | id |  v  | n  
+----------+----+-----+----
+ pdt_t1   |  1 | one | 10
+ pdt_t1   |  2 | two | 20
+(2 rows)
+
+ALTER TABLE pdt_t DETACH PARTITION pdt_t1;
+ERROR:  relation "pdt_t1" is not a partition of relation "pdt_t"
+ALTER TABLE pdt_t DETACH PARTITION pdt_t2;
+ALTER TABLE pdt_t DETACH PARTITION pdt_t2;
+ERROR:  relation "pdt_t2" is not a partition of relation "pdt_t"
+ALTER TABLE pdt_t2 ADD COLUMN extra int;
+ALTER TABLE pdt_t2 DROP CONSTRAINT pdt_t_v;
+ALTER TABLE pdt_t2 DROP COLUMN n;
+SELECT conname, conislocal, coninhcount FROM pg_constraint WHERE conrelid = 'pdt_t2'::regclass ORDER BY 1;
+      conname      | conislocal | coninhcount 
+-------------------+------------+-------------
+ pdt_t_id_not_null | t          |           0
+ pdt_t_pos         | t          |           0
+(2 rows)
+
+SELECT * FROM pdt_t2 ORDER BY id;
+ id |   v   | extra 
+----+-------+-------
+  3 | three |      
+(1 row)
+
+SELECT * FROM pdt_t;
+ id | v | n 
+----+---+---
+(0 rows)
+
+INSERT INTO pdt_t VALUES (2, 'none');
+ERROR:  no partition of relation "pdt_t" found for row
+DETAIL:  Partition key of the failing row contains (id) = (2).
+-- detach and attach again
+ALTER TABLE pdt_t ATTACH PARTITION pdt_t1 FOR VALUES IN (1, 2);
+SELECT tableoid::regclass, id, v FROM pdt_t ORDER BY id;
+ tableoid | id |  v  
+----------+----+-----
+ pdt_t1   |  1 | one
+ pdt_t1   |  2 | two
+(2 rows)
+
+SELECT conname, conislocal, coninhcount FROM pg_constraint WHERE conrelid = 'pdt_t1'::regclass ORDER BY 1;
+      conname      | conislocal | coninhcount 
+-------------------+------------+-------------
+ pdt_t_id_not_null | f          |           1
+ pdt_t_pos         | f          |           1
+ pdt_t_v           | f          |           1
+(3 rows)
+
+-- the default partition
+CREATE TABLE pdt_d (a int, b text) PARTITION BY LIST (a);
+CREATE TABLE pdt_d1 PARTITION OF pdt_d FOR VALUES IN (1, 2);
+CREATE TABLE pdt_d3 PARTITION OF pdt_d FOR VALUES IN (3);
+CREATE TABLE pdt_dd PARTITION OF pdt_d DEFAULT;
+INSERT INTO pdt_d VALUES (1, 'one'), (3, 'three'), (4, 'four'), (NULL, 'null');
+ALTER TABLE pdt_d DETACH PARTITION pdt_d3;
+SELECT tableoid::regclass, * FROM pdt_d ORDER BY a;
+ tableoid | a |  b   
+----------+---+------
+ pdt_d1   | 1 | one
+ pdt_dd   | 4 | four
+ pdt_dd   |   | null
+(3 rows)
+
+INSERT INTO pdt_d VALUES (3, 'three again');
+SELECT tableoid::regclass, * FROM pdt_d ORDER BY a;
+ tableoid | a |      b      
+----------+---+-------------
+ pdt_d1   | 1 | one
+ pdt_dd   | 3 | three again
+ pdt_dd   | 4 | four
+ pdt_dd   |   | null
+(4 rows)
+
+SELECT pg_get_partition_constraintdef('pdt_dd'::regclass);
+           pg_get_partition_constraintdef            
+-----------------------------------------------------
+ (NOT ((a IS NOT NULL) AND (a = ANY (ARRAY[1, 2]))))
+(1 row)
+
+SELECT partdefid::regclass FROM pg_partitioned_table WHERE partrelid = 'pdt_d'::regclass;
+ partdefid 
+-----------
+ pdt_dd
+(1 row)
+
+ALTER TABLE pdt_d DETACH PARTITION pdt_dd;
+SELECT partdefid FROM pg_partitioned_table WHERE partrelid = 'pdt_d'::regclass;
+ partdefid 
+-----------
+         0
+(1 row)
+
+SELECT * FROM pdt_dd ORDER BY a;
+ a |      b      
+---+-------------
+ 3 | three again
+ 4 | four
+   | null
+(3 rows)
+
+SELECT * FROM pdt_d ORDER BY a;
+ a |  b  
+---+-----
+ 1 | one
+(1 row)
+
+INSERT INTO pdt_d VALUES (9, 'nine');
+ERROR:  no partition of relation "pdt_d" found for row
+DETAIL:  Partition key of the failing row contains (a) = (9).
+ALTER TABLE pdt_d DETACH PARTITION pdt_d1;
+SELECT relname, relispartition, relhassubclass FROM pg_class WHERE relname IN ('pdt_d', 'pdt_d1', 'pdt_dd', 'pdt_d3') ORDER BY 1;
+ relname | relispartition | relhassubclass 
+---------+----------------+----------------
+ pdt_d   | f              | t
+ pdt_d1  | f              | f
+ pdt_d3  | f              | f
+ pdt_dd  | f              | f
+(4 rows)
+
+-- RANGE partitions, two key columns
+CREATE TABLE pdt_r (a int, b int, c text) PARTITION BY RANGE (a, b);
+CREATE TABLE pdt_r1 PARTITION OF pdt_r FOR VALUES FROM (MINVALUE, MINVALUE) TO (10, 10);
+CREATE TABLE pdt_r2 PARTITION OF pdt_r FOR VALUES FROM (10, 10) TO (20, MAXVALUE);
+INSERT INTO pdt_r VALUES (1, 1, 'lo'), (9, 99, 'lo2'), (10, 10, 'hi'), (15, 0, 'mid'), (20, 5, 'out');
+ALTER TABLE pdt_r DETACH PARTITION pdt_r2;
+SELECT tableoid::regclass, * FROM pdt_r ORDER BY a, b;
+ tableoid | a | b  |  c  
+----------+---+----+-----
+ pdt_r1   | 1 |  1 | lo
+ pdt_r1   | 9 | 99 | lo2
+(2 rows)
+
+SELECT * FROM pdt_r2 ORDER BY a, b;
+ a  | b  |  c  
+----+----+-----
+ 10 | 10 | hi
+ 15 |  0 | mid
+ 20 |  5 | out
+(3 rows)
+
+INSERT INTO pdt_r VALUES (15, 0, 'no partition');
+ERROR:  no partition of relation "pdt_r" found for row
+DETAIL:  Partition key of the failing row contains (a, b) = (15, 0).
+INSERT INTO pdt_r2 VALUES (1, 1, 'no longer limited');
+SELECT pg_get_expr(relpartbound, oid) FROM pg_class WHERE relname IN ('pdt_r1', 'pdt_r2') ORDER BY relname;
+                   pg_get_expr                    
+--------------------------------------------------
+ FOR VALUES FROM (MINVALUE, MINVALUE) TO (10, 10)
+ 
+(2 rows)
+
+-- DETACH CONCURRENTLY of a partition with no default
+CREATE TABLE pdt_c (a int, b text) PARTITION BY LIST (a);
+CREATE TABLE pdt_c1 PARTITION OF pdt_c FOR VALUES IN (1);
+CREATE TABLE pdt_c2 PARTITION OF pdt_c FOR VALUES IN (2);
+CREATE TABLE pdt_c3 PARTITION OF pdt_c FOR VALUES IN (4);
+ALTER TABLE pdt_c3 ADD CONSTRAINT pdt_c3_ck CHECK (a = 4 AND a IS NOT NULL);
+INSERT INTO pdt_c VALUES (1, 'a'), (2, 'b'), (4, 'd');
+ALTER TABLE pdt_c DETACH PARTITION pdt_c1 CONCURRENTLY;
+ALTER TABLE pdt_c DETACH PARTITION pdt_c2 CONCURRENTLY;
+SELECT c.relname, k.conname, k.contype, k.conislocal, k.coninhcount, pg_get_constraintdef(k.oid) FROM pg_constraint k JOIN pg_class c ON c.oid = k.conrelid WHERE c.relname IN ('pdt_c1', 'pdt_c2', 'pdt_c3') ORDER BY 1, 2;
+ relname |    conname     | contype | conislocal | coninhcount |         pg_get_constraintdef          
+---------+----------------+---------+------------+-------------+---------------------------------------
+ pdt_c1  | pdt_c1_a_check | c       | t          |           0 | CHECK (((a IS NOT NULL) AND (a = 1)))
+ pdt_c2  | pdt_c2_a_check | c       | t          |           0 | CHECK (((a IS NOT NULL) AND (a = 2)))
+ pdt_c3  | pdt_c3_ck      | c       | t          |           0 | CHECK (((a = 4) AND (a IS NOT NULL)))
+(3 rows)
+
+SELECT relname, relispartition, relchecks FROM pg_class WHERE relname IN ('pdt_c', 'pdt_c1', 'pdt_c2', 'pdt_c3') ORDER BY 1;
+ relname | relispartition | relchecks 
+---------+----------------+-----------
+ pdt_c   | f              |         0
+ pdt_c1  | f              |         1
+ pdt_c2  | f              |         1
+ pdt_c3  | t              |         1
+(4 rows)
+
+INSERT INTO pdt_c1 VALUES (2, 'out of bound');
+ERROR:  new row for relation "pdt_c1" violates check constraint "pdt_c1_a_check"
+DETAIL:  Failing row contains (2, out of bound).
+INSERT INTO pdt_c2 VALUES (1, 'ok in c2');
+ERROR:  new row for relation "pdt_c2" violates check constraint "pdt_c2_a_check"
+DETAIL:  Failing row contains (1, ok in c2).
+ALTER TABLE pdt_c DETACH PARTITION pdt_c3 CONCURRENTLY;
+SELECT conname, contype FROM pg_constraint WHERE conrelid = 'pdt_c3'::regclass ORDER BY 1;
+  conname  | contype 
+-----------+---------
+ pdt_c3_ck | c
+(1 row)
+
+-- indexes: the detached table has the indexes of the tree, with names of its own, and those attached to them are free of them
+CREATE TABLE pdt_i (id int, k int, v int, w text, PRIMARY KEY (id, k), UNIQUE (k, w)) PARTITION BY RANGE (k);
+CREATE INDEX pdt_i_v ON pdt_i (v);
+CREATE INDEX pdt_i_lw ON pdt_i (lower(w)) WHERE v > 0;
+CREATE TABLE pdt_i1 PARTITION OF pdt_i FOR VALUES FROM (0) TO (10);
+CREATE TABLE pdt_i2 (id int NOT NULL, k int NOT NULL, v int, w text, PRIMARY KEY (id, k), UNIQUE (k, w));
+CREATE INDEX pdt_i2_v ON pdt_i2 (v);
+CREATE INDEX pdt_i2_own ON pdt_i2 (w);
+ALTER TABLE pdt_i ATTACH PARTITION pdt_i2 FOR VALUES FROM (10) TO (20);
+INSERT INTO pdt_i VALUES (1, 1, 5, 'a'), (1, 11, 6, 'b'), (2, 12, 7, 'c');
+ALTER TABLE pdt_i DETACH PARTITION pdt_i1;
+ALTER TABLE pdt_i DETACH PARTITION pdt_i2;
+SELECT tablename, indexname, indexdef FROM pg_indexes WHERE tablename IN ('pdt_i1', 'pdt_i2') ORDER BY 1, 2;
+ tablename |    indexname     |                                      indexdef                                       
+-----------+------------------+-------------------------------------------------------------------------------------
+ pdt_i1    | pdt_i1_k_w_key   | CREATE UNIQUE INDEX pdt_i1_k_w_key ON public.pdt_i1 USING btree (k, w)
+ pdt_i1    | pdt_i1_lower_idx | CREATE INDEX pdt_i1_lower_idx ON public.pdt_i1 USING btree (lower(w)) WHERE (v > 0)
+ pdt_i1    | pdt_i1_pkey      | CREATE UNIQUE INDEX pdt_i1_pkey ON public.pdt_i1 USING btree (id, k)
+ pdt_i1    | pdt_i1_v_idx     | CREATE INDEX pdt_i1_v_idx ON public.pdt_i1 USING btree (v)
+ pdt_i2    | pdt_i2_k_w_key   | CREATE UNIQUE INDEX pdt_i2_k_w_key ON public.pdt_i2 USING btree (k, w)
+ pdt_i2    | pdt_i2_lower_idx | CREATE INDEX pdt_i2_lower_idx ON public.pdt_i2 USING btree (lower(w)) WHERE (v > 0)
+ pdt_i2    | pdt_i2_own       | CREATE INDEX pdt_i2_own ON public.pdt_i2 USING btree (w)
+ pdt_i2    | pdt_i2_pkey      | CREATE UNIQUE INDEX pdt_i2_pkey ON public.pdt_i2 USING btree (id, k)
+ pdt_i2    | pdt_i2_v         | CREATE INDEX pdt_i2_v ON public.pdt_i2 USING btree (v)
+(9 rows)
+
+SELECT c.relname, k.conname, k.contype, k.conislocal, k.coninhcount, k.conparentid, k.connoinherit FROM pg_constraint k JOIN pg_class c ON c.oid = k.conrelid WHERE c.relname IN ('pdt_i1', 'pdt_i2') AND k.contype IN ('p', 'u') ORDER BY 1, 2;
+ relname |    conname     | contype | conislocal | coninhcount | conparentid | connoinherit 
+---------+----------------+---------+------------+-------------+-------------+--------------
+ pdt_i1  | pdt_i1_k_w_key | u       | t          |           0 |           0 | f
+ pdt_i1  | pdt_i1_pkey    | p       | t          |           0 |           0 | f
+ pdt_i2  | pdt_i2_k_w_key | u       | t          |           0 |           0 | t
+ pdt_i2  | pdt_i2_pkey    | p       | t          |           0 |           0 | t
+(4 rows)
+
+SELECT i.relname, i.relispartition, i.relkind FROM pg_class i WHERE i.relname LIKE 'pdt\_i%' AND i.relkind IN ('i', 'I') ORDER BY 1;
+     relname      | relispartition | relkind 
+------------------+----------------+---------
+ pdt_i1_k_w_key   | f              | i
+ pdt_i1_lower_idx | f              | i
+ pdt_i1_pkey      | f              | i
+ pdt_i1_v_idx     | f              | i
+ pdt_i2_k_w_key   | f              | i
+ pdt_i2_lower_idx | f              | i
+ pdt_i2_own       | f              | i
+ pdt_i2_pkey      | f              | i
+ pdt_i2_v         | f              | i
+ pdt_i_k_w_key    | f              | I
+ pdt_i_lw         | f              | I
+ pdt_i_pkey       | f              | I
+ pdt_i_v          | f              | I
+(13 rows)
+
+SELECT count(*) FROM pg_inherits h JOIN pg_class c ON c.oid = h.inhrelid WHERE c.relname LIKE 'pdt\_i%';
+ count 
+-------
+     0
+(1 row)
+
+SELECT count(*) FROM pg_depend d JOIN pg_class c ON c.oid = d.objid WHERE d.classid = 'pg_class'::regclass AND d.deptype IN ('P', 'S') AND c.relname LIKE 'pdt\_i%';
+ count 
+-------
+     0
+(1 row)
+
+INSERT INTO pdt_i1 VALUES (1, 1, 0, 'dup');
+ERROR:  duplicate key value violates unique constraint "pdt_i1_pkey"
+DETAIL:  Key (id, k)=(1, 1) already exists.
+INSERT INTO pdt_i1 VALUES (1, 2, 0, 'a'), (3, 1, 0, 'a');
+ERROR:  duplicate key value violates unique constraint "pdt_i1_k_w_key"
+DETAIL:  Key (k, w)=(1, a) already exists.
+INSERT INTO pdt_i2 VALUES (1, 11, 0, 'dup');
+ERROR:  duplicate key value violates unique constraint "pdt_i2_pkey"
+DETAIL:  Key (id, k)=(1, 11) already exists.
+INSERT INTO pdt_i2 VALUES (7, 11, 0, 'b');
+ERROR:  duplicate key value violates unique constraint "pdt_i2_k_w_key"
+DETAIL:  Key (k, w)=(11, b) already exists.
+SELECT * FROM pdt_i1 ORDER BY id, k;
+ id | k | v | w 
+----+---+---+---
+  1 | 1 | 5 | a
+(1 row)
+
+SELECT * FROM pdt_i2 ORDER BY id, k;
+ id | k  | v | w 
+----+----+---+---
+  1 | 11 | 6 | b
+  2 | 12 | 7 | c
+(2 rows)
+
+DROP INDEX pdt_i1_v_idx;
+DROP INDEX pdt_i2_v;
+-- foreign keys: the one of the detached table is its own, and a referenced partition holds the detach back
+CREATE TABLE pdt_k_ref (id int PRIMARY KEY);
+INSERT INTO pdt_k_ref VALUES (1), (2);
+CREATE TABLE pdt_k (id int, a int, CONSTRAINT pdt_k_fk FOREIGN KEY (a) REFERENCES pdt_k_ref (id)) PARTITION BY LIST (id);
+CREATE TABLE pdt_k1 PARTITION OF pdt_k FOR VALUES IN (1);
+CREATE TABLE pdt_k2 PARTITION OF pdt_k FOR VALUES IN (2);
+INSERT INTO pdt_k VALUES (1, 1), (2, 2);
+ALTER TABLE pdt_k DETACH PARTITION pdt_k1;
+SELECT c.relname, k.conname, k.contype, k.conislocal, k.coninhcount, k.conparentid <> 0 AS has_parent, k.connoinherit, k.confrelid::regclass FROM pg_constraint k JOIN pg_class c ON c.oid = k.conrelid WHERE c.relname IN ('pdt_k', 'pdt_k1') AND k.contype = 'f' ORDER BY 1, 2;
+ relname | conname  | contype | conislocal | coninhcount | has_parent | connoinherit | confrelid 
+---------+----------+---------+------------+-------------+------------+--------------+-----------
+ pdt_k   | pdt_k_fk | f       | t          |           0 | f          | f            | pdt_k_ref
+ pdt_k1  | pdt_k_fk | f       | t          |           0 | f          | f            | pdt_k_ref
+(2 rows)
+
+INSERT INTO pdt_k1 VALUES (1, 3);
+ERROR:  insert or update on table "pdt_k1" violates foreign key constraint "pdt_k_fk"
+DETAIL:  Key (a)=(3) is not present in table "pdt_k_ref".
+INSERT INTO pdt_k1 VALUES (1, 2);
+DELETE FROM pdt_k_ref WHERE id = 2;
+ERROR:  update or delete on table "pdt_k_ref" violates foreign key constraint "pdt_k_fk" on table "pdt_k"
+DETAIL:  Key (id)=(2) is still referenced from table "pdt_k".
+CREATE TABLE pdt_q (id int PRIMARY KEY, v text) PARTITION BY LIST (id);
+CREATE TABLE pdt_q1 PARTITION OF pdt_q FOR VALUES IN (1);
+CREATE TABLE pdt_q2 PARTITION OF pdt_q FOR VALUES IN (2);
+CREATE TABLE pdt_q_c (x int, r int, CONSTRAINT pdt_q_c_r FOREIGN KEY (r) REFERENCES pdt_q (id));
+INSERT INTO pdt_q VALUES (1, 'one'), (2, 'two');
+INSERT INTO pdt_q_c VALUES (10, 2), (11, NULL);
+ALTER TABLE pdt_q DETACH PARTITION pdt_q2;
+ERROR:  removing partition "pdt_q2" violates foreign key constraint "pdt_q_c_r_2"
+DETAIL:  Key (r)=(2) is still referenced from table "pdt_q_c".
+ALTER TABLE pdt_q DETACH PARTITION pdt_q1;
+SELECT * FROM pdt_q ORDER BY id;
+ id |  v  
+----+-----
+  2 | two
+(1 row)
+
+SELECT * FROM pdt_q1 ORDER BY id;
+ id |  v  
+----+-----
+  1 | one
+(1 row)
+
+-- a foreign key of the tree to itself
+CREATE TABLE pdt_s (id int PRIMARY KEY, up int, CONSTRAINT pdt_s_up FOREIGN KEY (up) REFERENCES pdt_s (id)) PARTITION BY RANGE (id);
+CREATE TABLE pdt_s1 PARTITION OF pdt_s FOR VALUES FROM (0) TO (10);
+CREATE TABLE pdt_s2 PARTITION OF pdt_s FOR VALUES FROM (10) TO (20);
+INSERT INTO pdt_s VALUES (1, NULL), (2, 1), (11, NULL), (12, 1);
+ALTER TABLE pdt_s DETACH PARTITION pdt_s1;
+ERROR:  removing partition "pdt_s1" violates foreign key constraint "pdt_s_up_1"
+DETAIL:  Key (up)=(1) is still referenced from table "pdt_s".
+ALTER TABLE pdt_s DETACH PARTITION pdt_s2;
+SELECT c.relname, k.conname, k.conparentid <> 0 AS has_parent, k.connoinherit, k.confrelid::regclass FROM pg_constraint k JOIN pg_class c ON c.oid = k.conrelid WHERE c.relname = 'pdt_s2' AND k.contype = 'f' AND k.conparentid = 0 ORDER BY 1, 2;
+ relname | conname  | has_parent | connoinherit | confrelid 
+---------+----------+------------+--------------+-----------
+ pdt_s2  | pdt_s_up | f          | f            | pdt_s
+(1 row)
+
+SELECT * FROM pdt_s ORDER BY id;
+ id | up 
+----+----
+  1 |   
+  2 |  1
+(2 rows)
+
+SELECT * FROM pdt_s2 ORDER BY id;
+ id | up 
+----+----
+ 11 |   
+ 12 |  1
+(2 rows)
+
+-- a partitioned partition leaves with its partitions
+CREATE TABLE pdt_p (a int, b int, c text) PARTITION BY RANGE (a);
+CREATE TABLE pdt_p1 PARTITION OF pdt_p FOR VALUES FROM (0) TO (100) PARTITION BY LIST (b);
+CREATE TABLE pdt_p1a PARTITION OF pdt_p1 FOR VALUES IN (1);
+CREATE TABLE pdt_p1b PARTITION OF pdt_p1 DEFAULT;
+CREATE TABLE pdt_p2 PARTITION OF pdt_p FOR VALUES FROM (100) TO (200);
+INSERT INTO pdt_p VALUES (1, 1, 'a'), (2, 2, 'b'), (150, 1, 'c');
+ALTER TABLE pdt_p DETACH PARTITION pdt_p1;
+SELECT tableoid::regclass, * FROM pdt_p ORDER BY a;
+ tableoid |  a  | b | c 
+----------+-----+---+---
+ pdt_p2   | 150 | 1 | c
+(1 row)
+
+SELECT tableoid::regclass, * FROM pdt_p1 ORDER BY a;
+ tableoid | a | b | c 
+----------+---+---+---
+ pdt_p1a  | 1 | 1 | a
+ pdt_p1b  | 2 | 2 | b
+(2 rows)
+
+SELECT relname, relispartition, relkind FROM pg_class WHERE relname LIKE 'pdt\_p%' AND relkind IN ('r', 'p') ORDER BY 1;
+ relname | relispartition | relkind 
+---------+----------------+---------
+ pdt_p   | f              | p
+ pdt_p1  | f              | p
+ pdt_p1a | t              | r
+ pdt_p1b | t              | r
+ pdt_p2  | t              | r
+(5 rows)
+
+INSERT INTO pdt_p1 VALUES (500, 3, 'free');
+INSERT INTO pdt_p VALUES (50, 3, 'gone');
+ERROR:  no partition of relation "pdt_p" found for row
+DETAIL:  Partition key of the failing row contains (a) = (50).
+ALTER TABLE pdt_p1 DETACH PARTITION pdt_p1a;
+SELECT tableoid::regclass, * FROM pdt_p1 ORDER BY a;
+ tableoid |  a  | b |  c   
+----------+-----+---+------
+ pdt_p1b  |   2 | 2 | b
+ pdt_p1b  | 500 | 3 | free
+(2 rows)
+
+SELECT * FROM pdt_p1a;
+ a | b | c 
+---+---+---
+ 1 | 1 | a
+(1 row)
+
+-- the dependencies of the key of the detached table: those on the columns that it references stay with the root
+SELECT d.refobjid::regclass, d.refobjsubid, d.deptype FROM pg_depend d JOIN pg_constraint k ON d.classid = 'pg_constraint'::regclass AND d.objid = k.oid WHERE k.conrelid = 'pdt_s2'::regclass AND k.conname = 'pdt_s_up' AND d.refclassid = 'pg_class'::regclass ORDER BY 1, 2, 3;
+  refobjid  | refobjsubid | deptype 
+------------+-------------+---------
+ pdt_s      |           1 | n
+ pdt_s_pkey |           0 | n
+ pdt_s2     |           2 | a
+(3 rows)
+
+DROP TABLE pdt_s;
+ERROR:  cannot drop table pdt_s because other objects depend on it
+DETAIL:  constraint pdt_s_up on table pdt_s2 depends on table pdt_s
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+-- CHECK constraints that are NOT VALID are kept, and the rows that were never tested move
+CREATE TABLE pdt_v (id int, v int) PARTITION BY LIST (id);
+CREATE TABLE pdt_v1 PARTITION OF pdt_v FOR VALUES IN (1);
+INSERT INTO pdt_v VALUES (1, -1), (1, -5);
+ALTER TABLE pdt_v ADD CONSTRAINT pdt_v_pos CHECK (v > 0) NOT VALID;
+ALTER TABLE pdt_v1 ADD CONSTRAINT pdt_v1_own CHECK (v <> -5) NOT VALID;
+ALTER TABLE pdt_v DETACH PARTITION pdt_v1;
+SELECT c.relname, k.conname, k.convalidated, k.conislocal, k.coninhcount FROM pg_constraint k JOIN pg_class c ON c.oid = k.conrelid WHERE c.relname IN ('pdt_v', 'pdt_v1') AND k.contype = 'c' ORDER BY 1, 2;
+ relname |  conname   | convalidated | conislocal | coninhcount 
+---------+------------+--------------+------------+-------------
+ pdt_v   | pdt_v_pos  | f            | t          |           0
+ pdt_v1  | pdt_v1_own | f            | t          |           0
+ pdt_v1  | pdt_v_pos  | f            | t          |           0
+(3 rows)
+
+SELECT * FROM pdt_v1 ORDER BY v;
+ id | v  
+----+----
+  1 | -5
+  1 | -1
+(2 rows)
+
+INSERT INTO pdt_v1 VALUES (1, -2);
+ERROR:  new row for relation "pdt_v1" violates check constraint "pdt_v_pos"
+DETAIL:  Failing row contains (1, -2).
+INSERT INTO pdt_v1 VALUES (1, 3);
+-- a foreign key that is NOT ENFORCED holds the detach back
+CREATE TABLE pdt_ne (id int PRIMARY KEY, v text) PARTITION BY LIST (id);
+CREATE TABLE pdt_ne1 PARTITION OF pdt_ne FOR VALUES IN (1);
+CREATE TABLE pdt_ne2 PARTITION OF pdt_ne FOR VALUES IN (2);
+CREATE TABLE pdt_ne_c (r int, CONSTRAINT pdt_ne_c_r FOREIGN KEY (r) REFERENCES pdt_ne (id) NOT ENFORCED);
+INSERT INTO pdt_ne VALUES (1, 'a'), (2, 'b');
+INSERT INTO pdt_ne_c VALUES (1), (3);
+ALTER TABLE pdt_ne DETACH PARTITION pdt_ne1;
+ERROR:  removing partition "pdt_ne1" violates foreign key constraint "pdt_ne_c_r_1"
+DETAIL:  Key (r)=(1) is still referenced from table "pdt_ne_c".
+ALTER TABLE pdt_ne DETACH PARTITION pdt_ne2;
+SELECT * FROM pdt_ne2;
+ id | v 
+----+---
+  2 | b
+(1 row)
+
+-- the number in the name of the key follows the partition descriptor for the partitions that were there when it was made
+CREATE TABLE pdt_n (id int PRIMARY KEY) PARTITION BY RANGE (id);
+CREATE TABLE pdt_n2 PARTITION OF pdt_n FOR VALUES FROM (10) TO (20);
+CREATE TABLE pdt_n1 PARTITION OF pdt_n FOR VALUES FROM (0) TO (10) PARTITION BY LIST (id);
+CREATE TABLE pdt_n1a PARTITION OF pdt_n1 FOR VALUES IN (1);
+CREATE TABLE pdt_n_c (r int, CONSTRAINT pdt_n_c_r FOREIGN KEY (r) REFERENCES pdt_n (id));
+CREATE TABLE pdt_n3 PARTITION OF pdt_n FOR VALUES FROM (20) TO (30);
+INSERT INTO pdt_n VALUES (1), (11), (21);
+INSERT INTO pdt_n_c VALUES (1), (11), (21);
+ALTER TABLE pdt_n DETACH PARTITION pdt_n1;
+ERROR:  removing partition "pdt_n1" violates foreign key constraint "pdt_n_c_r_1"
+DETAIL:  Key (r)=(1) is still referenced from table "pdt_n_c".
+ALTER TABLE pdt_n DETACH PARTITION pdt_n2;
+ERROR:  removing partition "pdt_n2" violates foreign key constraint "pdt_n_c_r_3"
+DETAIL:  Key (r)=(11) is still referenced from table "pdt_n_c".
+ALTER TABLE pdt_n DETACH PARTITION pdt_n3;
+ERROR:  removing partition "pdt_n3" violates foreign key constraint "pdt_n_c_r_4"
+DETAIL:  Key (r)=(21) is still referenced from table "pdt_n_c".
+ALTER TABLE pdt_n1 DETACH PARTITION pdt_n1a;
+ERROR:  removing partition "pdt_n1a" violates foreign key constraint "pdt_n_c_r_2"
+DETAIL:  Key (r)=(1) is still referenced from table "pdt_n_c".
+-- DETACH CONCURRENTLY of a partitioned partition gives the CHECK to the partitions below it
+CREATE TABLE pdt_h (x int, y int) PARTITION BY LIST (x);
+CREATE TABLE pdt_h1 PARTITION OF pdt_h FOR VALUES IN (1) PARTITION BY LIST (y);
+CREATE TABLE pdt_h1a PARTITION OF pdt_h1 FOR VALUES IN (1);
+CREATE TABLE pdt_h1b PARTITION OF pdt_h1 FOR VALUES IN (2) PARTITION BY RANGE (y);
+CREATE TABLE pdt_h1b1 PARTITION OF pdt_h1b FOR VALUES FROM (2) TO (3);
+CREATE TABLE pdt_h2 PARTITION OF pdt_h FOR VALUES IN (3);
+ALTER TABLE pdt_h DETACH PARTITION pdt_h1 CONCURRENTLY;
+SELECT c.relname, k.conname, k.conislocal, k.coninhcount, k.connoinherit, k.convalidated, pg_get_constraintdef(k.oid) FROM pg_constraint k JOIN pg_class c ON c.oid = k.conrelid WHERE c.relname LIKE 'pdt\_h1%' AND k.contype = 'c' ORDER BY 1, 2;
+ relname  |    conname     | conislocal | coninhcount | connoinherit | convalidated |         pg_get_constraintdef          
+----------+----------------+------------+-------------+--------------+--------------+---------------------------------------
+ pdt_h1   | pdt_h1_x_check | t          |           0 | f            | t            | CHECK (((x IS NOT NULL) AND (x = 1)))
+ pdt_h1a  | pdt_h1_x_check | f          |           1 | f            | t            | CHECK (((x IS NOT NULL) AND (x = 1)))
+ pdt_h1b  | pdt_h1_x_check | f          |           1 | f            | t            | CHECK (((x IS NOT NULL) AND (x = 1)))
+ pdt_h1b1 | pdt_h1_x_check | f          |           1 | f            | t            | CHECK (((x IS NOT NULL) AND (x = 1)))
+(4 rows)
+
+SELECT relname, relchecks FROM pg_class WHERE relname LIKE 'pdt\_h1%' AND relkind IN ('r', 'p') ORDER BY 1;
+ relname  | relchecks 
+----------+-----------
+ pdt_h1   |         1
+ pdt_h1a  |         1
+ pdt_h1b  |         1
+ pdt_h1b1 |         1
+(4 rows)
+
+-- the indexes of a partitioned partition go with a partition that leaves it
+CREATE TABLE pdt_j (x int, y int, z int) PARTITION BY LIST (x);
+CREATE TABLE pdt_j1 PARTITION OF pdt_j FOR VALUES IN (1, 2) PARTITION BY LIST (y);
+CREATE TABLE pdt_j1a PARTITION OF pdt_j1 FOR VALUES IN (1);
+CREATE TABLE pdt_j1b PARTITION OF pdt_j1 FOR VALUES IN (2);
+CREATE INDEX pdt_j1_z ON pdt_j1 (z);
+CREATE INDEX pdt_j_y ON pdt_j (y);
+INSERT INTO pdt_j VALUES (1, 1, 9), (1, 2, 8);
+ALTER TABLE pdt_j1 DETACH PARTITION pdt_j1a;
+SELECT tablename, indexname, indexdef FROM pg_indexes WHERE tablename = 'pdt_j1a' ORDER BY 1, 2;
+ tablename |   indexname   |                           indexdef                           
+-----------+---------------+--------------------------------------------------------------
+ pdt_j1a   | pdt_j1a_y_idx | CREATE INDEX pdt_j1a_y_idx ON public.pdt_j1a USING btree (y)
+ pdt_j1a   | pdt_j1a_z_idx | CREATE INDEX pdt_j1a_z_idx ON public.pdt_j1a USING btree (z)
+(2 rows)
+
+SELECT i.relname, i.relkind, i.relispartition FROM pg_class i WHERE i.relname LIKE 'pdt\_j1a%' AND i.relkind IN ('i', 'I') ORDER BY 1;
+    relname    | relkind | relispartition 
+---------------+---------+----------------
+ pdt_j1a_y_idx | i       | f
+ pdt_j1a_z_idx | i       | f
+(2 rows)
+
+SELECT * FROM pdt_j1a;
+ x | y | z 
+---+---+---
+ 1 | 1 | 9
+(1 row)
+

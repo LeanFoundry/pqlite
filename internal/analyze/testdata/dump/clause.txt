@@ -1,0 +1,340 @@
+-- SELECT 1 WHERE true
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  jointree:
+    FromExpr
+      quals:
+        Const consttype=16 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=15
+  targetlist:
+    TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+
+-- SELECT 1 WHERE 'true'
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  jointree:
+    FromExpr
+      quals:
+        Const consttype=16 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=15
+  targetlist:
+    TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+
+-- SELECT 1 FROM pg_am WHERE amname = 'x' AND oid > 1 OR amtype = 'i'
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+      quals:
+        BoolExpr boolop=or | loc=51
+          BoolExpr boolop=and | loc=39
+            OpExpr opno=93 opfuncid=62 opresulttype=16 opcollid=0 inputcollid=950 | vol=i loc=33
+              Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=26
+              Const consttype=19 consttypmod=-1 constcollid=950 constisnull=false | val="x" loc=35
+            OpExpr opno=610 opfuncid=1638 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=47
+              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=43
+              RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2 | loc=-1
+                Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=49
+          OpExpr opno=92 opfuncid=61 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=61
+            Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=54
+            Const consttype=18 consttypmod=-1 constcollid=0 constisnull=false | val="i" loc=63
+  targetlist:
+    TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+
+-- SELECT 1 FROM pg_am a JOIN pg_namespace n ON a.oid = n.oid WHERE a.oid > 1
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry alias="a" eref="a" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry alias="n" eref="n" erefcols=["oid" "nspname" "nspowner" "nspacl"] rtekind=0 relid=2615 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry eref="unnamed_join" erefcols=["oid" "amname" "amhandler" "amtype" "oid" "nspname" "nspowner" "nspacl"] rtekind=2 jointype=0 joinmergedcols=0 joinleftcols=[1 2 3 4] joinrightcols=[1 2 3 4] lateral=false infromcl=true
+      joinaliasvars:
+        Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+        Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=-1
+        Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+        Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+        Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+        Var varno=2 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=-1
+        Var varno=2 varattno=3 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+        Var varno=2 varattno=4 vartype=1034 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+  jointree:
+    FromExpr
+      fromlist:
+        JoinExpr jointype=0 isnatural=false usingclause=[] rtindex=3
+          larg:
+            RangeTblRef rtindex=1
+          rarg:
+            RangeTblRef rtindex=2
+          quals:
+            OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=51
+              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=45
+              Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=53
+      quals:
+        OpExpr opno=610 opfuncid=1638 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=71
+          Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=65
+          RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2 | loc=-1
+            Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=73
+  targetlist:
+    TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+
+-- SELECT * FROM (SELECT oid FROM pg_am WHERE amname = 'heap') s WHERE oid > 1
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry alias="s" eref="s" erefcols=["oid"] rtekind=1 lateral=false infromcl=true
+      subquery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          rtable:
+            RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+          jointree:
+            FromExpr
+              fromlist:
+                RangeTblRef rtindex=1
+              quals:
+                OpExpr opno=93 opfuncid=62 opresulttype=16 opcollid=0 inputcollid=950 | vol=i loc=50
+                  Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=43
+                  Const consttype=19 consttypmod=-1 constcollid=950 constisnull=false | val="heap" loc=52
+          targetlist:
+            TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=22
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+      quals:
+        OpExpr opno=610 opfuncid=1638 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=72
+          Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=68
+          RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2 | loc=-1
+            Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=74
+  targetlist:
+    TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+
+-- SELECT 1 FROM pg_am WHERE amname COLLATE "C" = 'x'
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+      quals:
+        OpExpr opno=93 opfuncid=62 opresulttype=16 opcollid=0 inputcollid=950 | vol=i loc=45
+          CollateExpr colloid=950 | loc=33
+            Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=26
+          Const consttype=19 consttypmod=-1 constcollid=950 constisnull=false | val="x" loc=47
+  targetlist:
+    TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+
+-- SELECT 1 FROM pg_am a LEFT JOIN pg_namespace n ON true WHERE n.oid IS NULL
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry alias="a" eref="a" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry alias="n" eref="n" erefcols=["oid" "nspname" "nspowner" "nspacl"] rtekind=0 relid=2615 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry eref="unnamed_join" erefcols=["oid" "amname" "amhandler" "amtype" "oid" "nspname" "nspowner" "nspacl"] rtekind=2 jointype=1 joinmergedcols=0 joinleftcols=[1 2 3 4] joinrightcols=[1 2 3 4] lateral=false infromcl=true
+      joinaliasvars:
+        Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+        Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=-1
+        Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+        Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+        Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 varnullingrels=[3] | loc=-1
+        Var varno=2 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 varnullingrels=[3] | loc=-1
+        Var varno=2 varattno=3 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 varnullingrels=[3] | loc=-1
+        Var varno=2 varattno=4 vartype=1034 vartypmod=-1 varcollid=0 varlevelsup=0 varnullingrels=[3] | loc=-1
+  jointree:
+    FromExpr
+      fromlist:
+        JoinExpr jointype=1 isnatural=false usingclause=[] rtindex=3
+          larg:
+            RangeTblRef rtindex=1
+          rarg:
+            RangeTblRef rtindex=2
+          quals:
+            Const consttype=16 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=50
+      quals:
+        NullTest nulltesttype=0 argisrow=false | loc=67
+          Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 varnullingrels=[3] | loc=61
+  targetlist:
+    TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+
+-- SELECT oid FROM pg_am a FULL JOIN pg_namespace n USING (oid) WHERE oid = 1
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry alias="a" eref="a" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry alias="n" eref="n" erefcols=["oid" "nspname" "nspowner" "nspacl"] rtekind=0 relid=2615 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry eref="unnamed_join" erefcols=["oid" "amname" "amhandler" "amtype" "nspname" "nspowner" "nspacl"] rtekind=2 jointype=2 joinmergedcols=1 joinleftcols=[1 2 3 4] joinrightcols=[1 2 3 4] lateral=false infromcl=true
+      joinaliasvars:
+        CoalesceExpr coalescetype=26 coalescecollid=0 | loc=-1
+          Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 varnullingrels=[3] | loc=-1
+          Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 varnullingrels=[3] | loc=-1
+        Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 varnullingrels=[3] | loc=-1
+        Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 varnullingrels=[3] | loc=-1
+        Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 varnullingrels=[3] | loc=-1
+        Var varno=2 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 varnullingrels=[3] | loc=-1
+        Var varno=2 varattno=3 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 varnullingrels=[3] | loc=-1
+        Var varno=2 varattno=4 vartype=1034 vartypmod=-1 varcollid=0 varlevelsup=0 varnullingrels=[3] | loc=-1
+  jointree:
+    FromExpr
+      fromlist:
+        JoinExpr jointype=2 isnatural=false usingclause=["oid"] rtindex=3
+          larg:
+            RangeTblRef rtindex=1
+          rarg:
+            RangeTblRef rtindex=2
+          quals:
+            OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=-1
+              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+              Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+      quals:
+        OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=71
+          Var varno=3 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=67
+          RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2 | loc=-1
+            Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=73
+  targetlist:
+    TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=3 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+
+-- SELECT 1 LIMIT NULL
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  jointree:
+    FromExpr
+  targetlist:
+    TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+  limitcount:
+    Const consttype=20 consttypmod=-1 constcollid=0 constisnull=true | val=null loc=15
+
+-- SELECT 1 LIMIT 1 OFFSET 2
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  jointree:
+    FromExpr
+  targetlist:
+    TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+  limitoffset:
+    FuncExpr funcid=481 funcresulttype=20 funcretset=false funcvariadic=false funcformat=2 funccollid=0 inputcollid=0 | vol=i loc=-1
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=24
+  limitcount:
+    FuncExpr funcid=481 funcresulttype=20 funcretset=false funcvariadic=false funcformat=2 funccollid=0 inputcollid=0 | vol=i loc=-1
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=15
+
+-- SELECT 1 LIMIT '1'
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  jointree:
+    FromExpr
+  targetlist:
+    TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+  limitcount:
+    Const consttype=20 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=15
+
+-- SELECT 1 LIMIT 1::int2
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  jointree:
+    FromExpr
+  targetlist:
+    TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+  limitcount:
+    FuncExpr funcid=754 funcresulttype=20 funcretset=false funcvariadic=false funcformat=2 funccollid=0 inputcollid=0 | vol=i loc=-1
+      FuncExpr funcid=314 funcresulttype=21 funcretset=false funcvariadic=false funcformat=1 funccollid=0 inputcollid=0 | vol=i loc=16
+        Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=15
+
+-- SELECT 1 LIMIT 1 + 1
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  jointree:
+    FromExpr
+  targetlist:
+    TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+  limitcount:
+    FuncExpr funcid=481 funcresulttype=20 funcretset=false funcvariadic=false funcformat=2 funccollid=0 inputcollid=0 | vol=i loc=-1
+      OpExpr opno=551 opfuncid=177 opresulttype=23 opcollid=0 inputcollid=0 | vol=i loc=17
+        Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=15
+        Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=19
+
+-- SELECT 1 FETCH FIRST ROW ONLY
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  jointree:
+    FromExpr
+  targetlist:
+    TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+  limitcount:
+    FuncExpr funcid=481 funcresulttype=20 funcretset=false funcvariadic=false funcformat=2 funccollid=0 inputcollid=0 | vol=i loc=-1
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=0
+
+-- SELECT * FROM (SELECT amname FROM pg_am LIMIT 2 OFFSET 1) s WHERE amname = 'x'
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry alias="s" eref="s" erefcols=["amname"] rtekind=1 lateral=false infromcl=true
+      subquery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          rtable:
+            RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+          jointree:
+            FromExpr
+              fromlist:
+                RangeTblRef rtindex=1
+          targetlist:
+            TargetEntry resno=1 resname="amname" ressortgroupref=0 resorigtbl=2601 resorigcol=2 resjunk=false
+              Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=22
+          limitoffset:
+            FuncExpr funcid=481 funcresulttype=20 funcretset=false funcvariadic=false funcformat=2 funccollid=0 inputcollid=0 | vol=i loc=-1
+              Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=55
+          limitcount:
+            FuncExpr funcid=481 funcresulttype=20 funcretset=false funcvariadic=false funcformat=2 funccollid=0 inputcollid=0 | vol=i loc=-1
+              Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=46
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+      quals:
+        OpExpr opno=93 opfuncid=62 opresulttype=16 opcollid=0 inputcollid=950 | vol=i loc=73
+          Var varno=1 varattno=1 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=66
+          Const consttype=19 consttypmod=-1 constcollid=950 constisnull=false | val="x" loc=75
+  targetlist:
+    TargetEntry resno=1 resname="amname" ressortgroupref=0 resorigtbl=2601 resorigcol=2 resjunk=false
+      Var varno=1 varattno=1 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+
+-- SELECT * FROM pg_am a, LATERAL (SELECT 1 AS x LIMIT a.oid) s
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry alias="a" eref="a" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry alias="s" eref="s" erefcols=["x"] rtekind=1 lateral=true infromcl=true
+      subquery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          jointree:
+            FromExpr
+          targetlist:
+            TargetEntry resno=1 resname="x" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=39
+          limitcount:
+            FuncExpr funcid=1288 funcresulttype=20 funcretset=false funcvariadic=false funcformat=2 funccollid=0 inputcollid=0 | vol=i loc=-1
+              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=1 | loc=52
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+        RangeTblRef rtindex=2
+  targetlist:
+    TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=2 resname="amname" ressortgroupref=0 resorigtbl=2601 resorigcol=2 resjunk=false
+      Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+    TargetEntry resno=3 resname="amhandler" ressortgroupref=0 resorigtbl=2601 resorigcol=3 resjunk=false
+      Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=4 resname="amtype" ressortgroupref=0 resorigtbl=2601 resorigcol=4 resjunk=false
+      Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=5 resname="x" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=2 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+
+-- SELECT 1 FROM pg_am WHERE amnam = 'x'
+ERROR 42703 pos=27: column "amnam" does not exist
+HINT: Perhaps you meant to reference the column "pg_am.amname".
+
+-- SELECT 1 LIMIT true
+ERROR 42804 pos=16: argument of LIMIT must be type bigint, not type boolean

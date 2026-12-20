@@ -1,0 +1,182 @@
+-- arrays_table: array columns in CREATE TABLE, INSERT, UPDATE, SELECT and RETURNING.
+CREATE TABLE arr_t (id int PRIMARY KEY, tags text[] NOT NULL DEFAULT '{}', nums int[], big bigint[] DEFAULT ARRAY[]::bigint[], names varchar(5)[], amounts numeric(6,2)[], flags bool[], days date[], grid int[][]);
+INSERT INTO arr_t (id) VALUES (1) RETURNING *;
+ id | tags | nums | big | names | amounts | flags | days | grid 
+----+------+------+-----+-------+---------+-------+------+------
+  1 | {}   |      | {}  |       |         |       |      | 
+(1 row)
+
+INSERT INTO arr_t VALUES (2, '{a,b}', '{1,2,3}', ARRAY[10000000000, 2], ARRAY['ab', 'cd'], '{1.5,2.25}', '{t,f}', '{2024-01-02}', '{{1,2},{3,4}}');
+INSERT INTO arr_t (id, tags, nums) VALUES (3, ARRAY['x', NULL, 'y z'], ARRAY[1, NULL]), (4, '{"a,b","c\"d"}', NULL) RETURNING id, tags, nums;
+ id |      tags      |   nums   
+----+----------------+----------
+  3 | {x,NULL,"y z"} | {1,NULL}
+  4 | {"a,b","c\"d"} | 
+(2 rows)
+
+INSERT INTO arr_t (id, nums, big) SELECT 5, big::int[], nums::bigint[] FROM arr_t WHERE id = 3;
+INSERT INTO arr_t (id, amounts) VALUES (6, '{1.005,2}'), (7, ARRAY[3, 4.5]);
+INSERT INTO arr_t (id, tags) VALUES (8, ARRAY[1, 2]);
+SELECT * FROM arr_t ORDER BY id;
+ id |      tags      |   nums   |       big       |  names  |   amounts   | flags |     days     |     grid      
+----+----------------+----------+-----------------+---------+-------------+-------+--------------+---------------
+  1 | {}             |          | {}              |         |             |       |              | 
+  2 | {a,b}          | {1,2,3}  | {10000000000,2} | {ab,cd} | {1.50,2.25} | {t,f} | {01-02-2024} | {{1,2},{3,4}}
+  3 | {x,NULL,"y z"} | {1,NULL} | {}              |         |             |       |              | 
+  4 | {"a,b","c\"d"} |          | {}              |         |             |       |              | 
+  5 | {}             | {}       | {1,NULL}        |         |             |       |              | 
+  6 | {}             |          | {}              |         | {1.01,2.00} |       |              | 
+  7 | {}             |          | {}              |         | {3.00,4.50} |       |              | 
+  8 | {1,2}          |          | {}              |         |             |       |              | 
+(8 rows)
+
+SELECT id, tags[1], nums[2], cardinality(tags), array_length(nums, 1), grid[2][1] FROM arr_t ORDER BY id;
+ id | tags | nums | cardinality | array_length | grid 
+----+------+------+-------------+--------------+------
+  1 |      |      |           0 |              |     
+  2 | a    |    2 |           2 |            3 |    3
+  3 | x    |      |           3 |            2 |     
+  4 | a,b  |      |           2 |              |     
+  5 |      |      |           0 |              |     
+  6 |      |      |           0 |              |     
+  7 |      |      |           0 |              |     
+  8 | 1    |      |           2 |              |     
+(8 rows)
+
+SELECT id FROM arr_t WHERE 'a' = ANY (tags) ORDER BY id;
+ id 
+----
+  2
+(1 row)
+
+SELECT id FROM arr_t WHERE 2 = ANY (nums) OR tags @> ARRAY['x'] ORDER BY id;
+ id 
+----
+  2
+  3
+(2 rows)
+
+SELECT id FROM arr_t WHERE tags = '{a,b}' OR nums = ARRAY[1, NULL] ORDER BY id;
+ id 
+----
+  2
+  3
+(2 rows)
+
+SELECT id FROM arr_t WHERE tags && ARRAY['a', 'x', 'q'] ORDER BY id;
+ id 
+----
+  2
+  3
+(2 rows)
+
+SELECT id, tags FROM arr_t ORDER BY tags, id;
+ id |      tags      
+----+----------------
+  1 | {}
+  5 | {}
+  6 | {}
+  7 | {}
+  8 | {1,2}
+  2 | {a,b}
+  4 | {"a,b","c\"d"}
+  3 | {x,NULL,"y z"}
+(8 rows)
+
+SELECT tags, count(*) FROM arr_t GROUP BY tags ORDER BY tags;
+      tags      | count 
+----------------+-------
+ {}             |     4
+ {1,2}          |     1
+ {a,b}          |     1
+ {"a,b","c\"d"} |     1
+ {x,NULL,"y z"} |     1
+(5 rows)
+
+UPDATE arr_t SET tags = tags || 'new'::text, nums = array_append(nums, 9) WHERE id IN (2, 4) RETURNING id, tags, nums;
+ id |        tags        |   nums    
+----+--------------------+-----------
+  2 | {a,b,new}          | {1,2,3,9}
+  4 | {"a,b","c\"d",new} | {9}
+(2 rows)
+
+UPDATE arr_t SET nums = ARRAY[7, 8], tags = DEFAULT, names = '{abcde}' WHERE id = 1 RETURNING *;
+ id | tags | nums  | big |  names  | amounts | flags | days | grid 
+----+------+-------+-----+---------+---------+-------+------+------
+  1 | {}   | {7,8} | {}  | {abcde} |         |       |      | 
+(1 row)
+
+UPDATE arr_t SET tags = array_remove(tags, 'a') WHERE id = 2 RETURNING tags;
+  tags   
+---------
+ {b,new}
+(1 row)
+
+DELETE FROM arr_t WHERE nums = '{7,8}' RETURNING id;
+ id 
+----
+  1
+(1 row)
+
+SELECT attname, format_type(atttypid, atttypmod), attndims FROM pg_attribute WHERE attrelid = 'arr_t'::regclass AND attnum > 0 ORDER BY attnum;
+ attname |      format_type       | attndims 
+---------+------------------------+----------
+ id      | integer                |        0
+ tags    | text[]                 |        1
+ nums    | integer[]              |        1
+ big     | bigint[]               |        1
+ names   | character varying(5)[] |        1
+ amounts | numeric(6,2)[]         |        1
+ flags   | boolean[]              |        1
+ days    | date[]                 |        1
+ grid    | integer[]              |        2
+(9 rows)
+
+CREATE TABLE arr_chk (a int[] CHECK (cardinality(a) <= 2), b text[] DEFAULT ARRAY['x', 'y'], c int[] DEFAULT '{1,2}'::int[] NOT NULL);
+INSERT INTO arr_chk (a) VALUES ('{1,2}') RETURNING *;
+   a   |   b   |   c   
+-------+-------+-------
+ {1,2} | {x,y} | {1,2}
+(1 row)
+
+SELECT pg_get_expr(adbin, adrelid) FROM pg_attrdef WHERE adrelid = 'arr_chk'::regclass ORDER BY adnum;
+         pg_get_expr         
+-----------------------------
+ ARRAY['x'::text, 'y'::text]
+ '{1,2}'::integer[]
+(2 rows)
+
+ALTER TABLE arr_chk ADD COLUMN d bigint[] DEFAULT '{5}';
+ALTER TABLE arr_chk ALTER COLUMN c TYPE bigint[];
+SELECT * FROM arr_chk;
+   a   |   b   |   c   |  d  
+-------+-------+-------+-----
+ {1,2} | {x,y} | {1,2} | {5}
+(1 row)
+
+-- Errors.
+INSERT INTO arr_chk (a) VALUES ('{1,2,3}');
+ERROR:  new row for relation "arr_chk" violates check constraint "arr_chk_a_check"
+DETAIL:  Failing row contains ({1,2,3}, {x,y}, {1,2}, {5}).
+INSERT INTO arr_chk (c) VALUES (NULL);
+ERROR:  null value in column "c" of relation "arr_chk" violates not-null constraint
+DETAIL:  Failing row contains (null, {x,y}, null, {5}).
+INSERT INTO arr_t (id, names) VALUES (10, '{abcdefgh}');
+ERROR:  value too long for type character varying(5)
+INSERT INTO arr_t (id, amounts) VALUES (10, '{12345.678}');
+ERROR:  numeric field overflow
+DETAIL:  A field with precision 6, scale 2 must round to an absolute value less than 10^4.
+INSERT INTO arr_t (id, nums) VALUES (10, '{a}');
+ERROR:  invalid input syntax for type integer: "a"
+LINE 1: INSERT INTO arr_t (id, nums) VALUES (10, '{a}');
+                                                 ^
+INSERT INTO arr_t (id, nums) VALUES (10, ARRAY['a', 'b']);
+ERROR:  column "nums" is of type integer[] but expression is of type text[]
+LINE 1: INSERT INTO arr_t (id, nums) VALUES (10, ARRAY['a', 'b']);
+                                                 ^
+HINT:  You will need to rewrite or cast the expression.
+INSERT INTO arr_t (id, tags) VALUES (10, NULL);
+ERROR:  null value in column "tags" of relation "arr_t" violates not-null constraint
+DETAIL:  Failing row contains (10, null, null, {}, null, null, null, null, null).
+-- Cleanup.
+DROP TABLE arr_t, arr_chk;

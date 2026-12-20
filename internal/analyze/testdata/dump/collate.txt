@@ -1,0 +1,76 @@
+-- SELECT 'a' COLLATE "C" AS x
+CollateExpr colloid=950 | loc=11
+  Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="a" loc=7
+
+-- SELECT 'a' COLLATE "C" = 'b' AS x
+OpExpr opno=98 opfuncid=67 opresulttype=16 opcollid=0 inputcollid=950 | vol=i loc=23
+  CollateExpr colloid=950 | loc=11
+    Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="a" loc=7
+  Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="b" loc=25
+
+-- SELECT 'a' COLLATE "C" < 'b' COLLATE "POSIX" AS x
+ERROR 42P21 pos=30: collation mismatch between explicit collations "C" and "POSIX"
+
+-- SELECT 'a' COLLATE "C" || 'b' AS x
+OpExpr opno=654 opfuncid=1258 opresulttype=25 opcollid=950 inputcollid=950 | vol=i loc=23
+  CollateExpr colloid=950 | loc=11
+    Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="a" loc=7
+  Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="b" loc=26
+
+-- SELECT ('a' COLLATE "C") COLLATE "POSIX" AS x
+CollateExpr colloid=951 | loc=25
+  CollateExpr colloid=950 | loc=12
+    Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="a" loc=8
+
+-- SELECT CASE WHEN true THEN 'a' COLLATE "C" ELSE 'b' COLLATE "POSIX" END AS x
+ERROR 42P21 pos=53: collation mismatch between explicit collations "C" and "POSIX"
+
+-- SELECT COALESCE('a' COLLATE "C", 'b') AS x
+CoalesceExpr coalescetype=25 coalescecollid=950 | loc=7
+  CollateExpr colloid=950 | loc=20
+    Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="a" loc=16
+  Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="b" loc=33
+
+-- SELECT 'a'::text COLLATE "C" AS x
+CollateExpr colloid=950 | loc=17
+  Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="a" loc=7
+
+-- SELECT length('a' COLLATE "C") AS x
+FuncExpr funcid=1317 funcresulttype=23 funcretset=false funcvariadic=false funcformat=0 funccollid=0 inputcollid=950 | vol=i loc=7
+  CollateExpr colloid=950 | loc=18
+    Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="a" loc=14
+
+-- SELECT 'a' COLLATE "C" = 'b' COLLATE "C" COLLATE "POSIX" AS x
+ERROR 42P21 pos=42: collation mismatch between explicit collations "C" and "POSIX"
+
+-- SELECT relname COLLATE "C" AS x FROM pg_class
+CollateExpr colloid=950 | loc=15
+  Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+
+-- SELECT relname < 'a' AS x FROM pg_class
+OpExpr opno=660 opfuncid=655 opresulttype=16 opcollid=0 inputcollid=950 | vol=i loc=15
+  Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+  Const consttype=19 consttypmod=-1 constcollid=950 constisnull=false | val="a" loc=17
+
+-- SELECT relname || 'a' AS x FROM pg_class
+OpExpr opno=654 opfuncid=1258 opresulttype=25 opcollid=950 inputcollid=950 | vol=i loc=15
+  FuncExpr funcid=406 funcresulttype=25 funcretset=false funcvariadic=false funcformat=2 funccollid=950 inputcollid=950 | vol=i loc=-1
+    Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+  Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="a" loc=18
+
+-- SELECT relname COLLATE "POSIX" = relname AS x FROM pg_class
+OpExpr opno=93 opfuncid=62 opresulttype=16 opcollid=0 inputcollid=951 | vol=i loc=31
+  CollateExpr colloid=951 | loc=15
+    Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+  Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=33
+
+-- SELECT relname < 'a' COLLATE "POSIX" AS x FROM pg_class
+OpExpr opno=660 opfuncid=655 opresulttype=16 opcollid=0 inputcollid=951 | vol=i loc=15
+  Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+  CollateExpr colloid=951 | loc=21
+    Const consttype=19 consttypmod=-1 constcollid=950 constisnull=false | val="a" loc=17
+
+-- SELECT lower(relname) AS x FROM pg_class
+FuncExpr funcid=870 funcresulttype=25 funcretset=false funcvariadic=false funcformat=0 funccollid=950 inputcollid=950 | vol=i loc=7
+  FuncExpr funcid=406 funcresulttype=25 funcretset=false funcvariadic=false funcformat=2 funccollid=950 inputcollid=950 | vol=i loc=-1
+    Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=13

@@ -1,0 +1,179 @@
+-- MERGE in a WITH item on a table with triggers: the BEFORE triggers run with the item, the AFTER triggers when the whole statement is done
+CREATE TABLE tc_target (tid integer PRIMARY KEY, balance integer);
+CREATE TABLE tc_source (sid integer, delta integer);
+CREATE TABLE tc_other (id integer);
+INSERT INTO tc_target VALUES (1, 10), (2, 20), (3, 30);
+INSERT INTO tc_source VALUES (2, 5), (3, 20), (4, 40);
+CREATE FUNCTION tc_log() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+	line text;
+BEGIN
+	line := TG_WHEN || ' ' || TG_OP || ' ' || TG_LEVEL || ' trigger';
+	IF TG_LEVEL = 'ROW' THEN
+		IF TG_OP = 'INSERT' THEN
+			line := line || format(' row: (%s,%s)', NEW.tid, NEW.balance);
+		ELSIF TG_OP = 'UPDATE' THEN
+			line := line || format(' row: (%s,%s) -> (%s,%s)', OLD.tid, OLD.balance, NEW.tid, NEW.balance);
+		ELSE
+			line := line || format(' row: (%s,%s)', OLD.tid, OLD.balance);
+		END IF;
+	END IF;
+	RAISE NOTICE '%', line;
+	IF TG_WHEN = 'BEFORE' AND TG_LEVEL = 'ROW' THEN
+		IF TG_OP = 'DELETE' THEN
+			RETURN OLD;
+		END IF;
+		IF TG_OP = 'INSERT' AND NEW.tid = 5 THEN
+			RETURN NULL;
+		END IF;
+		NEW.balance := NEW.balance + 1;
+		RETURN NEW;
+	END IF;
+	RETURN NULL;
+END;
+$$;
+CREATE TRIGGER mc_bsi BEFORE INSERT ON tc_target FOR EACH STATEMENT EXECUTE PROCEDURE tc_log();
+CREATE TRIGGER mc_bsu BEFORE UPDATE ON tc_target FOR EACH STATEMENT EXECUTE PROCEDURE tc_log();
+CREATE TRIGGER mc_bsd BEFORE DELETE ON tc_target FOR EACH STATEMENT EXECUTE PROCEDURE tc_log();
+CREATE TRIGGER mc_asi AFTER INSERT ON tc_target FOR EACH STATEMENT EXECUTE PROCEDURE tc_log();
+CREATE TRIGGER mc_asu AFTER UPDATE ON tc_target FOR EACH STATEMENT EXECUTE PROCEDURE tc_log();
+CREATE TRIGGER mc_asd AFTER DELETE ON tc_target FOR EACH STATEMENT EXECUTE PROCEDURE tc_log();
+CREATE TRIGGER mc_bri BEFORE INSERT ON tc_target FOR EACH ROW EXECUTE PROCEDURE tc_log();
+CREATE TRIGGER mc_bru BEFORE UPDATE ON tc_target FOR EACH ROW EXECUTE PROCEDURE tc_log();
+CREATE TRIGGER mc_brd BEFORE DELETE ON tc_target FOR EACH ROW EXECUTE PROCEDURE tc_log();
+CREATE TRIGGER mc_ari AFTER INSERT ON tc_target FOR EACH ROW EXECUTE PROCEDURE tc_log();
+CREATE TRIGGER mc_aru AFTER UPDATE ON tc_target FOR EACH ROW EXECUTE PROCEDURE tc_log();
+CREATE TRIGGER mc_ard AFTER DELETE ON tc_target FOR EACH ROW EXECUTE PROCEDURE tc_log();
+-- RETURNING shows the rows as the BEFORE triggers made them; the AFTER triggers come once the main statement is done
+BEGIN;
+WITH m AS (
+  MERGE INTO tc_target t USING tc_source s ON t.tid = s.sid
+    WHEN MATCHED AND s.sid = 3 THEN DELETE
+    WHEN MATCHED THEN UPDATE SET balance = t.balance + s.delta
+    WHEN NOT MATCHED THEN INSERT VALUES (s.sid, s.delta)
+    RETURNING merge_action() AS action, t.tid, t.balance
+)
+SELECT * FROM m ORDER BY tid;
+NOTICE:  BEFORE INSERT STATEMENT trigger
+NOTICE:  BEFORE UPDATE STATEMENT trigger
+NOTICE:  BEFORE DELETE STATEMENT trigger
+NOTICE:  BEFORE UPDATE ROW trigger row: (2,20) -> (2,25)
+NOTICE:  BEFORE DELETE ROW trigger row: (3,30)
+NOTICE:  BEFORE INSERT ROW trigger row: (4,40)
+NOTICE:  AFTER UPDATE ROW trigger row: (2,20) -> (2,26)
+NOTICE:  AFTER DELETE ROW trigger row: (3,30)
+NOTICE:  AFTER INSERT ROW trigger row: (4,41)
+NOTICE:  AFTER DELETE STATEMENT trigger
+NOTICE:  AFTER UPDATE STATEMENT trigger
+NOTICE:  AFTER INSERT STATEMENT trigger
+ action | tid | balance 
+--------+-----+---------
+ UPDATE |   2 |      26
+ DELETE |   3 |      30
+ INSERT |   4 |      41
+(3 rows)
+
+SELECT * FROM tc_target ORDER BY tid;
+ tid | balance 
+-----+---------
+   1 |      10
+   2 |      26
+   4 |      41
+(3 rows)
+
+ROLLBACK;
+-- a BEFORE ROW trigger that returns NULL skips the row: it is not returned and has no AFTER trigger
+BEGIN;
+WITH m AS (
+  MERGE INTO tc_target t USING (VALUES (4, 40), (5, 50)) AS s(sid, delta) ON t.tid = s.sid
+    WHEN NOT MATCHED THEN INSERT VALUES (s.sid, s.delta)
+    RETURNING t.tid
+)
+SELECT * FROM m ORDER BY tid;
+NOTICE:  BEFORE INSERT STATEMENT trigger
+NOTICE:  BEFORE INSERT ROW trigger row: (4,40)
+NOTICE:  BEFORE INSERT ROW trigger row: (5,50)
+NOTICE:  AFTER INSERT ROW trigger row: (4,41)
+NOTICE:  AFTER INSERT STATEMENT trigger
+ tid 
+-----
+   4
+(1 row)
+
+ROLLBACK;
+-- the main statement is an INSERT that reads the item
+BEGIN;
+WITH m AS (
+  MERGE INTO tc_target t USING tc_source s ON t.tid = s.sid
+    WHEN MATCHED THEN UPDATE SET balance = t.balance + s.delta
+    RETURNING t.tid
+)
+INSERT INTO tc_other SELECT tid FROM m;
+NOTICE:  BEFORE UPDATE STATEMENT trigger
+NOTICE:  BEFORE UPDATE ROW trigger row: (2,20) -> (2,25)
+NOTICE:  BEFORE UPDATE ROW trigger row: (3,30) -> (3,50)
+NOTICE:  AFTER UPDATE ROW trigger row: (2,20) -> (2,26)
+NOTICE:  AFTER UPDATE ROW trigger row: (3,30) -> (3,51)
+NOTICE:  AFTER UPDATE STATEMENT trigger
+SELECT * FROM tc_other ORDER BY id;
+ id 
+----
+  2
+  3
+(2 rows)
+
+ROLLBACK;
+-- an item that the main statement does not read
+BEGIN;
+WITH m AS (
+  MERGE INTO tc_target t USING tc_source s ON t.tid = s.sid
+    WHEN MATCHED AND s.sid = 2 THEN DELETE
+)
+SELECT count(*) FROM tc_target;
+NOTICE:  BEFORE DELETE STATEMENT trigger
+NOTICE:  BEFORE DELETE ROW trigger row: (2,20)
+NOTICE:  AFTER DELETE ROW trigger row: (2,20)
+NOTICE:  AFTER DELETE STATEMENT trigger
+ count 
+-------
+     3
+(1 row)
+
+ROLLBACK;
+-- an error after the BEFORE triggers ran: no AFTER trigger fires
+BEGIN;
+WITH m AS (
+  MERGE INTO tc_target t USING (VALUES (1, 5), (1, 6)) AS s(sid, delta) ON t.tid = s.sid
+    WHEN MATCHED THEN UPDATE SET balance = s.delta
+    RETURNING t.tid
+)
+SELECT * FROM m;
+NOTICE:  BEFORE UPDATE STATEMENT trigger
+NOTICE:  BEFORE UPDATE ROW trigger row: (1,10) -> (1,5)
+ERROR:  MERGE command cannot affect row a second time
+HINT:  Ensure that not more than one source row matches any one target row.
+ROLLBACK;
+-- the main statement reads the table as the statement found it
+BEGIN;
+WITH m AS (
+  MERGE INTO tc_target t USING tc_source s ON t.tid = s.sid
+    WHEN NOT MATCHED THEN INSERT VALUES (s.sid, s.delta)
+    RETURNING t.tid
+)
+SELECT (SELECT count(*) FROM tc_target) AS before_count, count(*) AS merged FROM m;
+NOTICE:  BEFORE INSERT STATEMENT trigger
+NOTICE:  BEFORE INSERT ROW trigger row: (4,40)
+NOTICE:  AFTER INSERT ROW trigger row: (4,41)
+NOTICE:  AFTER INSERT STATEMENT trigger
+ before_count | merged 
+--------------+--------
+            3 |      1
+(1 row)
+
+SELECT count(*) FROM tc_target;
+ count 
+-------
+     4
+(1 row)
+
+ROLLBACK;

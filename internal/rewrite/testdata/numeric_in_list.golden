@@ -1,0 +1,1 @@
+SELECT r1_1.c1 AS c1 FROM (SELECT r2_1.c1 AS c1 FROM (SELECT column1 AS c1 FROM (VALUES ('1.0'), ('2.50'))) AS r2_1) AS r1_1 WHERE ((pgi(-20, r1_1.c1) IN (pgi(-20, '1'), pgi(-20, '2.5'), pgi(-20, NULL))) OR (pgi(-20, r1_1.c1) NOT IN (pgi(-20, '3'), pgi(-20, '4.0'))))

@@ -1,0 +1,340 @@
+-- ALTER TABLE ADD COLUMN, DROP COLUMN, SET/DROP NOT NULL on empty tables; dependents of dropped columns
+CREATE TABLE ddl_alc_t (a integer PRIMARY KEY, b text);
+-- ADD COLUMN
+ALTER TABLE ddl_alc_t ADD COLUMN c integer;
+ALTER TABLE ddl_alc_t ADD d text DEFAULT 'x' NOT NULL;
+ALTER TABLE ddl_alc_t ADD COLUMN e bigint CONSTRAINT ddl_alc_e_check CHECK (e > 0), ADD COLUMN f serial;
+SELECT a.attnum, a.attname, t.typname, a.attnotnull, a.atthasdef FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_type t ON t.oid = a.atttypid WHERE c.relname = 'ddl_alc_t' AND a.attnum > 0 ORDER BY a.attnum;
+ attnum | attname | typname | attnotnull | atthasdef 
+--------+---------+---------+------------+-----------
+      1 | a       | int4    | t          | f
+      2 | b       | text    | f          | f
+      3 | c       | int4    | f          | f
+      4 | d       | text    | t          | t
+      5 | e       | int8    | f          | f
+      6 | f       | int4    | t          | t
+(6 rows)
+
+SELECT c.relnatts, c.relchecks FROM pg_class c WHERE c.relname = 'ddl_alc_t' ORDER BY 1;
+ relnatts | relchecks 
+----------+-----------
+        6 |         1
+(1 row)
+
+SELECT con.conname, con.contype FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid WHERE c.relname = 'ddl_alc_t' ORDER BY 1;
+       conname        | contype 
+----------------------+---------
+ ddl_alc_e_check      | c
+ ddl_alc_t_a_not_null | n
+ ddl_alc_t_d_not_null | n
+ ddl_alc_t_f_not_null | n
+ ddl_alc_t_pkey       | p
+(5 rows)
+
+SELECT relname, relkind FROM pg_class WHERE relname LIKE 'ddl_alc%' ORDER BY 1;
+     relname     | relkind 
+-----------------+---------
+ ddl_alc_t       | r
+ ddl_alc_t_f_seq | S
+ ddl_alc_t_pkey  | i
+(3 rows)
+
+SELECT * FROM ddl_alc_t;
+ a | b | c | d | e | f 
+---+---+---+---+---+---
+(0 rows)
+
+ALTER TABLE ddl_alc_t ADD COLUMN IF NOT EXISTS c integer;
+NOTICE:  column "c" of relation "ddl_alc_t" already exists, skipping
+ALTER TABLE ddl_alc_t ADD COLUMN IF NOT EXISTS g text, ADD COLUMN IF NOT EXISTS b integer;
+NOTICE:  column "b" of relation "ddl_alc_t" already exists, skipping
+ALTER TABLE IF EXISTS ddl_alc_nosuch ADD COLUMN x integer;
+NOTICE:  relation "ddl_alc_nosuch" does not exist, skipping
+-- ADD COLUMN errors
+ALTER TABLE ddl_alc_t ADD COLUMN c integer;
+ERROR:  column "c" of relation "ddl_alc_t" already exists
+ALTER TABLE ddl_alc_t ADD COLUMN xmin integer;
+ERROR:  column name "xmin" conflicts with a system column name
+ALTER TABLE ddl_alc_t ADD COLUMN h ddl_alc_nosuch_type;
+ERROR:  type "ddl_alc_nosuch_type" does not exist
+LINE 1: ALTER TABLE ddl_alc_t ADD COLUMN h ddl_alc_nosuch_type;
+                                           ^
+ALTER TABLE ddl_alc_t ADD COLUMN h integer DEFAULT a;
+ERROR:  cannot use column reference in DEFAULT expression
+ALTER TABLE ddl_alc_t ADD COLUMN h integer DEFAULT 'abc';
+ERROR:  invalid input syntax for type integer: "abc"
+ALTER TABLE ddl_alc_t ADD COLUMN h integer CHECK (h > nosuch);
+ERROR:  column "nosuch" does not exist
+ALTER TABLE ddl_alc_t ADD COLUMN h integer, ADD COLUMN h text;
+ERROR:  column "h" of relation "ddl_alc_t" already exists
+ALTER TABLE ddl_alc_nosuch ADD COLUMN x integer;
+ERROR:  relation "ddl_alc_nosuch" does not exist
+SELECT count(*) FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname = 'ddl_alc_t' AND a.attname = 'h';
+ count 
+-------
+     0
+(1 row)
+
+-- SET NOT NULL, DROP NOT NULL
+ALTER TABLE ddl_alc_t ALTER COLUMN b SET NOT NULL;
+ALTER TABLE ddl_alc_t ALTER COLUMN b SET NOT NULL;
+ALTER TABLE ddl_alc_t ALTER c SET NOT NULL, ALTER d DROP NOT NULL;
+SELECT a.attname, a.attnotnull FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname = 'ddl_alc_t' AND a.attnum > 0 ORDER BY a.attnum;
+ attname | attnotnull 
+---------+------------
+ a       | t
+ b       | t
+ c       | t
+ d       | f
+ e       | f
+ f       | t
+ g       | f
+(7 rows)
+
+SELECT con.conname, con.contype FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid WHERE c.relname = 'ddl_alc_t' AND con.contype = 'n' ORDER BY 1;
+       conname        | contype 
+----------------------+---------
+ ddl_alc_t_a_not_null | n
+ ddl_alc_t_b_not_null | n
+ ddl_alc_t_c_not_null | n
+ ddl_alc_t_f_not_null | n
+(4 rows)
+
+ALTER TABLE ddl_alc_t ALTER COLUMN c DROP NOT NULL;
+ALTER TABLE ddl_alc_t ALTER COLUMN c DROP NOT NULL;
+ALTER TABLE ddl_alc_t ALTER COLUMN a DROP NOT NULL;
+ERROR:  column "a" is in a primary key
+ALTER TABLE ddl_alc_t ALTER COLUMN nosuch SET NOT NULL;
+ERROR:  column "nosuch" of relation "ddl_alc_t" does not exist
+ALTER TABLE ddl_alc_t ALTER COLUMN ctid DROP NOT NULL;
+ERROR:  cannot alter system column "ctid"
+SELECT a.attname, a.attnotnull FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname = 'ddl_alc_t' AND a.attnum > 0 ORDER BY a.attnum;
+ attname | attnotnull 
+---------+------------
+ a       | t
+ b       | t
+ c       | f
+ d       | f
+ e       | f
+ f       | t
+ g       | f
+(7 rows)
+
+-- DROP COLUMN
+ALTER TABLE ddl_alc_t DROP COLUMN g;
+SELECT a.attnum, a.attname, a.attisdropped, a.atttypid = 0 AS no_type, a.attnotnull, a.atthasdef FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname = 'ddl_alc_t' AND a.attnum > 0 ORDER BY a.attnum;
+ attnum |           attname            | attisdropped | no_type | attnotnull | atthasdef 
+--------+------------------------------+--------------+---------+------------+-----------
+      1 | a                            | f            | f       | t          | f
+      2 | b                            | f            | f       | t          | f
+      3 | c                            | f            | f       | f          | f
+      4 | d                            | f            | f       | f          | t
+      5 | e                            | f            | f       | f          | f
+      6 | f                            | f            | f       | t          | t
+      7 | ........pg.dropped.7........ | t            | t       | f          | f
+(7 rows)
+
+ALTER TABLE ddl_alc_t ADD COLUMN g integer;
+SELECT a.attnum, a.attname FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname = 'ddl_alc_t' AND a.attnum > 0 AND NOT a.attisdropped ORDER BY a.attnum;
+ attnum | attname 
+--------+---------
+      1 | a
+      2 | b
+      3 | c
+      4 | d
+      5 | e
+      6 | f
+      8 | g
+(7 rows)
+
+SELECT c.relnatts FROM pg_class c WHERE c.relname = 'ddl_alc_t' ORDER BY 1;
+ relnatts 
+----------
+        8
+(1 row)
+
+SELECT * FROM ddl_alc_t;
+ a | b | c | d | e | f | g 
+---+---+---+---+---+---+---
+(0 rows)
+
+-- dropping a column takes its index, CHECK, NOT NULL constraint, default and owned sequence along
+ALTER TABLE ddl_alc_t DROP COLUMN e, DROP COLUMN f;
+SELECT con.conname, con.contype FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid WHERE c.relname = 'ddl_alc_t' ORDER BY 1;
+       conname        | contype 
+----------------------+---------
+ ddl_alc_t_a_not_null | n
+ ddl_alc_t_b_not_null | n
+ ddl_alc_t_pkey       | p
+(3 rows)
+
+SELECT c.relchecks FROM pg_class c WHERE c.relname = 'ddl_alc_t' ORDER BY 1;
+ relchecks 
+-----------
+         0
+(1 row)
+
+SELECT relname, relkind FROM pg_class WHERE relname LIKE 'ddl_alc%' ORDER BY 1;
+    relname     | relkind 
+----------------+---------
+ ddl_alc_t      | r
+ ddl_alc_t_pkey | i
+(2 rows)
+
+SELECT count(*) FROM pg_attrdef ad JOIN pg_class c ON c.oid = ad.adrelid WHERE c.relname = 'ddl_alc_t';
+ count 
+-------
+     1
+(1 row)
+
+CREATE INDEX ddl_alc_bc ON ddl_alc_t (b, c);
+ALTER TABLE ddl_alc_t DROP COLUMN c;
+SELECT relname FROM pg_class WHERE relname = 'ddl_alc_bc' ORDER BY 1;
+ relname 
+---------
+(0 rows)
+
+ALTER TABLE ddl_alc_t DROP COLUMN a;
+SELECT relname FROM pg_class WHERE relname LIKE 'ddl_alc%' ORDER BY 1;
+  relname  
+-----------
+ ddl_alc_t
+(1 row)
+
+-- DROP COLUMN errors and IF EXISTS
+ALTER TABLE ddl_alc_t DROP COLUMN nosuch;
+ERROR:  column "nosuch" of relation "ddl_alc_t" does not exist
+ALTER TABLE ddl_alc_t DROP COLUMN IF EXISTS nosuch;
+NOTICE:  column "nosuch" of relation "ddl_alc_t" does not exist, skipping
+ALTER TABLE ddl_alc_t DROP COLUMN ctid;
+ERROR:  cannot drop system column "ctid"
+ALTER TABLE ddl_alc_t DROP COLUMN c;
+ERROR:  column "c" of relation "ddl_alc_t" does not exist
+ALTER TABLE ddl_alc_t DROP COLUMN b, DROP COLUMN b;
+ERROR:  column "b" of relation "ddl_alc_t" does not exist
+SELECT a.attname FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname = 'ddl_alc_t' AND a.attnum > 0 AND NOT a.attisdropped ORDER BY a.attnum;
+ attname 
+---------
+ b
+ d
+ g
+(3 rows)
+
+-- views and foreign keys on a column
+CREATE TABLE ddl_alc_p (id integer PRIMARY KEY, x text, y text, w text);
+CREATE TABLE ddl_alc_f (pid integer REFERENCES ddl_alc_p, z text);
+CREATE VIEW ddl_alc_v AS SELECT id, x FROM ddl_alc_p;
+ALTER TABLE ddl_alc_p DROP COLUMN x;
+ERROR:  cannot drop column x of table ddl_alc_p because other objects depend on it
+DETAIL:  view ddl_alc_v depends on column x of table ddl_alc_p
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+ALTER TABLE ddl_alc_p DROP COLUMN id;
+ERROR:  cannot drop column id of table ddl_alc_p because other objects depend on it
+DETAIL:  constraint ddl_alc_f_pid_fkey on table ddl_alc_f depends on column id of table ddl_alc_p
+view ddl_alc_v depends on column id of table ddl_alc_p
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+ALTER TABLE ddl_alc_p DROP COLUMN y;
+SELECT id, x FROM ddl_alc_v;
+ id | x 
+----+---
+(0 rows)
+
+ALTER VIEW ddl_alc_v DROP COLUMN id;
+ERROR:  ALTER action DROP COLUMN cannot be performed on relation "ddl_alc_v"
+DETAIL:  This operation is not supported for views.
+ALTER TABLE ddl_alc_v ADD COLUMN q integer;
+ERROR:  ALTER action ADD COLUMN cannot be performed on relation "ddl_alc_v"
+DETAIL:  This operation is not supported for views.
+ALTER TABLE ddl_alc_v ALTER COLUMN id SET NOT NULL;
+ERROR:  ALTER action ALTER COLUMN ... SET NOT NULL cannot be performed on relation "ddl_alc_v"
+DETAIL:  This operation is not supported for views.
+ALTER TABLE ddl_alc_p DROP COLUMN x CASCADE;
+NOTICE:  drop cascades to view ddl_alc_v
+SELECT relname FROM pg_class WHERE relname = 'ddl_alc_v' ORDER BY 1;
+ relname 
+---------
+(0 rows)
+
+ALTER TABLE ddl_alc_p DROP COLUMN id CASCADE;
+NOTICE:  drop cascades to constraint ddl_alc_f_pid_fkey on table ddl_alc_f
+SELECT con.conname FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid WHERE c.relname IN ('ddl_alc_p', 'ddl_alc_f') ORDER BY 1;
+ conname 
+---------
+(0 rows)
+
+SELECT a.attname FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname = 'ddl_alc_f' AND a.attnum > 0 AND NOT a.attisdropped ORDER BY a.attnum;
+ attname 
+---------
+ pid
+ z
+(2 rows)
+
+-- a column of a dropped table's row type
+CREATE TABLE ddl_alc_r (n integer);
+CREATE TABLE ddl_alc_u (r ddl_alc_r, k integer);
+CREATE TABLE ddl_alc_w (r ddl_alc_r, k integer);
+DROP TABLE ddl_alc_r;
+ERROR:  cannot drop table ddl_alc_r because other objects depend on it
+DETAIL:  column r of table ddl_alc_u depends on type ddl_alc_r
+column r of table ddl_alc_w depends on type ddl_alc_r
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DROP TABLE ddl_alc_r CASCADE;
+NOTICE:  drop cascades to 2 other objects
+DETAIL:  drop cascades to column r of table ddl_alc_u
+drop cascades to column r of table ddl_alc_w
+SELECT a.attname, a.attisdropped FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname = 'ddl_alc_u' AND a.attnum > 0 ORDER BY a.attnum;
+           attname            | attisdropped 
+------------------------------+--------------
+ ........pg.dropped.1........ | t
+ k                            | f
+(2 rows)
+
+CREATE TABLE ddl_alc_r (n integer);
+ALTER TABLE ddl_alc_u ADD COLUMN r2 ddl_alc_r;
+DROP TABLE ddl_alc_r, ddl_alc_u;
+CREATE TABLE ddl_alc_r (n integer);
+CREATE TABLE ddl_alc_u (r ddl_alc_r, k integer);
+DROP TABLE ddl_alc_u, ddl_alc_r;
+SELECT relname FROM pg_class WHERE relname IN ('ddl_alc_r', 'ddl_alc_u') ORDER BY 1;
+ relname 
+---------
+(0 rows)
+
+-- inside a transaction block
+BEGIN;
+ALTER TABLE ddl_alc_w ADD COLUMN tx integer DEFAULT 1;
+ALTER TABLE ddl_alc_w DROP COLUMN k;
+ALTER TABLE ddl_alc_w ALTER tx SET NOT NULL;
+ROLLBACK;
+SELECT a.attname, a.attisdropped, a.attnotnull FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname = 'ddl_alc_w' AND a.attnum > 0 ORDER BY a.attnum;
+           attname            | attisdropped | attnotnull 
+------------------------------+--------------+------------
+ ........pg.dropped.1........ | t            | f
+ k                            | f            | f
+(2 rows)
+
+SELECT * FROM ddl_alc_w;
+ k 
+---
+(0 rows)
+
+-- clean up
+DROP TABLE ddl_alc_t, ddl_alc_p, ddl_alc_f, ddl_alc_w;
+SELECT count(*) FROM pg_class WHERE relname LIKE 'ddl_alc%';
+ count 
+-------
+     0
+(1 row)
+
+SELECT count(*) FROM pg_attrdef ad WHERE NOT EXISTS (SELECT 1 FROM pg_class c WHERE c.oid = ad.adrelid);
+ count 
+-------
+     0
+(1 row)
+
+SELECT count(*) FROM pg_depend d WHERE d.classid = 2604 AND NOT EXISTS (SELECT 1 FROM pg_attrdef ad WHERE ad.oid = d.objid);
+ count 
+-------
+     0
+(1 row)
+

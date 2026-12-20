@@ -1,0 +1,130 @@
+## Bind to a missing unnamed statement
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Sync
+< Error ERROR 26000 unnamed prepared statement does not exist |  |  |  | 
+< Ready I
+## Describe a missing unnamed statement
+> Describe S ""
+> Sync
+< Error ERROR 26000 unnamed prepared statement does not exist |  |  |  | 
+< Ready I
+## Bind to a missing statement
+> Bind "ext_errors_p" "ext_errors_nope" pformats=[] params=[] rformats=[]
+> Sync
+< Error ERROR 26000 prepared statement "ext_errors_nope" does not exist |  |  |  | 
+< Ready I
+## Describe a missing statement
+> Describe S "ext_errors_nope"
+> Sync
+< Error ERROR 26000 prepared statement "ext_errors_nope" does not exist |  |  |  | 
+< Ready I
+## Describe a missing portal
+> Describe P "ext_errors_nope"
+> Sync
+< Error ERROR 34000 portal "ext_errors_nope" does not exist |  |  |  | 
+< Ready I
+## Execute a missing portal
+> Execute "ext_errors_nope" 0
+> Sync
+< Error ERROR 34000 portal "ext_errors_nope" does not exist |  |  |  | 
+< Ready I
+## prepare
+> Parse "ext_errors_s" "SELECT 1" []
+> Parse "ext_errors_two" "SELECT $1::text, $2::text" []
+> Sync
+< ParseComplete
+< ParseComplete
+< Ready I
+## Parse an existing name
+> Parse "ext_errors_s" "SELECT 2" []
+> Sync
+< Error ERROR 42P05 prepared statement "ext_errors_s" already exists |  |  |  | 
+< Ready I
+## the first statement is unchanged
+> Bind "" "ext_errors_s" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< DataRow "1"
+< CommandComplete SELECT 1
+< Ready I
+## Bind a named portal twice
+> Bind "ext_errors_p" "ext_errors_s" pformats=[] params=[] rformats=[]
+> Bind "ext_errors_p" "ext_errors_s" pformats=[] params=[] rformats=[]
+> Sync
+< BindComplete
+< Error ERROR 42P03 cursor "ext_errors_p" already exists |  |  |  | 
+< Ready I
+## too few parameters
+> Bind "" "ext_errors_two" pformats=[] params=["a"] rformats=[]
+> Sync
+< Error ERROR 08P01 bind message supplies 1 parameters, but prepared statement "ext_errors_two" requires 2 |  |  |  | 
+< Ready I
+## too many parameters
+> Bind "" "ext_errors_two" pformats=[] params=["a","b","c"] rformats=[]
+> Sync
+< Error ERROR 08P01 bind message supplies 3 parameters, but prepared statement "ext_errors_two" requires 2 |  |  |  | 
+< Ready I
+## too many parameter formats
+> Bind "" "ext_errors_two" pformats=[0,0,0] params=["a","b"] rformats=[]
+> Sync
+< Error ERROR 08P01 bind message has 3 parameter formats but 2 parameters |  |  |  | 
+< Ready I
+## one parameter format applies to all
+> Bind "" "ext_errors_two" pformats=[0] params=["a","b"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< DataRow "a"|"b"
+< CommandComplete SELECT 1
+< Ready I
+## too many result formats
+> Bind "" "ext_errors_two" pformats=[] params=["a","b"] rformats=[0,0,0]
+> Sync
+< Error ERROR 08P01 bind message has 3 result formats but query has 2 columns |  |  |  | 
+< Ready I
+## one result format applies to all
+> Bind "" "ext_errors_two" pformats=[] params=["a","b"] rformats=[0]
+> Execute "" 0
+> Sync
+< BindComplete
+< DataRow "a"|"b"
+< CommandComplete SELECT 1
+< Ready I
+## unsupported parameter format
+> Bind "" "ext_errors_two" pformats=[2] params=["a","b"] rformats=[]
+> Sync
+< Error ERROR 22023 unsupported format code: 2 |  |  | unnamed portal parameter $1 | 
+< Ready I
+## unsupported result format fails at the first row
+> Bind "" "ext_errors_two" pformats=[] params=["a","b"] rformats=[2]
+> Execute "" 0
+> Sync
+< BindComplete
+< Error ERROR 22023 unsupported format code: 2 |  |  |  | 
+< Ready I
+## two statements in Parse
+> Parse "" "SELECT 1; SELECT 2" []
+> Sync
+< Error ERROR 42601 cannot insert multiple commands into a prepared statement |  |  |  | 
+< Ready I
+## syntax error in Parse
+> Parse "" "SELEC 1" []
+> Sync
+< Error ERROR 42601 syntax error at or near "SELEC" |  |  |  | 1
+< Ready I
+## undefined table in Parse
+> Parse "" "SELECT * FROM ext_errors_missing" []
+> Sync
+< Error ERROR 42P01 relation "ext_errors_missing" does not exist |  |  |  | 15
+< Ready I
+## bad Describe subtype
+> Describe X ""
+> Sync
+< Error ERROR 08P01 invalid DESCRIBE message subtype 88 |  |  |  | 
+< Ready I
+## bad Close subtype
+> Close X ""
+> Sync
+< Error ERROR 08P01 invalid CLOSE message subtype 88 |  |  |  | 
+< Ready I

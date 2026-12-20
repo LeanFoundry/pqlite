@@ -1,0 +1,293 @@
+-- jsonb construction: to_jsonb, jsonb_build_object, jsonb_build_array, jsonb_agg, jsonb_object_agg, whole rows.
+SELECT to_jsonb(1), to_jsonb(1.50), to_jsonb(-0.0::numeric), to_jsonb(2.5::float8), to_jsonb(1e20::float8), to_jsonb(12345678901::bigint), to_jsonb(3::smallint);
+ to_jsonb | to_jsonb | to_jsonb | to_jsonb |       to_jsonb        |  to_jsonb   | to_jsonb 
+----------+----------+----------+----------+-----------------------+-------------+----------
+ 1        | 1.50     | 0.0      | 2.5      | 100000000000000000000 | 12345678901 | 3
+(1 row)
+
+SELECT to_jsonb('a"b'::text), to_jsonb('x'::varchar), to_jsonb('c'::char(3)), to_jsonb(true), to_jsonb(NULL::int), to_jsonb(''::text);
+ to_jsonb | to_jsonb | to_jsonb | to_jsonb | to_jsonb | to_jsonb 
+----------+----------+----------+----------+----------+----------
+ "a\"b"   | "x"      | "c  "    | true     |          | ""
+(1 row)
+
+SELECT to_jsonb('NaN'::numeric), to_jsonb('Infinity'::float8), to_jsonb('-Infinity'::numeric), to_jsonb('NaN'::float4);
+ to_jsonb |  to_jsonb  |  to_jsonb   | to_jsonb 
+----------+------------+-------------+----------
+ "NaN"    | "Infinity" | "-Infinity" | "NaN"
+(1 row)
+
+SELECT to_jsonb(date '2024-02-29'), to_jsonb(timestamp '2024-02-29 13:14:15.5'), to_jsonb(time '01:02:03'), to_jsonb(interval '1 day 2 hours');
+   to_jsonb   |        to_jsonb         |  to_jsonb  |     to_jsonb      
+--------------+-------------------------+------------+-------------------
+ "2024-02-29" | "2024-02-29T13:14:15.5" | "01:02:03" | "@ 1 day 2 hours"
+(1 row)
+
+SELECT to_jsonb('{"b":1,"a":1,"a":2}'::json), to_jsonb('{"b":1, "a":2}'::jsonb), to_jsonb('[1, 2.00]'::json), to_jsonb('5'::json);
+     to_jsonb     |     to_jsonb     | to_jsonb  | to_jsonb 
+------------------+------------------+-----------+----------
+ {"a": 2, "b": 1} | {"a": 2, "b": 1} | [1, 2.00] | 5
+(1 row)
+
+SELECT to_jsonb(ARRAY[1,2,3]), to_jsonb(ARRAY['a',NULL,'c']), to_jsonb(ARRAY[[1,2],[3,4]]), to_jsonb('{}'::int[]), to_jsonb(ARRAY[1.10, 2.0]);
+ to_jsonb  |     to_jsonb     |     to_jsonb     | to_jsonb |  to_jsonb   
+-----------+------------------+------------------+----------+-------------
+ [1, 2, 3] | ["a", null, "c"] | [[1, 2], [3, 4]] | []       | [1.10, 2.0]
+(1 row)
+
+SELECT to_jsonb('\x0102'::bytea), to_jsonb('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'::uuid), to_jsonb(1::oid), to_jsonb('x'::name);
+ to_jsonb  |                to_jsonb                | to_jsonb | to_jsonb 
+-----------+----------------------------------------+----------+----------
+ "\\x0102" | "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11" | "1"      | "x"
+(1 row)
+
+SELECT pg_typeof(to_jsonb(1)), to_jsonb(1) = '1.0'::jsonb, to_jsonb('a'::text) -> 0, jsonb_typeof(to_jsonb(NULL::text));
+ pg_typeof | ?column? | ?column? | jsonb_typeof 
+-----------+----------+----------+--------------
+ jsonb     | t        | "a"      | 
+(1 row)
+
+SELECT jsonb_build_object('b', 1, 'a', 'x', 'c', NULL, 'd', true, 'e', 1.50);
+                 jsonb_build_object                  
+-----------------------------------------------------
+ {"a": "x", "b": 1, "c": null, "d": true, "e": 1.50}
+(1 row)
+
+SELECT jsonb_build_object('a', 1, 'a', 2), jsonb_build_object(), jsonb_build_object(1, 'int key', 2.5, 'num key', true, 'bool key');
+ jsonb_build_object | jsonb_build_object |                   jsonb_build_object                   
+--------------------+--------------------+--------------------------------------------------------
+ {"a": 2}           | {}                 | {"1": "int key", "2.5": "num key", "true": "bool key"}
+(1 row)
+
+SELECT jsonb_build_object('arr', ARRAY[1,2], 'j', '{"z":1,"y":2}'::json, 'jb', '[1, 2]'::jsonb, 'nested', jsonb_build_object('k', jsonb_build_array(1, 'two', NULL)));
+                                   jsonb_build_object                                    
+-----------------------------------------------------------------------------------------
+ {"j": {"y": 2, "z": 1}, "jb": [1, 2], "arr": [1, 2], "nested": {"k": [1, "two", null]}}
+(1 row)
+
+SELECT jsonb_build_array(), jsonb_build_array(1, 'a', NULL, true, 2.50, '{"a":1}'::jsonb, '[1,  2]'::json, ARRAY[1,2]), jsonb_build_array(jsonb_build_array());
+ jsonb_build_array |                  jsonb_build_array                   | jsonb_build_array 
+-------------------+------------------------------------------------------+-------------------
+ []                | [1, "a", null, true, 2.50, {"a": 1}, [1, 2], [1, 2]] | [[]]
+(1 row)
+
+SELECT jsonb_build_object('d', date '2024-01-02', 'f', 1.5::float4, 'big', 123456789012345678901234567890::numeric);
+                          jsonb_build_object                          
+----------------------------------------------------------------------
+ {"d": "2024-01-02", "f": 1.5, "big": 123456789012345678901234567890}
+(1 row)
+
+SELECT jsonb_build_object('a', 1) = '{"a":1.0}'::jsonb, jsonb_build_array(1,2) @> '[2]', jsonb_build_object('a', 1) -> 'a', pg_typeof(jsonb_build_object('a', 1));
+ ?column? | ?column? | ?column? | pg_typeof 
+----------+----------+----------+-----------
+ t        | t        | 1        | jsonb
+(1 row)
+
+CREATE TABLE jb_b (id int PRIMARY KEY, name text, qty numeric(10,2), ok bool, tags text[], doc jsonb, grp int);
+INSERT INTO jb_b VALUES (1,'ann',1.50,true,'{x,y}','{"k":1}',1),(2,'bob',2.00,false,'{}','[1,2]',1),(3,NULL,NULL,NULL,NULL,NULL,2),(4,'d"q',10,true,'{z}','null',2),(5,'eve',0.5,true,NULL,'"s"',3);
+SELECT id, to_jsonb(name), to_jsonb(qty), to_jsonb(ok), to_jsonb(tags), to_jsonb(doc) FROM jb_b ORDER BY id;
+ id | to_jsonb | to_jsonb | to_jsonb |  to_jsonb  | to_jsonb 
+----+----------+----------+----------+------------+----------
+  1 | "ann"    | 1.50     | true     | ["x", "y"] | {"k": 1}
+  2 | "bob"    | 2.00     | false    | []         | [1, 2]
+  3 |          |          |          |            | 
+  4 | "d\"q"   | 10.00    | true     | ["z"]      | null
+  5 | "eve"    | 0.50     | true     |            | "s"
+(5 rows)
+
+SELECT id, jsonb_build_object('id', id, 'name', name, 'qty', qty, 'tags', tags, 'doc', doc) FROM jb_b ORDER BY id;
+ id |                             jsonb_build_object                             
+----+----------------------------------------------------------------------------
+  1 | {"id": 1, "doc": {"k": 1}, "qty": 1.50, "name": "ann", "tags": ["x", "y"]}
+  2 | {"id": 2, "doc": [1, 2], "qty": 2.00, "name": "bob", "tags": []}
+  3 | {"id": 3, "doc": null, "qty": null, "name": null, "tags": null}
+  4 | {"id": 4, "doc": null, "qty": 10.00, "name": "d\"q", "tags": ["z"]}
+  5 | {"id": 5, "doc": "s", "qty": 0.50, "name": "eve", "tags": null}
+(5 rows)
+
+SELECT id, jsonb_build_array(id, name, qty, ok, tags, doc) FROM jb_b ORDER BY id;
+ id |              jsonb_build_array               
+----+----------------------------------------------
+  1 | [1, "ann", 1.50, true, ["x", "y"], {"k": 1}]
+  2 | [2, "bob", 2.00, false, [], [1, 2]]
+  3 | [3, null, null, null, null, null]
+  4 | [4, "d\"q", 10.00, true, ["z"], null]
+  5 | [5, "eve", 0.50, true, null, "s"]
+(5 rows)
+
+SELECT to_jsonb(t) FROM jb_b t ORDER BY id;
+                                             to_jsonb                                             
+--------------------------------------------------------------------------------------------------
+ {"id": 1, "ok": true, "doc": {"k": 1}, "grp": 1, "qty": 1.50, "name": "ann", "tags": ["x", "y"]}
+ {"id": 2, "ok": false, "doc": [1, 2], "grp": 1, "qty": 2.00, "name": "bob", "tags": []}
+ {"id": 3, "ok": null, "doc": null, "grp": 2, "qty": null, "name": null, "tags": null}
+ {"id": 4, "ok": true, "doc": null, "grp": 2, "qty": 10.00, "name": "d\"q", "tags": ["z"]}
+ {"id": 5, "ok": true, "doc": "s", "grp": 3, "qty": 0.50, "name": "eve", "tags": null}
+(5 rows)
+
+SELECT to_jsonb(s) FROM (SELECT id, name AS n, qty * 2 AS dbl FROM jb_b WHERE id < 3) s ORDER BY id;
+              to_jsonb              
+------------------------------------
+ {"n": "ann", "id": 1, "dbl": 3.00}
+ {"n": "bob", "id": 2, "dbl": 4.00}
+(2 rows)
+
+SELECT jsonb_build_object('row', t, 'n', 1) FROM jb_b t WHERE id = 1;
+                                                jsonb_build_object                                                 
+-------------------------------------------------------------------------------------------------------------------
+ {"n": 1, "row": {"id": 1, "ok": true, "doc": {"k": 1}, "grp": 1, "qty": 1.50, "name": "ann", "tags": ["x", "y"]}}
+(1 row)
+
+SELECT to_jsonb(v) FROM (VALUES (1, 'a'), (2, 'b')) v ORDER BY 1;
+            to_jsonb            
+--------------------------------
+ {"column1": 1, "column2": "a"}
+ {"column1": 2, "column2": "b"}
+(2 rows)
+
+SELECT jsonb_agg(id ORDER BY id), jsonb_agg(name ORDER BY id), jsonb_agg(qty ORDER BY id), jsonb_agg(doc ORDER BY id) FROM jb_b;
+    jsonb_agg    |              jsonb_agg              |            jsonb_agg            |              jsonb_agg              
+-----------------+-------------------------------------+---------------------------------+-------------------------------------
+ [1, 2, 3, 4, 5] | ["ann", "bob", null, "d\"q", "eve"] | [1.50, 2.00, null, 10.00, 0.50] | [{"k": 1}, [1, 2], null, null, "s"]
+(1 row)
+
+SELECT grp, jsonb_agg(name ORDER BY id), jsonb_agg(tags ORDER BY id) FROM jb_b GROUP BY grp ORDER BY grp;
+ grp |   jsonb_agg    |    jsonb_agg     
+-----+----------------+------------------
+   1 | ["ann", "bob"] | [["x", "y"], []]
+   2 | [null, "d\"q"] | [null, ["z"]]
+   3 | ["eve"]        | [null]
+(3 rows)
+
+SELECT jsonb_agg(t ORDER BY id) FROM jb_b t WHERE id < 3;
+                                                                                          jsonb_agg                                                                                          
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ [{"id": 1, "ok": true, "doc": {"k": 1}, "grp": 1, "qty": 1.50, "name": "ann", "tags": ["x", "y"]}, {"id": 2, "ok": false, "doc": [1, 2], "grp": 1, "qty": 2.00, "name": "bob", "tags": []}]
+(1 row)
+
+SELECT jsonb_agg(jsonb_build_object('id', id, 'n', name) ORDER BY id DESC) FROM jb_b WHERE id <> 3;
+                                           jsonb_agg                                           
+-----------------------------------------------------------------------------------------------
+ [{"n": "eve", "id": 5}, {"n": "d\"q", "id": 4}, {"n": "bob", "id": 2}, {"n": "ann", "id": 1}]
+(1 row)
+
+SELECT jsonb_agg(id) FROM jb_b WHERE false;
+ jsonb_agg 
+-----------
+ 
+(1 row)
+
+SELECT jsonb_agg(name ORDER BY id) FILTER (WHERE ok) FROM jb_b;
+       jsonb_agg        
+------------------------
+ ["ann", "d\"q", "eve"]
+(1 row)
+
+SELECT jsonb_agg(e ORDER BY e) FROM (SELECT doc AS e FROM jb_b WHERE doc IS NOT NULL) s;
+           jsonb_agg           
+-------------------------------
+ [null, "s", [1, 2], {"k": 1}]
+(1 row)
+
+SELECT jsonb_agg(j ORDER BY id) -> 0, jsonb_array_length(jsonb_agg(id)) FROM (SELECT id, doc AS j FROM jb_b) s;
+ ?column? | jsonb_array_length 
+----------+--------------------
+ {"k": 1} |                  5
+(1 row)
+
+SELECT id, (SELECT jsonb_agg(x.id ORDER BY x.id) FROM jb_b x WHERE x.grp = b.grp) FROM jb_b b ORDER BY id;
+ id | jsonb_agg 
+----+-----------
+  1 | [1, 2]
+  2 | [1, 2]
+  3 | [3, 4]
+  4 | [3, 4]
+  5 | [5]
+(5 rows)
+
+SELECT jsonb_object_agg(name, qty ORDER BY id) FROM jb_b WHERE name IS NOT NULL;
+                    jsonb_object_agg                    
+--------------------------------------------------------
+ {"ann": 1.50, "bob": 2.00, "d\"q": 10.00, "eve": 0.50}
+(1 row)
+
+SELECT grp, jsonb_object_agg(id, doc ORDER BY id) FROM jb_b GROUP BY grp ORDER BY grp;
+ grp |       jsonb_object_agg       
+-----+------------------------------
+   1 | {"1": {"k": 1}, "2": [1, 2]}
+   2 | {"3": null, "4": null}
+   3 | {"5": "s"}
+(3 rows)
+
+SELECT jsonb_object_agg(k, v ORDER BY n) FROM (VALUES (1,'b',1),(2,'a',2),(3,'b',3),(4,'aa',4)) x(n,k,v);
+     jsonb_object_agg      
+---------------------------
+ {"a": 2, "b": 3, "aa": 4}
+(1 row)
+
+SELECT jsonb_object_agg(id, name) FROM jb_b WHERE false;
+ jsonb_object_agg 
+------------------
+ 
+(1 row)
+
+SELECT jsonb_object_agg(grp, id ORDER BY id) FROM jb_b;
+     jsonb_object_agg     
+--------------------------
+ {"1": 2, "2": 4, "3": 5}
+(1 row)
+
+SELECT jsonb_object_agg(name, t ORDER BY id) FROM jb_b t WHERE id IN (1,2);
+                                                                                             jsonb_object_agg                                                                                              
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"ann": {"id": 1, "ok": true, "doc": {"k": 1}, "grp": 1, "qty": 1.50, "name": "ann", "tags": ["x", "y"]}, "bob": {"id": 2, "ok": false, "doc": [1, 2], "grp": 1, "qty": 2.00, "name": "bob", "tags": []}}
+(1 row)
+
+SELECT jsonb_build_object('items', COALESCE(jsonb_agg(name ORDER BY id) FILTER (WHERE name IS NOT NULL), '[]'::jsonb), 'count', count(*)) FROM jb_b;
+                  jsonb_build_object                  
+------------------------------------------------------
+ {"count": 5, "items": ["ann", "bob", "d\"q", "eve"]}
+(1 row)
+
+INSERT INTO jb_b (id, doc) SELECT 10 + id, to_jsonb(t) FROM jb_b t WHERE id <= 2;
+SELECT id, doc -> 'name', doc #>> '{tags,0}', doc -> 'doc', doc -> 'qty' FROM jb_b WHERE id > 10 ORDER BY id;
+ id | ?column? | ?column? | ?column? | ?column? 
+----+----------+----------+----------+----------
+ 11 | "ann"    | x        | {"k": 1} | 1.50
+ 12 | "bob"    |          | [1, 2]   | 2.00
+(2 rows)
+
+-- Errors.
+SELECT jsonb_build_object('a');
+ERROR:  argument list must have even number of elements
+HINT:  The arguments of jsonb_build_object() must consist of alternating keys and values.
+SELECT jsonb_build_object(NULL, 1);
+ERROR:  argument 1: key must not be null
+SELECT jsonb_build_object(ARRAY[1], 1);
+ERROR:  key value must be scalar, not array, composite, or json
+SELECT jsonb_build_object('{"a":1}'::jsonb, 1);
+ERROR:  key value must be scalar, not array, composite, or json
+SELECT jsonb_build_object(t, 1) FROM jb_b t WHERE id = 1;
+ERROR:  key value must be scalar, not array, composite, or json
+SELECT jsonb_object_agg(name, id) FROM jb_b WHERE id = 3;
+ERROR:  field name must not be null
+SELECT jsonb_object_agg(tags, id) FROM jb_b WHERE id = 1;
+ERROR:  key value must be scalar, not array, composite, or json
+SELECT to_jsonb('x');
+ERROR:  could not determine polymorphic type because input has type unknown
+SELECT to_jsonb();
+ERROR:  function to_jsonb() does not exist
+LINE 1: SELECT to_jsonb();
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT jsonb_agg();
+ERROR:  function jsonb_agg() does not exist
+LINE 1: SELECT jsonb_agg();
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT jsonb_agg(1, 2);
+ERROR:  function jsonb_agg(integer, integer) does not exist
+LINE 1: SELECT jsonb_agg(1, 2);
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+DROP TABLE jb_b;

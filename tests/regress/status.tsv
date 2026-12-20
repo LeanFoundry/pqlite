@@ -1,0 +1,236 @@
+test	tier	phase
+test_setup	A1	P2
+boolean	A1	P2
+char	A1	P2
+name	A1	P2
+varchar	A1	P2
+text	A1	P2
+int2	A1	P2
+int4	A1	P2
+int8	A1	P2
+oid	A1	P2
+float4	A1	P2
+float8	A1	P2
+bit	A1	P3
+numeric	A1	P3
+txid	A1	P3
+uuid	A1	P3
+enum	A1	P3
+money	A1	P3
+rangetypes	A3	P3
+pg_lsn	A1	P3
+regproc	A1	P3
+strings	A1	P3
+md5	A1	P3
+numerology	A1	P3
+point	A3	P3
+lseg	A3	P3
+line	A3	P3
+box	A3	P3
+path	A3	P3
+polygon	A3	P3
+circle	A3	P3
+date	A1	P3
+time	A1	P3
+timetz	A1	P3
+timestamp	A1	P3
+timestamptz	A1	P3
+interval	A1	P3
+inet	A1	P3
+macaddr	A1	P3
+macaddr8	A1	P3
+multirangetypes	A3	P3
+geometry	A3	P3
+horology	A1	P3
+tstypes	X4	P10
+regex	A1	P3
+type_sanity	B5	P8
+opr_sanity	B5	P8
+misc_sanity	B5	P8
+comments	A1	P3
+expressions	A1	P3
+unicode	A1	P3
+xid	A1	P3
+mvcc	X6	not planned
+database	X3	not planned
+stats_import	X1	not planned
+encoding	X3	not planned
+euc_kr	X3	not planned
+copy	A2	P4
+copyselect	A2	P4
+copydml	A2	P4
+copyencoding	X3	not planned
+insert	A2	P2
+insert_conflict	A2	P4
+create_function_c	B1	P5
+create_misc	B1	P5
+create_operator	B1	P5
+create_procedure	B1	P5
+create_table	B1	P5
+create_type	B1	P5
+create_schema	B1	P5
+create_index	B1	P5
+create_index_spgist	X2	not planned
+create_view	B1	P5
+index_including	B1	P5
+index_including_gist	X2	not planned
+create_aggregate	B1	P5
+create_function_sql	B1	P5
+create_cast	B1	P5
+constraints	B1	P5
+triggers	B3	P6
+select	A2	P2
+inherit	B4	P7
+typed_table	B1	P5
+vacuum	B1	P5
+drop_if_exists	A2	P4
+updatable_views	B3	P6
+roleattributes	B2	P5
+create_am	X2	not planned
+hash_func	A1	P3
+errors	A1	P3
+infinite_recurse	B3	P6
+sanity_check	B5	P8
+select_into	A2	P4
+select_distinct	A2	P2
+select_distinct_on	A2	P4
+select_implicit	A2	P2
+select_having	A2	P2
+subselect	A2	P4
+union	A2	P4
+case	A2	P2
+join	A2	P4
+aggregates	A2	P4
+transactions	A2	P2
+random	A2	P4
+portals	A2	P4
+arrays	A2	P4
+btree_index	B1	P5
+hash_index	B1	P5
+update	A2	P2
+delete	A2	P2
+namespace	A2	P4
+prepared_xacts	A4	P2
+brin	X2	not planned
+gin	X2	not planned
+gist	X2	not planned
+spgist	X2	not planned
+privileges	B2	P5
+init_privs	B2	P5
+security_label	X3	not planned
+collate	B1	P5
+matview	B1	P5
+lock	X6	not planned
+replica_identity	X3	not planned
+rowsecurity	X5	deferred
+object_address	B1	P5
+tablesample	X1	not planned
+groupingsets	A2	P4
+drop_operator	B1	P5
+password	B2	P5
+identity	B1	P5
+generated_stored	B1	P5
+join_hash	X1	not planned
+brin_bloom	X2	not planned
+brin_multi	X2	not planned
+create_table_like	B1	P5
+alter_generic	B1	P5
+alter_operator	B1	P5
+misc	B1	P5
+async	A2	P4
+dbsize	B1	P5
+merge	A2	P4
+misc_functions	A2	P4
+sysviews	B1	P5
+tsrf	A2	P4
+tid	A2	P4
+tidscan	X1	not planned
+tidrangescan	X1	not planned
+collate.utf8	B1	P5
+collate.icu.utf8	A4	P2
+incremental_sort	X1	not planned
+create_role	B2	P5
+without_overlaps	B1	P5
+generated_virtual	B1	P5
+rules	B3	P6
+psql	B5	P8
+psql_crosstab	B5	P8
+psql_pipeline	B5	P8
+amutils	X2	not planned
+stats_ext	X1	not planned
+collate.linux.utf8	A4	P2
+collate.windows.win1252	A4	P2
+select_parallel	X1	not planned
+write_parallel	X1	not planned
+vacuum_parallel	X1	not planned
+maintain_every	X3	not planned
+publication	X3	not planned
+subscription	X3	not planned
+select_views	A2	P4
+portals_p2	A2	P4
+foreign_key	B1	P5
+portals_inflight	X6	not planned
+cluster	B1	P5
+dependency	B1	P5
+guc	B1	P5
+bitmapops	X1	not planned
+combocid	X6	not planned
+tsearch	X4	P10
+tsdicts	X4	P10
+foreign_data	X3	not planned
+window	A2	P4
+xmlmap	A4	P5
+functional_deps	A2	P4
+advisory_lock	A2	P4
+indirect_toast	X3	not planned
+equivclass	X1	not planned
+alter_column_type	B1	P5
+json	A3	P3
+jsonb	A3	P3
+json_encoding	A3	P3
+jsonpath	A3	P3
+jsonpath_encoding	A3	P3
+jsonb_jsonpath	A3	P3
+sqljson	A3	P3
+sqljson_queryfuncs	A3	P3
+sqljson_jsontable	A3	P3
+plancache	B3	P6
+limit	A2	P4
+plpgsql	B3	P6
+copy2	A2	P4
+temp	A2	P4
+domain	B1	P5
+rangefuncs	A2	P4
+prepare	A2	P4
+conversion	X3	not planned
+truncate	A2	P4
+alter_table	B1	P5
+sequence	A2	P4
+polymorphism	A2	P4
+rowtypes	A2	P4
+returning	A2	P4
+largeobject	B5	P8
+with	A2	P4
+xml	A4	P2
+rowtypes_alter	B1	P5
+partition_join	X1	not planned
+partition_prune	X1	not planned
+reloptions	B1	P5
+hash_part	B4	P7
+indexing	B4	P7
+partition_aggregate	X1	not planned
+partition_info	B4	P7
+tuplesort	X1	not planned
+explain	X1	not planned
+memoize	X1	not planned
+stats	X1	not planned
+predicate	X1	not planned
+numa	A4	P2
+attribute_version	X3	not planned
+compression	X3	not planned
+compression_pglz	X3	not planned
+oidjoins	B5	P8
+event_trigger	X3	not planned
+event_trigger_login	X3	not planned
+fast_default	B1	P5
+tablespace	X3	not planned

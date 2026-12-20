@@ -1,0 +1,33 @@
+-- uuid: input and output forms, comparison, ordering, casts, arrays, columns and keys, generators.
+SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'::uuid, 'A0EEBC99-9C0B-4EF8-BB6D-6BB9BD380A11'::uuid, '{a0eebc99-9c0b4ef8-bb6d6bb9-bd380a11}'::uuid, 'a0eebc999c0b4ef8bb6d6bb9bd380a11'::uuid, 'a0ee-bc99-9c0b-4ef8-bb6d-6bb9-bd38-0a11'::uuid;
+SELECT '00000000-0000-0000-0000-000000000000'::uuid < 'ffffffff-ffff-ffff-ffff-ffffffffffff'::uuid, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'::uuid = 'A0EEBC99-9C0B-4EF8-BB6D-6BB9BD380A11'::uuid, '11111111-1111-1111-1111-111111111111'::uuid <> '11111111-1111-1111-1111-111111111112'::uuid;
+SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'::uuid::text, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'::text::uuid, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'::varchar::uuid, pg_typeof('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'::uuid);
+SELECT '{a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11,NULL}'::uuid[], ARRAY['11111111-1111-1111-1111-111111111111'::uuid];
+CREATE TABLE uu_t (id uuid PRIMARY KEY, v text, ref uuid);
+INSERT INTO uu_t VALUES ('22222222-2222-2222-2222-222222222222', 'b', NULL), ('11111111-1111-1111-1111-111111111111', 'a', '22222222-2222-2222-2222-222222222222'), ('ffffffff-0000-0000-0000-000000000000', 'c', NULL);
+SELECT * FROM uu_t ORDER BY id;
+SELECT * FROM uu_t ORDER BY id DESC LIMIT 1;
+SELECT id FROM uu_t WHERE id = '11111111-1111-1111-1111-111111111111';
+SELECT id FROM uu_t WHERE id IN ('11111111-1111-1111-1111-111111111111', 'ffffffff-0000-0000-0000-000000000000') ORDER BY 1;
+SELECT id FROM uu_t WHERE id = ANY ('{22222222-2222-2222-2222-222222222222}'::uuid[]);
+SELECT min(id::text), max(id::text), count(DISTINCT id) FROM uu_t;
+SELECT a.v, b.v FROM uu_t a JOIN uu_t b ON a.ref = b.id;
+SELECT id, count(*) FROM uu_t GROUP BY id ORDER BY id;
+INSERT INTO uu_t VALUES ('11111111-1111-1111-1111-111111111111', 'dup', NULL);
+CREATE TABLE uu_c (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), p uuid REFERENCES uu_t(id));
+INSERT INTO uu_c (p) VALUES ('22222222-2222-2222-2222-222222222222');
+INSERT INTO uu_c (p) VALUES ('33333333-3333-3333-3333-333333333333');
+SELECT length(id::text), p FROM uu_c;
+SELECT length(gen_random_uuid()::text), gen_random_uuid() <> gen_random_uuid(), substr(gen_random_uuid()::text, 15, 1), substr(gen_random_uuid()::text, 20, 1) IN ('8', '9', 'a', 'b');
+SELECT uuid_extract_version(gen_random_uuid()), uuid_extract_version(uuidv4()), uuid_extract_version(uuidv7()), uuid_extract_version('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11');
+SELECT uuidv7() < uuidv7(), uuid_extract_timestamp(uuidv7()) <= now() + interval '1 minute', uuid_extract_timestamp(uuidv7()) >= now() - interval '1 minute';
+SELECT uuid_extract_timestamp('017f22e2-79b0-7cc3-98c4-dc0c0c07398f'), uuid_extract_version('017f22e2-79b0-7cc3-98c4-dc0c0c07398f'), uuid_extract_timestamp('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11');
+SELECT uuid_extract_timestamp(uuidv7(interval '-1 day')) < now() - interval '23 hours';
+-- Errors.
+SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a1'::uuid;
+SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11x'::uuid;
+SELECT 'g0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'::uuid;
+SELECT '{a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'::uuid;
+SELECT 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'::uuid + 1;
+SELECT 1::uuid;
+DROP TABLE uu_c, uu_t;

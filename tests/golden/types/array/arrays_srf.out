@@ -1,0 +1,383 @@
+-- arrays_srf: unnest and generate_subscripts in FROM and in the select list.
+SELECT * FROM unnest(ARRAY[10, 20, 30]);
+ unnest 
+--------
+     10
+     20
+     30
+(3 rows)
+
+SELECT * FROM unnest(ARRAY['a', NULL, 'c']) AS u;
+ u 
+---
+ a
+ 
+ c
+(3 rows)
+
+SELECT u, pg_typeof(u) FROM unnest('{1.5,2}'::numeric[]) u;
+  u  | pg_typeof 
+-----+-----------
+ 1.5 | numeric
+   2 | numeric
+(2 rows)
+
+SELECT * FROM unnest('{}'::int[]);
+ unnest 
+--------
+(0 rows)
+
+SELECT * FROM unnest(NULL::int[]);
+ unnest 
+--------
+(0 rows)
+
+SELECT * FROM unnest('{{1,2},{3,4}}'::int[]);
+ unnest 
+--------
+      1
+      2
+      3
+      4
+(4 rows)
+
+SELECT * FROM unnest(ARRAY['a', 'b', 'c']) WITH ORDINALITY;
+ unnest | ordinality 
+--------+------------
+ a      |          1
+ b      |          2
+ c      |          3
+(3 rows)
+
+SELECT t.elem, t.n FROM unnest(ARRAY['a', 'b', 'c']) WITH ORDINALITY AS t(elem, n) WHERE t.n > 1 ORDER BY t.n DESC;
+ elem | n 
+------+---
+ c    | 3
+ b    | 2
+(2 rows)
+
+SELECT * FROM unnest(ARRAY[1, 2, 3], ARRAY['a', 'b']);
+ unnest | unnest 
+--------+--------
+      1 | a
+      2 | b
+      3 | 
+(3 rows)
+
+SELECT * FROM unnest(ARRAY[1, 2], ARRAY['a', 'b', 'c'], NULL::bool[]) WITH ORDINALITY AS z(i, s, b, ord);
+ i | s | b | ord 
+---+---+---+-----
+ 1 | a |   |   1
+ 2 | b |   |   2
+   | c |   |   3
+(3 rows)
+
+SELECT * FROM generate_subscripts(ARRAY['a', 'b', 'c'], 1);
+ generate_subscripts 
+---------------------
+                   1
+                   2
+                   3
+(3 rows)
+
+SELECT * FROM generate_subscripts('[0:2]={1,2,3}'::int[], 1, true);
+ generate_subscripts 
+---------------------
+                   2
+                   1
+                   0
+(3 rows)
+
+SELECT * FROM generate_subscripts('{{1,2,3},{4,5,6}}'::int[], 2) AS s;
+ s 
+---
+ 1
+ 2
+ 3
+(3 rows)
+
+SELECT * FROM generate_subscripts(ARRAY[1, 2], 2);
+ generate_subscripts 
+---------------------
+(0 rows)
+
+SELECT * FROM generate_subscripts('{}'::int[], 1);
+ generate_subscripts 
+---------------------
+(0 rows)
+
+SELECT * FROM ROWS FROM (unnest(ARRAY[1, 2]), generate_subscripts(ARRAY['a', 'b', 'c'], 1)) AS r(v, i);
+ v | i 
+---+---
+ 1 | 1
+ 2 | 2
+   | 3
+(3 rows)
+
+CREATE TABLE srf_t (id int PRIMARY KEY, tags text[], nums int[]);
+INSERT INTO srf_t VALUES (1, '{a,b}', '{10,20,30}'), (2, '{}', '{40}'), (3, NULL, NULL), (4, '{c}', '{50,60}');
+SELECT id, tag FROM srf_t, unnest(tags) AS tag ORDER BY id, tag;
+ id | tag 
+----+-----
+  1 | a
+  1 | b
+  4 | c
+(3 rows)
+
+SELECT id, tag, n FROM srf_t CROSS JOIN unnest(tags) WITH ORDINALITY AS u(tag, n) ORDER BY id, n;
+ id | tag | n 
+----+-----+---
+  1 | a   | 1
+  1 | b   | 2
+  4 | c   | 1
+(3 rows)
+
+SELECT id, tag FROM srf_t CROSS JOIN LATERAL unnest(tags) AS tag WHERE tag <> 'b' ORDER BY id, tag;
+ id | tag 
+----+-----
+  1 | a
+  4 | c
+(2 rows)
+
+SELECT id, tag FROM srf_t JOIN unnest(tags) AS tag ON tag > 'a' ORDER BY id, tag;
+ id | tag 
+----+-----
+  1 | b
+  4 | c
+(2 rows)
+
+SELECT id, tag, num FROM srf_t, unnest(tags, nums) AS u(tag, num) ORDER BY id, num;
+ id | tag | num 
+----+-----+-----
+  1 | a   |  10
+  1 | b   |  20
+  1 |     |  30
+  2 |     |  40
+  4 | c   |  50
+  4 |     |  60
+(6 rows)
+
+SELECT id, i, nums[i] FROM srf_t, generate_subscripts(nums, 1) AS i ORDER BY id, i;
+ id | i | nums 
+----+---+------
+  1 | 1 |   10
+  1 | 2 |   20
+  1 | 3 |   30
+  2 | 1 |   40
+  4 | 1 |   50
+  4 | 2 |   60
+(6 rows)
+
+SELECT id, tag FROM srf_t LEFT JOIN LATERAL unnest(tags) AS tag ON true ORDER BY id, tag;
+ id | tag 
+----+-----
+  1 | a
+  1 | b
+  2 | 
+  3 | 
+  4 | c
+(5 rows)
+
+SELECT id FROM srf_t WHERE EXISTS (SELECT 1 FROM unnest(tags) AS tag WHERE tag = 'c') ORDER BY id;
+ id 
+----
+  4
+(1 row)
+
+SELECT id, (SELECT count(*) FROM unnest(nums)) FROM srf_t ORDER BY id;
+ id | count 
+----+-------
+  1 |     3
+  2 |     1
+  3 |     0
+  4 |     2
+(4 rows)
+
+SELECT id, ARRAY(SELECT n * 2 FROM unnest(nums) AS n ORDER BY n DESC) FROM srf_t ORDER BY id;
+ id |   array    
+----+------------
+  1 | {60,40,20}
+  2 | {80}
+  3 | {}
+  4 | {120,100}
+(4 rows)
+
+SELECT tag, count(*) FROM srf_t, unnest(tags) AS tag GROUP BY tag ORDER BY tag;
+ tag | count 
+-----+-------
+ a   |     1
+ b   |     1
+ c   |     1
+(3 rows)
+
+SELECT id, array_agg(n ORDER BY n DESC) FROM srf_t, unnest(nums) AS n GROUP BY id ORDER BY id;
+ id | array_agg  
+----+------------
+  1 | {30,20,10}
+  2 | {40}
+  4 | {60,50}
+(3 rows)
+
+SELECT a.attname, k.ord FROM pg_index i, unnest(i.indkey) WITH ORDINALITY AS k(attnum, ord), pg_attribute a WHERE i.indrelid = 'srf_t'::regclass AND a.attrelid = i.indrelid AND a.attnum = k.attnum ORDER BY k.ord;
+ attname | ord 
+---------+-----
+ id      |   1
+(1 row)
+
+SELECT conname, ARRAY(SELECT a.attname FROM unnest(c.conkey) WITH ORDINALITY AS k(attnum, ord) JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = k.attnum ORDER BY k.ord) FROM pg_constraint c WHERE c.conrelid = 'srf_t'::regclass ORDER BY conname;
+      conname      | array 
+-------------------+-------
+ srf_t_id_not_null | {id}
+ srf_t_pkey        | {id}
+(2 rows)
+
+-- Select list.
+SELECT unnest(ARRAY[1, 2, 3]);
+ unnest 
+--------
+      1
+      2
+      3
+(3 rows)
+
+SELECT unnest(ARRAY['a', 'b']) AS x, 'k' AS y;
+ x | y 
+---+---
+ a | k
+ b | k
+(2 rows)
+
+SELECT unnest(ARRAY[1, 2, 3]), unnest(ARRAY['a', 'b']);
+ unnest | unnest 
+--------+--------
+      1 | a
+      2 | b
+      3 | 
+(3 rows)
+
+SELECT unnest(ARRAY[1, 2]) + 10, generate_subscripts(ARRAY['a', 'b', 'c'], 1);
+ ?column? | generate_subscripts 
+----------+---------------------
+       11 |                   1
+       12 |                   2
+          |                   3
+(3 rows)
+
+SELECT unnest('{}'::int[]), 1;
+ unnest | ?column? 
+--------+----------
+(0 rows)
+
+SELECT id, unnest(tags) FROM srf_t ORDER BY 1, 2;
+ id | unnest 
+----+--------
+  1 | a
+  1 | b
+  4 | c
+(3 rows)
+
+SELECT id, unnest(nums) AS n, generate_subscripts(nums, 1) AS i FROM srf_t ORDER BY id, i;
+ id | n  | i 
+----+----+---
+  1 | 10 | 1
+  1 | 20 | 2
+  1 | 30 | 3
+  2 | 40 | 1
+  4 | 50 | 1
+  4 | 60 | 2
+(6 rows)
+
+SELECT id, unnest(tags) AS tag FROM srf_t WHERE id <> 4 ORDER BY tag DESC, id LIMIT 2;
+ id | tag 
+----+-----
+  1 | b
+  1 | a
+(2 rows)
+
+SELECT DISTINCT unnest(ARRAY[1, 2, 1, 3, 2]) AS v ORDER BY v;
+ v 
+---
+ 1
+ 2
+ 3
+(3 rows)
+
+SELECT x, y FROM (SELECT id AS x, unnest(nums) AS y FROM srf_t) s WHERE y > 20 ORDER BY x, y;
+ x | y  
+---+----
+ 1 | 30
+ 2 | 40
+ 4 | 50
+ 4 | 60
+(4 rows)
+
+SELECT count(*), sum(n) FROM (SELECT unnest(nums) AS n FROM srf_t) s;
+ count | sum 
+-------+-----
+     6 | 210
+(1 row)
+
+SELECT id FROM srf_t WHERE 20 IN (SELECT unnest(nums)) ORDER BY id;
+ id 
+----
+  1
+(1 row)
+
+CREATE TABLE srf_ins (a int, b text);
+INSERT INTO srf_ins SELECT unnest(ARRAY[1, 2, 3]), unnest(ARRAY['x', 'y', 'z']) RETURNING *;
+ a | b 
+---+---
+ 1 | x
+ 2 | y
+ 3 | z
+(3 rows)
+
+INSERT INTO srf_ins (a) SELECT unnest(nums) FROM srf_t WHERE id = 4;
+SELECT * FROM srf_ins ORDER BY a;
+ a  | b 
+----+---
+  1 | x
+  2 | y
+  3 | z
+ 50 | 
+ 60 | 
+(5 rows)
+
+-- Errors.
+SELECT * FROM unnest(5);
+ERROR:  function unnest(integer) does not exist
+LINE 1: SELECT * FROM unnest(5);
+                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT * FROM unnest(ARRAY[1]) AS u(a, b);
+ERROR:  table "u" has 1 columns available but 2 columns specified
+SELECT * FROM generate_subscripts(5, 1);
+ERROR:  function generate_subscripts(integer, integer) does not exist
+LINE 1: SELECT * FROM generate_subscripts(5, 1);
+                      ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT id FROM srf_t, unnest(missing) AS u;
+ERROR:  column "missing" does not exist
+LINE 1: SELECT id FROM srf_t, unnest(missing) AS u;
+                                     ^
+SELECT id FROM srf_t WHERE unnest(tags) = 'a';
+ERROR:  set-returning functions are not allowed in WHERE
+LINE 1: SELECT id FROM srf_t WHERE unnest(tags) = 'a';
+                                   ^
+SELECT CASE WHEN id > 1 THEN unnest(tags) END FROM srf_t;
+ERROR:  set-returning functions are not allowed in CASE
+LINE 1: SELECT CASE WHEN id > 1 THEN unnest(tags) END FROM srf_t;
+                                     ^
+HINT:  You might be able to move the set-returning function into a LATERAL FROM item.
+SELECT COALESCE(unnest(tags), 'x') FROM srf_t;
+ERROR:  set-returning functions are not allowed in COALESCE
+LINE 1: SELECT COALESCE(unnest(tags), 'x') FROM srf_t;
+                        ^
+HINT:  You might be able to move the set-returning function into a LATERAL FROM item.
+SELECT sum(unnest(nums)) FROM srf_t;
+ERROR:  aggregate function calls cannot contain set-returning function calls
+LINE 1: SELECT sum(unnest(nums)) FROM srf_t;
+                   ^
+HINT:  You might be able to move the set-returning function into a LATERAL FROM item.
+-- Cleanup.
+DROP TABLE srf_t, srf_ins;

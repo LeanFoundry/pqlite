@@ -1,0 +1,147 @@
+-- errors raised by SET, SHOW and RESET; the SQLSTATEs are in errors_sqlstate.sql
+SET nonexistent_setting = 1;
+ERROR:  unrecognized configuration parameter "nonexistent_setting"
+SHOW nonexistent_setting;
+ERROR:  unrecognized configuration parameter "nonexistent_setting"
+RESET nonexistent_setting;
+ERROR:  unrecognized configuration parameter "nonexistent_setting"
+SET extra_float_digits = 4;
+ERROR:  4 is outside the valid range for parameter "extra_float_digits" (-15 .. 3)
+SET extra_float_digits = -16;
+ERROR:  -16 is outside the valid range for parameter "extra_float_digits" (-15 .. 3)
+SET extra_float_digits = 'abc';
+ERROR:  invalid value for parameter "extra_float_digits": "abc"
+SET extra_float_digits = '';
+ERROR:  invalid value for parameter "extra_float_digits": ""
+SET extra_float_digits = '1 2';
+ERROR:  invalid value for parameter "extra_float_digits": "1 2"
+SET extra_float_digits = '3000000000';
+ERROR:  invalid value for parameter "extra_float_digits": "3000000000"
+HINT:  Value exceeds integer range.
+SET statement_timeout = '5 parsecs';
+ERROR:  invalid value for parameter "statement_timeout": "5 parsecs"
+HINT:  Valid units for this parameter are "us", "ms", "s", "min", "h", and "d".
+SET statement_timeout = '5s ms';
+ERROR:  invalid value for parameter "statement_timeout": "5s ms"
+HINT:  Valid units for this parameter are "us", "ms", "s", "min", "h", and "d".
+SET statement_timeout = -1;
+ERROR:  -1 ms is outside the valid range for parameter "statement_timeout" (0 ms .. 2147483647 ms)
+SET statement_timeout = '3000000000';
+ERROR:  invalid value for parameter "statement_timeout": "3000000000"
+HINT:  Value exceeds integer range.
+SET statement_timeout = '30 s s';
+ERROR:  invalid value for parameter "statement_timeout": "30 s s"
+HINT:  Valid units for this parameter are "us", "ms", "s", "min", "h", and "d".
+SET statement_timeout = 'NaN';
+ERROR:  invalid value for parameter "statement_timeout": "NaN"
+SET statement_timeout = on;
+ERROR:  invalid value for parameter "statement_timeout": "on"
+SET standard_conforming_strings = maybe;
+ERROR:  parameter "standard_conforming_strings" requires a Boolean value
+SET standard_conforming_strings = 2;
+ERROR:  parameter "standard_conforming_strings" requires a Boolean value
+SET standard_conforming_strings = 'o';
+ERROR:  parameter "standard_conforming_strings" requires a Boolean value
+SET standard_conforming_strings = '';
+ERROR:  parameter "standard_conforming_strings" requires a Boolean value
+SET standard_conforming_strings = 'truee';
+ERROR:  parameter "standard_conforming_strings" requires a Boolean value
+SET intervalstyle = 'wrong';
+ERROR:  invalid value for parameter "IntervalStyle": "wrong"
+HINT:  Available values: postgres, postgres_verbose, sql_standard, iso_8601.
+SET bytea_output = base64;
+ERROR:  invalid value for parameter "bytea_output": "base64"
+HINT:  Available values: escape, hex.
+SET synchronous_commit = 'sometimes';
+ERROR:  invalid value for parameter "synchronous_commit": "sometimes"
+HINT:  Available values: local, remote_write, remote_apply, on, off.
+SET datestyle = 'foo';
+ERROR:  invalid value for parameter "DateStyle": "foo"
+DETAIL:  Unrecognized key word: "foo".
+SET datestyle = 'iso, sql';
+ERROR:  invalid value for parameter "DateStyle": "iso, sql"
+DETAIL:  Conflicting "DateStyle" specifications.
+SET datestyle = 'dmy, ymd';
+ERROR:  invalid value for parameter "DateStyle": "dmy, ymd"
+DETAIL:  Conflicting "DateStyle" specifications.
+SET datestyle = 'iso,,dmy';
+ERROR:  invalid value for parameter "DateStyle": "iso,,dmy"
+DETAIL:  List syntax is invalid.
+SET datestyle = '"iso';
+ERROR:  invalid value for parameter "DateStyle": ""iso"
+DETAIL:  List syntax is invalid.
+SET timezone = 'Nowhere/Land';
+ERROR:  invalid value for parameter "TimeZone": "Nowhere/Land"
+SET timezone = '';
+ERROR:  invalid value for parameter "TimeZone": ""
+SET client_encoding = 'bogus';
+ERROR:  invalid value for parameter "client_encoding": "bogus"
+SET lc_monetary = 'xx_XX.nonsense';
+ERROR:  invalid value for parameter "lc_monetary": "xx_XX.nonsense"
+SET timezone_abbreviations = 'nofile';
+ERROR:  invalid value for parameter "timezone_abbreviations": "nofile"
+SET session_authorization = 'nobody';
+ERROR:  role "nobody" does not exist
+SET max_connections = 10;
+ERROR:  parameter "max_connections" cannot be changed without restarting the server
+SET max_prepared_transactions = 5;
+ERROR:  parameter "max_prepared_transactions" cannot be changed without restarting the server
+SET authentication_timeout = 10;
+ERROR:  parameter "authentication_timeout" cannot be changed now
+SET server_version = '1.0';
+ERROR:  parameter "server_version" cannot be changed
+SET server_encoding = 'LATIN1';
+ERROR:  parameter "server_encoding" cannot be changed
+SET is_superuser = off;
+ERROR:  parameter "is_superuser" cannot be changed
+SET integer_datetimes = off;
+ERROR:  parameter "integer_datetimes" cannot be changed
+SET in_hot_standby = on;
+ERROR:  parameter "in_hot_standby" cannot be changed
+RESET max_connections;
+ERROR:  parameter "max_connections" cannot be changed without restarting the server
+RESET server_version;
+ERROR:  parameter "server_version" cannot be changed
+RESET transaction_read_only;
+ERROR:  parameter "transaction_read_only" cannot be reset
+SET application_name = 'a', 'b';
+ERROR:  SET application_name takes only one argument
+SET statement_timeout = 1, 2;
+ERROR:  SET statement_timeout takes only one argument
+SET search_path = a, b;
+SHOW search_path;
+ search_path 
+-------------
+ a, b
+(1 row)
+
+SHOW max_connections;
+ max_connections 
+-----------------
+ 100
+(1 row)
+
+SHOW authentication_timeout;
+ authentication_timeout 
+------------------------
+ 1min
+(1 row)
+
+SHOW application_name;
+ application_name 
+------------------
+ pg_regress
+(1 row)
+
+SHOW extra_float_digits;
+ extra_float_digits 
+--------------------
+ 1
+(1 row)
+
+SHOW statement_timeout;
+ statement_timeout 
+-------------------
+ 0
+(1 row)
+

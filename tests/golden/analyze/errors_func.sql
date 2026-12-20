@@ -1,0 +1,31 @@
+-- errors of function resolution: message, hint and cursor position
+SET search_path = pg_catalog;
+SELECT length(1);
+SELECT nosuch(1);
+SELECT nosuch();
+SELECT abs(true);
+SELECT abs();
+SELECT abs(1, 2);
+SELECT nosuch.abs(1);
+SELECT pg_catalog.nosuch(1);
+SELECT lower(1);
+SELECT lower();
+SELECT lower('a', 'b');
+SELECT substr(1, 1);
+SELECT concat();
+SELECT format();
+SELECT format(1);
+SELECT int2(70000);
+SELECT int4('abc');
+SELECT 1 + abs(
+  true);
+SELECT lower(relpages) FROM pg_class WHERE false;
+SELECT abs(relname) FROM pg_class WHERE false;
+SELECT nosuch AS x FROM pg_class WHERE false;
+SELECT pg_class.nosuch FROM pg_class WHERE false;
+SELECT c.relname FROM pg_class WHERE false;
+SELECT relname FROM pg_class, pg_class WHERE false;
+SELECT oid FROM pg_class, pg_type WHERE false;
+SELECT 'a' COLLATE "nosuch";
+SELECT 1 COLLATE "C";
+SELECT 'a' COLLATE "C" < 'b' COLLATE "POSIX";

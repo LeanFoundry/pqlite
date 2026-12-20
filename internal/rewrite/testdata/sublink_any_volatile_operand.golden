@@ -1,0 +1,1 @@
+ERROR 0A000: ANY/ALL over a sub-select with a volatile left operand is not supported in pqlite yet

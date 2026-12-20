@@ -1,0 +1,174 @@
+-- rounding
+SELECT round(2.5::float8), round(-2.5::float8), round(0.5::float8), trunc(-2.7::float8), floor(-2.5::float8), ceil(-2.5::float8), ceiling(2.1::float8);
+ round | round | round | trunc | floor | ceil | ceiling 
+-------+-------+-------+-------+-------+------+---------
+     2 |    -2 |     0 |    -2 |    -3 |   -2 |       3
+(1 row)
+
+SELECT round('Infinity'::float8), floor('-Infinity'::float8), trunc('NaN'::float8), round(-0.4::float8), ceil(-0.4::float8);
+  round   |   floor   | trunc | round | ceil 
+----------+-----------+-------+-------+------
+ Infinity | -Infinity |   NaN |    -0 |   -0
+(1 row)
+
+SELECT round(2.5::float4), floor(1.5::float4), pg_typeof(round(2.5::float4)), pg_typeof(floor(1::int4));
+ round | floor |    pg_typeof     |    pg_typeof     
+-------+-------+------------------+------------------
+     2 |     1 | double precision | double precision
+(1 row)
+
+SELECT sign(-3.0::float8), sign(0::float8), sign('-0'::float8), sign('NaN'::float8), sign('-Infinity'::float8);
+ sign | sign | sign | sign | sign 
+------+------+------+------+------
+   -1 |    0 |    0 |    0 |   -1
+(1 row)
+
+-- trigonometry in radians
+SELECT sin(1::float8), cos(1::float8), tan(1::float8), cot(1::float8);
+        sin         |        cos         |        tan         |        cot         
+--------------------+--------------------+--------------------+--------------------
+ 0.8414709848078965 | 0.5403023058681398 | 1.5574077246549023 | 0.6420926159343306
+(1 row)
+
+SELECT asin(0.5::float8), acos(0.5::float8), atan(1::float8), atan2(1::float8, -1::float8);
+        asin        |        acos        |        atan        |       atan2       
+--------------------+--------------------+--------------------+-------------------
+ 0.5235987755982989 | 1.0471975511965979 | 0.7853981633974483 | 2.356194490192345
+(1 row)
+
+SELECT sin('Infinity'::float8);
+ERROR:  input is out of range
+SELECT asin(2::float8);
+ERROR:  input is out of range
+SELECT acos('NaN'::float8), atan('Infinity'::float8), atan2('NaN'::float8, 1);
+ acos |        atan        | atan2 
+------+--------------------+-------
+  NaN | 1.5707963267948966 |   NaN
+(1 row)
+
+SELECT pi(), degrees(pi()), radians(180::float8);
+        pi         | degrees |      radians      
+-------------------+---------+-------------------
+ 3.141592653589793 |     180 | 3.141592653589793
+(1 row)
+
+-- trigonometry in degrees: exact at the special angles
+SELECT x, sind(x), cosd(x), tand(x), cotd(x) FROM (VALUES (0::float8), (30), (45), (60), (90), (135), (180), (210), (270), (300), (360), (-45), (720)) t(x) ORDER BY 1;
+  x  |        sind         |        cosd         |        tand         |        cotd         
+-----+---------------------+---------------------+---------------------+---------------------
+ -45 | -0.7071067811865475 |  0.7071067811865475 |                  -1 |                  -1
+   0 |                   0 |                   1 |                   0 |            Infinity
+  30 |                 0.5 |  0.8660254037844387 |  0.5773502691896257 |  1.7320508075688774
+  45 |  0.7071067811865475 |  0.7071067811865475 |                   1 |                   1
+  60 |  0.8660254037844387 |                 0.5 |  1.7320508075688774 |  0.5773502691896257
+  90 |                   1 |                   0 |            Infinity |                   0
+ 135 |  0.7071067811865475 | -0.7071067811865475 |                  -1 |                  -1
+ 180 |                   0 |                  -1 |                   0 |           -Infinity
+ 210 |                -0.5 | -0.8660254037844387 |  0.5773502691896257 |  1.7320508075688774
+ 270 |                  -1 |                   0 |           -Infinity |                   0
+ 300 | -0.8660254037844387 |                 0.5 | -1.7320508075688774 | -0.5773502691896257
+ 360 |                   0 |                   1 |                   0 |            Infinity
+ 720 |                   0 |                   1 |                   0 |            Infinity
+(13 rows)
+
+SELECT x, asind(x), acosd(x), atand(x) FROM (VALUES (-1::float8), (-0.5), (0), (0.5), (1)) t(x) ORDER BY 1;
+  x   | asind | acosd |        atand        
+------+-------+-------+---------------------
+   -1 |   -90 |   180 |                 -45
+ -0.5 |   -30 |   120 | -26.565051177077986
+    0 |     0 |    90 |                   0
+  0.5 |    30 |    60 |  26.565051177077986
+    1 |    90 |     0 |                  45
+(5 rows)
+
+SELECT atan2d(1, 1), atan2d(-1, 0), atan2d(0, -1), atand('Infinity'::float8);
+ atan2d | atan2d | atan2d | atand 
+--------+--------+--------+-------
+     45 |    -90 |    180 |    90
+(1 row)
+
+SELECT sind('Infinity'::float8);
+ERROR:  input is out of range
+SELECT acosd(1.5::float8);
+ERROR:  input is out of range
+-- hyperbolic
+SELECT sinh(1::float8), cosh(1::float8), tanh(1::float8), asinh(1::float8), acosh(2::float8), atanh(0.5::float8);
+        sinh        |        cosh        |        tanh        |       asinh       |       acosh        |       atanh        
+--------------------+--------------------+--------------------+-------------------+--------------------+--------------------
+ 1.1752011936438014 | 1.5430806348152437 | 0.7615941559557649 | 0.881373587019543 | 1.3169578969248166 | 0.5493061443340548
+(1 row)
+
+SELECT sinh('Infinity'::float8), cosh('-Infinity'::float8), tanh('Infinity'::float8), asinh('-Infinity'::float8), acosh('Infinity'::float8);
+   sinh   |   cosh   | tanh |   asinh   |  acosh   
+----------+----------+------+-----------+----------
+ Infinity | Infinity |    1 | -Infinity | Infinity
+(1 row)
+
+SELECT acosh(0.5::float8);
+ERROR:  input is out of range
+SELECT atanh(1::float8);
+  atanh   
+----------
+ Infinity
+(1 row)
+
+SELECT atanh(2::float8);
+ERROR:  input is out of range
+SELECT cosh(1000::float8);
+   cosh   
+----------
+ Infinity
+(1 row)
+
+-- erf, gamma
+SELECT erf(0.5::float8), erfc(0.5::float8), erf('Infinity'::float8), erfc('-Infinity'::float8);
+        erf         |        erfc        | erf | erfc 
+--------------------+--------------------+-----+------
+ 0.5204998778130465 | 0.4795001221869535 |   1 |    2
+(1 row)
+
+SELECT gamma(5::float8), gamma(0.5::float8), lgamma(100::float8), lgamma(-0.5::float8);
+ gamma |       gamma       |       lgamma       |       lgamma       
+-------+-------------------+--------------------+--------------------
+    24 | 1.772453850905516 | 359.13420536957545 | 1.2655121234846454
+(1 row)
+
+SELECT gamma('-Infinity'::float8);
+ERROR:  value out of range: overflow
+SELECT gamma(0::float8);
+ERROR:  value out of range: overflow
+SELECT gamma(-1::float8);
+ERROR:  value out of range: overflow
+SELECT gamma(200::float8);
+ERROR:  value out of range: overflow
+SELECT lgamma(1e308::float8);
+ERROR:  value out of range: overflow
+-- width_bucket
+SELECT width_bucket(5.5::float8, 0, 10, 5), width_bucket(-1::float8, 0, 10, 5), width_bucket(10::float8, 0, 10, 5), width_bucket(5::float8, 10, 0, 4);
+ width_bucket | width_bucket | width_bucket | width_bucket 
+--------------+--------------+--------------+--------------
+            3 |            0 |            6 |            3
+(1 row)
+
+SELECT width_bucket(1::float8, 0, 10, 0);
+ERROR:  count must be greater than zero
+SELECT width_bucket('NaN'::float8, 0, 10, 5);
+ERROR:  operand, lower bound, and upper bound cannot be NaN
+-- with columns and integer arguments
+CREATE TABLE m (x float8, i int);
+INSERT INTO m VALUES (1.25, 1), (-7.5, 2), (NULL, 3);
+SELECT i, round(x), floor(x), sign(x), degrees(x), round(i) FROM m ORDER BY i;
+ i | round | floor | sign |      degrees       | round 
+---+-------+-------+------+--------------------+-------
+ 1 |     1 |     1 |    1 |   71.6197243913529 |     1
+ 2 |    -8 |    -8 |   -1 | -429.7183463481174 |     2
+ 3 |       |       |      |                    |     3
+(3 rows)
+
+SELECT round(avg(x)), floor(sum(x)) FROM m;
+ round | floor 
+-------+-------
+    -3 |    -7
+(1 row)
+
+DROP TABLE m;

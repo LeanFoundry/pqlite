@@ -1,0 +1,1 @@
+SELECT r1_1."amtype" AS c1 FROM "pg_am" AS r1_1 ORDER BY c1 NULLS LAST LIMIT pgv(-46, 0, NULL, pgi(481, pgi(317, pgi(216, pgv(1598), 3e+00))))

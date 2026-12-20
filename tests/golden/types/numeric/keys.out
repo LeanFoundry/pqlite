@@ -1,0 +1,354 @@
+-- indexes, PRIMARY KEY, UNIQUE and ON CONFLICT on numeric columns: keys compare by value
+CREATE TABLE num_pk (id numeric PRIMARY KEY, v numeric(10,2) UNIQUE, n numeric UNIQUE NULLS NOT DISTINCT);
+INSERT INTO num_pk VALUES (1, 1.50, 1.0), (2, 2.50, 2.0), (3, NULL, NULL);
+SELECT id, v, n FROM num_pk ORDER BY id;
+ id |  v   |  n  
+----+------+-----
+  1 | 1.50 | 1.0
+  2 | 2.50 | 2.0
+  3 |      |    
+(3 rows)
+
+SELECT c.relname, i.indisunique, i.indisprimary, i.indnkeyatts FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE i.indrelid = 'num_pk'::regclass ORDER BY 1;
+   relname    | indisunique | indisprimary | indnkeyatts 
+--------------+-------------+--------------+-------------
+ num_pk_n_key | t           | f            |           1
+ num_pk_pkey  | t           | t            |           1
+ num_pk_v_key | t           | f            |           1
+(3 rows)
+
+SELECT conname, contype FROM pg_constraint WHERE conrelid = 'num_pk'::regclass ORDER BY 1;
+      conname       | contype 
+--------------------+---------
+ num_pk_id_not_null | n
+ num_pk_n_key       | u
+ num_pk_pkey        | p
+ num_pk_v_key       | u
+(4 rows)
+
+-- a duplicate of a different scale: INSERT, UPDATE, multi-row INSERT, COPY
+INSERT INTO num_pk VALUES (1.00, 9, 9);
+ERROR:  duplicate key value violates unique constraint "num_pk_pkey"
+DETAIL:  Key (id)=(1.00) already exists.
+INSERT INTO num_pk VALUES (4, 1.5, 7);
+ERROR:  duplicate key value violates unique constraint "num_pk_v_key"
+DETAIL:  Key (v)=(1.50) already exists.
+INSERT INTO num_pk VALUES (5, 3, 1.00);
+ERROR:  duplicate key value violates unique constraint "num_pk_n_key"
+DETAIL:  Key (n)=(1.00) already exists.
+INSERT INTO num_pk VALUES (6, 6, NULL);
+ERROR:  duplicate key value violates unique constraint "num_pk_n_key"
+DETAIL:  Key (n)=(null) already exists.
+INSERT INTO num_pk VALUES (7, NULL, 3);
+UPDATE num_pk SET id = 1.000 WHERE id = 2;
+ERROR:  duplicate key value violates unique constraint "num_pk_pkey"
+DETAIL:  Key (id)=(1.000) already exists.
+UPDATE num_pk SET v = 1.5 WHERE id = 2;
+ERROR:  duplicate key value violates unique constraint "num_pk_v_key"
+DETAIL:  Key (v)=(1.50) already exists.
+UPDATE num_pk SET n = 1 WHERE id = 3;
+ERROR:  duplicate key value violates unique constraint "num_pk_n_key"
+DETAIL:  Key (n)=(1) already exists.
+UPDATE num_pk SET id = 2.00 WHERE id = 2;
+INSERT INTO num_pk VALUES (10, 10, 10), (11.0, 11, 11), (10.00, 12, 12);
+ERROR:  duplicate key value violates unique constraint "num_pk_pkey"
+DETAIL:  Key (id)=(10.00) already exists.
+COPY num_pk (id, v, n) FROM STDIN;
+ERROR:  duplicate key value violates unique constraint "num_pk_pkey"
+DETAIL:  Key (id)=(1.0) already exists.
+CONTEXT:  COPY num_pk, line 3
+COPY num_pk (id, v, n) FROM STDIN;
+SELECT id, v, n FROM num_pk ORDER BY id;
+  id  |   v   |  n  
+------+-------+-----
+    1 |  1.50 | 1.0
+ 2.00 |  2.50 | 2.0
+    3 |       |    
+    7 |       |   3
+   20 | 20.00 |  20
+   21 | 21.00 |  21
+(6 rows)
+
+-- ON CONFLICT
+INSERT INTO num_pk VALUES (1.000, 100, 100) ON CONFLICT (id) DO NOTHING;
+INSERT INTO num_pk VALUES (2.000, 101, 101) ON CONFLICT (id) DO UPDATE SET n = excluded.n RETURNING id, v, n;
+  id  |  v   |  n  
+------+------+-----
+ 2.00 | 2.50 | 101
+(1 row)
+
+INSERT INTO num_pk VALUES (50, 1.5, 50) ON CONFLICT ON CONSTRAINT num_pk_v_key DO UPDATE SET n = excluded.n RETURNING id, v, n;
+ id |  v   | n  
+----+------+----
+  1 | 1.50 | 50
+(1 row)
+
+INSERT INTO num_pk VALUES (2.0, 51, 51) ON CONFLICT ON CONSTRAINT num_pk_pkey DO NOTHING;
+INSERT INTO num_pk VALUES (52, 52, NULL) ON CONFLICT (n) DO NOTHING;
+INSERT INTO num_pk VALUES (70, 1.5, 70) ON CONFLICT (id) DO NOTHING;
+ERROR:  duplicate key value violates unique constraint "num_pk_v_key"
+DETAIL:  Key (v)=(1.50) already exists.
+INSERT INTO num_pk VALUES (1, 61, 61), (1.0, 62, 62) ON CONFLICT (id) DO UPDATE SET n = excluded.n;
+ERROR:  ON CONFLICT DO UPDATE command cannot affect row a second time
+HINT:  Ensure that no rows proposed for insertion within the same command have duplicate constrained values.
+SELECT id, v, n FROM num_pk ORDER BY id;
+  id  |   v   |  n  
+------+-------+-----
+    1 |  1.50 |  50
+ 2.00 |  2.50 | 101
+    3 |       |    
+    7 |       |   3
+   20 | 20.00 |  20
+   21 | 21.00 |  21
+(6 rows)
+
+-- composite key (int, numeric)
+CREATE TABLE num_ck (a int, b numeric, PRIMARY KEY (a, b));
+INSERT INTO num_ck VALUES (1, 1.0), (1, 2.0), (2, 1.0);
+INSERT INTO num_ck VALUES (1, 1.00);
+ERROR:  duplicate key value violates unique constraint "num_ck_pkey"
+DETAIL:  Key (a, b)=(1, 1.00) already exists.
+INSERT INTO num_ck VALUES (3, 1.00);
+INSERT INTO num_ck VALUES (2, 1.000) ON CONFLICT (a, b) DO NOTHING;
+SELECT a, b FROM num_ck ORDER BY a, b;
+ a |  b   
+---+------
+ 1 |  1.0
+ 1 |  2.0
+ 2 |  1.0
+ 3 | 1.00
+(4 rows)
+
+-- CREATE INDEX: plain, DESC, hash, partial, expression
+CREATE TABLE num_ix (id int, n numeric, m numeric(8,3));
+INSERT INTO num_ix VALUES (1, 1.5, 1.5), (2, 1.50, 2), (3, -2, 3), (4, 0, NULL), (5, 'NaN', 4), (6, 'Infinity', 5), (7, NULL, 6), (8, 100.0, 7), (9, '-Infinity', 8);
+CREATE INDEX num_ix_n ON num_ix (n);
+SELECT id, n FROM num_ix WHERE n = 1.5 ORDER BY id;
+ id |  n   
+----+------
+  1 |  1.5
+  2 | 1.50
+(2 rows)
+
+SELECT id, n FROM num_ix WHERE n > 0 ORDER BY id;
+ id |    n     
+----+----------
+  1 |      1.5
+  2 |     1.50
+  5 |      NaN
+  6 | Infinity
+  8 |    100.0
+(5 rows)
+
+SELECT id, n FROM num_ix WHERE n = 'NaN' ORDER BY id;
+ id |  n  
+----+-----
+  5 | NaN
+(1 row)
+
+SELECT id, n FROM num_ix WHERE n BETWEEN -2 AND 1.5 ORDER BY id;
+ id |  n   
+----+------
+  1 |  1.5
+  2 | 1.50
+  3 |   -2
+  4 |    0
+(4 rows)
+
+SELECT id, n FROM num_ix WHERE n IS NULL ORDER BY id;
+ id | n 
+----+---
+  7 |  
+(1 row)
+
+CREATE INDEX num_ix_nd ON num_ix (n DESC);
+SELECT id, n FROM num_ix WHERE n < 'Infinity' ORDER BY n DESC, id;
+ id |     n     
+----+-----------
+  8 |     100.0
+  1 |       1.5
+  2 |      1.50
+  4 |         0
+  3 |        -2
+  9 | -Infinity
+(6 rows)
+
+CREATE INDEX num_ix_h ON num_ix USING hash (n);
+SELECT id, n FROM num_ix WHERE n = 100 ORDER BY id;
+ id |   n   
+----+-------
+  8 | 100.0
+(1 row)
+
+CREATE INDEX num_ix_p ON num_ix (n) WHERE n > 0;
+SELECT id, n FROM num_ix WHERE n > 1 ORDER BY id;
+ id |    n     
+----+----------
+  1 |      1.5
+  2 |     1.50
+  5 |      NaN
+  6 | Infinity
+  8 |    100.0
+(5 rows)
+
+CREATE INDEX num_ix_e ON num_ix ((n * 2));
+SELECT id, n FROM num_ix WHERE n * 2 = 3 ORDER BY id;
+ id |  n   
+----+------
+  1 |  1.5
+  2 | 1.50
+(2 rows)
+
+INSERT INTO num_ix VALUES (10, 1.500, 9);
+UPDATE num_ix SET n = 1.5 WHERE id = 4;
+DELETE FROM num_ix WHERE n = 1.50;
+SELECT id, n FROM num_ix ORDER BY id;
+ id |     n     
+----+-----------
+  3 |        -2
+  5 |       NaN
+  6 |  Infinity
+  7 |          
+  8 |     100.0
+  9 | -Infinity
+(6 rows)
+
+SELECT c.relname, i.indisunique, i.indisprimary, i.indnkeyatts FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE i.indrelid = 'num_ix'::regclass ORDER BY 1;
+  relname  | indisunique | indisprimary | indnkeyatts 
+-----------+-------------+--------------+-------------
+ num_ix_e  | f           | f            |           1
+ num_ix_h  | f           | f            |           1
+ num_ix_n  | f           | f            |           1
+ num_ix_nd | f           | f            |           1
+ num_ix_p  | f           | f            |           1
+(5 rows)
+
+-- CREATE UNIQUE INDEX over duplicates of one scale, over duplicates of different scale, and after the repair
+CREATE TABLE num_dup (id int, n numeric);
+INSERT INTO num_dup VALUES (1, 1.5), (2, 2.5), (3, 1.5);
+CREATE UNIQUE INDEX num_dup_u ON num_dup (n);
+ERROR:  could not create unique index "num_dup_u"
+DETAIL:  Key (n)=(1.5) is duplicated.
+DELETE FROM num_dup WHERE id = 3;
+CREATE UNIQUE INDEX num_dup_u ON num_dup (n);
+INSERT INTO num_dup VALUES (4, 1.50);
+ERROR:  duplicate key value violates unique constraint "num_dup_u"
+DETAIL:  Key (n)=(1.50) already exists.
+INSERT INTO num_dup VALUES (5, 3.0), (6, 3.00);
+ERROR:  duplicate key value violates unique constraint "num_dup_u"
+DETAIL:  Key (n)=(3.00) already exists.
+CREATE UNIQUE INDEX num_dup_p ON num_dup (n) WHERE id > 100;
+DROP INDEX num_dup_u;
+INSERT INTO num_dup VALUES (101, 5), (102, 5.00);
+ERROR:  duplicate key value violates unique constraint "num_dup_p"
+DETAIL:  Key (n)=(5.00) already exists.
+INSERT INTO num_dup VALUES (101, 5), (103, 6);
+INSERT INTO num_dup VALUES (50, 5.00), (51, 5);
+SELECT id, n FROM num_dup ORDER BY id;
+ id  |  n   
+-----+------
+   1 |  1.5
+   2 |  2.5
+  50 | 5.00
+  51 |    5
+ 101 |    5
+ 103 |    6
+(6 rows)
+
+-- PostgreSQL names the pair its sort compares first, so a mixed-scale duplicate prints a plan-dependent value; keep the scales equal here.
+INSERT INTO num_ix VALUES (11, 100.0, 10);
+CREATE UNIQUE INDEX num_ix_u ON num_ix (n);
+ERROR:  could not create unique index "num_ix_u"
+DETAIL:  Key (n)=(100.0) is duplicated.
+-- ALTER TABLE ADD PRIMARY KEY, ADD UNIQUE, DROP CONSTRAINT
+CREATE TABLE num_alt (id numeric, v numeric);
+INSERT INTO num_alt VALUES (1.0, 5), (2.0, 5.0), (3.0, 5.00);
+ALTER TABLE num_alt ADD UNIQUE (v);
+ERROR:  could not create unique index "num_alt_v_key"
+DETAIL:  Key (v)=(5) is duplicated.
+ALTER TABLE num_alt ADD PRIMARY KEY (id);
+INSERT INTO num_alt VALUES (1.00, 6);
+ERROR:  duplicate key value violates unique constraint "num_alt_pkey"
+DETAIL:  Key (id)=(1.00) already exists.
+SELECT c.relname, i.indisunique, i.indisprimary, i.indnkeyatts FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE i.indrelid = 'num_alt'::regclass ORDER BY 1;
+   relname    | indisunique | indisprimary | indnkeyatts 
+--------------+-------------+--------------+-------------
+ num_alt_pkey | t           | t            |           1
+(1 row)
+
+SELECT conname, contype FROM pg_constraint WHERE conrelid = 'num_alt'::regclass ORDER BY 1;
+       conname       | contype 
+---------------------+---------
+ num_alt_id_not_null | n
+ num_alt_pkey        | p
+(2 rows)
+
+ALTER TABLE num_alt DROP CONSTRAINT num_alt_pkey;
+INSERT INTO num_alt VALUES (1.00, 6);
+ALTER TABLE num_alt ADD CONSTRAINT num_alt_id_key UNIQUE (id);
+ERROR:  could not create unique index "num_alt_id_key"
+DETAIL:  Key (id)=(1.0) is duplicated.
+DELETE FROM num_alt WHERE v = 6;
+ALTER TABLE num_alt ADD CONSTRAINT num_alt_id_key UNIQUE (id);
+INSERT INTO num_alt VALUES (3.000, 7);
+ERROR:  duplicate key value violates unique constraint "num_alt_id_key"
+DETAIL:  Key (id)=(3.000) already exists.
+ALTER TABLE num_alt DROP CONSTRAINT num_alt_id_key;
+SELECT id, v FROM num_alt ORDER BY id, v;
+ id  |  v   
+-----+------
+ 1.0 |    5
+ 2.0 |  5.0
+ 3.0 | 5.00
+(3 rows)
+
+SELECT c.relname, i.indisunique, i.indisprimary, i.indnkeyatts FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE i.indrelid = 'num_alt'::regclass ORDER BY 1;
+ relname | indisunique | indisprimary | indnkeyatts 
+---------+-------------+--------------+-------------
+(0 rows)
+
+SELECT conname, contype FROM pg_constraint WHERE conrelid = 'num_alt'::regclass ORDER BY 1;
+       conname       | contype 
+---------------------+---------
+ num_alt_id_not_null | n
+(1 row)
+
+-- ALTER COLUMN TYPE numeric on indexed int columns
+CREATE TABLE num_at (id int PRIMARY KEY, k int UNIQUE);
+INSERT INTO num_at VALUES (1, 10), (2, 20);
+ALTER TABLE num_at ALTER COLUMN k TYPE numeric;
+ALTER TABLE num_at ALTER COLUMN id TYPE numeric(10,2);
+INSERT INTO num_at VALUES (3, 10.0);
+ERROR:  duplicate key value violates unique constraint "num_at_k_key"
+DETAIL:  Key (k)=(10.0) already exists.
+INSERT INTO num_at VALUES (1.00, 30);
+ERROR:  duplicate key value violates unique constraint "num_at_pkey"
+DETAIL:  Key (id)=(1.00) already exists.
+INSERT INTO num_at VALUES (3, 30.50);
+SELECT id, k FROM num_at ORDER BY id;
+  id  |   k   
+------+-------
+ 1.00 |    10
+ 2.00 |    20
+ 3.00 | 30.50
+(3 rows)
+
+SELECT id, k FROM num_at WHERE id = 3 ORDER BY id;
+  id  |   k   
+------+-------
+ 3.00 | 30.50
+(1 row)
+
+SELECT c.relname, i.indisunique, i.indisprimary, i.indnkeyatts FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE i.indrelid = 'num_at'::regclass ORDER BY 1;
+   relname    | indisunique | indisprimary | indnkeyatts 
+--------------+-------------+--------------+-------------
+ num_at_k_key | t           | f            |           1
+ num_at_pkey  | t           | t            |           1
+(2 rows)
+
+DROP TABLE num_at;
+DROP TABLE num_alt;
+DROP TABLE num_dup;
+DROP TABLE num_ix;
+DROP TABLE num_ck;
+DROP TABLE num_pk;

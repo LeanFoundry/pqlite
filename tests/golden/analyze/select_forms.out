@@ -1,0 +1,107 @@
+-- SELECT forms: joins, subqueries, VALUES, set operations and row locking
+SET search_path = pg_catalog;
+SELECT 1 AS a, 'x' AS b, NULL AS c;
+ a | b | c 
+---+---+---
+ 1 | x | 
+(1 row)
+
+SELECT a.amname, l.lanname FROM pg_am a JOIN pg_language l ON l.lanname = 'sql' WHERE a.amname = 'hash';
+ amname | lanname 
+--------+---------
+ hash   | sql
+(1 row)
+
+SELECT a.amname, l.lanname FROM pg_am a LEFT JOIN pg_language l ON l.lanname = a.amname WHERE a.amname < 'c' ORDER BY 1;
+ amname | lanname 
+--------+---------
+ brin   | 
+ btree  | 
+(2 rows)
+
+SELECT * FROM (VALUES (1, 'one'), (2, 'two')) v(n, w) ORDER BY n;
+ n |  w  
+---+-----
+ 1 | one
+ 2 | two
+(2 rows)
+
+SELECT * FROM (SELECT amname FROM pg_am WHERE amtype = 't') s ORDER BY 1;
+ amname 
+--------
+ heap
+(1 row)
+
+SELECT amname FROM pg_am WHERE EXISTS (SELECT 1 FROM pg_language WHERE lanname = 'sql') ORDER BY 1 LIMIT 2;
+ amname 
+--------
+ brin
+ btree
+(2 rows)
+
+SELECT amname FROM pg_am WHERE amname IN (SELECT lanname FROM pg_language) OR amname = 'gin';
+ amname 
+--------
+ gin
+(1 row)
+
+SELECT (SELECT max(lanname) FROM pg_language) AS top;
+ top 
+-----
+ sql
+(1 row)
+
+SELECT amname FROM pg_am WHERE amtype = 't' UNION SELECT lanname FROM pg_language WHERE lanname <> 'plpgsql' ORDER BY 1;
+  amname  
+----------
+ c
+ heap
+ internal
+ sql
+(4 rows)
+
+SELECT amtype FROM pg_am UNION ALL SELECT 'x' ORDER BY 1 LIMIT 3;
+ amtype 
+--------
+ i
+ i
+ i
+(3 rows)
+
+SELECT amname FROM pg_am INTERSECT SELECT 'btree' EXCEPT SELECT 'hash';
+ amname 
+--------
+ btree
+(1 row)
+
+SELECT n FROM (VALUES (1), (2)) v(n), LATERAL (SELECT n + 1 AS m) s ORDER BY 1;
+ n 
+---
+ 1
+ 2
+(2 rows)
+
+SELECT 1 UNION SELECT 1, 2;
+ERROR:  each UNION query must have the same number of columns
+LINE 1: SELECT 1 UNION SELECT 1, 2;
+                              ^
+VALUES (1), (1, 2);
+ERROR:  VALUES lists must all be the same length
+LINE 1: VALUES (1), (1, 2);
+                     ^
+SELECT amname FROM pg_am UNION SELECT lanname FROM pg_language ORDER BY length(amname);
+ERROR:  invalid UNION/INTERSECT/EXCEPT ORDER BY clause
+LINE 1: ...am UNION SELECT lanname FROM pg_language ORDER BY length(amn...
+                                                             ^
+DETAIL:  Only result column names can be used, not expressions or functions.
+HINT:  Add the expression/function to every SELECT, or move the UNION into a FROM clause.
+SELECT (SELECT amname, amtype FROM pg_am);
+ERROR:  subquery must return only one column
+LINE 1: SELECT (SELECT amname, amtype FROM pg_am);
+               ^
+SELECT amname FROM pg_am FOR UPDATE OF nosuch;
+ERROR:  relation "nosuch" in FOR UPDATE clause not found in FROM clause
+LINE 1: SELECT amname FROM pg_am FOR UPDATE OF nosuch;
+                                               ^
+SELECT DISTINCT amname FROM pg_am FOR SHARE;
+ERROR:  FOR SHARE is not allowed with DISTINCT clause

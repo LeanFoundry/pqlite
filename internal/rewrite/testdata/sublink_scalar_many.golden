@@ -1,0 +1,2 @@
+SELECT (SELECT pga(-30, c1) FROM (SELECT * FROM (SELECT r2_1."oid" AS c1 FROM "pg_am" AS r2_1) LIMIT 2)) AS c1
+-- fails: 21000

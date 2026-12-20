@@ -1,0 +1,9 @@
+<script>
+(function () {
+  var b = document.body, t = document.getElementById('nav-toggle');
+  function label() { t.textContent = b.classList.contains('nav-collapsed') ? 'Show contents' : 'Hide contents'; t.setAttribute('aria-expanded', !b.classList.contains('nav-collapsed')); }
+  if (window.innerWidth < 1100) b.classList.add('nav-collapsed');
+  label();
+  t.addEventListener('click', function () { b.classList.toggle('nav-collapsed'); label(); });
+})();
+</script>

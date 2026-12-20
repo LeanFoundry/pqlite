@@ -1,0 +1,1 @@
+SELECT * FROM (SELECT r2_1."amtype" AS c1 FROM "pg_am" AS r2_1) UNION ALL SELECT * FROM (SELECT 'x' AS c1)

@@ -1,0 +1,65 @@
+-- parameterized INSERT, UPDATE and DELETE: RETURNING, tags and constraint errors with DETAIL
+CREATE TABLE ext_dml_p (id integer PRIMARY KEY);
+CREATE TABLE ext_dml_t (a integer PRIMARY KEY, b text NOT NULL, c integer CHECK (c > 0), p integer REFERENCES ext_dml_p (id));
+INSERT INTO ext_dml_p VALUES (1), (2);
+INSERT INTO ext_dml_t VALUES ($1, $2, $3, $4) RETURNING a, b, c, p \bind 1 x 1 1 \g
+ a | b | c | p 
+---+---+---+---
+ 1 | x | 1 | 1
+(1 row)
+
+INSERT INTO ext_dml_t VALUES ($1, $2, $3, $4) RETURNING a, b, c, p \bind 2 y 2 2 \g
+ a | b | c | p 
+---+---+---+---
+ 2 | y | 2 | 2
+(1 row)
+
+INSERT INTO ext_dml_t VALUES ($1, NULL, $2, $3) \bind 3 1 1 \g
+ERROR:  null value in column "b" of relation "ext_dml_t" violates not-null constraint
+DETAIL:  Failing row contains (3, null, 1, 1).
+INSERT INTO ext_dml_t VALUES ($1, $2, $3, $4) \bind 3 z 0 1 \g
+ERROR:  new row for relation "ext_dml_t" violates check constraint "ext_dml_t_c_check"
+DETAIL:  Failing row contains (3, z, 0, 1).
+INSERT INTO ext_dml_t VALUES ($1, $2, $3, $4) \bind 1 z 1 1 \g
+ERROR:  duplicate key value violates unique constraint "ext_dml_t_pkey"
+DETAIL:  Key (a)=(1) already exists.
+INSERT INTO ext_dml_t VALUES ($1, $2, $3, $4) \bind 3 z 1 99 \g
+ERROR:  insert or update on table "ext_dml_t" violates foreign key constraint "ext_dml_t_p_fkey"
+DETAIL:  Key (p)=(99) is not present in table "ext_dml_p".
+INSERT INTO ext_dml_t VALUES ($1, $2, $3, $4), ($1 + 1, $2, $3, $4), ($1, $2, $3, $4) \bind 5 w 1 1 \g
+ERROR:  duplicate key value violates unique constraint "ext_dml_t_pkey"
+DETAIL:  Key (a)=(5) already exists.
+UPDATE ext_dml_t SET b = $2 WHERE a = $1 RETURNING a, b \bind 1 xx \g
+ a | b  
+---+----
+ 1 | xx
+(1 row)
+
+UPDATE ext_dml_t SET c = $2 WHERE a = $1 \bind 1 0 \g
+ERROR:  new row for relation "ext_dml_t" violates check constraint "ext_dml_t_c_check"
+DETAIL:  Failing row contains (1, xx, 0, 1).
+UPDATE ext_dml_t SET p = $2 WHERE a = $1 \bind 1 99 \g
+ERROR:  insert or update on table "ext_dml_t" violates foreign key constraint "ext_dml_t_p_fkey"
+DETAIL:  Key (p)=(99) is not present in table "ext_dml_p".
+UPDATE ext_dml_t SET a = $2 WHERE a = $1 \bind 2 1 \g
+ERROR:  duplicate key value violates unique constraint "ext_dml_t_pkey"
+DETAIL:  Key (a)=(1) already exists.
+DELETE FROM ext_dml_p WHERE id = $1 \bind 1 \g
+ERROR:  update or delete on table "ext_dml_p" violates foreign key constraint "ext_dml_t_p_fkey" on table "ext_dml_t"
+DETAIL:  Key (id)=(1) is still referenced from table "ext_dml_t".
+DELETE FROM ext_dml_t WHERE a = $1 RETURNING a, b \bind 2 \g
+ a | b 
+---+---
+ 2 | y
+(1 row)
+
+INSERT INTO ext_dml_t VALUES ($1, $2, $3, $4) ON CONFLICT (a) DO UPDATE SET c = $5 \bind 1 x 1 1 0 \g
+ERROR:  new row for relation "ext_dml_t" violates check constraint "ext_dml_t_c_check"
+DETAIL:  Failing row contains (1, xx, 0, 1).
+SELECT a, b, c, p FROM ext_dml_t ORDER BY a;
+ a | b  | c | p 
+---+----+---+---
+ 1 | xx | 1 | 1
+(1 row)
+
+DROP TABLE ext_dml_t, ext_dml_p;

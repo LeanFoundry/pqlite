@@ -1,0 +1,127 @@
+-- information_schema.tables, .columns and .views, as ORM introspection reads them (view_definition is NULL in pqlite, and is_insertable_into and is_updatable are NO for every view, so the cases leave them out for views).
+CREATE SCHEMA isx;
+CREATE TABLE isx.t1 (id serial PRIMARY KEY, name varchar(40) NOT NULL DEFAULT 'n', price numeric(8,2), qty int4 DEFAULT 0, ts timestamptz, flags bool[], note text COLLATE "C", c char(3), big bigint GENERATED ALWAYS AS IDENTITY, u uuid, j json, d date, f float8, b bytea, tm time(3), iv interval);
+CREATE TABLE isx.t2 (a int);
+CREATE VIEW isx.v1 AS SELECT id, name FROM isx.t1;
+CREATE TYPE isx.mood AS ENUM ('a', 'b');
+CREATE TABLE isx.t3 (m isx.mood, ms isx.mood[]);
+SELECT table_catalog IS NOT NULL AS has_cat, table_schema, table_name, table_type, is_typed, commit_action FROM information_schema.tables WHERE table_schema = 'isx' ORDER BY table_name;
+ has_cat | table_schema | table_name | table_type | is_typed | commit_action 
+---------+--------------+------------+------------+----------+---------------
+ t       | isx          | t1         | BASE TABLE | NO       | 
+ t       | isx          | t2         | BASE TABLE | NO       | 
+ t       | isx          | t3         | BASE TABLE | NO       | 
+ t       | isx          | v1         | VIEW       | NO       | 
+(4 rows)
+
+SELECT table_name, is_insertable_into FROM information_schema.tables WHERE table_schema = 'isx' AND table_type = 'BASE TABLE' ORDER BY table_name;
+ table_name | is_insertable_into 
+------------+--------------------
+ t1         | YES
+ t2         | YES
+ t3         | YES
+(3 rows)
+
+SELECT table_name, column_name, ordinal_position, column_default, is_nullable, data_type, character_maximum_length, character_octet_length, numeric_precision, numeric_precision_radix, numeric_scale, datetime_precision, interval_type, udt_schema, udt_name, is_identity, identity_generation, is_generated, collation_name FROM information_schema.columns WHERE table_schema = 'isx' ORDER BY table_name, ordinal_position;
+ table_name | column_name | ordinal_position |           column_default           | is_nullable |        data_type         | character_maximum_length | character_octet_length | numeric_precision | numeric_precision_radix | numeric_scale | datetime_precision | interval_type | udt_schema |  udt_name   | is_identity | identity_generation | is_generated | collation_name 
+------------+-------------+------------------+------------------------------------+-------------+--------------------------+--------------------------+------------------------+-------------------+-------------------------+---------------+--------------------+---------------+------------+-------------+-------------+---------------------+--------------+----------------
+ t1         | id          |                1 | nextval('isx.t1_id_seq'::regclass) | NO          | integer                  |                          |                        |                32 |                       2 |             0 |                    |               | pg_catalog | int4        | NO          |                     | NEVER        | 
+ t1         | name        |                2 | 'n'::character varying             | NO          | character varying        |                       40 |                    160 |                   |                         |               |                    |               | pg_catalog | varchar     | NO          |                     | NEVER        | 
+ t1         | price       |                3 |                                    | YES         | numeric                  |                          |                        |                 8 |                      10 |             2 |                    |               | pg_catalog | numeric     | NO          |                     | NEVER        | 
+ t1         | qty         |                4 | 0                                  | YES         | integer                  |                          |                        |                32 |                       2 |             0 |                    |               | pg_catalog | int4        | NO          |                     | NEVER        | 
+ t1         | ts          |                5 |                                    | YES         | timestamp with time zone |                          |                        |                   |                         |               |                  6 |               | pg_catalog | timestamptz | NO          |                     | NEVER        | 
+ t1         | flags       |                6 |                                    | YES         | ARRAY                    |                          |                        |                   |                         |               |                    |               | pg_catalog | _bool       | NO          |                     | NEVER        | 
+ t1         | note        |                7 |                                    | YES         | text                     |                          |             1073741824 |                   |                         |               |                    |               | pg_catalog | text        | NO          |                     | NEVER        | C
+ t1         | c           |                8 |                                    | YES         | character                |                        3 |                     12 |                   |                         |               |                    |               | pg_catalog | bpchar      | NO          |                     | NEVER        | 
+ t1         | big         |                9 |                                    | NO          | bigint                   |                          |                        |                64 |                       2 |             0 |                    |               | pg_catalog | int8        | YES         | ALWAYS              | NEVER        | 
+ t1         | u           |               10 |                                    | YES         | uuid                     |                          |                        |                   |                         |               |                    |               | pg_catalog | uuid        | NO          |                     | NEVER        | 
+ t1         | j           |               11 |                                    | YES         | json                     |                          |                        |                   |                         |               |                    |               | pg_catalog | json        | NO          |                     | NEVER        | 
+ t1         | d           |               12 |                                    | YES         | date                     |                          |                        |                   |                         |               |                  0 |               | pg_catalog | date        | NO          |                     | NEVER        | 
+ t1         | f           |               13 |                                    | YES         | double precision         |                          |                        |                53 |                       2 |               |                    |               | pg_catalog | float8      | NO          |                     | NEVER        | 
+ t1         | b           |               14 |                                    | YES         | bytea                    |                          |                        |                   |                         |               |                    |               | pg_catalog | bytea       | NO          |                     | NEVER        | 
+ t1         | tm          |               15 |                                    | YES         | time without time zone   |                          |                        |                   |                         |               |                  3 |               | pg_catalog | time        | NO          |                     | NEVER        | 
+ t1         | iv          |               16 |                                    | YES         | interval                 |                          |                        |                   |                         |               |                  6 |               | pg_catalog | interval    | NO          |                     | NEVER        | 
+ t2         | a           |                1 |                                    | YES         | integer                  |                          |                        |                32 |                       2 |             0 |                    |               | pg_catalog | int4        | NO          |                     | NEVER        | 
+ t3         | m           |                1 |                                    | YES         | USER-DEFINED             |                          |                        |                   |                         |               |                    |               | isx        | mood        | NO          |                     | NEVER        | 
+ t3         | ms          |                2 |                                    | YES         | ARRAY                    |                          |                        |                   |                         |               |                    |               | isx        | _mood       | NO          |                     | NEVER        | 
+ v1         | id          |                1 |                                    | YES         | integer                  |                          |                        |                32 |                       2 |             0 |                    |               | pg_catalog | int4        | NO          |                     | NEVER        | 
+ v1         | name        |                2 |                                    | YES         | character varying        |                       40 |                    160 |                   |                         |               |                    |               | pg_catalog | varchar     | NO          |                     | NEVER        | 
+(21 rows)
+
+SELECT table_name, column_name, is_updatable FROM information_schema.columns WHERE table_schema = 'isx' AND table_name IN ('t2', 't3') ORDER BY table_name, ordinal_position;
+ table_name | column_name | is_updatable 
+------------+-------------+--------------
+ t2         | a           | YES
+ t3         | m           | YES
+ t3         | ms          | YES
+(3 rows)
+
+SELECT column_name, data_type, udt_name FROM information_schema.columns WHERE table_schema = 'isx' AND table_name = 't3' ORDER BY ordinal_position;
+ column_name |  data_type   | udt_name 
+-------------+--------------+----------
+ m           | USER-DEFINED | mood
+ ms          | ARRAY        | _mood
+(2 rows)
+
+SELECT count(*) > 0 AS sees_catalog FROM information_schema.tables WHERE table_schema = 'pg_catalog' AND table_name = 'pg_class';
+ sees_catalog 
+--------------
+ t
+(1 row)
+
+SELECT table_name FROM information_schema.tables WHERE table_schema = 'isx' AND table_type = 'BASE TABLE' ORDER BY 1;
+ table_name 
+------------
+ t1
+ t2
+ t3
+(3 rows)
+
+SELECT c.column_name, c.data_type FROM information_schema.columns c JOIN information_schema.tables t ON t.table_schema = c.table_schema AND t.table_name = c.table_name WHERE t.table_schema = 'isx' AND t.table_type = 'VIEW' ORDER BY c.ordinal_position;
+ column_name |     data_type     
+-------------+-------------------
+ id          | integer
+ name        | character varying
+(2 rows)
+
+CREATE TEMP TABLE tt (x int);
+SELECT table_type, table_schema LIKE 'pg_temp%' AS temp_schema FROM information_schema.tables WHERE table_name = 'tt';
+   table_type    | temp_schema 
+-----------------+-------------
+ LOCAL TEMPORARY | t
+(1 row)
+
+DROP TABLE tt;
+SELECT table_catalog IS NOT NULL AS has_cat, table_schema, table_name, check_option, is_trigger_updatable, is_trigger_deletable, is_trigger_insertable_into FROM information_schema.views WHERE table_schema = 'isx' ORDER BY table_name;
+ has_cat | table_schema | table_name | check_option | is_trigger_updatable | is_trigger_deletable | is_trigger_insertable_into 
+---------+--------------+------------+--------------+----------------------+----------------------+----------------------------
+ t       | isx          | v1         | NONE         | NO                   | NO                   | NO
+(1 row)
+
+SELECT count(*) AS n FROM information_schema.views WHERE table_schema = 'isx' AND table_name IN ('t1', 't2');
+ n 
+---
+ 0
+(1 row)
+
+SELECT EXISTS (SELECT 1 FROM information_schema.views WHERE table_schema = 'isx' AND table_name = 'v1') AS has_v1;
+ has_v1 
+--------
+ t
+(1 row)
+
+CREATE TEMP VIEW tv AS SELECT 1 AS x;
+SELECT table_schema LIKE 'pg_temp%' AS temp_schema, table_name FROM information_schema.views WHERE table_name = 'tv';
+ temp_schema | table_name 
+-------------+------------
+ t           | tv
+(1 row)
+
+DROP VIEW tv;
+DROP SCHEMA isx CASCADE;
+NOTICE:  drop cascades to 5 other objects
+DETAIL:  drop cascades to table isx.t1
+drop cascades to table isx.t2
+drop cascades to view isx.v1
+drop cascades to type isx.mood
+drop cascades to table isx.t3

@@ -1,0 +1,217 @@
+-- numeric input forms: the value is kept with its display scale
+SELECT '0'::numeric, '-0'::numeric, '+5'::numeric, '1.5'::numeric, '1.50'::numeric, '001.500'::numeric, '  12  '::numeric, ' -3.25 '::numeric;
+ numeric | numeric | numeric | numeric | numeric | numeric | numeric | numeric 
+---------+---------+---------+---------+---------+---------+---------+---------
+       0 |       0 |       5 |     1.5 |    1.50 |   1.500 |      12 |   -3.25
+(1 row)
+
+SELECT '.5'::numeric, '5.'::numeric, '-.5'::numeric, '+.5'::numeric, '0.0'::numeric, '0.00'::numeric, '100.00'::numeric, '-5.'::numeric;
+ numeric | numeric | numeric | numeric | numeric | numeric | numeric | numeric 
+---------+---------+---------+---------+---------+---------+---------+---------
+     0.5 |       5 |    -0.5 |     0.5 |     0.0 |    0.00 |  100.00 |      -5
+(1 row)
+
+SELECT '1e3'::numeric, '1E3'::numeric, '1e+3'::numeric, '1e-3'::numeric, '1.5e3'::numeric, '1.50e1'::numeric, '0e5'::numeric, '0.0e-5'::numeric, '100e-2'::numeric, '123.456e-2'::numeric;
+ numeric | numeric | numeric | numeric | numeric | numeric | numeric | numeric  | numeric | numeric 
+---------+---------+---------+---------+---------+---------+---------+----------+---------+---------
+    1000 |    1000 |    1000 |   0.001 |    1500 |    15.0 |       0 | 0.000000 |    1.00 | 1.23456
+(1 row)
+
+SELECT 'NaN'::numeric, 'nan'::numeric, '  NaN  '::numeric, 'Infinity'::numeric, '-Infinity'::numeric, '+Infinity'::numeric, 'inf'::numeric, '-inf'::numeric, 'INFINITY'::numeric, 'infinity'::numeric;
+ numeric | numeric | numeric | numeric  |  numeric  | numeric  | numeric  |  numeric  | numeric  | numeric  
+---------+---------+---------+----------+-----------+----------+----------+-----------+----------+----------
+     NaN |     NaN |     NaN | Infinity | -Infinity | Infinity | Infinity | -Infinity | Infinity | Infinity
+(1 row)
+
+SELECT '1_000'::numeric, '1_000.000_1'::numeric, '1_0e1_0'::numeric;
+ numeric |  numeric  |   numeric    
+---------+-----------+--------------
+    1000 | 1000.0001 | 100000000000
+(1 row)
+
+SELECT '0x10'::numeric, '0X1f'::numeric, '-0x10'::numeric, '0o17'::numeric, '0b101'::numeric, '0xFFFF_FFFF'::numeric, '0xFFFFFFFFFFFFFFFFFFFF'::numeric, '0b1111_1111'::numeric;
+ numeric | numeric | numeric | numeric | numeric |  numeric   |          numeric          | numeric 
+---------+---------+---------+---------+---------+------------+---------------------------+---------
+      16 |      31 |     -16 |      15 |       5 | 4294967295 | 1208925819614629174706175 |     255
+(1 row)
+
+SELECT '123456789012345678901234567890.123456789012345678901234567890'::numeric, '0.000000000000000000000000001'::numeric, '9999.9999'::numeric, '10000'::numeric, '10000.0001'::numeric;
+                            numeric                            |            numeric            |  numeric  | numeric |  numeric   
+---------------------------------------------------------------+-------------------------------+-----------+---------+------------
+ 123456789012345678901234567890.123456789012345678901234567890 | 0.000000000000000000000000001 | 9999.9999 |   10000 | 10000.0001
+(1 row)
+
+SELECT '1e1000'::numeric = ('1' || repeat('0', 1000))::numeric, length('1e1000'::numeric::text), '1e-1000'::numeric = ('0.' || repeat('0', 999) || '1')::numeric;
+ ?column? | length | ?column? 
+----------+--------+----------
+ t        |   1001 | t
+(1 row)
+
+SELECT pg_typeof('1.5'::numeric), pg_typeof('NaN'::numeric), pg_typeof('1.5'::decimal), pg_typeof('1.5'::dec);
+ pg_typeof | pg_typeof | pg_typeof | pg_typeof 
+-----------+-----------+-----------+-----------
+ numeric   | numeric   | numeric   | numeric
+(1 row)
+
+SELECT 1.5::numeric::text, 'NaN'::numeric::text, '1.50'::numeric::varchar, length('0.00'::numeric::text);
+ text | text | varchar | length 
+------+------+---------+--------
+ 1.5  | NaN  | 1.50    |      4
+(1 row)
+
+-- the limits: 131,072 digits before the decimal point, 16,383 after it
+SELECT length(repeat('9', 131072)::numeric::text);
+ length 
+--------
+ 131072
+(1 row)
+
+SELECT length(('0.' || repeat('0', 16382) || '1')::numeric::text);
+ length 
+--------
+  16385
+(1 row)
+
+SELECT length(('1' || repeat('0', 131071))::numeric::text);
+ length 
+--------
+ 131072
+(1 row)
+
+SELECT repeat('9', 131073)::numeric;
+ERROR:  value overflows numeric format
+SELECT ('0.' || repeat('0', 16383) || '1')::numeric;
+ERROR:  value overflows numeric format
+SELECT ('1' || repeat('0', 131072))::numeric;
+ERROR:  value overflows numeric format
+SELECT '1e131072'::numeric;
+ERROR:  value overflows numeric format
+LINE 1: SELECT '1e131072'::numeric;
+               ^
+SELECT '1e999999999'::numeric;
+ERROR:  value overflows numeric format
+LINE 1: SELECT '1e999999999'::numeric;
+               ^
+SELECT '1e2147483648'::numeric;
+ERROR:  value overflows numeric format
+LINE 1: SELECT '1e2147483648'::numeric;
+               ^
+SELECT '1e-16384'::numeric;
+ERROR:  value overflows numeric format
+LINE 1: SELECT '1e-16384'::numeric;
+               ^
+-- malformed input
+SELECT ''::numeric;
+ERROR:  invalid input syntax for type numeric: ""
+LINE 1: SELECT ''::numeric;
+               ^
+SELECT ' '::numeric;
+ERROR:  invalid input syntax for type numeric: " "
+LINE 1: SELECT ' '::numeric;
+               ^
+SELECT 'abc'::numeric;
+ERROR:  invalid input syntax for type numeric: "abc"
+LINE 1: SELECT 'abc'::numeric;
+               ^
+SELECT '1.5x'::numeric;
+ERROR:  invalid input syntax for type numeric: "1.5x"
+LINE 1: SELECT '1.5x'::numeric;
+               ^
+SELECT '1 2'::numeric;
+ERROR:  invalid input syntax for type numeric: "1 2"
+LINE 1: SELECT '1 2'::numeric;
+               ^
+SELECT '1,5'::numeric;
+ERROR:  invalid input syntax for type numeric: "1,5"
+LINE 1: SELECT '1,5'::numeric;
+               ^
+SELECT '--1'::numeric;
+ERROR:  invalid input syntax for type numeric: "--1"
+LINE 1: SELECT '--1'::numeric;
+               ^
+SELECT '+-1'::numeric;
+ERROR:  invalid input syntax for type numeric: "+-1"
+LINE 1: SELECT '+-1'::numeric;
+               ^
+SELECT '1.5.5'::numeric;
+ERROR:  invalid input syntax for type numeric: "1.5.5"
+LINE 1: SELECT '1.5.5'::numeric;
+               ^
+SELECT '.'::numeric;
+ERROR:  invalid input syntax for type numeric: "."
+LINE 1: SELECT '.'::numeric;
+               ^
+SELECT '-'::numeric;
+ERROR:  invalid input syntax for type numeric: "-"
+LINE 1: SELECT '-'::numeric;
+               ^
+SELECT '+'::numeric;
+ERROR:  invalid input syntax for type numeric: "+"
+LINE 1: SELECT '+'::numeric;
+               ^
+SELECT 'e5'::numeric;
+ERROR:  invalid input syntax for type numeric: "e5"
+LINE 1: SELECT 'e5'::numeric;
+               ^
+SELECT '1e'::numeric;
+ERROR:  invalid input syntax for type numeric: "1e"
+LINE 1: SELECT '1e'::numeric;
+               ^
+SELECT '1e+'::numeric;
+ERROR:  invalid input syntax for type numeric: "1e+"
+LINE 1: SELECT '1e+'::numeric;
+               ^
+SELECT '1e5.5'::numeric;
+ERROR:  invalid input syntax for type numeric: "1e5.5"
+LINE 1: SELECT '1e5.5'::numeric;
+               ^
+SELECT '1 e5'::numeric;
+ERROR:  invalid input syntax for type numeric: "1 e5"
+LINE 1: SELECT '1 e5'::numeric;
+               ^
+SELECT 'NaNx'::numeric;
+ERROR:  invalid input syntax for type numeric: "NaNx"
+LINE 1: SELECT 'NaNx'::numeric;
+               ^
+SELECT 'Infinit'::numeric;
+ERROR:  invalid input syntax for type numeric: "Infinit"
+LINE 1: SELECT 'Infinit'::numeric;
+               ^
+SELECT '1__0'::numeric;
+ERROR:  invalid input syntax for type numeric: "1__0"
+LINE 1: SELECT '1__0'::numeric;
+               ^
+SELECT '_1'::numeric;
+ERROR:  invalid input syntax for type numeric: "_1"
+LINE 1: SELECT '_1'::numeric;
+               ^
+SELECT '1_'::numeric;
+ERROR:  invalid input syntax for type numeric: "1_"
+LINE 1: SELECT '1_'::numeric;
+               ^
+SELECT '1._5'::numeric;
+ERROR:  invalid input syntax for type numeric: "1._5"
+LINE 1: SELECT '1._5'::numeric;
+               ^
+SELECT '0x'::numeric;
+ERROR:  invalid input syntax for type numeric: "0x"
+LINE 1: SELECT '0x'::numeric;
+               ^
+SELECT '0x_1'::numeric;
+ numeric 
+---------
+       1
+(1 row)
+
+SELECT '0o8'::numeric;
+ERROR:  invalid input syntax for type numeric: "0o8"
+LINE 1: SELECT '0o8'::numeric;
+               ^
+SELECT '0b2'::numeric;
+ERROR:  invalid input syntax for type numeric: "0b2"
+LINE 1: SELECT '0b2'::numeric;
+               ^
+SELECT '0x1.8'::numeric;
+ERROR:  invalid input syntax for type numeric: "0x1.8"
+LINE 1: SELECT '0x1.8'::numeric;
+               ^

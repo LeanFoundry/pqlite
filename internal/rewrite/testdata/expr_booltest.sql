@@ -1,0 +1,1 @@
+SELECT (relpages > 1) IS TRUE, (relpages > 1) IS NOT TRUE, (relpages > 1) IS FALSE, (relpages > 1) IS NOT FALSE, (relpages > 1) IS UNKNOWN, (relpages > 1) IS NOT UNKNOWN, relname IS NULL, relpages IS NOT NULL, relhasindex AND relisshared, relhasindex OR NOT relisshared FROM pg_class WHERE relname = 'pg_class'

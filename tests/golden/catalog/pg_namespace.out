@@ -1,0 +1,15 @@
+-- system catalog pg_namespace: rows below FirstUnpinnedObjectId (12000)
+SELECT count(*) FROM pg_namespace WHERE oid < 12000;
+ count 
+-------
+     3
+(1 row)
+
+SELECT oid, nspname, nspowner FROM pg_namespace WHERE oid < 12000 ORDER BY oid;
+ oid  |  nspname   | nspowner 
+------+------------+----------
+   11 | pg_catalog |       10
+   99 | pg_toast   |       10
+ 2200 | public     |     6171
+(3 rows)
+

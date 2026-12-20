@@ -1,0 +1,403 @@
+-- SELECT * FROM pg_am FOR UPDATE
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=true limitoption=0
+  rtable:
+    RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=2 resname="amname" ressortgroupref=0 resorigtbl=2601 resorigcol=2 resjunk=false
+      Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+    TargetEntry resno=3 resname="amhandler" ressortgroupref=0 resorigtbl=2601 resorigcol=3 resjunk=false
+      Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=4 resname="amtype" ressortgroupref=0 resorigtbl=2601 resorigcol=4 resjunk=false
+      Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+  rowmarks:
+    RowMarkClause rti=1 strength=4 waitpolicy=0 pusheddown=false
+
+-- SELECT * FROM pg_am FOR KEY SHARE
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=true limitoption=0
+  rtable:
+    RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=2 resname="amname" ressortgroupref=0 resorigtbl=2601 resorigcol=2 resjunk=false
+      Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+    TargetEntry resno=3 resname="amhandler" ressortgroupref=0 resorigtbl=2601 resorigcol=3 resjunk=false
+      Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=4 resname="amtype" ressortgroupref=0 resorigtbl=2601 resorigcol=4 resjunk=false
+      Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+  rowmarks:
+    RowMarkClause rti=1 strength=1 waitpolicy=0 pusheddown=false
+
+-- SELECT * FROM pg_am FOR UPDATE SKIP LOCKED
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=true limitoption=0
+  rtable:
+    RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=2 resname="amname" ressortgroupref=0 resorigtbl=2601 resorigcol=2 resjunk=false
+      Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+    TargetEntry resno=3 resname="amhandler" ressortgroupref=0 resorigtbl=2601 resorigcol=3 resjunk=false
+      Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=4 resname="amtype" ressortgroupref=0 resorigtbl=2601 resorigcol=4 resjunk=false
+      Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+  rowmarks:
+    RowMarkClause rti=1 strength=4 waitpolicy=1 pusheddown=false
+
+-- SELECT * FROM pg_am a FOR UPDATE OF a
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=true limitoption=0
+  rtable:
+    RangeTblEntry alias="a" eref="a" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=2 resname="amname" ressortgroupref=0 resorigtbl=2601 resorigcol=2 resjunk=false
+      Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+    TargetEntry resno=3 resname="amhandler" ressortgroupref=0 resorigtbl=2601 resorigcol=3 resjunk=false
+      Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=4 resname="amtype" ressortgroupref=0 resorigtbl=2601 resorigcol=4 resjunk=false
+      Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+  rowmarks:
+    RowMarkClause rti=1 strength=4 waitpolicy=0 pusheddown=false
+
+-- SELECT * FROM pg_am a FOR UPDATE OF pg_am
+ERROR 42P01 pos=37: relation "pg_am" in FOR UPDATE clause not found in FROM clause
+
+-- SELECT * FROM pg_am FOR UPDATE OF pg_catalog.pg_am
+ERROR 42601 pos=35: FOR UPDATE must specify unqualified relation names
+
+-- SELECT * FROM pg_am a, pg_namespace n FOR UPDATE OF a FOR SHARE OF n
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=true limitoption=0
+  rtable:
+    RangeTblEntry alias="a" eref="a" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry alias="n" eref="n" erefcols=["oid" "nspname" "nspowner" "nspacl"] rtekind=0 relid=2615 inh=true relkind=r lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+        RangeTblRef rtindex=2
+  targetlist:
+    TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=2 resname="amname" ressortgroupref=0 resorigtbl=2601 resorigcol=2 resjunk=false
+      Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+    TargetEntry resno=3 resname="amhandler" ressortgroupref=0 resorigtbl=2601 resorigcol=3 resjunk=false
+      Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=4 resname="amtype" ressortgroupref=0 resorigtbl=2601 resorigcol=4 resjunk=false
+      Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=5 resname="oid" ressortgroupref=0 resorigtbl=2615 resorigcol=1 resjunk=false
+      Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=6 resname="nspname" ressortgroupref=0 resorigtbl=2615 resorigcol=2 resjunk=false
+      Var varno=2 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+    TargetEntry resno=7 resname="nspowner" ressortgroupref=0 resorigtbl=2615 resorigcol=3 resjunk=false
+      Var varno=2 varattno=3 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=8 resname="nspacl" ressortgroupref=0 resorigtbl=2615 resorigcol=4 resjunk=false
+      Var varno=2 varattno=4 vartype=1034 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+  rowmarks:
+    RowMarkClause rti=1 strength=4 waitpolicy=0 pusheddown=false
+    RowMarkClause rti=2 strength=2 waitpolicy=0 pusheddown=false
+
+-- SELECT * FROM pg_am a, pg_namespace n FOR UPDATE OF a FOR SHARE OF a
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=true limitoption=0
+  rtable:
+    RangeTblEntry alias="a" eref="a" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry alias="n" eref="n" erefcols=["oid" "nspname" "nspowner" "nspacl"] rtekind=0 relid=2615 inh=true relkind=r lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+        RangeTblRef rtindex=2
+  targetlist:
+    TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=2 resname="amname" ressortgroupref=0 resorigtbl=2601 resorigcol=2 resjunk=false
+      Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+    TargetEntry resno=3 resname="amhandler" ressortgroupref=0 resorigtbl=2601 resorigcol=3 resjunk=false
+      Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=4 resname="amtype" ressortgroupref=0 resorigtbl=2601 resorigcol=4 resjunk=false
+      Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=5 resname="oid" ressortgroupref=0 resorigtbl=2615 resorigcol=1 resjunk=false
+      Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=6 resname="nspname" ressortgroupref=0 resorigtbl=2615 resorigcol=2 resjunk=false
+      Var varno=2 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+    TargetEntry resno=7 resname="nspowner" ressortgroupref=0 resorigtbl=2615 resorigcol=3 resjunk=false
+      Var varno=2 varattno=3 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=8 resname="nspacl" ressortgroupref=0 resorigtbl=2615 resorigcol=4 resjunk=false
+      Var varno=2 varattno=4 vartype=1034 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+  rowmarks:
+    RowMarkClause rti=1 strength=4 waitpolicy=0 pusheddown=false
+
+-- SELECT * FROM pg_am FOR UPDATE NOWAIT FOR SHARE SKIP LOCKED
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=true limitoption=0
+  rtable:
+    RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=2 resname="amname" ressortgroupref=0 resorigtbl=2601 resorigcol=2 resjunk=false
+      Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+    TargetEntry resno=3 resname="amhandler" ressortgroupref=0 resorigtbl=2601 resorigcol=3 resjunk=false
+      Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=4 resname="amtype" ressortgroupref=0 resorigtbl=2601 resorigcol=4 resjunk=false
+      Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+  rowmarks:
+    RowMarkClause rti=1 strength=4 waitpolicy=2 pusheddown=false
+
+-- SELECT * FROM pg_am a JOIN pg_namespace n USING (oid) FOR UPDATE OF a
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=true limitoption=0
+  rtable:
+    RangeTblEntry alias="a" eref="a" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry alias="n" eref="n" erefcols=["oid" "nspname" "nspowner" "nspacl"] rtekind=0 relid=2615 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry eref="unnamed_join" erefcols=["oid" "amname" "amhandler" "amtype" "nspname" "nspowner" "nspacl"] rtekind=2 jointype=0 joinmergedcols=1 joinleftcols=[1 2 3 4] joinrightcols=[1 2 3 4] lateral=false infromcl=true
+      joinaliasvars:
+        Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+        Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=-1
+        Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+        Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+        Var varno=2 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=-1
+        Var varno=2 varattno=3 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+        Var varno=2 varattno=4 vartype=1034 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+  jointree:
+    FromExpr
+      fromlist:
+        JoinExpr jointype=0 isnatural=false usingclause=["oid"] rtindex=3
+          larg:
+            RangeTblRef rtindex=1
+          rarg:
+            RangeTblRef rtindex=2
+          quals:
+            OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=-1
+              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+              Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+  targetlist:
+    TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=2 resname="amname" ressortgroupref=0 resorigtbl=2601 resorigcol=2 resjunk=false
+      Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+    TargetEntry resno=3 resname="amhandler" ressortgroupref=0 resorigtbl=2601 resorigcol=3 resjunk=false
+      Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=4 resname="amtype" ressortgroupref=0 resorigtbl=2601 resorigcol=4 resjunk=false
+      Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=5 resname="nspname" ressortgroupref=0 resorigtbl=2615 resorigcol=2 resjunk=false
+      Var varno=2 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+    TargetEntry resno=6 resname="nspowner" ressortgroupref=0 resorigtbl=2615 resorigcol=3 resjunk=false
+      Var varno=2 varattno=3 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=7 resname="nspacl" ressortgroupref=0 resorigtbl=2615 resorigcol=4 resjunk=false
+      Var varno=2 varattno=4 vartype=1034 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+  rowmarks:
+    RowMarkClause rti=1 strength=4 waitpolicy=0 pusheddown=false
+
+-- SELECT * FROM (pg_am a JOIN pg_namespace n ON true) j FOR UPDATE OF j
+ERROR 0A000 pos=69: FOR UPDATE cannot be applied to a join
+
+-- SELECT * FROM (SELECT * FROM pg_am) s FOR UPDATE
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=true limitoption=0
+  rtable:
+    RangeTblEntry alias="s" eref="s" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=1 lateral=false infromcl=true
+      subquery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          rtable:
+            RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+          jointree:
+            FromExpr
+              fromlist:
+                RangeTblRef rtindex=1
+          targetlist:
+            TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=22
+            TargetEntry resno=2 resname="amname" ressortgroupref=0 resorigtbl=2601 resorigcol=2 resjunk=false
+              Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=22
+            TargetEntry resno=3 resname="amhandler" ressortgroupref=0 resorigtbl=2601 resorigcol=3 resjunk=false
+              Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=22
+            TargetEntry resno=4 resname="amtype" ressortgroupref=0 resorigtbl=2601 resorigcol=4 resjunk=false
+              Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=22
+          rowmarks:
+            RowMarkClause rti=1 strength=4 waitpolicy=0 pusheddown=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=2 resname="amname" ressortgroupref=0 resorigtbl=2601 resorigcol=2 resjunk=false
+      Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+    TargetEntry resno=3 resname="amhandler" ressortgroupref=0 resorigtbl=2601 resorigcol=3 resjunk=false
+      Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=4 resname="amtype" ressortgroupref=0 resorigtbl=2601 resorigcol=4 resjunk=false
+      Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+  rowmarks:
+    RowMarkClause rti=1 strength=4 waitpolicy=0 pusheddown=false
+
+-- SELECT * FROM (SELECT * FROM pg_am FOR SHARE) s FOR UPDATE
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=true limitoption=0
+  rtable:
+    RangeTblEntry alias="s" eref="s" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=1 lateral=false infromcl=true
+      subquery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=true limitoption=0
+          rtable:
+            RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+          jointree:
+            FromExpr
+              fromlist:
+                RangeTblRef rtindex=1
+          targetlist:
+            TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=22
+            TargetEntry resno=2 resname="amname" ressortgroupref=0 resorigtbl=2601 resorigcol=2 resjunk=false
+              Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=22
+            TargetEntry resno=3 resname="amhandler" ressortgroupref=0 resorigtbl=2601 resorigcol=3 resjunk=false
+              Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=22
+            TargetEntry resno=4 resname="amtype" ressortgroupref=0 resorigtbl=2601 resorigcol=4 resjunk=false
+              Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=22
+          rowmarks:
+            RowMarkClause rti=1 strength=4 waitpolicy=0 pusheddown=false
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=2 resname="amname" ressortgroupref=0 resorigtbl=2601 resorigcol=2 resjunk=false
+      Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+    TargetEntry resno=3 resname="amhandler" ressortgroupref=0 resorigtbl=2601 resorigcol=3 resjunk=false
+      Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=4 resname="amtype" ressortgroupref=0 resorigtbl=2601 resorigcol=4 resjunk=false
+      Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+  rowmarks:
+    RowMarkClause rti=1 strength=4 waitpolicy=0 pusheddown=false
+
+-- SELECT * FROM (SELECT * FROM pg_am FOR UPDATE) s
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry alias="s" eref="s" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=1 lateral=false infromcl=true
+      subquery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=true limitoption=0
+          rtable:
+            RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+          jointree:
+            FromExpr
+              fromlist:
+                RangeTblRef rtindex=1
+          targetlist:
+            TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=22
+            TargetEntry resno=2 resname="amname" ressortgroupref=0 resorigtbl=2601 resorigcol=2 resjunk=false
+              Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=22
+            TargetEntry resno=3 resname="amhandler" ressortgroupref=0 resorigtbl=2601 resorigcol=3 resjunk=false
+              Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=22
+            TargetEntry resno=4 resname="amtype" ressortgroupref=0 resorigtbl=2601 resorigcol=4 resjunk=false
+              Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=22
+          rowmarks:
+            RowMarkClause rti=1 strength=4 waitpolicy=0 pusheddown=false
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=2 resname="amname" ressortgroupref=0 resorigtbl=2601 resorigcol=2 resjunk=false
+      Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+    TargetEntry resno=3 resname="amhandler" ressortgroupref=0 resorigtbl=2601 resorigcol=3 resjunk=false
+      Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+    TargetEntry resno=4 resname="amtype" ressortgroupref=0 resorigtbl=2601 resorigcol=4 resjunk=false
+      Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+
+-- SELECT * FROM (SELECT DISTINCT amname FROM pg_am) s FOR UPDATE
+ERROR 0A000 pos=0: FOR UPDATE is not allowed with DISTINCT clause
+
+-- SELECT * FROM (VALUES (1)) v FOR UPDATE OF v
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=true limitoption=0
+  rtable:
+    RangeTblEntry alias="v" eref="v" erefcols=["column1"] rtekind=1 lateral=false infromcl=true
+      subquery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          rtable:
+            RangeTblEntry eref="*VALUES*" erefcols=["column1"] rtekind=5 coltypes=[23] coltypmods=[-1] colcollations=[0] lateral=false infromcl=true
+              values_lists:
+                list:
+                  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=23
+          jointree:
+            FromExpr
+              fromlist:
+                RangeTblRef rtindex=1
+          targetlist:
+            TargetEntry resno=1 resname="column1" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+              Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="column1" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=1 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+  rowmarks:
+    RowMarkClause rti=1 strength=4 waitpolicy=0 pusheddown=false
+
+-- SELECT amname FROM pg_am GROUP BY amname FOR UPDATE
+ERROR 0A000 pos=0: FOR UPDATE is not allowed with GROUP BY clause
+
+-- SELECT count(*) FROM pg_am FOR UPDATE
+ERROR 0A000 pos=0: FOR UPDATE is not allowed with aggregate functions
+
+-- SELECT 1 FROM pg_am HAVING true FOR UPDATE
+ERROR 0A000 pos=0: FOR UPDATE is not allowed with HAVING clause
+
+-- SELECT 1 FROM pg_am GROUP BY ROLLUP (oid) FOR UPDATE
+ERROR 0A000 pos=0: FOR UPDATE is not allowed with GROUP BY clause
+
+-- SELECT 1 FOR UPDATE
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  jointree:
+    FromExpr
+  targetlist:
+    TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+
+-- SELECT (SELECT oid FROM pg_am FOR UPDATE LIMIT 1)
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=true hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  jointree:
+    FromExpr
+  targetlist:
+    TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      SubLink sublinktype=4 opername=[] | loc=7
+        subselect:
+          Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=true limitoption=0
+            rtable:
+              RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+            jointree:
+              FromExpr
+                fromlist:
+                  RangeTblRef rtindex=1
+            targetlist:
+              TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+                Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=15
+            limitcount:
+              FuncExpr funcid=481 funcresulttype=20 funcretset=false funcvariadic=false funcformat=2 funccollid=0 inputcollid=0 | vol=i loc=-1
+                Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=47
+            rowmarks:
+              RowMarkClause rti=1 strength=4 waitpolicy=0 pusheddown=false

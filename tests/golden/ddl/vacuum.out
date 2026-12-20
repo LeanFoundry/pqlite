@@ -1,0 +1,79 @@
+-- VACUUM and ANALYZE
+CREATE TABLE ddl_vac_t (a integer, b text);
+CREATE VIEW ddl_vac_v AS SELECT a FROM ddl_vac_t;
+CREATE SEQUENCE ddl_vac_s;
+VACUUM;
+ANALYZE;
+VACUUM ddl_vac_t;
+VACUUM FULL ddl_vac_t;
+VACUUM FREEZE ANALYZE ddl_vac_t;
+VACUUM (ANALYZE, SKIP_LOCKED) ddl_vac_t (a, b);
+VACUUM (DISABLE_PAGE_SKIPPING false, INDEX_CLEANUP auto, TRUNCATE on, PROCESS_TOAST, PROCESS_MAIN) ddl_vac_t;
+ANALYZE ddl_vac_t (b);
+ANALYZE (SKIP_LOCKED) ddl_vac_t, ddl_vac_t;
+VACUUM ddl_vac_v;
+WARNING:  skipping "ddl_vac_v" --- cannot vacuum non-tables or special system tables
+ANALYZE ddl_vac_v;
+WARNING:  skipping "ddl_vac_v" --- cannot analyze non-tables or special system tables
+VACUUM ddl_vac_s;
+WARNING:  skipping "ddl_vac_s" --- cannot vacuum non-tables or special system tables
+-- errors
+VACUUM ddl_vac_nosuch;
+ERROR:  relation "ddl_vac_nosuch" does not exist
+ANALYZE ddl_vac_nosuch;
+ERROR:  relation "ddl_vac_nosuch" does not exist
+ANALYZE ddl_vac_t (nosuch);
+ERROR:  column "nosuch" of relation "ddl_vac_t" does not exist
+VACUUM ddl_vac_t (a);
+ERROR:  ANALYZE option must be specified when a column list is provided
+VACUUM (ANALYZE) ddl_vac_t (a, a);
+ERROR:  column "a" of relation "ddl_vac_t" appears more than once
+VACUUM (NOSUCH) ddl_vac_t;
+ERROR:  unrecognized VACUUM option "nosuch"
+LINE 1: VACUUM (NOSUCH) ddl_vac_t;
+                ^
+ANALYZE (FULL) ddl_vac_t;
+ERROR:  unrecognized ANALYZE option "full"
+LINE 1: ANALYZE (FULL) ddl_vac_t;
+                 ^
+VACUUM (FULL, PARALLEL 2) ddl_vac_t;
+ERROR:  VACUUM FULL cannot be performed in parallel
+VACUUM (PARALLEL -1) ddl_vac_t;
+ERROR:  parallel workers for vacuum must be between 0 and 1024
+LINE 1: VACUUM (PARALLEL -1) ddl_vac_t;
+                ^
+VACUUM (INDEX_CLEANUP maybe) ddl_vac_t;
+ERROR:  index_cleanup requires a Boolean value
+VACUUM (TRUNCATE 2) ddl_vac_t;
+ERROR:  truncate requires a Boolean value
+VACUUM (FULL, DISABLE_PAGE_SKIPPING) ddl_vac_t;
+ERROR:  VACUUM option DISABLE_PAGE_SKIPPING cannot be used with FULL
+VACUUM (ONLY_DATABASE_STATS, ANALYZE);
+ERROR:  ONLY_DATABASE_STATS cannot be specified with other VACUUM options
+VACUUM (BUFFER_USAGE_LIMIT '1MB', FULL) ddl_vac_t;
+ERROR:  BUFFER_USAGE_LIMIT cannot be specified for VACUUM FULL
+-- inside a transaction block and a multi-statement string
+BEGIN;
+VACUUM ddl_vac_t;
+ERROR:  VACUUM cannot run inside a transaction block
+ROLLBACK;
+BEGIN;
+ANALYZE ddl_vac_t;
+ROLLBACK;
+SELECT 1 \; VACUUM ddl_vac_t;
+ ?column? 
+----------
+        1
+(1 row)
+
+ERROR:  VACUUM cannot run inside a transaction block
+-- clean up
+DROP VIEW ddl_vac_v;
+DROP TABLE ddl_vac_t;
+DROP SEQUENCE ddl_vac_s;
+SELECT count(*) FROM pg_class WHERE relname LIKE 'ddl_vac%';
+ count 
+-------
+     0
+(1 row)
+

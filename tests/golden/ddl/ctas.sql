@@ -1,0 +1,28 @@
+-- CREATE TABLE AS and SELECT INTO.
+CREATE TABLE src (id int PRIMARY KEY, t text, n numeric(6,2), d date);
+INSERT INTO src VALUES (1, 'a', 1.5, '2026-01-02'), (2, NULL, NULL, NULL), (3, 'c', 3, '2026-03-04');
+CREATE TABLE c1 AS SELECT * FROM src WHERE id < 3;
+SELECT * FROM c1 ORDER BY id;
+SELECT attname, format_type(atttypid, atttypmod), attnotnull FROM pg_attribute WHERE attrelid = 'c1'::regclass AND attnum > 0 ORDER BY attnum;
+CREATE TABLE c2 (x, y) AS SELECT id * 10, upper(t) FROM src ORDER BY id;
+SELECT * FROM c2 ORDER BY x;
+CREATE TABLE c3 AS SELECT id FROM src WITH NO DATA;
+SELECT count(*) FROM c3;
+CREATE TABLE IF NOT EXISTS c1 AS SELECT 1;
+CREATE TABLE c1 AS SELECT 1;
+CREATE TABLE c4 AS VALUES (1, 'x'), (2, 'y');
+SELECT * FROM c4 ORDER BY 1;
+CREATE TABLE c5 AS SELECT 1 AS a, 1 AS a;
+CREATE TABLE c6 AS SELECT count(*) AS cnt, max(n) AS mx FROM src;
+SELECT * FROM c6;
+SELECT id, t INTO c7 FROM src WHERE id = 3;
+SELECT * FROM c7;
+CREATE TEMP TABLE c8 AS SELECT id FROM src;
+SELECT count(*) FROM c8;
+CREATE TABLE c9 AS SELECT 'lit' AS l, NULL AS nul, 1.5 AS num, now()::date - now()::date AS z;
+SELECT attname, format_type(atttypid, atttypmod) FROM pg_attribute WHERE attrelid = 'c9'::regclass AND attnum > 0 ORDER BY attnum;
+BEGIN;
+CREATE TABLE c10 AS SELECT 1 AS one;
+ROLLBACK;
+SELECT to_regclass('c10');
+DROP TABLE c1, c2, c3, c4, c6, c7, c8, c9, src;

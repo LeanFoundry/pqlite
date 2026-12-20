@@ -1,0 +1,35 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      CGO_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build
+        run: |
+          set -eu
+          v="${GITHUB_REF_NAME}"
+          mkdir dist
+          sh scripts/third-party-notices.sh > THIRD_PARTY_NOTICES.txt
+          for t in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64; do
+            os="${t%/*}" arch="${t#*/}"
+            name="pqlite_${v}_${os}_${arch}"
+            mkdir "$name"
+            GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags="-s -w -buildid= -X main.version=${v}" -o "$name/pqlite" ./cmd/pqlite
+            cp LICENSE NOTICE NOTICE.md README.md THIRD_PARTY_NOTICES.txt "$name/"
+            tar -czf "dist/$name.tar.gz" "$name"
+          done
+          cd dist && sha256sum * > SHA256SUMS
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" dist/* --title "${GITHUB_REF_NAME}" --generate-notes

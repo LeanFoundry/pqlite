@@ -1,0 +1,62 @@
+-- SELECT '1'::int4 AS x
+{CONST :Type 23 :TypMod -1 :Val i1 :Loc 7}
+
+-- SELECT 1::int2 + 1::int8 AS x
+{OPEXPR :OpNo 822 :OpFuncID 841 :ResultType 20 :Args ({FUNCEXPR :FuncID 314 :ResultType 21 :Format 1 :Args ({CONST :Type 23 :TypMod -1 :Val i1 :Loc 7}) :Vol 105 :Loc 8} {FUNCEXPR :FuncID 481 :ResultType 20 :Format 1 :Args ({CONST :Type 23 :TypMod -1 :Val i1 :Loc 17}) :Vol 105 :Loc 18}) :Vol 105 :Loc 15}
+
+-- SELECT length('abc') AS x
+{FUNCEXPR :FuncID 1317 :ResultType 23 :InputColl 100 :Args ({CONST :Type 25 :TypMod -1 :Coll 100 :Val "abc" :Loc 14}) :Vol 105 :Loc 7}
+
+-- SELECT relname AS x FROM pg_class
+{VAR :RT 1 :Att 2 :Type 19 :TypMod -1 :Coll 950 :Loc 7}
+
+-- SELECT CASE 1 WHEN 1 THEN 'a' ELSE 'b' END AS x
+{CASEEXPR :Type 25 :Coll 100 :Arg {CONST :Type 23 :TypMod -1 :Val i1 :Loc 12} :Whens ({CASEWHEN :Cond {OPEXPR :OpNo 96 :OpFuncID 65 :ResultType 16 :Args ({CASETESTEXPR :Type 23 :TypMod -1} {CONST :Type 23 :TypMod -1 :Val i1 :Loc 19}) :Vol 105 :Loc 14} :Result {CONST :Type 25 :TypMod -1 :Coll 100 :Val "a" :Loc 26} :Loc 14}) :Default {CONST :Type 25 :TypMod -1 :Coll 100 :Val "b" :Loc 35} :Loc 7}
+
+-- SELECT 'a' COLLATE "C" AS x
+{COLLATEEXPR :Arg {CONST :Type 25 :TypMod -1 :Coll 100 :Val "a" :Loc 7} :CollOID 950 :Loc 11}
+
+-- SELECT 1 + 2 * 3
+{CONST :Type 23 :TypMod -1 :Val i7 :Loc -1}
+
+-- SELECT * FROM pg_am a, pg_namespace n
+{QUERY :CommandType 1 :RTable ({RANGETBLENTRY :Alias {ALIAS :Name "a"} :Eref {ALIAS :Name "a" :ColNames ("oid" "amname" "amhandler" "amtype")} :RelID 2601 :Inh true :RelKind 114 :InFromCl true} {RANGETBLENTRY :Alias {ALIAS :Name "n"} :Eref {ALIAS :Name "n" :ColNames ("oid" "nspname" "nspowner" "nspacl")} :RelID 2615 :Inh true :RelKind 114 :InFromCl true}) :JoinTree {FROMEXPR :FromList ({RANGETBLREF :RTIndex 1} {RANGETBLREF :RTIndex 2})} :TargetList ({TARGETENTRY :Expr {VAR :RT 1 :Att 1 :Type 26 :TypMod -1 :Loc 7} :ResNo 1 :ResName "oid" :ResOrigTbl 2601 :ResOrigCol 1} {TARGETENTRY :Expr {VAR :RT 1 :Att 2 :Type 19 :TypMod -1 :Coll 950 :Loc 7} :ResNo 2 :ResName "amname" :ResOrigTbl 2601 :ResOrigCol 2} {TARGETENTRY :Expr {VAR :RT 1 :Att 3 :Type 24 :TypMod -1 :Loc 7} :ResNo 3 :ResName "amhandler" :ResOrigTbl 2601 :ResOrigCol 3} {TARGETENTRY :Expr {VAR :RT 1 :Att 4 :Type 18 :TypMod -1 :Loc 7} :ResNo 4 :ResName "amtype" :ResOrigTbl 2601 :ResOrigCol 4} {TARGETENTRY :Expr {VAR :RT 2 :Att 1 :Type 26 :TypMod -1 :Loc 7} :ResNo 5 :ResName "oid" :ResOrigTbl 2615 :ResOrigCol 1} {TARGETENTRY :Expr {VAR :RT 2 :Att 2 :Type 19 :TypMod -1 :Coll 950 :Loc 7} :ResNo 6 :ResName "nspname" :ResOrigTbl 2615 :ResOrigCol 2} {TARGETENTRY :Expr {VAR :RT 2 :Att 3 :Type 26 :TypMod -1 :Loc 7} :ResNo 7 :ResName "nspowner" :ResOrigTbl 2615 :ResOrigCol 3} {TARGETENTRY :Expr {VAR :RT 2 :Att 4 :Type 1034 :TypMod -1 :Loc 7} :ResNo 8 :ResName "nspacl" :ResOrigTbl 2615 :ResOrigCol 4})}
+
+-- SELECT 1, 2 AS b, 'x'
+{QUERY :CommandType 1 :JoinTree {FROMEXPR} :TargetList ({TARGETENTRY :Expr {CONST :Type 23 :TypMod -1 :Val i1 :Loc 7} :ResNo 1 :ResName "?column?"} {TARGETENTRY :Expr {CONST :Type 23 :TypMod -1 :Val i2 :Loc 10} :ResNo 2 :ResName "b"} {TARGETENTRY :Expr {CONST :Type 25 :TypMod -1 :Coll 100 :Val "x" :Loc 18} :ResNo 3 :ResName "?column?"})}
+
+-- SELECT 1 WHERE true
+{QUERY :CommandType 1 :JoinTree {FROMEXPR :Quals {CONST :Type 16 :TypMod -1 :Val i1 :Loc 15}} :TargetList ({TARGETENTRY :Expr {CONST :Type 23 :TypMod -1 :Val i1 :Loc 7} :ResNo 1 :ResName "?column?"})}
+
+-- SELECT amname FROM pg_am ORDER BY amname
+{QUERY :CommandType 1 :RTable ({RANGETBLENTRY :Eref {ALIAS :Name "pg_am" :ColNames ("oid" "amname" "amhandler" "amtype")} :RelID 2601 :Inh true :RelKind 114 :InFromCl true}) :JoinTree {FROMEXPR :FromList ({RANGETBLREF :RTIndex 1})} :TargetList ({TARGETENTRY :Expr {VAR :RT 1 :Att 2 :Type 19 :TypMod -1 :Coll 950 :Loc 7} :ResNo 1 :ResName "amname" :SortGroupRef 1 :ResOrigTbl 2601 :ResOrigCol 2}) :SortClause ({SORTGROUPCLAUSE :TLESortGroupRef 1 :EqOp 93 :SortOp 660 :Hashable true})}
+
+-- SELECT amtype, amname FROM pg_am GROUP BY amtype, amname
+{QUERY :CommandType 1 :HasGroupRTE true :RTable ({RANGETBLENTRY :Eref {ALIAS :Name "pg_am" :ColNames ("oid" "amname" "amhandler" "amtype")} :RelID 2601 :Inh true :RelKind 114 :InFromCl true} {RANGETBLENTRY :Kind 9 :Eref {ALIAS :Name "*GROUP*" :ColNames ("amtype" "amname")} :GroupExprs ({VAR :RT 1 :Att 4 :Type 18 :TypMod -1 :Loc 7} {VAR :RT 1 :Att 2 :Type 19 :TypMod -1 :Coll 950 :Loc 15})}) :JoinTree {FROMEXPR :FromList ({RANGETBLREF :RTIndex 1})} :TargetList ({TARGETENTRY :Expr {VAR :RT 2 :Att 1 :Type 18 :TypMod -1 :Loc -1} :ResNo 1 :ResName "amtype" :SortGroupRef 1 :ResOrigTbl 2601 :ResOrigCol 4} {TARGETENTRY :Expr {VAR :RT 2 :Att 2 :Type 19 :TypMod -1 :Coll 950 :Loc -1} :ResNo 2 :ResName "amname" :SortGroupRef 2 :ResOrigTbl 2601 :ResOrigCol 2}) :GroupClause ({SORTGROUPCLAUSE :TLESortGroupRef 1 :EqOp 92 :SortOp 631 :Hashable true} {SORTGROUPCLAUSE :TLESortGroupRef 2 :EqOp 93 :SortOp 660 :Hashable true})}
+
+-- SELECT count(*) FROM pg_am
+{QUERY :CommandType 1 :HasAggs true :RTable ({RANGETBLENTRY :Eref {ALIAS :Name "pg_am" :ColNames ("oid" "amname" "amhandler" "amtype")} :RelID 2601 :Inh true :RelKind 114 :InFromCl true}) :JoinTree {FROMEXPR :FromList ({RANGETBLREF :RTIndex 1})} :TargetList ({TARGETENTRY :Expr {AGGREF :FnOID 2803 :Type 20 :Star true :Kind 110 :Loc 7} :ResNo 1 :ResName "count"})}
+
+-- SELECT (SELECT 1)
+{QUERY :CommandType 1 :HasSubLinks true :JoinTree {FROMEXPR} :TargetList ({TARGETENTRY :Expr {SUBLINK :Kind 4 :Subselect {QUERY :CommandType 1 :JoinTree {FROMEXPR} :TargetList ({TARGETENTRY :Expr {CONST :Type 23 :TypMod -1 :Val i1 :Loc 15} :ResNo 1 :ResName "?column?"})} :Loc 7} :ResNo 1 :ResName "?column?"})}
+
+-- VALUES (1)
+{QUERY :CommandType 1 :RTable ({RANGETBLENTRY :Kind 5 :Eref {ALIAS :Name "*VALUES*" :ColNames ("column1")} :ValuesLists (({CONST :Type 23 :TypMod -1 :Val i1 :Loc 8})) :ColTypes (23) :ColTypMods (-1) :ColCollations (0) :InFromCl true}) :JoinTree {FROMEXPR :FromList ({RANGETBLREF :RTIndex 1})} :TargetList ({TARGETENTRY :Expr {VAR :RT 1 :Att 1 :Type 23 :TypMod -1 :Loc -1} :ResNo 1 :ResName "column1"})}
+
+-- SELECT 1 UNION SELECT 2
+{QUERY :CommandType 1 :RTable ({RANGETBLENTRY :Kind 1 :Alias {ALIAS :Name "*SELECT* 1"} :Eref {ALIAS :Name "*SELECT* 1" :ColNames ("?column?")} :Subquery {QUERY :CommandType 1 :JoinTree {FROMEXPR} :TargetList ({TARGETENTRY :Expr {CONST :Type 23 :TypMod -1 :Val i1 :Loc 7} :ResNo 1 :ResName "?column?"})}} {RANGETBLENTRY :Kind 1 :Alias {ALIAS :Name "*SELECT* 2"} :Eref {ALIAS :Name "*SELECT* 2" :ColNames ("?column?")} :Subquery {QUERY :CommandType 1 :JoinTree {FROMEXPR} :TargetList ({TARGETENTRY :Expr {CONST :Type 23 :TypMod -1 :Val i2 :Loc 22} :ResNo 1 :ResName "?column?"})}}) :JoinTree {FROMEXPR} :TargetList ({TARGETENTRY :Expr {VAR :RT 1 :Att 1 :Type 23 :TypMod -1 :Loc 7} :ResNo 1 :ResName "?column?"}) :SetOperations {SETOPERATIONSTMT :Op 1 :Larg {RANGETBLREF :RTIndex 1} :Rarg {RANGETBLREF :RTIndex 2} :ColTypes (23) :ColTypMods (-1) :ColCollations (0) :GroupClauses ({SORTGROUPCLAUSE :EqOp 96 :SortOp 97 :Hashable true}) :LCoerce (<>) :RCoerce (<>)}}
+
+-- SELECT * FROM pg_am FOR UPDATE
+{QUERY :CommandType 1 :HasForUpdate true :RTable ({RANGETBLENTRY :Eref {ALIAS :Name "pg_am" :ColNames ("oid" "amname" "amhandler" "amtype")} :RelID 2601 :Inh true :RelKind 114 :InFromCl true}) :JoinTree {FROMEXPR :FromList ({RANGETBLREF :RTIndex 1})} :TargetList ({TARGETENTRY :Expr {VAR :RT 1 :Att 1 :Type 26 :TypMod -1 :Loc 7} :ResNo 1 :ResName "oid" :ResOrigTbl 2601 :ResOrigCol 1} {TARGETENTRY :Expr {VAR :RT 1 :Att 2 :Type 19 :TypMod -1 :Coll 950 :Loc 7} :ResNo 2 :ResName "amname" :ResOrigTbl 2601 :ResOrigCol 2} {TARGETENTRY :Expr {VAR :RT 1 :Att 3 :Type 24 :TypMod -1 :Loc 7} :ResNo 3 :ResName "amhandler" :ResOrigTbl 2601 :ResOrigCol 3} {TARGETENTRY :Expr {VAR :RT 1 :Att 4 :Type 18 :TypMod -1 :Loc 7} :ResNo 4 :ResName "amtype" :ResOrigTbl 2601 :ResOrigCol 4}) :RowMarks ({ROWMARKCLAUSE :RTI 1 :Strength 4})}
+
+-- INSERT INTO pg_description VALUES (1, 2, 3, 'x')
+{QUERY :CommandType 3 :RTable ({RANGETBLENTRY :Eref {ALIAS :Name "pg_description" :ColNames ("objoid" "classoid" "objsubid" "description")} :RelID 2609 :RelKind 114}) :JoinTree {FROMEXPR} :TargetList ({TARGETENTRY :Expr {RELABELTYPE :Arg {CONST :Type 23 :TypMod -1 :Val i1 :Loc 35} :ResultType 26 :ResultTypMod -1 :Format 2 :Loc -1} :ResNo 1 :ResName "objoid"} {TARGETENTRY :Expr {RELABELTYPE :Arg {CONST :Type 23 :TypMod -1 :Val i2 :Loc 38} :ResultType 26 :ResultTypMod -1 :Format 2 :Loc -1} :ResNo 2 :ResName "classoid"} {TARGETENTRY :Expr {CONST :Type 23 :TypMod -1 :Val i3 :Loc 41} :ResNo 3 :ResName "objsubid"} {TARGETENTRY :Expr {CONST :Type 25 :TypMod -1 :Coll 100 :Val "x" :Loc 44} :ResNo 4 :ResName "description"}) :ResultRelation 1}
+
+-- UPDATE pg_description SET description = 'x'
+{QUERY :CommandType 2 :RTable ({RANGETBLENTRY :Eref {ALIAS :Name "pg_description" :ColNames ("objoid" "classoid" "objsubid" "description")} :RelID 2609 :Inh true :RelKind 114}) :JoinTree {FROMEXPR :FromList ({RANGETBLREF :RTIndex 1})} :TargetList ({TARGETENTRY :Expr {CONST :Type 25 :TypMod -1 :Coll 100 :Val "x" :Loc 40} :ResNo 4 :ResName "description"}) :ResultRelation 1}
+
+-- DELETE FROM pg_description
+{QUERY :CommandType 4 :RTable ({RANGETBLENTRY :Eref {ALIAS :Name "pg_description" :ColNames ("objoid" "classoid" "objsubid" "description")} :RelID 2609 :Inh true :RelKind 114}) :JoinTree {FROMEXPR :FromList ({RANGETBLREF :RTIndex 1})} :ResultRelation 1}
+
+-- INSERT INTO pg_description VALUES (1, 2, 3, 'x') RETURNING *
+{QUERY :CommandType 3 :RTable ({RANGETBLENTRY :Eref {ALIAS :Name "pg_description" :ColNames ("objoid" "classoid" "objsubid" "description")} :RelID 2609 :RelKind 114}) :JoinTree {FROMEXPR} :TargetList ({TARGETENTRY :Expr {RELABELTYPE :Arg {CONST :Type 23 :TypMod -1 :Val i1 :Loc 35} :ResultType 26 :ResultTypMod -1 :Format 2 :Loc -1} :ResNo 1 :ResName "objoid"} {TARGETENTRY :Expr {RELABELTYPE :Arg {CONST :Type 23 :TypMod -1 :Val i2 :Loc 38} :ResultType 26 :ResultTypMod -1 :Format 2 :Loc -1} :ResNo 2 :ResName "classoid"} {TARGETENTRY :Expr {CONST :Type 23 :TypMod -1 :Val i3 :Loc 41} :ResNo 3 :ResName "objsubid"} {TARGETENTRY :Expr {CONST :Type 25 :TypMod -1 :Coll 100 :Val "x" :Loc 44} :ResNo 4 :ResName "description"}) :ResultRelation 1 :ReturningOldAlias "old" :ReturningNewAlias "new" :ReturningList ({TARGETENTRY :Expr {VAR :RT 1 :Att 1 :Type 26 :TypMod -1 :Loc 59} :ResNo 1 :ResName "objoid" :ResOrigTbl 2609 :ResOrigCol 1} {TARGETENTRY :Expr {VAR :RT 1 :Att 2 :Type 26 :TypMod -1 :Loc 59} :ResNo 2 :ResName "classoid" :ResOrigTbl 2609 :ResOrigCol 2} {TARGETENTRY :Expr {VAR :RT 1 :Att 3 :Type 23 :TypMod -1 :Loc 59} :ResNo 3 :ResName "objsubid" :ResOrigTbl 2609 :ResOrigCol 3} {TARGETENTRY :Expr {VAR :RT 1 :Att 4 :Type 25 :TypMod -1 :Coll 950 :Loc 59} :ResNo 4 :ResName "description" :ResOrigTbl 2609 :ResOrigCol 4})}

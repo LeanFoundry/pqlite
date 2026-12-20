@@ -1,0 +1,474 @@
+CREATE TABLE cur_t (a int, b text);
+INSERT INTO cur_t VALUES (1,'row1'),(2,'row2'),(3,'row3'),(4,'row4'),(5,'row5'),(6,'row6'),(7,'row7'),(8,'row8'),(9,'row9'),(10,'row10');
+-- a cursor needs a transaction block, unless WITH HOLD
+DECLARE c0 CURSOR FOR SELECT a FROM cur_t;
+ERROR:  DECLARE CURSOR can only be used in transaction blocks
+BEGIN;
+DECLARE c1 CURSOR FOR SELECT a, b FROM cur_t ORDER BY a;
+FETCH c1;
+ a |  b   
+---+------
+ 1 | row1
+(1 row)
+
+FETCH 2 FROM c1;
+ a |  b   
+---+------
+ 2 | row2
+ 3 | row3
+(2 rows)
+
+FETCH NEXT IN c1;
+ a |  b   
+---+------
+ 4 | row4
+(1 row)
+
+FETCH PRIOR FROM c1;
+ a |  b   
+---+------
+ 3 | row3
+(1 row)
+
+FETCH FIRST FROM c1;
+ a |  b   
+---+------
+ 1 | row1
+(1 row)
+
+FETCH LAST FROM c1;
+ a  |   b   
+----+-------
+ 10 | row10
+(1 row)
+
+FETCH NEXT FROM c1;
+ a | b 
+---+---
+(0 rows)
+
+FETCH PRIOR FROM c1;
+ a  |   b   
+----+-------
+ 10 | row10
+(1 row)
+
+FETCH ABSOLUTE 4 FROM c1;
+ a |  b   
+---+------
+ 4 | row4
+(1 row)
+
+FETCH ABSOLUTE -3 FROM c1;
+ a |  b   
+---+------
+ 8 | row8
+(1 row)
+
+FETCH ABSOLUTE 0 FROM c1;
+ a | b 
+---+---
+(0 rows)
+
+FETCH ABSOLUTE 99 FROM c1;
+ a | b 
+---+---
+(0 rows)
+
+FETCH RELATIVE -2 FROM c1;
+ a |  b   
+---+------
+ 9 | row9
+(1 row)
+
+FETCH RELATIVE 0 FROM c1;
+ a |  b   
+---+------
+ 9 | row9
+(1 row)
+
+FETCH RELATIVE 3 FROM c1;
+ a | b 
+---+---
+(0 rows)
+
+FETCH 0 FROM c1;
+ a | b 
+---+---
+(0 rows)
+
+FETCH FORWARD 3 FROM c1;
+ a | b 
+---+---
+(0 rows)
+
+FETCH BACKWARD 2 FROM c1;
+ a  |   b   
+----+-------
+ 10 | row10
+  9 | row9
+(2 rows)
+
+FETCH BACKWARD ALL FROM c1;
+ a |  b   
+---+------
+ 8 | row8
+ 7 | row7
+ 6 | row6
+ 5 | row5
+ 4 | row4
+ 3 | row3
+ 2 | row2
+ 1 | row1
+(8 rows)
+
+FETCH FORWARD ALL FROM c1;
+ a  |   b   
+----+-------
+  1 | row1
+  2 | row2
+  3 | row3
+  4 | row4
+  5 | row5
+  6 | row6
+  7 | row7
+  8 | row8
+  9 | row9
+ 10 | row10
+(10 rows)
+
+FETCH FORWARD ALL FROM c1;
+ a | b 
+---+---
+(0 rows)
+
+FETCH BACKWARD 3 FROM c1;
+ a  |   b   
+----+-------
+ 10 | row10
+  9 | row9
+  8 | row8
+(3 rows)
+
+FETCH FORWARD -2 FROM c1;
+ a |  b   
+---+------
+ 7 | row7
+ 6 | row6
+(2 rows)
+
+FETCH ALL FROM c1;
+ a  |   b   
+----+-------
+  7 | row7
+  8 | row8
+  9 | row9
+ 10 | row10
+(4 rows)
+
+MOVE ABSOLUTE 2 IN c1;
+FETCH FROM c1;
+ a |  b   
+---+------
+ 3 | row3
+(1 row)
+
+MOVE FORWARD 3 IN c1;
+FETCH FROM c1;
+ a |  b   
+---+------
+ 7 | row7
+(1 row)
+
+MOVE BACKWARD ALL IN c1;
+FETCH FROM c1;
+ a |  b   
+---+------
+ 1 | row1
+(1 row)
+
+MOVE FORWARD ALL IN c1;
+MOVE 0 IN c1;
+MOVE LAST IN c1;
+MOVE 0 IN c1;
+CLOSE c1;
+ROLLBACK;
+BEGIN;
+DECLARE c1 CURSOR FOR SELECT 1;
+DECLARE c1 CURSOR FOR SELECT 1;
+ERROR:  cursor "c1" already exists
+ROLLBACK;
+BEGIN;
+FETCH FROM nosuch;
+ERROR:  cursor "nosuch" does not exist
+ROLLBACK;
+BEGIN;
+MOVE nosuch;
+ERROR:  cursor "nosuch" does not exist
+ROLLBACK;
+BEGIN;
+CLOSE nosuch;
+ERROR:  cursor "nosuch" does not exist
+ROLLBACK;
+BEGIN;
+DECLARE c1 CURSOR FOR SELECT 1;
+CLOSE c1;
+FETCH FROM c1;
+ERROR:  cursor "c1" does not exist
+ROLLBACK;
+-- NO SCROLL
+BEGIN;
+DECLARE c2 NO SCROLL CURSOR FOR SELECT a FROM cur_t ORDER BY a;
+FETCH 2 FROM c2;
+ a 
+---
+ 1
+ 2
+(2 rows)
+
+FETCH FORWARD 0 FROM c2;
+ERROR:  cursor can only scan forward
+HINT:  Declare it with SCROLL option to enable backward scan.
+ROLLBACK;
+BEGIN;
+DECLARE c2 NO SCROLL CURSOR FOR SELECT a FROM cur_t ORDER BY a;
+FETCH 2 FROM c2;
+ a 
+---
+ 1
+ 2
+(2 rows)
+
+SAVEPOINT s;
+FETCH PRIOR FROM c2;
+ERROR:  cursor can only scan forward
+HINT:  Declare it with SCROLL option to enable backward scan.
+ROLLBACK TO s;
+FETCH FROM c2;
+ERROR:  portal "c2" cannot be run
+ROLLBACK;
+BEGIN;
+DECLARE c2 NO SCROLL CURSOR FOR SELECT a FROM cur_t ORDER BY a;
+FETCH ABSOLUTE 1 FROM c2;
+ a 
+---
+ 1
+(1 row)
+
+FETCH ABSOLUTE 3 FROM c2;
+ a 
+---
+ 3
+(1 row)
+
+FETCH ABSOLUTE 2 FROM c2;
+ERROR:  cursor can only scan forward
+HINT:  Declare it with SCROLL option to enable backward scan.
+ROLLBACK;
+BEGIN;
+DECLARE c2 NO SCROLL CURSOR FOR SELECT a FROM cur_t ORDER BY a;
+MOVE ABSOLUTE 0 IN c2;
+MOVE BACKWARD 0 IN c2;
+ROLLBACK;
+-- options
+BEGIN;
+DECLARE c3 SCROLL NO SCROLL CURSOR FOR SELECT 1;
+ERROR:  cannot specify both SCROLL and NO SCROLL
+ROLLBACK;
+BEGIN;
+DECLARE c3 ASENSITIVE INSENSITIVE CURSOR FOR SELECT 1;
+ERROR:  cannot specify both ASENSITIVE and INSENSITIVE
+ROLLBACK;
+BEGIN;
+DECLARE c3 CURSOR FOR WITH x AS (DELETE FROM cur_t RETURNING a) SELECT * FROM x;
+ERROR:  DECLARE CURSOR must not contain data-modifying statements in WITH
+ROLLBACK;
+BEGIN;
+DECLARE c3 SCROLL CURSOR FOR SELECT a FROM cur_t FOR UPDATE;
+ERROR:  DECLARE SCROLL CURSOR ... FOR UPDATE is not supported
+DETAIL:  Scrollable cursors must be READ ONLY.
+ROLLBACK;
+BEGIN;
+DECLARE c3 INSENSITIVE CURSOR FOR SELECT a FROM cur_t FOR SHARE;
+ERROR:  DECLARE INSENSITIVE CURSOR ... FOR SHARE is not valid
+DETAIL:  Insensitive cursors must be READ ONLY.
+ROLLBACK;
+BEGIN;
+DECLARE c3 CURSOR WITH HOLD FOR SELECT a FROM cur_t FOR UPDATE;
+ERROR:  DECLARE CURSOR WITH HOLD ... FOR UPDATE is not supported
+DETAIL:  Holdable cursors must be READ ONLY.
+ROLLBACK;
+BEGIN;
+DECLARE c3 CURSOR FOR SELECT a FROM nosuch;
+ERROR:  relation "nosuch" does not exist
+LINE 1: DECLARE c3 CURSOR FOR SELECT a FROM nosuch;
+                                            ^
+ROLLBACK;
+BEGIN;
+DECLARE c3 BINARY CURSOR FOR SELECT 'x'::text, 'y'::varchar, NULL::text;
+FETCH ALL FROM c3;
+ text | varchar | text 
+------+---------+------
+ x    | y       | 
+(1 row)
+
+DECLARE c4 CURSOR FOR SELECT a FROM cur_t WHERE a < 0;
+FETCH FROM c4;
+ a 
+---
+(0 rows)
+
+FETCH PRIOR FROM c4;
+ a 
+---
+(0 rows)
+
+FETCH FROM c4;
+ a 
+---
+(0 rows)
+
+FETCH 0 FROM c4;
+ a 
+---
+(0 rows)
+
+CLOSE ALL;
+FETCH FROM c4;
+ERROR:  cursor "c4" does not exist
+ROLLBACK;
+BEGIN;
+DECLARE c7 CURSOR FOR SELECT a FROM cur_t FOR UPDATE;
+FETCH 2 FROM c7;
+ a 
+---
+ 1
+ 2
+(2 rows)
+
+FETCH PRIOR FROM c7;
+ERROR:  cursor can only scan forward
+HINT:  Declare it with SCROLL option to enable backward scan.
+ROLLBACK;
+-- what the cursor sees is the data of the DECLARE
+BEGIN;
+DECLARE c5 CURSOR FOR SELECT count(*) FROM cur_t;
+DELETE FROM cur_t WHERE a > 5;
+FETCH c5;
+ count 
+-------
+    10
+(1 row)
+
+SELECT count(*) FROM cur_t;
+ count 
+-------
+     5
+(1 row)
+
+ROLLBACK;
+-- a transaction ends the cursors
+BEGIN;
+DECLARE c6 CURSOR FOR SELECT 1;
+COMMIT;
+FETCH c6;
+ERROR:  cursor "c6" does not exist
+BEGIN;
+DECLARE c6 CURSOR FOR SELECT 1;
+ROLLBACK;
+FETCH c6;
+ERROR:  cursor "c6" does not exist
+-- WITH HOLD survives a commit, and not a rollback
+BEGIN;
+DECLARE h1 CURSOR WITH HOLD FOR SELECT a FROM cur_t ORDER BY a;
+FETCH 2 FROM h1;
+ a 
+---
+ 1
+ 2
+(2 rows)
+
+COMMIT;
+FETCH 2 FROM h1;
+ a 
+---
+ 3
+ 4
+(2 rows)
+
+FETCH BACKWARD 1 FROM h1;
+ a 
+---
+ 3
+(1 row)
+
+CLOSE h1;
+BEGIN;
+DECLARE h2 CURSOR WITH HOLD FOR SELECT a FROM cur_t ORDER BY a;
+ROLLBACK;
+FETCH FROM h2;
+ERROR:  cursor "h2" does not exist
+DECLARE h3 SCROLL CURSOR WITH HOLD FOR SELECT a FROM cur_t ORDER BY a;
+FETCH LAST FROM h3;
+ a  
+----
+ 10
+(1 row)
+
+BEGIN;
+DECLARE h3 CURSOR WITH HOLD FOR SELECT 1;
+ERROR:  cursor "h3" already exists
+ROLLBACK;
+CLOSE h3;
+-- savepoints
+BEGIN;
+DECLARE s1 CURSOR FOR SELECT 1;
+SAVEPOINT x;
+DECLARE s2 CURSOR FOR SELECT 2;
+ROLLBACK TO x;
+FETCH s1;
+ ?column? 
+----------
+        1
+(1 row)
+
+SAVEPOINT z;
+FETCH s2;
+ERROR:  cursor "s2" does not exist
+ROLLBACK TO z;
+SAVEPOINT y;
+DECLARE s3 CURSOR FOR SELECT 3;
+RELEASE y;
+FETCH s3;
+ ?column? 
+----------
+        3
+(1 row)
+
+ROLLBACK;
+-- a multi-statement query string is a transaction block
+DECLARE m1 CURSOR FOR SELECT 1 \; FETCH m1 \; CLOSE m1;
+ ?column? 
+----------
+        1
+(1 row)
+
+-- a query that aggregates and sorts scrolls too
+BEGIN;
+DECLARE g CURSOR FOR SELECT x * 2 AS x FROM (VALUES (1), (2), (3)) AS v(x) WHERE x > 0 GROUP BY x ORDER BY x DESC;
+FETCH 2 FROM g;
+ x 
+---
+ 6
+ 4
+(2 rows)
+
+FETCH BACKWARD 1 FROM g;
+ x 
+---
+ 6
+(1 row)
+
+CLOSE g;
+COMMIT;
+DROP TABLE cur_t;

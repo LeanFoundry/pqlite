@@ -1,0 +1,157 @@
+-- SELECT over catalog tables whose rows pqlite and PostgreSQL share
+SET search_path = pg_catalog;
+SELECT amname, amtype FROM pg_am ORDER BY amname;
+ amname | amtype 
+--------+--------
+ brin   | i
+ btree  | i
+ gin    | i
+ gist   | i
+ hash   | i
+ heap   | t
+ spgist | i
+(7 rows)
+
+SELECT oid, amname FROM pg_am WHERE amtype = 'i' ORDER BY oid;
+ oid  | amname 
+------+--------
+  403 | btree
+  405 | hash
+  783 | gist
+ 2742 | gin
+ 3580 | brin
+ 4000 | spgist
+(6 rows)
+
+SELECT lanname, lanispl, lanpltrusted FROM pg_language WHERE lanname IN ('internal', 'c', 'sql') ORDER BY lanname;
+ lanname  | lanispl | lanpltrusted 
+----------+---------+--------------
+ c        | f       | f
+ internal | f       | f
+ sql      | f       | t
+(3 rows)
+
+SELECT nspname FROM pg_namespace WHERE nspname IN ('pg_catalog', 'public') ORDER BY nspname;
+  nspname   
+------------
+ pg_catalog
+ public
+(2 rows)
+
+SELECT oid, relname, relkind FROM pg_class WHERE oid IN (1247, 1249, 1255, 1259) ORDER BY oid;
+ oid  |   relname    | relkind 
+------+--------------+---------
+ 1247 | pg_type      | r
+ 1249 | pg_attribute | r
+ 1255 | pg_proc      | r
+ 1259 | pg_class     | r
+(4 rows)
+
+SELECT relname, relnatts FROM pg_class WHERE oid IN (1247, 1259) ORDER BY relname;
+ relname  | relnatts 
+----------+----------
+ pg_class |       34
+ pg_type  |       32
+(2 rows)
+
+SELECT amtype, count(*) FROM pg_am GROUP BY amtype ORDER BY amtype;
+ amtype | count 
+--------+-------
+ i      |     6
+ t      |     1
+(2 rows)
+
+SELECT amtype, string_agg(amname, ',' ORDER BY amname) FROM pg_am GROUP BY amtype ORDER BY amtype;
+ amtype |           string_agg            
+--------+---------------------------------
+ i      | brin,btree,gin,gist,hash,spgist
+ t      | heap
+(2 rows)
+
+SELECT a.amname, l.lanname FROM pg_am a JOIN pg_language l ON l.lanname = 'sql' WHERE a.amname IN ('btree', 'hash') ORDER BY 1;
+ amname | lanname 
+--------+---------
+ btree  | sql
+ hash   | sql
+(2 rows)
+
+SELECT a.amname, l.lanname FROM pg_am a LEFT JOIN pg_language l ON l.lanname = a.amname WHERE a.amname < 'c' ORDER BY 1;
+ amname | lanname 
+--------+---------
+ brin   | 
+ btree  | 
+(2 rows)
+
+SELECT c.relname, n.nspname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.oid IN (1247, 1259) ORDER BY 1;
+ relname  |  nspname   
+----------+------------
+ pg_class | pg_catalog
+ pg_type  | pg_catalog
+(2 rows)
+
+SELECT amname FROM pg_am WHERE amname IN (SELECT lanname FROM pg_language) OR amname = 'gin' ORDER BY 1;
+ amname 
+--------
+ gin
+(1 row)
+
+SELECT (SELECT max(lanname) FROM pg_language WHERE lanname IN ('c', 'sql')) AS top;
+ top 
+-----
+ sql
+(1 row)
+
+SELECT amname FROM pg_am WHERE amtype = 't' UNION SELECT lanname FROM pg_language WHERE lanname IN ('c', 'sql') ORDER BY 1;
+ amname 
+--------
+ c
+ heap
+ sql
+(3 rows)
+
+SELECT amname FROM pg_am WHERE EXISTS (SELECT 1 FROM pg_language WHERE lanname = 'sql') ORDER BY 1 LIMIT 2;
+ amname 
+--------
+ brin
+ btree
+(2 rows)
+
+SELECT DISTINCT amtype FROM pg_am ORDER BY 1;
+ amtype 
+--------
+ i
+ t
+(2 rows)
+
+SELECT DISTINCT ON (amtype) amtype, amname FROM pg_am ORDER BY amtype, amname DESC;
+ amtype | amname 
+--------+--------
+ i      | spgist
+ t      | heap
+(2 rows)
+
+SELECT amname, length(amname) AS len FROM pg_am ORDER BY len, amname FETCH FIRST 2 ROWS WITH TIES;
+ amname | len 
+--------+-----
+ gin    |   3
+ brin   |   4
+(2 rows)
+
+SELECT upper(amname) AS name FROM pg_am WHERE amname LIKE 'b%' ORDER BY 1;
+ name  
+-------
+ BRIN
+ BTREE
+(2 rows)
+
+SELECT amname FROM pg_am WHERE amname = 'nosuch';
+ amname 
+--------
+(0 rows)
+
+SELECT (SELECT amname FROM pg_am);
+ERROR:  more than one row returned by a subquery used as an expression
+SELECT nosuch FROM pg_am;
+ERROR:  column "nosuch" does not exist
+LINE 1: SELECT nosuch FROM pg_am;
+               ^

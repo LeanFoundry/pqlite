@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Start, stop or report the reference PostgreSQL 18.7 container.
+# Usage: tests/bin/refpg start|stop|status|resetdb
+set -euo pipefail
+unset CDPATH
+# Variables pg_regress clears: they redirect the connection or change output bytes.
+unset PGDATABASE PGHOSTADDR PGSERVICE PGSERVICEFILE PGPASSFILE PGSSLMODE PGREQUIRESSL PGCONNECT_TIMEOUT PGCLIENTENCODING LC_ALL LANGUAGE
+
+NAME=pqlite-refpg
+IMAGE=${PQLITE_REFPG_IMAGE:-postgres:18-bookworm}
+PORT=${PQLITE_REFPG_PORT:-55432}
+here=$(cd "$(dirname "$0")" && pwd)
+
+state() {
+	local s
+	s=$(docker inspect --format '{{.State.Status}}' "$NAME" 2>/dev/null) || s=absent
+	echo "$s"
+}
+
+psql_ref() {
+	PGHOST=127.0.0.1 PGPORT=$PORT PGUSER=postgres "$here/psql" -X -At "$@"
+}
+
+# createdb creates the database "regression" with pg_regress's settings.
+createdb() {
+	psql_ref -d postgres -v ON_ERROR_STOP=1 <<-'SQL' >/dev/null
+		CREATE DATABASE regression TEMPLATE template0;
+		ALTER DATABASE regression SET lc_messages TO 'C';
+		ALTER DATABASE regression SET lc_monetary TO 'C';
+		ALTER DATABASE regression SET lc_numeric TO 'C';
+		ALTER DATABASE regression SET lc_time TO 'C';
+		ALTER DATABASE regression SET bytea_output TO 'hex';
+		ALTER DATABASE regression SET timezone_abbreviations TO 'Default';
+	SQL
+}
+
+start() {
+	local st version deadline
+	st=$(state)
+	if [ "$st" != running ]; then
+		[ "$st" = absent ] || docker rm -f "$NAME" >/dev/null
+		docker run -d --pull=never --name "$NAME" --memory=512m \
+			-p "127.0.0.1:$PORT:5432" \
+			-e POSTGRES_HOST_AUTH_METHOD=trust \
+			-e POSTGRES_INITDB_ARGS='--locale=C --encoding=UTF8' \
+			"$IMAGE" >/dev/null
+	fi
+	# pg_isready over TCP: the entrypoint's temporary server listens on the socket only.
+	deadline=$((SECONDS + 60))
+	until docker exec "$NAME" pg_isready -q -t 2 -h 127.0.0.1 -U postgres; do
+		if [ "$(state)" != running ] || [ "$SECONDS" -ge "$deadline" ]; then
+			echo "refpg: server not ready within 60 s (container $(state))" >&2
+			docker logs --tail 20 "$NAME" >&2 || true
+			exit 1
+		fi
+		sleep 1
+	done
+	version=$(psql_ref -d postgres -c 'SHOW server_version')
+	case $version in
+	18.7*) ;;
+	*)
+		echo "refpg: server_version is '$version', want 18.7*" >&2
+		exit 1
+		;;
+	esac
+	if [ "$(psql_ref -d postgres -c "SELECT count(*) FROM pg_database WHERE datname = 'regression'")" = 0 ]; then
+		createdb
+	fi
+	echo "refpg: $NAME running, server_version $version, 127.0.0.1:$PORT"
+}
+
+case ${1:-} in
+start) start ;;
+resetdb)
+	# A fresh "regression", as pg_regress creates one per run.
+	psql_ref -d postgres -v ON_ERROR_STOP=1 -c 'DROP DATABASE IF EXISTS regression' >/dev/null
+	createdb
+	echo "refpg: database regression recreated"
+	;;
+stop)
+	[ "$(state)" = absent ] || docker rm -f "$NAME" >/dev/null
+	echo "refpg: $NAME stopped"
+	;;
+status)
+	st=$(state)
+	if [ "$st" = running ]; then
+		echo "refpg: $NAME running, port $(docker port "$NAME" 5432/tcp | head -n1)"
+	else
+		echo "refpg: $NAME $st, port $PORT"
+	fi
+	;;
+*)
+	echo "usage: $0 start|stop|status|resetdb" >&2
+	exit 2
+	;;
+esac

@@ -1,0 +1,1 @@
+SELECT amtype FROM pg_am ORDER BY amtype FETCH FIRST $1 ROWS WITH TIES

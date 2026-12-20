@@ -1,0 +1,242 @@
+## setup
+> Query "CREATE TABLE ext_infer_t (a integer PRIMARY KEY, b text, c varchar(5), d name)"
+< CommandComplete CREATE TABLE
+< Ready I
+## SELECT $1
+> Parse "" "SELECT $1" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 25
+< RowDescription ?column?:25:-1:0
+< Ready I
+## SELECT $1 + 1
+> Parse "" "SELECT $1 + 1" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 23
+< RowDescription ?column?:23:-1:0
+< Ready I
+## SELECT $1::bigint
+> Parse "" "SELECT $1::bigint" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 20
+< RowDescription int8:20:-1:0
+< Ready I
+## SELECT relname FROM pg_class WHERE oid = $1
+> Parse "" "SELECT relname FROM pg_class WHERE oid = $1" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 26
+< RowDescription relname:19:-1:0:2
+< Ready I
+## SELECT relname FROM pg_class WHERE relname = $1
+> Parse "" "SELECT relname FROM pg_class WHERE relname = $1" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 19
+< RowDescription relname:19:-1:0:2
+< Ready I
+## INSERT INTO ext_infer_t (a, b) VALUES ($1, $2)
+> Parse "" "INSERT INTO ext_infer_t (a, b) VALUES ($1, $2)" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 23,25
+< NoData
+< Ready I
+## INSERT INTO ext_infer_t (a, b, c, d) VALUES ($1, $2, $3, $4) RETURNING *
+> Parse "" "INSERT INTO ext_infer_t (a, b, c, d) VALUES ($1, $2, $3, $4) RETURNING *" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 23,25,1043,19
+< RowDescription a:23:-1:0:1,b:25:-1:0:2,c:1043:9:0:3,d:19:-1:0:4
+< Ready I
+## UPDATE ext_infer_t SET a = $1 WHERE b = $2
+> Parse "" "UPDATE ext_infer_t SET a = $1 WHERE b = $2" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 23,25
+< NoData
+< Ready I
+## UPDATE ext_infer_t SET a = a + $1, c = $2
+> Parse "" "UPDATE ext_infer_t SET a = a + $1, c = $2" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 23,1043
+< NoData
+< Ready I
+## SELECT * FROM ext_infer_t WHERE a = ANY($1)
+> Parse "" "SELECT * FROM ext_infer_t WHERE a = ANY($1)" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 1007
+< RowDescription a:23:-1:0:1,b:25:-1:0:2,c:1043:9:0:3,d:19:-1:0:4
+< Ready I
+## SELECT * FROM ext_infer_t WHERE a IN ($1, $2)
+> Parse "" "SELECT * FROM ext_infer_t WHERE a IN ($1, $2)" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 23,23
+< RowDescription a:23:-1:0:1,b:25:-1:0:2,c:1043:9:0:3,d:19:-1:0:4
+< Ready I
+## SELECT ARRAY[$1, $2]
+> Parse "" "SELECT ARRAY[$1, $2]" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 25,25
+< RowDescription array:1009:-1:0
+< Ready I
+## SELECT COALESCE($1, a) FROM ext_infer_t
+> Parse "" "SELECT COALESCE($1, a) FROM ext_infer_t" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 23
+< RowDescription coalesce:23:-1:0
+< Ready I
+## SELECT * FROM ext_infer_t WHERE a BETWEEN $1 AND $2
+> Parse "" "SELECT * FROM ext_infer_t WHERE a BETWEEN $1 AND $2" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 23,23
+< RowDescription a:23:-1:0:1,b:25:-1:0:2,c:1043:9:0:3,d:19:-1:0:4
+< Ready I
+## INSERT INTO ext_infer_t VALUES ($1) ON CONFLICT (a) DO UPDATE SET b = $2
+> Parse "" "INSERT INTO ext_infer_t VALUES ($1) ON CONFLICT (a) DO UPDATE SET b = $2" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 23,25
+< NoData
+< Ready I
+## SELECT * FROM ext_infer_t WHERE c = $1
+> Parse "" "SELECT * FROM ext_infer_t WHERE c = $1" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 25
+< RowDescription a:23:-1:0:1,b:25:-1:0:2,c:1043:9:0:3,d:19:-1:0:4
+< Ready I
+## SELECT * FROM ext_infer_t WHERE d = $1
+> Parse "" "SELECT * FROM ext_infer_t WHERE d = $1" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 19
+< RowDescription a:23:-1:0:1,b:25:-1:0:2,c:1043:9:0:3,d:19:-1:0:4
+< Ready I
+## SELECT $1 || 'x'
+> Parse "" "SELECT $1 || 'x'" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 25
+< RowDescription ?column?:25:-1:0
+< Ready I
+## SELECT $1 = $2
+> Parse "" "SELECT $1 = $2" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 25,25
+< RowDescription ?column?:16:-1:0
+< Ready I
+## SELECT $1 UNION SELECT 1
+> Parse "" "SELECT $1 UNION SELECT 1" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 23
+< RowDescription ?column?:23:-1:0
+< Ready I
+## SELECT abs($1)
+> Parse "" "SELECT abs($1)" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 701
+< RowDescription abs:701:-1:0
+< Ready I
+## SELECT a FROM ext_infer_t ORDER BY $1
+> Parse "" "SELECT a FROM ext_infer_t ORDER BY $1" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 25
+< RowDescription a:23:-1:0:1
+< Ready I
+## SELECT a FROM ext_infer_t ORDER BY a LIMIT $1 OFFSET $2
+> Parse "" "SELECT a FROM ext_infer_t ORDER BY a LIMIT $1 OFFSET $2" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 20,20
+< RowDescription a:23:-1:0:1
+< Ready I
+## SELECT b FROM ext_infer_t GROUP BY b HAVING count(*) > $1
+> Parse "" "SELECT b FROM ext_infer_t GROUP BY b HAVING count(*) > $1" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 20
+< RowDescription b:25:-1:0:2
+< Ready I
+## SELECT CASE WHEN a = 1 THEN $1 ELSE 'x' END FROM ext_infer_t
+> Parse "" "SELECT CASE WHEN a = 1 THEN $1 ELSE 'x' END FROM ext_infer_t" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 25
+< RowDescription case:25:-1:0
+< Ready I
+## SELECT $1::int, $1::text
+> Parse "" "SELECT $1::int, $1::text" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 23
+< RowDescription int4:23:-1:0,text:25:-1:0
+< Ready I
+## SELECT $1 + 1, $1 || 'x'
+> Parse "" "SELECT $1 + 1, $1 || 'x'" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 23
+< RowDescription ?column?:23:-1:0,?column?:25:-1:0
+< Ready I
+## SELECT $1 IS NULL
+> Parse "" "SELECT $1 IS NULL" []
+> Describe S ""
+> Sync
+< Error ERROR 42P18 could not determine data type of parameter $1 |  |  |  | 
+< Ready I
+## SELECT $2
+> Parse "" "SELECT $2" []
+> Describe S ""
+> Sync
+< Error ERROR 42P18 could not determine data type of parameter $1 |  |  |  | 
+< Ready I
+## SELECT $0
+> Parse "" "SELECT $0" []
+> Describe S ""
+> Sync
+< Error ERROR 42P02 there is no parameter $0 |  |  |  | 8
+< Ready I
+## teardown
+> Query "DROP TABLE ext_infer_t"
+< CommandComplete DROP TABLE
+< Ready I

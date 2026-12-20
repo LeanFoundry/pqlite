@@ -1,0 +1,26 @@
+# Recorded from PostgreSQL 18.7 (Debian 18.7-1.pgdg12+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+# by `go test -tags pgrecord -run TestRecord ./internal/analyze` (record_test.go) on 2026-11-26. Do not edit.
+# sql ok names typeoids typmods tree - | sql err sqlstate position message detail hint
+# names are the quoted result column names joined by ",", typeoids and typmods the integers joined by ",";
+# tree is the shape dump of the whole Query, - if it cannot be stored as a view or has a node the typed tree lacks.
+# The SELECT statements of src/test/regress/sql/errors.sql, by line:
+#   6: select 1
+#   20: select
+#   23: select * from nonesuch
+#   26: select nonesuch from pg_database
+#   29: select distinct from pg_database
+#   32: select * from pg_database where nonesuch = pg_database.datname
+#   35: select * from pg_database where pg_database.datname = nonesuch
+#   38: select distinct on (foobar) * from pg_database
+#   41: select null from pg_database group by datname for update
+#   42: select null from pg_database group by grouping sets (()) for update
+"select 1"	ok	"?column?"	23	-1	"Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0\n  jointree:\n    FromExpr\n  targetlist:\n    TargetEntry resno=1 resname=\"?column?\" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false\n      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false\n"	-
+"select"	ok				"Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0\n  jointree:\n    FromExpr\n"	-
+"select * from nonesuch"	err	42P01	15	"relation \"nonesuch\" does not exist"	""	""
+"select nonesuch from pg_database"	err	42703	8	"column \"nonesuch\" does not exist"	""	""
+"select distinct from pg_database"	err	42601	17	"syntax error at or near \"from\""	""	""
+"select * from pg_database where nonesuch = pg_database.datname"	err	42703	33	"column \"nonesuch\" does not exist"	""	""
+"select * from pg_database where pg_database.datname = nonesuch"	err	42703	55	"column \"nonesuch\" does not exist"	""	""
+"select distinct on (foobar) * from pg_database"	err	42703	21	"column \"foobar\" does not exist"	""	""
+"select null from pg_database group by datname for update"	err	0A000	0	"FOR UPDATE is not allowed with GROUP BY clause"	""	""
+"select null from pg_database group by grouping sets (()) for update"	err	0A000	0	"FOR UPDATE is not allowed with GROUP BY clause"	""	""

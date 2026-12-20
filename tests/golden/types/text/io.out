@@ -1,0 +1,107 @@
+-- text, varchar, bpchar, name and "char" input and output
+SELECT 'abc'::text, ''::text, ' a b '::text, E'tab\there'::text, 'é€😀'::text;
+ text | text | text  |     text     | text 
+------+------+-------+--------------+------
+ abc  |      |  a b  | tab     here | é€😀
+(1 row)
+
+SELECT 'abc'::varchar(5), 'abcdef'::varchar(3), 'abc   '::varchar(3), 'ab  '::varchar(3), 'abc'::varchar;
+ varchar | varchar | varchar | varchar | varchar 
+---------+---------+---------+---------+---------
+ abc     | abc     | abc     | ab      | abc
+(1 row)
+
+SELECT 'ab'::bpchar(5) || '|', 'ab   '::bpchar(2) || '|', 'ab'::bpchar || '|', 'é'::bpchar(3) || '|', ''::bpchar(2) || '|';
+ ?column? | ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------+----------
+ ab|      | ab|      | ab|      | é|       | |
+(1 row)
+
+SELECT length('ab'::bpchar(5)), octet_length('ab'::bpchar(5)), octet_length('é€'::bpchar(4)), length('ab   '::bpchar);
+ length | octet_length | octet_length | length 
+--------+--------------+--------------+--------
+      2 |            5 |            7 |      2
+(1 row)
+
+SELECT 'ab '::bpchar(5) = 'ab'::bpchar(3), 'ab'::bpchar < 'abc'::bpchar, 'ab  '::bpchar = 'ab'::bpchar;
+ ?column? | ?column? | ?column? 
+----------+----------+----------
+ t        | t        | t
+(1 row)
+
+SELECT 'a'::name, repeat('x', 63)::name, length(repeat('x', 100)::name::text), length(repeat('é', 40)::name::text);
+ name |                             repeat                              | length | length 
+------+-----------------------------------------------------------------+--------+--------
+ a    | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx |     63 |     31
+(1 row)
+
+SELECT ''::"char", 'a'::"char", 'abc'::"char", 'é'::"char", E'\\101'::"char", E'\\377'::"char", E'\\000'::"char", E'\\400'::"char";
+ char | char | char | char | char | char | char | char 
+------+------+------+------+------+------+------+------
+      | a    | a    | \303 | A    | \377 |      | 
+(1 row)
+
+SELECT E'\\377'::"char"::int4, 100::int4::"char", (-56)::int4::"char", 65::int4::"char", 0::int4::"char";
+ int4 | char | char | char | char 
+------+------+------+------+------
+   -1 | d    | \310 | A    | 
+(1 row)
+
+SELECT pg_typeof('a'::text), pg_typeof('a'::varchar), pg_typeof('a'::bpchar), pg_typeof('a'::name), pg_typeof('a'::"char");
+ pg_typeof |     pg_typeof     | pg_typeof | pg_typeof | pg_typeof 
+-----------+-------------------+-----------+-----------+-----------
+ text      | character varying | character | name      | "char"
+(1 row)
+
+SELECT textsend('é'), varcharsend('é'), bpcharsend('é'), namesend('é'), charsend('a'), charsend(E'\\377'::"char");
+ textsend | varcharsend | bpcharsend | namesend | charsend | charsend 
+----------+-------------+------------+----------+----------+----------
+ \xc3a9   | \xc3a9      | \xc3a9     | \xc3a9   | \x61     | \xff
+(1 row)
+
+SELECT 'a' < 'B', 'a'::text < 'B'::text, 'a'::text COLLATE "C" < 'B'::text COLLATE "C", 'a'::name < 'B'::name, 'a'::"char" < 'B'::"char", E'\\377'::"char" > 'a'::"char";
+ ?column? | ?column? | ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------+----------+----------
+ f        | f        | f        | f        | f        | t
+(1 row)
+
+SELECT 'abcdef'::varchar(0);
+ERROR:  length for type varchar must be at least 1
+LINE 1: SELECT 'abcdef'::varchar(0);
+                         ^
+SELECT 'abcdef'::varchar(3)::text, 'abcdef'::text::varchar(3), 'abcdef'::text::bpchar(3);
+ text | varchar | bpchar 
+------+---------+--------
+ abc  | abc     | abc
+(1 row)
+
+SELECT 'abcd'::varchar(3);
+ varchar 
+---------
+ abc
+(1 row)
+
+SELECT 'ab'::varchar(3), 'abcd'::bpchar(3);
+ varchar | bpchar 
+---------+--------
+ ab      | abc
+(1 row)
+
+SELECT 'é€'::varchar(1);
+ varchar 
+---------
+ é
+(1 row)
+
+SELECT 'ab'::bpchar(0);
+ERROR:  length for type char must be at least 1
+LINE 1: SELECT 'ab'::bpchar(0);
+                     ^
+SELECT E'a\\000b'::text;
+  text  
+--------
+ a\000b
+(1 row)
+
+SELECT 200::int4::"char";
+ERROR:  "char" out of range

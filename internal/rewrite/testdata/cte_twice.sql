@@ -1,0 +1,1 @@
+WITH t AS (SELECT 1 AS x) SELECT * FROM t t1, t t2

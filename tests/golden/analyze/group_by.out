@@ -1,0 +1,88 @@
+-- GROUP BY, HAVING and aggregates over fixed initdb catalogs
+SET search_path = pg_catalog;
+SELECT amtype, count(*) FROM pg_am GROUP BY amtype ORDER BY amtype;
+ amtype | count 
+--------+-------
+ i      |     6
+ t      |     1
+(2 rows)
+
+SELECT amtype AS t, count(*) AS n FROM pg_am GROUP BY t HAVING count(*) > 1 ORDER BY 1;
+ t | n 
+---+---
+ i | 6
+(1 row)
+
+SELECT count(*), count(DISTINCT amtype), min(amname), max(amname) FROM pg_am;
+ count | count | min  |  max   
+-------+-------+------+--------
+     7 |     2 | brin | spgist
+(1 row)
+
+SELECT string_agg(amname, ',' ORDER BY amname) FROM pg_am;
+              string_agg              
+--------------------------------------
+ brin,btree,gin,gist,hash,heap,spgist
+(1 row)
+
+SELECT count(*) FILTER (WHERE amtype = 'i') FROM pg_am;
+ count 
+-------
+     6
+(1 row)
+
+SELECT length(amname), count(*) FROM pg_am GROUP BY length(amname) ORDER BY 1;
+ length | count 
+--------+-------
+      3 |     1
+      4 |     4
+      5 |     1
+      6 |     1
+(4 rows)
+
+SELECT count(*) FROM pg_am HAVING count(*) > 0;
+ count 
+-------
+     7
+(1 row)
+
+SELECT amname FROM pg_am GROUP BY amtype;
+ERROR:  column "pg_am.amname" must appear in the GROUP BY clause or be used in an aggregate function
+LINE 1: SELECT amname FROM pg_am GROUP BY amtype;
+               ^
+SELECT amtype, amname FROM pg_am GROUP BY 1;
+ERROR:  column "pg_am.amname" must appear in the GROUP BY clause or be used in an aggregate function
+LINE 1: SELECT amtype, amname FROM pg_am GROUP BY 1;
+                       ^
+SELECT count(*) FROM pg_am WHERE count(*) > 1;
+ERROR:  aggregate functions are not allowed in WHERE
+LINE 1: SELECT count(*) FROM pg_am WHERE count(*) > 1;
+                                         ^
+SELECT count(count(*)) FROM pg_am;
+ERROR:  aggregate function calls cannot be nested
+LINE 1: SELECT count(count(*)) FROM pg_am;
+                     ^
+SELECT amname FROM pg_am GROUP BY 5;
+ERROR:  GROUP BY position 5 is not in select list
+LINE 1: SELECT amname FROM pg_am GROUP BY 5;
+                                          ^
+SELECT count(*) FROM pg_am GROUP BY count(*);
+ERROR:  aggregate functions are not allowed in GROUP BY
+LINE 1: SELECT count(*) FROM pg_am GROUP BY count(*);
+                                            ^
+SELECT string_agg(DISTINCT amname, ',' ORDER BY amtype) FROM pg_am;
+ERROR:  in an aggregate with DISTINCT, ORDER BY expressions must appear in argument list
+LINE 1: SELECT string_agg(DISTINCT amname, ',' ORDER BY amtype) FROM...
+                                                        ^
+SELECT lanname, (SELECT count(*) FROM pg_am WHERE amname > lanname) FROM pg_language WHERE lanname <> 'plpgsql' GROUP BY lanname ORDER BY 1;
+ lanname  | count 
+----------+-------
+ c        |     5
+ internal |     1
+ sql      |     0
+(3 rows)
+
+SELECT lanpltrusted FROM pg_language l GROUP BY lanpltrusted HAVING (SELECT l.lanname) IS NULL;
+ERROR:  subquery uses ungrouped column "l.lanname" from outer query
+LINE 1: ...g_language l GROUP BY lanpltrusted HAVING (SELECT l.lanname)...
+                                                             ^

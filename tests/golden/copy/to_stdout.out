@@ -1,0 +1,209 @@
+-- COPY TO STDOUT, text format: values, NULL as \N, escapes of tab, newline, backslash
+CREATE TABLE cpo_basic (id int, name text, price float8, ok bool, note text);
+INSERT INTO cpo_basic VALUES (1, 'apple', 1.50, true, 'fresh'), (2, 'pear', 2.25, false, NULL), (3, NULL, NULL, NULL, NULL);
+COPY cpo_basic TO STDOUT;
+1	apple	1.5	t	fresh
+2	pear	2.25	f	\N
+3	\N	\N	\N	\N
+-- the COPY n tag, which psql -q hides: n rows, 0 rows
+\set QUIET off
+COPY cpo_basic TO STDOUT;
+1	apple	1.5	t	fresh
+2	pear	2.25	f	\N
+3	\N	\N	\N	\N
+COPY (SELECT id FROM cpo_basic WHERE id > 99) TO STDOUT;
+\set QUIET on
+-- escapes on output: \b \f \n \r \t \v, backslash, the empty string, the text \N
+CREATE TABLE cpo_esc (id int, v text);
+INSERT INTO cpo_esc VALUES
+  (1, E'a\tb'), (2, E'line1\nline2'), (3, E'back\\slash'), (4, E'cr\rhere'), (5, E'\b\f\v'),
+  (6, ''), (7, '\N'), (8, NULL), (9, E'\\N'), (10, '  padded  '), (12, E'\\\t\\');
+COPY cpo_esc TO STDOUT;
+1	a\tb
+2	line1\nline2
+3	back\\slash
+4	cr\rhere
+5	\b\f\v
+6	
+7	\\N
+8	\N
+9	\\N
+10	  padded  
+12	\\\t\\
+-- multibyte text is written as it is
+CREATE TABLE cpo_utf8 (id int, v text);
+INSERT INTO cpo_utf8 VALUES (1, 'café'), (2, 'snow ☃ man'), (3, '😀');
+COPY cpo_utf8 TO STDOUT;
+1	café
+2	snow ☃ man
+3	😀
+-- the output text of the column types
+CREATE TABLE cpo_types (i int, bi bigint, f float8, b bool, by bytea, ia int[], tx varchar(10), ch char(5));
+INSERT INTO cpo_types VALUES
+  (-5, 9000000000, 1.5e3, true, '\x4142ff', '{1,2,NULL}', 'short', 'ab'),
+  (0, -1, '-Infinity', false, '\x', '{}', '', ''),
+  (NULL, NULL, 'NaN', NULL, NULL, NULL, NULL, NULL),
+  (7, 8, 0.1, true, 'a\\bc', '{3}', 'ten chars!', '12345');
+COPY cpo_types TO STDOUT;
+-5	9000000000	1500	t	\\x4142ff	{1,2,NULL}	short	ab   
+0	-1	-Infinity	f	\\x	{}		     
+\N	\N	NaN	\N	\N	\N	\N	\N
+7	8	0.1	t	\\x615c6263	{3}	ten chars!	12345
+-- a table is written in the order the rows were inserted
+CREATE TABLE cpo_order (a int, b text);
+INSERT INTO cpo_order VALUES (3, 'c'), (1, 'a'), (2, 'b'), (10, 'j');
+COPY cpo_order TO STDOUT;
+3	c
+1	a
+2	b
+10	j
+-- column lists: a subset, another order, a column twice is refused
+COPY cpo_basic (name, id) TO STDOUT;
+apple	1
+pear	2
+\N	3
+COPY cpo_basic (note) TO STDOUT;
+fresh
+\N
+\N
+COPY cpo_basic (id, id) TO STDOUT;
+ERROR:  column "id" specified more than once
+COPY cpo_basic (nope) TO STDOUT;
+ERROR:  column "nope" of relation "cpo_basic" does not exist
+-- a dropped column is skipped by the default column list
+CREATE TABLE cpo_drop (a int, gone int, b text);
+INSERT INTO cpo_drop VALUES (1, 100, 'one'), (2, 200, 'two');
+ALTER TABLE cpo_drop DROP COLUMN gone;
+COPY cpo_drop TO STDOUT;
+1	one
+2	two
+-- quoted identifiers and a schema-qualified table
+CREATE SCHEMA cpo_s;
+CREATE TABLE cpo_s."Mixed Case" ("Col A" int, "select" text);
+INSERT INTO cpo_s."Mixed Case" VALUES (1, 'x'), (2, 'y');
+COPY cpo_s."Mixed Case" TO STDOUT;
+1	x
+2	y
+COPY cpo_s."Mixed Case" ("select") TO STDOUT;
+x
+y
+-- COPY (query) TO STDOUT: SELECT, VALUES, WITH, joins, aggregates, TABLE
+COPY (SELECT id, name FROM cpo_basic ORDER BY id DESC) TO STDOUT;
+3	\N
+2	pear
+1	apple
+COPY (VALUES (1, 'a'), (2, NULL), (3, E'tab\there')) TO STDOUT;
+1	a
+2	\N
+3	tab\there
+COPY (SELECT id * 10 FROM (SELECT id FROM cpo_basic WHERE id < 3) w ORDER BY 1) TO STDOUT;
+10
+20
+COPY (SELECT a.id, b.name FROM cpo_basic a JOIN cpo_basic b ON b.id = a.id + 1 ORDER BY a.id) TO STDOUT;
+1	pear
+2	\N
+COPY (SELECT count(*), sum(id), max(name) FROM cpo_basic) TO STDOUT;
+3	6	pear
+COPY (TABLE cpo_order ORDER BY a) TO STDOUT;
+1	a
+2	b
+3	c
+10	j
+COPY (SELECT g, g * g FROM (VALUES (1), (2), (3), (4), (5)) v(g)) TO STDOUT;
+1	1
+2	4
+3	9
+4	16
+5	25
+COPY (SELECT 1 AS one, 'two' AS two, NULL::int AS three) TO STDOUT;
+1	two	\N
+COPY (SELECT 1 WHERE false) TO STDOUT;
+-- COPY (INSERT/UPDATE/DELETE ... RETURNING) TO STDOUT writes the returned rows and applies the change
+CREATE TABLE cpo_dml (id int PRIMARY KEY, v text);
+\set QUIET off
+COPY (INSERT INTO cpo_dml VALUES (1, 'one'), (2, 'two'), (3, 'three') RETURNING id, v) TO STDOUT;
+1	one
+2	two
+3	three
+COPY (UPDATE cpo_dml SET v = v || '!' WHERE id <> 2 RETURNING id, v) TO STDOUT;
+1	one!
+3	three!
+COPY (DELETE FROM cpo_dml WHERE id = 3 RETURNING *) TO STDOUT;
+3	three!
+COPY (INSERT INTO cpo_dml VALUES (9, 'nine') RETURNING id) TO STDOUT;
+9
+COPY (UPDATE cpo_dml SET v = 'none' WHERE id = 100 RETURNING id) TO STDOUT;
+\set QUIET on
+SELECT id, v FROM cpo_dml ORDER BY id;
+ id |  v   
+----+------
+  1 | one!
+  2 | two
+  9 | nine
+(3 rows)
+
+-- a failing RETURNING statement changes nothing
+COPY (INSERT INTO cpo_dml VALUES (1, 'dup') RETURNING id) TO STDOUT;
+ERROR:  duplicate key value violates unique constraint "cpo_dml_pkey"
+DETAIL:  Key (id)=(1) already exists.
+SELECT id, v FROM cpo_dml ORDER BY id;
+ id |  v   
+----+------
+  1 | one!
+  2 | two
+  9 | nine
+(3 rows)
+
+-- a query without RETURNING and SELECT INTO are refused
+COPY (INSERT INTO cpo_dml VALUES (5, 'five')) TO STDOUT;
+ERROR:  COPY query must have a RETURNING clause
+COPY (UPDATE cpo_dml SET v = 'x') TO STDOUT;
+ERROR:  COPY query must have a RETURNING clause
+COPY (DELETE FROM cpo_dml) TO STDOUT;
+ERROR:  COPY query must have a RETURNING clause
+COPY (SELECT 1 INTO cpo_into) TO STDOUT;
+ERROR:  COPY (SELECT INTO) is not supported
+SELECT count(*) FROM cpo_dml;
+ count 
+-------
+     3
+(1 row)
+
+-- syntax the grammar refuses
+COPY (SELECT 1) FROM STDIN;
+ERROR:  syntax error at or near "FROM"
+LINE 1: COPY (SELECT 1) FROM STDIN;
+                        ^
+COPY (SELECT 1) (a) TO STDOUT;
+ERROR:  syntax error at or near "("
+LINE 1: COPY (SELECT 1) (a) TO STDOUT;
+                        ^
+COPY (CREATE TABLE cpo_ddl (a int)) TO STDOUT;
+ERROR:  syntax error at or near "CREATE"
+LINE 1: COPY (CREATE TABLE cpo_ddl (a int)) TO STDOUT;
+              ^
+COPY (SELECT 1 TO STDOUT);
+ERROR:  syntax error at or near "TO"
+LINE 1: COPY (SELECT 1 TO STDOUT);
+                       ^
+-- a query that fails while the rows are written: the rows before it were sent
+COPY (SELECT 6 / (3 - g) FROM (VALUES (1), (2), (3), (4), (5)) v(g)) TO STDOUT;
+3
+6
+ERROR:  division by zero
+-- missing tables, views and sequences
+COPY cpo_nosuch TO STDOUT;
+ERROR:  relation "cpo_nosuch" does not exist
+CREATE VIEW cpo_view AS SELECT id, name FROM cpo_basic;
+COPY cpo_view TO STDOUT;
+ERROR:  cannot copy from view "cpo_view"
+HINT:  Try the COPY (SELECT ...) TO variant.
+COPY (SELECT id, name FROM cpo_view ORDER BY id) TO STDOUT;
+1	apple
+2	pear
+3	\N
+CREATE SEQUENCE cpo_seq;
+COPY cpo_seq TO STDOUT;
+ERROR:  cannot copy from sequence "cpo_seq"
+COPY (SELECT last_value, is_called FROM cpo_seq) TO STDOUT;
+1	f

@@ -1,0 +1,25 @@
+-- information_schema.tables, .columns and .views, as ORM introspection reads them (view_definition is NULL in pqlite, and is_insertable_into and is_updatable are NO for every view, so the cases leave them out for views).
+CREATE SCHEMA isx;
+CREATE TABLE isx.t1 (id serial PRIMARY KEY, name varchar(40) NOT NULL DEFAULT 'n', price numeric(8,2), qty int4 DEFAULT 0, ts timestamptz, flags bool[], note text COLLATE "C", c char(3), big bigint GENERATED ALWAYS AS IDENTITY, u uuid, j json, d date, f float8, b bytea, tm time(3), iv interval);
+CREATE TABLE isx.t2 (a int);
+CREATE VIEW isx.v1 AS SELECT id, name FROM isx.t1;
+CREATE TYPE isx.mood AS ENUM ('a', 'b');
+CREATE TABLE isx.t3 (m isx.mood, ms isx.mood[]);
+SELECT table_catalog IS NOT NULL AS has_cat, table_schema, table_name, table_type, is_typed, commit_action FROM information_schema.tables WHERE table_schema = 'isx' ORDER BY table_name;
+SELECT table_name, is_insertable_into FROM information_schema.tables WHERE table_schema = 'isx' AND table_type = 'BASE TABLE' ORDER BY table_name;
+SELECT table_name, column_name, ordinal_position, column_default, is_nullable, data_type, character_maximum_length, character_octet_length, numeric_precision, numeric_precision_radix, numeric_scale, datetime_precision, interval_type, udt_schema, udt_name, is_identity, identity_generation, is_generated, collation_name FROM information_schema.columns WHERE table_schema = 'isx' ORDER BY table_name, ordinal_position;
+SELECT table_name, column_name, is_updatable FROM information_schema.columns WHERE table_schema = 'isx' AND table_name IN ('t2', 't3') ORDER BY table_name, ordinal_position;
+SELECT column_name, data_type, udt_name FROM information_schema.columns WHERE table_schema = 'isx' AND table_name = 't3' ORDER BY ordinal_position;
+SELECT count(*) > 0 AS sees_catalog FROM information_schema.tables WHERE table_schema = 'pg_catalog' AND table_name = 'pg_class';
+SELECT table_name FROM information_schema.tables WHERE table_schema = 'isx' AND table_type = 'BASE TABLE' ORDER BY 1;
+SELECT c.column_name, c.data_type FROM information_schema.columns c JOIN information_schema.tables t ON t.table_schema = c.table_schema AND t.table_name = c.table_name WHERE t.table_schema = 'isx' AND t.table_type = 'VIEW' ORDER BY c.ordinal_position;
+CREATE TEMP TABLE tt (x int);
+SELECT table_type, table_schema LIKE 'pg_temp%' AS temp_schema FROM information_schema.tables WHERE table_name = 'tt';
+DROP TABLE tt;
+SELECT table_catalog IS NOT NULL AS has_cat, table_schema, table_name, check_option, is_trigger_updatable, is_trigger_deletable, is_trigger_insertable_into FROM information_schema.views WHERE table_schema = 'isx' ORDER BY table_name;
+SELECT count(*) AS n FROM information_schema.views WHERE table_schema = 'isx' AND table_name IN ('t1', 't2');
+SELECT EXISTS (SELECT 1 FROM information_schema.views WHERE table_schema = 'isx' AND table_name = 'v1') AS has_v1;
+CREATE TEMP VIEW tv AS SELECT 1 AS x;
+SELECT table_schema LIKE 'pg_temp%' AS temp_schema, table_name FROM information_schema.views WHERE table_name = 'tv';
+DROP VIEW tv;
+DROP SCHEMA isx CASCADE;

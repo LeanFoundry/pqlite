@@ -1,0 +1,196 @@
+-- LANGUAGE sql scalar functions, CREATE OR REPLACE, DROP FUNCTION (WP6 Part 1)
+CREATE FUNCTION add2(a int, b int) RETURNS int LANGUAGE sql AS 'select a + b';
+SELECT add2(3, 4);
+ add2 
+------
+    7
+(1 row)
+
+SELECT add2(10, NULL);
+ add2 
+------
+     
+(1 row)
+
+-- $1 notation and IMMUTABLE STRICT
+CREATE FUNCTION add_pos(int, int) RETURNS int LANGUAGE sql IMMUTABLE STRICT AS 'select $1 + $2';
+SELECT add_pos(5, 6);
+ add_pos 
+---------
+      11
+(1 row)
+
+SELECT add_pos(5, NULL);
+ add_pos 
+---------
+        
+(1 row)
+
+SELECT add_pos(NULL, 6);
+ add_pos 
+---------
+        
+(1 row)
+
+-- RETURNS uuid with gen_random_uuid()
+CREATE FUNCTION make_uid() RETURNS uuid LANGUAGE sql AS 'select gen_random_uuid()';
+SELECT pg_typeof(make_uid());
+ pg_typeof 
+-----------
+ uuid
+(1 row)
+
+-- Body reading a table
+CREATE TABLE sqlfunc_t (id int PRIMARY KEY, name text);
+INSERT INTO sqlfunc_t VALUES (1, 'alice'), (2, 'bob');
+CREATE FUNCTION lookup_name(k int) RETURNS text LANGUAGE sql STABLE AS 'select name from sqlfunc_t where id = k';
+SELECT lookup_name(1), lookup_name(2), lookup_name(99);
+ lookup_name | lookup_name | lookup_name 
+-------------+-------------+-------------
+ alice       | bob         | 
+(1 row)
+
+-- Argument name vs column name (column wins silently in LANGUAGE sql)
+CREATE FUNCTION col_wins(name text) RETURNS text LANGUAGE sql STABLE AS 'select name from sqlfunc_t where id = 1';
+SELECT col_wins('ignored');
+ col_wins 
+----------
+ alice
+(1 row)
+
+-- Body with INSERT ... RETURNING (multiple statements, volatile)
+CREATE FUNCTION add_row(i int, n text) RETURNS text LANGUAGE sql AS 'insert into sqlfunc_t values (i, n) returning name';
+SELECT add_row(3, 'carol');
+ add_row 
+---------
+ carol
+(1 row)
+
+SELECT id, name FROM sqlfunc_t ORDER BY id;
+ id | name  
+----+-------
+  1 | alice
+  2 | bob
+  3 | carol
+(3 rows)
+
+-- Multi-statement SQL body (returns last statement's first row, first col)
+CREATE FUNCTION add_and_count(i int, n text) RETURNS bigint LANGUAGE sql AS 'insert into sqlfunc_t values (i, n); select count(*) from sqlfunc_t';
+SELECT add_and_count(4, 'dave');
+ add_and_count 
+---------------
+             4
+(1 row)
+
+-- RETURNS void
+CREATE FUNCTION touch_row(i int, n text) RETURNS void LANGUAGE sql AS 'update sqlfunc_t set name = n where id = i';
+SELECT touch_row(4, 'david');
+ touch_row 
+-----------
+ 
+(1 row)
+
+SELECT id, name FROM sqlfunc_t WHERE id = 4;
+ id | name  
+----+-------
+  4 | david
+(1 row)
+
+-- Overloads
+CREATE FUNCTION ov(a int) RETURNS text LANGUAGE sql AS $$select 'int:' || a::text$$;
+CREATE FUNCTION ov(a text) RETURNS text LANGUAGE sql AS $$select 'text:' || a$$;
+SELECT ov(42), ov('hi');
+   ov   |   ov    
+--------+---------
+ int:42 | text:hi
+(1 row)
+
+-- Duplicate function (42723)
+CREATE FUNCTION add2(a int, b int) RETURNS int LANGUAGE sql AS 'select a - b';
+ERROR:  function "add2" already exists with same argument types
+-- CREATE OR REPLACE changing body
+CREATE OR REPLACE FUNCTION add2(a int, b int) RETURNS int LANGUAGE sql AS 'select a * b';
+SELECT add2(3, 4);
+ add2 
+------
+   12
+(1 row)
+
+-- CREATE OR REPLACE changing return type (42P13)
+CREATE OR REPLACE FUNCTION add2(a int, b int) RETURNS text LANGUAGE sql AS 'select (a + b)::text';
+ERROR:  cannot change return type of existing function
+HINT:  Use DROP FUNCTION add2(integer,integer) first.
+-- Catalog inspection
+SELECT proname, prolang, prosrc, provolatile, proisstrict FROM pg_proc WHERE proname IN ('add2', 'add_pos') ORDER BY proname;
+ proname | prolang |     prosrc     | provolatile | proisstrict 
+---------+---------+----------------+-------------+-------------
+ add2    |      14 | select a * b   | v           | f
+ add_pos |      14 | select $1 + $2 | i           | t
+(2 rows)
+
+-- Validator catches missing table at CREATE (42P01)
+CREATE FUNCTION bad_tbl() RETURNS int LANGUAGE sql AS 'select x from no_such_table_wp6';
+ERROR:  relation "no_such_table_wp6" does not exist
+LINE 1: ..._tbl() RETURNS int LANGUAGE sql AS 'select x from no_such_ta...
+                                                             ^
+-- check_function_bodies = off skips validation at CREATE, fails at call
+SET check_function_bodies = off;
+CREATE FUNCTION deferred_bad() RETURNS int LANGUAGE sql AS 'select x from no_such_table_wp6';
+RESET check_function_bodies;
+SELECT deferred_bad();
+ERROR:  relation "no_such_table_wp6" does not exist
+LINE 1: select x from no_such_table_wp6
+                      ^
+QUERY:  select x from no_such_table_wp6
+CONTEXT:  SQL function "deferred_bad" during inlining
+-- Runtime error with CONTEXT line (inlined and non-inlined)
+CREATE FUNCTION div0(a int) RETURNS int LANGUAGE sql AS 'select 10 / a';
+SELECT div0(2);
+ div0 
+------
+    5
+(1 row)
+
+SELECT div0(0);
+ERROR:  division by zero
+CONTEXT:  SQL function "div0" during inlining
+CREATE FUNCTION div0_stmt(a int) RETURNS int LANGUAGE sql AS 'select 1; select 10 / a';
+SELECT div0_stmt(0);
+ERROR:  division by zero
+CONTEXT:  SQL function "div0_stmt" statement 2
+-- SET search_path on function
+CREATE SCHEMA sqlfunc_s;
+CREATE TABLE sqlfunc_s.cfg (v text);
+INSERT INTO sqlfunc_s.cfg VALUES ('from_s');
+CREATE FUNCTION read_cfg() RETURNS text LANGUAGE sql SET search_path = sqlfunc_s AS 'select v from cfg limit 1';
+SELECT read_cfg();
+ read_cfg 
+----------
+ from_s
+(1 row)
+
+-- DROP FUNCTION: with args, without args, ambiguous (42725), missing (42883), IF EXISTS
+DROP FUNCTION ov;
+ERROR:  function name "ov" is not unique
+HINT:  Specify the argument list to select the function unambiguously.
+DROP FUNCTION ov(int);
+DROP FUNCTION ov;
+DROP FUNCTION no_such_fn();
+ERROR:  function no_such_fn() does not exist
+DROP FUNCTION IF EXISTS no_such_fn();
+NOTICE:  function no_such_fn() does not exist, skipping
+DROP FUNCTION add2(int, int);
+DROP FUNCTION add_pos(int, int);
+DROP FUNCTION make_uid();
+DROP FUNCTION lookup_name(int);
+DROP FUNCTION col_wins(text);
+DROP FUNCTION add_row(int, text);
+DROP FUNCTION add_and_count(int, text);
+DROP FUNCTION touch_row(int, text);
+DROP FUNCTION deferred_bad();
+DROP FUNCTION div0(int);
+DROP FUNCTION div0_stmt(int);
+DROP FUNCTION read_cfg();
+DROP TABLE sqlfunc_t;
+DROP SCHEMA sqlfunc_s CASCADE;
+NOTICE:  drop cascades to table sqlfunc_s.cfg

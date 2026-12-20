@@ -1,0 +1,1 @@
+ERROR 0A000: aggregate function bit_and is not supported in pqlite yet

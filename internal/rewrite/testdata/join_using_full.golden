@@ -1,0 +1,1 @@
+SELECT COALESCE(r1_1."oid", r1_2."oid") AS c1 FROM "pg_am" AS r1_1 FULL JOIN "pg_language" AS r1_2 ON (r1_1."oid" = r1_2."oid")

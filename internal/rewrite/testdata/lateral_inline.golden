@@ -1,0 +1,1 @@
+SELECT r1_1.c1 AS c1, pgi(-1, r1_1.c1 + 1) AS c2 FROM (SELECT r2_1.c1 AS c1 FROM (SELECT column1 AS c1 FROM (VALUES (1), (2))) AS r2_1) AS r1_1

@@ -1,0 +1,166 @@
+## setup
+> Query "CREATE TABLE ext_limit_param_t (a integer PRIMARY KEY); INSERT INTO ext_limit_param_t VALUES (1), (2), (3), (4), (5)"
+< CommandComplete CREATE TABLE
+< CommandComplete INSERT 0 5
+< Ready I
+## prepare
+> Parse "ext_limit_param_s" "SELECT a FROM ext_limit_param_t ORDER BY a LIMIT $1 OFFSET $2" []
+> Describe S "ext_limit_param_s"
+> Sync
+< ParseComplete
+< ParameterDescription 20,20
+< RowDescription a:23:-1:0:1
+< Ready I
+## LIMIT 2 OFFSET 1
+> Bind "" "ext_limit_param_s" pformats=[] params=["2","1"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< DataRow "2"
+< DataRow "3"
+< CommandComplete SELECT 2
+< Ready I
+## LIMIT NULL OFFSET 3
+> Bind "" "ext_limit_param_s" pformats=[] params=[NULL,"3"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< DataRow "4"
+< DataRow "5"
+< CommandComplete SELECT 2
+< Ready I
+## LIMIT 2 OFFSET NULL
+> Bind "" "ext_limit_param_s" pformats=[] params=["2",NULL] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< DataRow "1"
+< DataRow "2"
+< CommandComplete SELECT 2
+< Ready I
+## LIMIT NULL OFFSET NULL
+> Bind "" "ext_limit_param_s" pformats=[] params=[NULL,NULL] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< DataRow "1"
+< DataRow "2"
+< DataRow "3"
+< DataRow "4"
+< DataRow "5"
+< CommandComplete SELECT 5
+< Ready I
+## LIMIT 0 OFFSET 0
+> Bind "" "ext_limit_param_s" pformats=[] params=["0","0"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< CommandComplete SELECT 0
+< Ready I
+## LIMIT 100 OFFSET 0
+> Bind "" "ext_limit_param_s" pformats=[] params=["100","0"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< DataRow "1"
+< DataRow "2"
+< DataRow "3"
+< DataRow "4"
+< DataRow "5"
+< CommandComplete SELECT 5
+< Ready I
+## LIMIT 2 OFFSET 100
+> Bind "" "ext_limit_param_s" pformats=[] params=["2","100"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< CommandComplete SELECT 0
+< Ready I
+## binary int8 parameters
+> Bind "" "ext_limit_param_s" pformats=[1,1] params=[0x0000000000000002,0x0000000000000001] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< DataRow "2"
+< DataRow "3"
+< CommandComplete SELECT 2
+< Ready I
+## LIMIT -1 OFFSET 0
+> Bind "" "ext_limit_param_s" pformats=[] params=["-1","0"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< Error ERROR 2201W LIMIT must not be negative |  |  |  | 
+< Ready I
+## LIMIT 0 OFFSET -1
+> Bind "" "ext_limit_param_s" pformats=[] params=["0","-1"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< Error ERROR 2201X OFFSET must not be negative |  |  |  | 
+< Ready I
+## LIMIT -1 OFFSET -1
+> Bind "" "ext_limit_param_s" pformats=[] params=["-1","-1"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< Error ERROR 2201X OFFSET must not be negative |  |  |  | 
+< Ready I
+## LIMIT abc OFFSET 0
+> Bind "" "ext_limit_param_s" pformats=[] params=["abc","0"] rformats=[]
+> Execute "" 0
+> Sync
+< Error ERROR 22P02 invalid input syntax for type bigint: "abc" |  |  | unnamed portal parameter $1 = '...' | 
+< Ready I
+## LIMIT alone
+> Parse "" "SELECT a FROM ext_limit_param_t ORDER BY a LIMIT $1" []
+> Describe S ""
+> Bind "" "" pformats=[] params=["3"] rformats=[]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 20
+< RowDescription a:23:-1:0:1
+< BindComplete
+< DataRow "1"
+< DataRow "2"
+< DataRow "3"
+< CommandComplete SELECT 3
+< Ready I
+## FETCH FIRST
+> Parse "" "SELECT a FROM ext_limit_param_t ORDER BY a FETCH FIRST $1 ROWS ONLY" []
+> Describe S ""
+> Bind "" "" pformats=[] params=["2"] rformats=[]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 20
+< RowDescription a:23:-1:0:1
+< BindComplete
+< DataRow "1"
+< DataRow "2"
+< CommandComplete SELECT 2
+< Ready I
+## WITH TIES
+> Parse "ext_limit_param_ties" "SELECT a / 2 AS h FROM ext_limit_param_t ORDER BY h FETCH FIRST $1 ROWS WITH TIES" []
+> Bind "" "ext_limit_param_ties" pformats=[] params=["2"] rformats=[]
+> Execute "" 0
+> Sync
+< ParseComplete
+< BindComplete
+< DataRow "0"
+< DataRow "1"
+< DataRow "1"
+< CommandComplete SELECT 3
+< Ready I
+## WITH TIES and a negative count
+> Bind "" "ext_limit_param_ties" pformats=[] params=["-1"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< Error ERROR 2201W LIMIT must not be negative |  |  |  | 
+< Ready I
+## teardown
+> Query "DROP TABLE ext_limit_param_t"
+< CommandComplete DROP TABLE
+< Ready I

@@ -1,0 +1,523 @@
+-- ATTACH PARTITION: the kinds of relation
+CREATE TABLE pa (a int, b text, CONSTRAINT pa_b_chk CHECK (b <> '')) PARTITION BY LIST (a);
+CREATE TABLE pa_1 PARTITION OF pa FOR VALUES IN (1);
+CREATE TABLE pa_plain (a int, b text);
+CREATE TABLE pa_src (a int, b text, CONSTRAINT pa_b_chk CHECK (b <> ''));
+CREATE VIEW pa_view AS SELECT 1 AS a, 'x'::text AS b;
+CREATE SEQUENCE pa_seq;
+ALTER TABLE pa_plain ATTACH PARTITION pa_src FOR VALUES IN (2);
+ERROR:  ALTER action ATTACH PARTITION cannot be performed on relation "pa_plain"
+DETAIL:  This operation is not supported for tables.
+ALTER TABLE pa_view ATTACH PARTITION pa_src FOR VALUES IN (2);
+ERROR:  ALTER action ATTACH PARTITION cannot be performed on relation "pa_view"
+DETAIL:  This operation is not supported for views.
+ALTER TABLE pa ATTACH PARTITION pa_view FOR VALUES IN (2);
+ERROR:  ALTER action ATTACH PARTITION cannot be performed on relation "pa_view"
+DETAIL:  This operation is not supported for views.
+ALTER TABLE pa ATTACH PARTITION pa_seq FOR VALUES IN (2);
+ERROR:  ALTER action ATTACH PARTITION cannot be performed on relation "pa_seq"
+DETAIL:  This operation is not supported for sequences.
+ALTER TABLE pa ATTACH PARTITION pa_nosuch FOR VALUES IN (2);
+ERROR:  relation "pa_nosuch" does not exist
+ALTER TABLE pa ATTACH PARTITION pa_1 FOR VALUES IN (2);
+ERROR:  "pa_1" is already a partition
+ALTER TABLE pa ATTACH PARTITION pa FOR VALUES IN (2);
+ERROR:  circular inheritance not allowed
+DETAIL:  "pa" is already a child of "pa".
+ALTER TABLE pa ATTACH PARTITION pa_src FOR VALUES FROM (1) TO (2);
+ERROR:  invalid bound specification for a list partition
+LINE 1: ALTER TABLE pa ATTACH PARTITION pa_src FOR VALUES FROM (1) T...
+                                                          ^
+ALTER TABLE pa ATTACH PARTITION pa_src FOR VALUES IN (1);
+ERROR:  partition "pa_src" would overlap partition "pa_1"
+LINE 1: ALTER TABLE pa ATTACH PARTITION pa_src FOR VALUES IN (1);
+                                                              ^
+CREATE TABLE pa_sub PARTITION OF pa FOR VALUES IN (5) PARTITION BY LIST (a);
+ALTER TABLE pa_sub ATTACH PARTITION pa FOR VALUES IN (9);
+ERROR:  circular inheritance not allowed
+DETAIL:  "pa_sub" is already a child of "pa".
+CREATE TEMP TABLE pa_tmp (a int, b text, CONSTRAINT pa_b_chk CHECK (b <> ''));
+ALTER TABLE pa ATTACH PARTITION pa_tmp FOR VALUES IN (7);
+ERROR:  cannot attach a temporary relation as partition of permanent relation "pa"
+-- the columns of the table
+CREATE TABLE pa_c1 (a int, b text, extra int, CONSTRAINT pa_b_chk CHECK (b <> ''));
+CREATE TABLE pa_c2 (a int, CONSTRAINT pa_b_chk CHECK (true));
+CREATE TABLE pa_c3 (a int, b varchar, CONSTRAINT pa_b_chk CHECK (b <> ''));
+CREATE TABLE pa_c4 (a bigint, b text, CONSTRAINT pa_b_chk CHECK (b <> ''));
+CREATE TABLE pa_c5 (a int, b text COLLATE "C", CONSTRAINT pa_b_chk CHECK (b <> ''));
+CREATE TABLE pa_c6 (a int, b text GENERATED ALWAYS AS ('x') STORED, CONSTRAINT pa_b_chk CHECK (b <> ''));
+CREATE TABLE pa_c7 (a int GENERATED ALWAYS AS IDENTITY, b text, CONSTRAINT pa_b_chk CHECK (b <> ''));
+ALTER TABLE pa ATTACH PARTITION pa_c1 FOR VALUES IN (2);
+ERROR:  table "pa_c1" contains column "extra" not found in parent "pa"
+DETAIL:  The new partition may contain only the columns present in parent.
+ALTER TABLE pa ATTACH PARTITION pa_c2 FOR VALUES IN (2);
+ERROR:  child table is missing column "b"
+ALTER TABLE pa ATTACH PARTITION pa_c3 FOR VALUES IN (2);
+ERROR:  child table "pa_c3" has different type for column "b"
+ALTER TABLE pa ATTACH PARTITION pa_c4 FOR VALUES IN (2);
+ERROR:  child table "pa_c4" has different type for column "a"
+ALTER TABLE pa ATTACH PARTITION pa_c5 FOR VALUES IN (2);
+ERROR:  child table "pa_c5" has different collation for column "b"
+ALTER TABLE pa ATTACH PARTITION pa_c6 FOR VALUES IN (2);
+ERROR:  column "b" in child table must not be a generated column
+ALTER TABLE pa ATTACH PARTITION pa_c7 FOR VALUES IN (2);
+ERROR:  table "pa_c7" being attached contains an identity column "a"
+DETAIL:  The new partition may not contain an identity column.
+-- the NOT NULL and the CHECK that the partitioned table has
+CREATE TABLE pn (id int NOT NULL, v text, CONSTRAINT pn_v_chk CHECK (v <> 'x'), CONSTRAINT pn_id_pos CHECK (id > 0)) PARTITION BY LIST (id);
+CREATE TABLE pn_s1 (id int, v text, CONSTRAINT pn_v_chk CHECK (v <> 'x'), CONSTRAINT pn_id_pos CHECK (id > 0));
+CREATE TABLE pn_s2 (id int NOT NULL, v text, CONSTRAINT pn_id_pos CHECK (id > 0));
+CREATE TABLE pn_s3 (id int NOT NULL, v text, CONSTRAINT pn_v_chk CHECK (v <> 'y'), CONSTRAINT pn_id_pos CHECK (id > 0));
+CREATE TABLE pn_s4 (id int NOT NULL, v text, CONSTRAINT pn_v_chk CHECK (v <> 'x'), CONSTRAINT pn_id_pos CHECK (id > 0));
+ALTER TABLE pn_s4 ADD CONSTRAINT pn_s4_nv CHECK (v <> 'z') NOT VALID;
+ALTER TABLE pn_s4 DROP CONSTRAINT pn_v_chk;
+ALTER TABLE pn_s4 ADD CONSTRAINT pn_v_chk CHECK (v <> 'x') NOT VALID;
+CREATE TABLE pn_s5 (id int NOT NULL, v text, CONSTRAINT pn_v_chk CHECK (v <> 'x') NO INHERIT, CONSTRAINT pn_id_pos CHECK (id > 0));
+CREATE TABLE pn_s6 (id int NOT NULL, v text, CONSTRAINT pn_v_chk CHECK (v <> 'x'), CONSTRAINT pn_id_pos CHECK (id > 0), CONSTRAINT pn_s6_own CHECK (v <> 'q'));
+ALTER TABLE pn ATTACH PARTITION pn_s1 FOR VALUES IN (1);
+ERROR:  column "id" in child table "pn_s1" must be marked NOT NULL
+ALTER TABLE pn ATTACH PARTITION pn_s2 FOR VALUES IN (1);
+ERROR:  child table is missing constraint "pn_v_chk"
+ALTER TABLE pn ATTACH PARTITION pn_s3 FOR VALUES IN (1);
+ERROR:  child table "pn_s3" has different definition for check constraint "pn_v_chk"
+ALTER TABLE pn ATTACH PARTITION pn_s4 FOR VALUES IN (1);
+ERROR:  constraint "pn_v_chk" conflicts with NOT VALID constraint on child table "pn_s4"
+ALTER TABLE pn ATTACH PARTITION pn_s5 FOR VALUES IN (1);
+ERROR:  constraint "pn_v_chk" conflicts with non-inherited constraint on child table "pn_s5"
+INSERT INTO pn_s6 VALUES (1, 'one'), (2, 'two');
+ALTER TABLE pn ATTACH PARTITION pn_s6 FOR VALUES IN (1, 2);
+SELECT relname, relispartition, relhassubclass, relchecks, pg_get_expr(relpartbound, oid) FROM pg_class WHERE relname IN ('pn', 'pn_s6') ORDER BY 1;
+ relname | relispartition | relhassubclass | relchecks |     pg_get_expr      
+---------+----------------+----------------+-----------+----------------------
+ pn      | f              | t              |         2 | 
+ pn_s6   | t              | f              |         3 | FOR VALUES IN (1, 2)
+(2 rows)
+
+SELECT c.relname, a.attname, a.attnotnull, a.attislocal, a.attinhcount FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname IN ('pn', 'pn_s6') AND a.attnum > 0 ORDER BY 1, a.attnum;
+ relname | attname | attnotnull | attislocal | attinhcount 
+---------+---------+------------+------------+-------------
+ pn      | id      | t          | t          |           0
+ pn      | v       | f          | t          |           0
+ pn_s6   | id      | t          | f          |           1
+ pn_s6   | v       | f          | f          |           1
+(4 rows)
+
+SELECT c.relname, k.conname, k.contype, k.conislocal, k.coninhcount, k.conparentid <> 0 AS has_parent FROM pg_constraint k JOIN pg_class c ON c.oid = k.conrelid WHERE c.relname IN ('pn', 'pn_s6') ORDER BY 1, 2;
+ relname |      conname      | contype | conislocal | coninhcount | has_parent 
+---------+-------------------+---------+------------+-------------+------------
+ pn      | pn_id_not_null    | n       | t          |           0 | f
+ pn      | pn_id_pos         | c       | t          |           0 | f
+ pn      | pn_v_chk          | c       | t          |           0 | f
+ pn_s6   | pn_id_pos         | c       | f          |           1 | f
+ pn_s6   | pn_s6_id_not_null | n       | f          |           1 | f
+ pn_s6   | pn_s6_own         | c       | t          |           0 | f
+ pn_s6   | pn_v_chk          | c       | f          |           1 | f
+(7 rows)
+
+SELECT c.relname AS child, p.relname AS parent, inhseqno FROM pg_inherits JOIN pg_class c ON c.oid = inhrelid JOIN pg_class p ON p.oid = inhparent WHERE p.relname = 'pn';
+ child | parent | inhseqno 
+-------+--------+----------
+ pn_s6 | pn     |        1
+(1 row)
+
+SELECT objid::regclass, objsubid, refobjid::regclass, refobjsubid, deptype FROM pg_depend WHERE classid = 'pg_class'::regclass AND objid = 'pn_s6'::regclass AND refclassid = 'pg_class'::regclass ORDER BY 1, 2, 3, 4;
+ objid | objsubid | refobjid | refobjsubid | deptype 
+-------+----------+----------+-------------+---------
+ pn_s6 |        0 | pn       |           0 | a
+(1 row)
+
+SELECT tableoid::regclass, * FROM pn ORDER BY id;
+ tableoid | id |  v  
+----------+----+-----
+ pn_s6    |  1 | one
+ pn_s6    |  2 | two
+(2 rows)
+
+INSERT INTO pn VALUES (1, 'q');
+ERROR:  new row for relation "pn_s6" violates check constraint "pn_s6_own"
+DETAIL:  Failing row contains (1, q).
+INSERT INTO pn VALUES (3, 'three');
+ERROR:  no partition of relation "pn" found for row
+DETAIL:  Partition key of the failing row contains (id) = (3).
+UPDATE pn SET v = 'x' WHERE id = 1;
+ERROR:  new row for relation "pn_s6" violates check constraint "pn_v_chk"
+DETAIL:  Failing row contains (1, x).
+-- the rows are checked against the bound of the partition
+CREATE TABLE pb (a int, b text) PARTITION BY LIST (a);
+CREATE TABLE pb_1 PARTITION OF pb FOR VALUES IN (1);
+CREATE TABLE pb_s (a int, b text);
+INSERT INTO pb_s VALUES (2, 'two'), (3, 'three'), (NULL, 'none');
+ALTER TABLE pb ATTACH PARTITION pb_s FOR VALUES IN (2);
+ERROR:  partition constraint of relation "pb_s" is violated by some row
+DELETE FROM pb_s WHERE a = 3;
+ALTER TABLE pb ATTACH PARTITION pb_s FOR VALUES IN (2);
+ERROR:  partition constraint of relation "pb_s" is violated by some row
+DELETE FROM pb_s WHERE a IS NULL;
+ALTER TABLE pb ATTACH PARTITION pb_s FOR VALUES IN (2);
+SELECT tableoid::regclass, * FROM pb ORDER BY a;
+ tableoid | a |  b  
+----------+---+-----
+ pb_s     | 2 | two
+(1 row)
+
+SELECT relname, pg_get_expr(relpartbound, oid), pg_get_partition_constraintdef(oid) FROM pg_class WHERE relname IN ('pb', 'pb_s') ORDER BY 1;
+ relname |    pg_get_expr    | pg_get_partition_constraintdef 
+---------+-------------------+--------------------------------
+ pb      |                   | 
+ pb_s    | FOR VALUES IN (2) | ((a IS NOT NULL) AND (a = 2))
+(2 rows)
+
+CREATE TABLE pb_n (a int, b text);
+INSERT INTO pb_n VALUES (NULL, 'none');
+ALTER TABLE pb ATTACH PARTITION pb_n FOR VALUES IN (NULL);
+SELECT tableoid::regclass, * FROM pb ORDER BY a;
+ tableoid | a |  b   
+----------+---+------
+ pb_s     | 2 | two
+ pb_n     |   | none
+(2 rows)
+
+CREATE TABLE pb_s2 (a int, b text);
+ALTER TABLE pb ATTACH PARTITION pb_s2 FOR VALUES IN (2);
+ERROR:  partition "pb_s2" would overlap partition "pb_s"
+LINE 1: ALTER TABLE pb ATTACH PARTITION pb_s2 FOR VALUES IN (2);
+                                                             ^
+ALTER TABLE pb ATTACH PARTITION pb_s2 FOR VALUES IN (NULL);
+ERROR:  partition "pb_s2" would overlap partition "pb_n"
+LINE 1: ALTER TABLE pb ATTACH PARTITION pb_s2 FOR VALUES IN (NULL);
+                                                             ^
+ALTER TABLE pb ATTACH PARTITION pb_s2 FOR VALUES IN (7, 'x');
+ERROR:  invalid input syntax for type integer: "x"
+LINE 1: ...LTER TABLE pb ATTACH PARTITION pb_s2 FOR VALUES IN (7, 'x');
+                                                                  ^
+ALTER TABLE pb ATTACH PARTITION pb_s2 FOR VALUES IN (a);
+ERROR:  cannot use column reference in partition bound expression
+LINE 1: ALTER TABLE pb ATTACH PARTITION pb_s2 FOR VALUES IN (a);
+                                                             ^
+ALTER TABLE pb ATTACH PARTITION pb_s2 DEFAULT;
+ALTER TABLE pb ATTACH PARTITION pb_s2 FOR VALUES IN (8);
+ERROR:  "pb_s2" is already a partition
+INSERT INTO pb VALUES (8, 'eight');
+SELECT tableoid::regclass, * FROM pb ORDER BY a;
+ tableoid | a |   b   
+----------+---+-------
+ pb_s     | 2 | two
+ pb_s2    | 8 | eight
+ pb_n     |   | none
+(3 rows)
+
+-- a default partition
+CREATE TABLE dd (a int, b text) PARTITION BY LIST (a);
+CREATE TABLE dd_1 PARTITION OF dd FOR VALUES IN (1, 2);
+CREATE TABLE dd_def PARTITION OF dd DEFAULT;
+INSERT INTO dd VALUES (3, 'x'), (4, 'y');
+CREATE TABLE dd_3 (a int, b text);
+INSERT INTO dd_3 VALUES (3, 'z');
+ALTER TABLE dd ATTACH PARTITION dd_3 FOR VALUES IN (3);
+ERROR:  updated partition constraint for default partition "dd_def" would be violated by some row
+DELETE FROM dd WHERE a = 3;
+ALTER TABLE dd ATTACH PARTITION dd_3 FOR VALUES IN (3);
+SELECT tableoid::regclass, * FROM dd ORDER BY 1, 2;
+ tableoid | a | b 
+----------+---+---
+ dd_def   | 4 | y
+ dd_3     | 3 | z
+(2 rows)
+
+CREATE TABLE dd_x (a int, b text);
+ALTER TABLE dd ATTACH PARTITION dd_x DEFAULT;
+ERROR:  partition "dd_x" conflicts with existing default partition "dd_def"
+LINE 1: ALTER TABLE dd ATTACH PARTITION dd_x DEFAULT;
+                                             ^
+ALTER TABLE dd ATTACH PARTITION dd_x FOR VALUES IN (1);
+ERROR:  partition "dd_x" would overlap partition "dd_1"
+LINE 1: ALTER TABLE dd ATTACH PARTITION dd_x FOR VALUES IN (1);
+                                                            ^
+CREATE TABLE dn (a int, b text) PARTITION BY LIST (a);
+CREATE TABLE dn_1 PARTITION OF dn FOR VALUES IN (1);
+INSERT INTO dn VALUES (1, 'x');
+CREATE TABLE dn_d (a int, b text);
+INSERT INTO dn_d VALUES (1, 'q'), (2, 'r');
+ALTER TABLE dn ATTACH PARTITION dn_d DEFAULT;
+ERROR:  partition constraint of relation "dn_d" is violated by some row
+DELETE FROM dn_d WHERE a = 1;
+ALTER TABLE dn ATTACH PARTITION dn_d DEFAULT;
+SELECT tableoid::regclass, * FROM dn ORDER BY 1, 2;
+ tableoid | a | b 
+----------+---+---
+ dn_1     | 1 | x
+ dn_d     | 2 | r
+(2 rows)
+
+SELECT relname, pg_get_expr(relpartbound, oid), pg_get_partition_constraintdef(oid) FROM pg_class WHERE relname ~ '^dn' ORDER BY 1;
+ relname |    pg_get_expr    |   pg_get_partition_constraintdef    
+---------+-------------------+-------------------------------------
+ dn      |                   | 
+ dn_1    | FOR VALUES IN (1) | ((a IS NOT NULL) AND (a = 1))
+ dn_d    | DEFAULT           | (NOT ((a IS NOT NULL) AND (a = 1)))
+(3 rows)
+
+SELECT partrelid::regclass, partdefid::regclass FROM pg_partitioned_table WHERE partrelid::regclass::text IN ('dn', 'dd') ORDER BY 1;
+ partrelid | partdefid 
+-----------+-----------
+ dd        | dd_def
+ dn        | dn_d
+(2 rows)
+
+-- RANGE, and a partitioned table that becomes a sub-tree
+CREATE TABLE pr (k int, s text, v int) PARTITION BY RANGE (k);
+CREATE TABLE pr_lo PARTITION OF pr FOR VALUES FROM (0) TO (10);
+CREATE TABLE ps (k int, s text, v int) PARTITION BY LIST (s);
+CREATE TABLE ps_a PARTITION OF ps FOR VALUES IN ('a');
+CREATE TABLE ps_bc PARTITION OF ps FOR VALUES IN ('b', 'c');
+CREATE TABLE ps_d PARTITION OF ps DEFAULT;
+INSERT INTO ps VALUES (11, 'a', 1), (12, 'b', 2), (19, 'c', 3), (15, 'z', 4), (25, 'a', 5);
+ALTER TABLE pr ATTACH PARTITION ps FOR VALUES FROM (10) TO (20);
+ERROR:  partition constraint of relation "ps_a" is violated by some row
+DELETE FROM ps WHERE k = 25;
+ALTER TABLE pr ATTACH PARTITION ps FOR VALUES FROM (10) TO (10);
+ERROR:  empty range bound specified for partition "ps"
+LINE 1: ...TER TABLE pr ATTACH PARTITION ps FOR VALUES FROM (10) TO (10...
+                                                             ^
+DETAIL:  Specified lower bound (10) is greater than or equal to upper bound (10).
+ALTER TABLE pr ATTACH PARTITION ps FOR VALUES FROM (5) TO (20);
+ERROR:  partition "ps" would overlap partition "pr_lo"
+LINE 1: ...TER TABLE pr ATTACH PARTITION ps FOR VALUES FROM (5) TO (20)...
+                                                             ^
+ALTER TABLE pr ATTACH PARTITION ps FOR VALUES FROM (10) TO (20);
+SELECT tableoid::regclass, * FROM pr ORDER BY k;
+ tableoid | k  | s | v 
+----------+----+---+---
+ ps_a     | 11 | a | 1
+ ps_bc    | 12 | b | 2
+ ps_d     | 15 | z | 4
+ ps_bc    | 19 | c | 3
+(4 rows)
+
+SELECT c.relname, p.relname AS parent, c.relispartition, c.relkind FROM pg_inherits JOIN pg_class c ON c.oid = inhrelid JOIN pg_class p ON p.oid = inhparent WHERE c.relname ~ '^(ps|pr)' ORDER BY 1;
+ relname | parent | relispartition | relkind 
+---------+--------+----------------+---------
+ pr_lo   | pr     | t              | r
+ ps      | pr     | t              | p
+ ps_a    | ps     | t              | r
+ ps_bc   | ps     | t              | r
+ ps_d    | ps     | t              | r
+(5 rows)
+
+SELECT relname, pg_get_expr(relpartbound, oid), pg_get_partition_constraintdef(oid) FROM pg_class WHERE relname ~ '^p[rs]' AND relkind IN ('r', 'p') ORDER BY 1;
+ relname |         pg_get_expr          |                                                 pg_get_partition_constraintdef                                                  
+---------+------------------------------+---------------------------------------------------------------------------------------------------------------------------------
+ pr      |                              | 
+ pr_lo   | FOR VALUES FROM (0) TO (10)  | ((k IS NOT NULL) AND (k >= 0) AND (k < 10))
+ ps      | FOR VALUES FROM (10) TO (20) | ((k IS NOT NULL) AND (k >= 10) AND (k < 20))
+ ps_a    | FOR VALUES IN ('a')          | ((k IS NOT NULL) AND (k >= 10) AND (k < 20) AND (s IS NOT NULL) AND (s = 'a'::text))
+ ps_bc   | FOR VALUES IN ('b', 'c')     | ((k IS NOT NULL) AND (k >= 10) AND (k < 20) AND (s IS NOT NULL) AND (s = ANY (ARRAY['b'::text, 'c'::text])))
+ ps_d    | DEFAULT                      | ((k IS NOT NULL) AND (k >= 10) AND (k < 20) AND (NOT ((s IS NOT NULL) AND (s = ANY (ARRAY['a'::text, 'b'::text, 'c'::text])))))
+(6 rows)
+
+SELECT c.relname, a.attname, a.attislocal, a.attinhcount FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname IN ('ps', 'ps_a') AND a.attnum > 0 ORDER BY 1, a.attnum;
+ relname | attname | attislocal | attinhcount 
+---------+---------+------------+-------------
+ ps      | k       | f          |           1
+ ps      | s       | f          |           1
+ ps      | v       | f          |           1
+ ps_a    | k       | f          |           1
+ ps_a    | s       | f          |           1
+ ps_a    | v       | f          |           1
+(6 rows)
+
+INSERT INTO pr VALUES (13, 'b', 6), (14, 'q', 7), (3, 'a', 8);
+SELECT tableoid::regclass, * FROM pr ORDER BY k;
+ tableoid | k  | s | v 
+----------+----+---+---
+ pr_lo    |  3 | a | 8
+ ps_a     | 11 | a | 1
+ ps_bc    | 12 | b | 2
+ ps_bc    | 13 | b | 6
+ ps_d     | 14 | q | 7
+ ps_d     | 15 | z | 4
+ ps_bc    | 19 | c | 3
+(7 rows)
+
+INSERT INTO pr VALUES (20, 'a', 9);
+ERROR:  no partition of relation "pr" found for row
+DETAIL:  Partition key of the failing row contains (k) = (20).
+UPDATE pr SET k = 30 WHERE v = 6;
+ERROR:  no partition of relation "pr" found for row
+DETAIL:  Partition key of the failing row contains (k) = (30).
+DELETE FROM pr WHERE k >= 10;
+SELECT tableoid::regclass, * FROM pr ORDER BY k;
+ tableoid | k | s | v 
+----------+---+---+---
+ pr_lo    | 3 | a | 8
+(1 row)
+
+-- a primary key and an index that the table has and the partitioned table has too are attached to its
+CREATE TABLE ix (id int, k int, v int, PRIMARY KEY (id, k)) PARTITION BY RANGE (k);
+CREATE INDEX ix_v ON ix (v);
+CREATE TABLE ix1 (id int NOT NULL, k int NOT NULL, v int, PRIMARY KEY (id, k));
+CREATE INDEX ix1_v ON ix1 (v);
+CREATE INDEX ix1_extra ON ix1 (id, v);
+INSERT INTO ix1 VALUES (1, 1, 10), (2, 2, 20);
+ALTER TABLE ix ATTACH PARTITION ix1 FOR VALUES FROM (0) TO (10);
+SELECT tableoid::regclass, * FROM ix ORDER BY id;
+ tableoid | id | k | v  
+----------+----+---+----
+ ix1      |  1 | 1 | 10
+ ix1      |  2 | 2 | 20
+(2 rows)
+
+SELECT i.relname, i.relispartition, i.relkind, pi.relname AS parent_index FROM pg_class i LEFT JOIN pg_inherits h ON h.inhrelid = i.oid LEFT JOIN pg_class pi ON pi.oid = h.inhparent WHERE i.oid IN (SELECT indexrelid FROM pg_index WHERE indrelid = 'ix1'::regclass) ORDER BY 1;
+  relname  | relispartition | relkind | parent_index 
+-----------+----------------+---------+--------------
+ ix1_extra | f              | i       | 
+ ix1_pkey  | t              | i       | ix_pkey
+ ix1_v     | t              | i       | ix_v
+(3 rows)
+
+SELECT i.relname, i.relhassubclass FROM pg_class i WHERE i.relname IN ('ix_pkey', 'ix_v') ORDER BY 1;
+ relname | relhassubclass 
+---------+----------------
+ ix_pkey | t
+ ix_v    | t
+(2 rows)
+
+SELECT d.objid::regclass AS idx, d.deptype, d.refobjid::regclass AS ref, d.refobjsubid FROM pg_depend d WHERE d.classid = 'pg_class'::regclass AND d.refclassid = 'pg_class'::regclass AND d.objid IN ('ix1_pkey'::regclass, 'ix1_v'::regclass, 'ix1_extra'::regclass) ORDER BY 1, 2, 3, 4;
+    idx    | deptype |   ref   | refobjsubid 
+-----------+---------+---------+-------------
+ ix1_pkey  | P       | ix_pkey |           0
+ ix1_pkey  | S       | ix1     |           0
+ ix1_v     | P       | ix_v    |           0
+ ix1_v     | S       | ix1     |           0
+ ix1_v     | a       | ix1     |           3
+ ix1_extra | a       | ix1     |           1
+ ix1_extra | a       | ix1     |           3
+(7 rows)
+
+SELECT k.conname, k.contype, k.conislocal, k.coninhcount, p.conname AS parent, p.conrelid::regclass AS parent_table FROM pg_constraint k LEFT JOIN pg_constraint p ON p.oid = k.conparentid WHERE k.conrelid = 'ix1'::regclass ORDER BY 1;
+     conname     | contype | conislocal | coninhcount | parent  | parent_table 
+-----------------+---------+------------+-------------+---------+--------------
+ ix1_id_not_null | n       | f          |           1 |         | 
+ ix1_k_not_null  | n       | f          |           1 |         | 
+ ix1_pkey        | p       | f          |           1 | ix_pkey | ix
+(3 rows)
+
+SELECT k.conname, d.deptype, d.refclassid::regclass, CASE WHEN d.refclassid = 'pg_class'::regclass THEN d.refobjid::regclass::text ELSE (SELECT conname FROM pg_constraint WHERE oid = d.refobjid) END AS ref FROM pg_depend d JOIN pg_constraint k ON k.oid = d.objid WHERE d.classid = 'pg_constraint'::regclass AND k.conrelid = 'ix1'::regclass AND k.contype = 'p' ORDER BY 1, 2, 3, 4;
+ conname  | deptype |  refclassid   |   ref   
+----------+---------+---------------+---------
+ ix1_pkey | P       | pg_constraint | ix_pkey
+ ix1_pkey | S       | pg_class      | ix1
+ ix1_pkey | a       | pg_class      | ix1
+ ix1_pkey | a       | pg_class      | ix1
+(4 rows)
+
+DROP INDEX ix1_v;
+ERROR:  cannot drop index ix1_v because index ix_v requires it
+HINT:  You can drop index ix_v instead.
+DROP INDEX ix1_pkey;
+ERROR:  cannot drop index ix1_pkey because index ix_pkey requires it
+HINT:  You can drop index ix_pkey instead.
+ALTER TABLE ix1 DROP CONSTRAINT ix1_pkey;
+ERROR:  cannot drop inherited constraint "ix1_pkey" of relation "ix1"
+DROP INDEX ix1_extra;
+SELECT tableoid::regclass, * FROM ix ORDER BY id;
+ tableoid | id | k | v  
+----------+----+---+----
+ ix1      |  1 | 1 | 10
+ ix1      |  2 | 2 | 20
+(2 rows)
+
+-- an attached partition that has no index for a unique index of the partitioned table is refused for the key
+CREATE TABLE ik (a int NOT NULL, b int NOT NULL, c int, PRIMARY KEY (a, b)) PARTITION BY LIST (a);
+CREATE TABLE ik_p (a int NOT NULL, b int NOT NULL, c int) PARTITION BY LIST (c);
+CREATE TABLE ik_q (a int NOT NULL, b int NOT NULL, c int) PARTITION BY LIST (b);
+ALTER TABLE ik ATTACH PARTITION ik_p FOR VALUES IN (1);
+ERROR:  unique constraint on partitioned table must include all partitioning columns
+DETAIL:  PRIMARY KEY constraint on table "ik_p" lacks column "c" which is part of the partition key.
+ALTER TABLE ik ATTACH PARTITION ik_q FOR VALUES IN (1);
+ALTER TABLE ik ATTACH PARTITION ik_p FOR VALUES IN (1);
+ERROR:  partition "ik_p" would overlap partition "ik_q"
+LINE 1: ALTER TABLE ik ATTACH PARTITION ik_p FOR VALUES IN (1);
+                                                            ^
+-- the NOT NULL of a primary key
+CREATE TABLE ik_n (a int, b int, c int);
+ALTER TABLE ik ATTACH PARTITION ik_n FOR VALUES IN (2);
+ERROR:  column "a" in child table "ik_n" must be marked NOT NULL
+-- the rows of a table that a foreign key of the partitioned table does not allow
+CREATE TABLE fref (id int PRIMARY KEY);
+INSERT INTO fref VALUES (1), (2);
+CREATE TABLE fk (id int, k int, r int, CONSTRAINT fk_r_fkey FOREIGN KEY (r) REFERENCES fref (id)) PARTITION BY RANGE (k);
+CREATE TABLE f1 (id int, k int, r int);
+INSERT INTO f1 VALUES (1, 1, 1), (2, 2, 9), (3, 3, NULL);
+ALTER TABLE fk ATTACH PARTITION f1 FOR VALUES FROM (0) TO (10);
+ERROR:  insert or update on table "f1" violates foreign key constraint "fk_r_fkey"
+DETAIL:  Key (r)=(9) is not present in table "fref".
+DELETE FROM f1 WHERE r = 9;
+ALTER TABLE fk ATTACH PARTITION f1 FOR VALUES FROM (0) TO (10);
+SELECT tableoid::regclass, * FROM fk ORDER BY id;
+ tableoid | id | k | r 
+----------+----+---+---
+ f1       |  1 | 1 | 1
+ f1       |  3 | 3 |  
+(2 rows)
+
+CREATE TABLE f2 (id int, k int, r int, CONSTRAINT fk_r_fkey CHECK (r > 0));
+INSERT INTO f2 VALUES (1, 11, 8);
+ALTER TABLE fk ATTACH PARTITION f2 FOR VALUES FROM (10) TO (20);
+ERROR:  insert or update on table "f2" violates foreign key constraint "fk_r_fkey_1"
+DETAIL:  Key (r)=(8) is not present in table "fref".
+SELECT conname, conrelid::regclass, contype, conislocal, coninhcount FROM pg_constraint WHERE conrelid = 'fk'::regclass ORDER BY 1;
+  conname  | conrelid | contype | conislocal | coninhcount 
+-----------+----------+---------+------------+-------------
+ fk_r_fkey | fk       | f       | t          |           0
+(1 row)
+
+-- a generated column that has the expression of the partitioned table's keeps its values
+CREATE TABLE pg (a int, g int GENERATED ALWAYS AS (a * 2) STORED) PARTITION BY LIST (a);
+CREATE TABLE pg_1 (a int, g int GENERATED ALWAYS AS (a * 2) STORED);
+INSERT INTO pg_1 VALUES (1);
+ALTER TABLE pg ATTACH PARTITION pg_1 FOR VALUES IN (1);
+INSERT INTO pg VALUES (2);
+ERROR:  no partition of relation "pg" found for row
+DETAIL:  Partition key of the failing row contains (a) = (2).
+SELECT tableoid::regclass, * FROM pg ORDER BY a;
+ tableoid | a | g 
+----------+---+---
+ pg_1     | 1 | 2
+(1 row)
+
+-- a table that a foreign key of the partitioned table references
+CREATE TABLE ft (id int PRIMARY KEY, k int, r int);
+CREATE TABLE fu (id int, k int, r int REFERENCES ft (id)) PARTITION BY RANGE (k);
+ALTER TABLE fu ATTACH PARTITION ft FOR VALUES FROM (0) TO (10);
+ERROR:  cannot attach table "ft" as a partition because it is referenced by foreign key "fu_r_fkey"
+-- the column slots of the partitioned table and of the table that is attached
+CREATE TABLE sl_r (a int, b text, z int) PARTITION BY LIST (a);
+ALTER TABLE sl_r DROP COLUMN z;
+CREATE TABLE sl_s (a int, b text);
+INSERT INTO sl_s VALUES (1, 'one');
+ALTER TABLE sl_r ATTACH PARTITION sl_s FOR VALUES IN (1);
+ALTER TABLE sl_r ADD COLUMN w int DEFAULT 7;
+SELECT * FROM sl_s;
+ a |  b  | w 
+---+-----+---
+ 1 | one | 7
+(1 row)
+
+UPDATE sl_s SET w = 9;
+SELECT tableoid::regclass, * FROM sl_r ORDER BY a;
+ tableoid | a |  b  | w 
+----------+---+-----+---
+ sl_s     | 1 | one | 9
+(1 row)
+
+-- a table whose columns are in another order is told what it lacks first
+CREATE TABLE od_r (a int, b text, CONSTRAINT od_chk CHECK (a > 0)) PARTITION BY LIST (a);
+CREATE TABLE od_s (b text, a int);
+ALTER TABLE od_r ATTACH PARTITION od_s FOR VALUES IN (1);
+ERROR:  child table is missing constraint "od_chk"
+-- a partitioned index is no table
+CREATE INDEX od_ix ON od_r (b);
+CREATE TABLE od_t (a int, b text, CONSTRAINT od_chk CHECK (a > 0));
+ALTER TABLE od_ix ATTACH PARTITION od_t FOR VALUES IN (2);
+ERROR:  "od_ix" is not a partitioned table

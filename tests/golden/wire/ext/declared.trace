@@ -1,0 +1,115 @@
+## setup
+> Query "CREATE TABLE ext_declared_t (a integer, b text)"
+< CommandComplete CREATE TABLE
+< Ready I
+## int4 is kept
+> Parse "" "SELECT $1" [23]
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 23
+< RowDescription ?column?:23:-1:0
+< Ready I
+## text is kept
+> Parse "" "SELECT $1" [25]
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 25
+< RowDescription ?column?:25:-1:0
+< Ready I
+## int8 in an expression
+> Parse "" "SELECT $1 + 1" [20]
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 20
+< RowDescription ?column?:20:-1:0
+< Ready I
+## one declared and one inferred
+> Parse "" "SELECT $1, $2" [0,23]
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 25,23
+< RowDescription ?column?:25:-1:0,?column?:23:-1:0
+< Ready I
+## more declared than used
+> Parse "" "SELECT $1" [23,25]
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 23,25
+< RowDescription ?column?:23:-1:0
+< Ready I
+## type 0 is inferred
+> Parse "" "SELECT $1 + 1" [0]
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 23
+< RowDescription ?column?:23:-1:0
+< Ready I
+## declared type decides the comparison
+> Parse "" "SELECT $1 = 'a'" [25]
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 25
+< RowDescription ?column?:16:-1:0
+< Ready I
+## declared types for an INSERT
+> Parse "" "INSERT INTO ext_declared_t VALUES ($1, $2)" [23,25]
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 23,25
+< NoData
+< Ready I
+## a parameter that is never used
+> Parse "" "SELECT $1" [0,0]
+> Describe S ""
+> Sync
+< Error ERROR 42P18 could not determine data type of parameter $2 |  |  |  | 
+< Ready I
+## operator does not exist
+> Parse "" "SELECT $1 + 1" [25]
+> Describe S ""
+> Sync
+< Error ERROR 42883 operator does not exist: text + integer |  | No operator matches the given name and argument types. You might need to add explicit type casts. |  | 11
+< Ready I
+## declared type does not fit the column
+> Parse "" "INSERT INTO ext_declared_t VALUES ($1, $2)" [25,25]
+> Describe S ""
+> Sync
+< Error ERROR 42804 column "a" is of type integer but expression is of type text |  | You will need to rewrite or cast the expression. |  | 36
+< Ready I
+## two uses with different types
+> Parse "" "INSERT INTO ext_declared_t VALUES ($1, $1)" []
+> Describe S ""
+> Sync
+< Error ERROR 42P08 inconsistent types deduced for parameter $1 | integer versus text |  |  | 40
+< Ready I
+## a use before a conflicting use
+> Parse "" "SELECT $1, $1 + 1" []
+> Describe S ""
+> Sync
+< Error ERROR 42P08 inconsistent types deduced for parameter $1 | integer versus text |  |  | 8
+< Ready I
+## casts to two types are not a conflict
+> Parse "" "SELECT $1::int, $1::text" []
+> Describe S ""
+> Sync
+< ParseComplete
+< ParameterDescription 23
+< RowDescription int4:23:-1:0,text:25:-1:0
+< Ready I
+## a utility statement with a type left unknown
+> Parse "" "SET application_name = 'x'" [0]
+> Sync
+< Error ERROR 42P18 could not determine data type of parameter $1 |  |  |  | 
+< Ready I
+## teardown
+> Query "DROP TABLE ext_declared_t"
+< CommandComplete DROP TABLE
+< Ready I

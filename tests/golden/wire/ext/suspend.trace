@@ -1,0 +1,199 @@
+## setup
+> Query "CREATE TABLE ext_suspend_t (a integer PRIMARY KEY); INSERT INTO ext_suspend_t VALUES (1), (2), (3), (4), (5); CREATE TABLE ext_suspend_w (a integer PRIMARY KEY, b text)"
+< CommandComplete CREATE TABLE
+< CommandComplete INSERT 0 5
+< CommandComplete CREATE TABLE
+< Ready I
+## prepare
+> Parse "ext_suspend_s" "SELECT a FROM ext_suspend_t ORDER BY a" []
+> Parse "ext_suspend_r" "INSERT INTO ext_suspend_w VALUES ($1, 'x'), ($2, 'y') RETURNING a" []
+> Parse "ext_suspend_i" "INSERT INTO ext_suspend_w VALUES ($1, 'z')" []
+> Sync
+< ParseComplete
+< ParseComplete
+< ParseComplete
+< Ready I
+## limit below the row count
+> Bind "ext_suspend_p" "ext_suspend_s" pformats=[] params=[] rformats=[]
+> Execute "ext_suspend_p" 2
+> Execute "ext_suspend_p" 2
+> Execute "ext_suspend_p" 2
+> Sync
+< BindComplete
+< DataRow "1"
+< DataRow "2"
+< PortalSuspended
+< DataRow "3"
+< DataRow "4"
+< PortalSuspended
+< DataRow "5"
+< CommandComplete SELECT 1
+< Ready I
+## limit equal to the row count
+> Bind "ext_suspend_p" "ext_suspend_s" pformats=[] params=[] rformats=[]
+> Execute "ext_suspend_p" 5
+> Execute "ext_suspend_p" 5
+> Sync
+< BindComplete
+< DataRow "1"
+< DataRow "2"
+< DataRow "3"
+< DataRow "4"
+< DataRow "5"
+< PortalSuspended
+< CommandComplete SELECT 0
+< Ready I
+## limit above the row count
+> Bind "ext_suspend_p" "ext_suspend_s" pformats=[] params=[] rformats=[]
+> Execute "ext_suspend_p" 10
+> Sync
+< BindComplete
+< DataRow "1"
+< DataRow "2"
+< DataRow "3"
+< DataRow "4"
+< DataRow "5"
+< CommandComplete SELECT 5
+< Ready I
+## a negative limit means all rows
+> Bind "ext_suspend_p" "ext_suspend_s" pformats=[] params=[] rformats=[]
+> Execute "ext_suspend_p" -1
+> Sync
+< BindComplete
+< DataRow "1"
+< DataRow "2"
+< DataRow "3"
+< DataRow "4"
+< DataRow "5"
+< CommandComplete SELECT 5
+< Ready I
+## Execute after completion
+> Bind "ext_suspend_p" "ext_suspend_s" pformats=[] params=[] rformats=[]
+> Execute "ext_suspend_p" 0
+> Execute "ext_suspend_p" 0
+> Execute "ext_suspend_p" 1
+> Sync
+< BindComplete
+< DataRow "1"
+< DataRow "2"
+< DataRow "3"
+< DataRow "4"
+< DataRow "5"
+< CommandComplete SELECT 5
+< CommandComplete SELECT 0
+< CommandComplete SELECT 0
+< Ready I
+## Describe a suspended portal
+> Bind "ext_suspend_p" "ext_suspend_s" pformats=[] params=[] rformats=[]
+> Execute "ext_suspend_p" 1
+> Describe P "ext_suspend_p"
+> Execute "ext_suspend_p" 1
+> Sync
+< BindComplete
+< DataRow "1"
+< PortalSuspended
+< RowDescription a:23:-1:0:1
+< DataRow "2"
+< PortalSuspended
+< Ready I
+## RETURNING with a limit
+> Bind "ext_suspend_p" "ext_suspend_r" pformats=[] params=["10","11"] rformats=[]
+> Execute "ext_suspend_p" 1
+> Execute "ext_suspend_p" 1
+> Execute "ext_suspend_p" 1
+> Sync
+< BindComplete
+< DataRow "10"
+< PortalSuspended
+< DataRow "11"
+< PortalSuspended
+< CommandComplete INSERT 0 0
+< Ready I
+## both rows were inserted
+> Query "SELECT a, b FROM ext_suspend_w ORDER BY a"
+< RowDescription a:23:-1:0:1,b:25:-1:0:2
+< DataRow "10"|"x"
+< DataRow "11"|"y"
+< CommandComplete SELECT 2
+< Ready I
+## a statement without rows ignores the limit
+> Bind "ext_suspend_p" "ext_suspend_i" pformats=[] params=["20"] rformats=[]
+> Execute "ext_suspend_p" 1
+> Sync
+< BindComplete
+< CommandComplete INSERT 0 1
+< Ready I
+## a portal without rows cannot run again
+> Bind "ext_suspend_p" "ext_suspend_i" pformats=[] params=["21"] rformats=[]
+> Execute "ext_suspend_p" 1
+> Execute "ext_suspend_p" 1
+> Sync
+< BindComplete
+< CommandComplete INSERT 0 1
+< Error ERROR 55000 portal "ext_suspend_p" cannot be run |  |  |  | 
+< Ready I
+## a suspended portal ends with the transaction
+> Bind "ext_suspend_p" "ext_suspend_s" pformats=[] params=[] rformats=[]
+> Execute "ext_suspend_p" 2
+> Sync
+< BindComplete
+< DataRow "1"
+< DataRow "2"
+< PortalSuspended
+< Ready I
+## the portal is gone after Sync
+> Execute "ext_suspend_p" 2
+> Sync
+< Error ERROR 34000 portal "ext_suspend_p" does not exist |  |  |  | 
+< Ready I
+## begin
+> Query "BEGIN"
+< CommandComplete BEGIN
+< Ready T
+## a suspended portal in a block
+> Bind "ext_suspend_p" "ext_suspend_s" pformats=[] params=[] rformats=[]
+> Execute "ext_suspend_p" 2
+> Sync
+< BindComplete
+< DataRow "1"
+< DataRow "2"
+< PortalSuspended
+< Ready T
+## it survives Sync in a block
+> Execute "ext_suspend_p" 2
+> Execute "ext_suspend_p" 5
+> Sync
+< DataRow "3"
+< DataRow "4"
+< PortalSuspended
+< DataRow "5"
+< CommandComplete SELECT 1
+< Ready T
+## commit
+> Query "COMMIT"
+< CommandComplete COMMIT
+< Ready I
+## Flush after Bind and the first fetch
+> Bind "ext_suspend_p" "ext_suspend_s" pformats=[] params=[] rformats=[]
+> Execute "ext_suspend_p" 2
+> Flush
+< BindComplete
+< DataRow "1"
+< DataRow "2"
+< PortalSuspended
+## Flush after the second fetch
+> Execute "ext_suspend_p" 2
+> Flush
+< DataRow "3"
+< DataRow "4"
+< PortalSuspended
+## the last fetch
+> Execute "ext_suspend_p" 5
+> Sync
+< DataRow "5"
+< CommandComplete SELECT 1
+< Ready I
+## teardown
+> Query "DROP TABLE ext_suspend_t, ext_suspend_w"
+< CommandComplete DROP TABLE
+< Ready I

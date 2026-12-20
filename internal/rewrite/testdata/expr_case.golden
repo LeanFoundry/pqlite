@@ -1,0 +1,1 @@
+SELECT CASE r1_1."relpages" WHEN 1 THEN 'a' WHEN 2 THEN 'b' ELSE NULL END AS c1, CASE WHEN (r1_1."relpages" > 1) THEN 'x' ELSE 'y' END AS c2, CASE pgv(2078, 'pqlite.x', 'y', 0) WHEN 'a' THEN 1 WHEN 'b' THEN 2 ELSE 3 END AS c3 FROM "pg_class" AS r1_1 WHERE (r1_1."relname" = 'pg_class')

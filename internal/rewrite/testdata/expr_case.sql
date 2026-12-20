@@ -1,0 +1,1 @@
+SELECT CASE relpages WHEN 1 THEN 'a' WHEN 2 THEN 'b' END, CASE WHEN relpages > 1 THEN 'x' ELSE 'y' END, CASE set_config('pqlite.x', 'y', false) WHEN 'a' THEN 1 WHEN 'b' THEN 2 ELSE 3 END FROM pg_class WHERE relname = 'pg_class'

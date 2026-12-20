@@ -1,0 +1,176 @@
+-- bit operators, comparison, functions, columns and the bit mask function of River's job states
+select B'1' || B'01', B'1100' & B'1010', B'1100' | B'1010', B'1100' # B'1010', ~B'1100', B'1100' << 1, B'1100' >> 1, B'1100' << 9, B'1100' >> -1;
+ ?column? | ?column? | ?column? | ?column? | ?column? | ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------+----------+----------+----------+----------+----------
+ 101      | 1000     | 1110     | 0110     | 0011     | 1000     | 0110     | 0000     | 1000
+(1 row)
+
+select B'11' & B'1';
+ERROR:  cannot AND bit strings of different sizes
+select get_bit(B'1010', 0), get_bit(B'1010', 3), set_bit(B'1010', 0, 0), set_bit(B'1010', 3, 1);
+ get_bit | get_bit | set_bit | set_bit 
+---------+---------+---------+---------
+       1 |       0 | 0010    | 1011
+(1 row)
+
+select get_bit(B'1010', 4);
+ERROR:  bit index 4 out of valid range (0..3)
+select set_bit(B'1010', 1, 2);
+ERROR:  new bit must be 0 or 1
+select length(B'10101'), bit_length(B'10101'), octet_length(B'10101'), bit_count(B'1011');
+ length | bit_length | octet_length | bit_count 
+--------+------------+--------------+-----------
+      5 |          5 |            1 |         3
+(1 row)
+
+select B'101' = B'101', B'101' < B'11', B'1' < B'10', B'0' < B'00', B'1' <> B'1', B'01' < B'1';
+ ?column? | ?column? | ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------+----------+----------
+ t        | t        | t        | t        | f        | t
+(1 row)
+
+select B'1' = '1'::varbit, B'101' || '0'::varbit, '1'::varbit || B'0';
+ ?column? | ?column? | ?column? 
+----------+----------+----------
+ t        | 1010     | 10
+(1 row)
+
+select B'101' < ANY (ARRAY[B'11']), B'101' = ANY ('{101,111}'::bit(3)[]);
+ ?column? | ?column? 
+----------+----------
+ t        | t
+(1 row)
+
+select B'1' IS DISTINCT FROM B'1', B'1' IS NOT DISTINCT FROM NULL::bit;
+ ?column? | ?column? 
+----------+----------
+ f        | f
+(1 row)
+
+create table bt (id int, b bit(8), v varbit(5));
+insert into bt values (1, B'10101010', B'101'), (2, X'FF', B''), (3, null, null);
+insert into bt values (4, B'1', B'1');
+ERROR:  bit string length 1 does not match type bit(8)
+insert into bt values (4, B'10101010', B'101010');
+ERROR:  bit string too long for type bit varying(5)
+select * from bt order by b, id;
+ id |    b     |  v  
+----+----------+-----
+  1 | 10101010 | 101
+  2 | 11111111 | 
+  3 |          | 
+(3 rows)
+
+select * from bt where b = B'11111111';
+ id |    b     | v 
+----+----------+---
+  2 | 11111111 | 
+(1 row)
+
+select b::text, get_bit(b, 7) from bt where b is not null order by id;
+    b     | get_bit 
+----------+---------
+ 10101010 |       0
+ 11111111 |       1
+(2 rows)
+
+select id from bt order by v;
+ id 
+----
+  2
+  1
+  3
+(3 rows)
+
+select b, count(*) from bt group by b order by b;
+    b     | count 
+----------+-------
+ 10101010 |     1
+ 11111111 |     1
+          |     1
+(3 rows)
+
+select distinct b from bt order by 1 desc;
+    b     
+----------
+ 
+ 11111111
+ 10101010
+(3 rows)
+
+select array_agg(b order by id) from bt;
+        array_agg         
+--------------------------
+ {10101010,11111111,NULL}
+(1 row)
+
+select id from bt where b in (B'10101010', B'00000000') order by 1;
+ id 
+----
+  1
+(1 row)
+
+select id from bt where b between B'00000000' and B'10101010' order by 1;
+ id 
+----
+  1
+(1 row)
+
+select pg_typeof(b), pg_typeof(v) from bt limit 1;
+ pg_typeof |  pg_typeof  
+-----------+-------------
+ bit       | bit varying
+(1 row)
+
+select attname, format_type(atttypid, atttypmod) from pg_attribute where attrelid = 'bt'::regclass and attnum > 0;
+ attname |  format_type   
+---------+----------------
+ id      | integer
+ b       | bit(8)
+ v       | bit varying(5)
+(3 rows)
+
+create unique index bt_b on bt(b);
+insert into bt values (9, B'10101010', null);
+ERROR:  duplicate key value violates unique constraint "bt_b"
+DETAIL:  Key (b)=(10101010) already exists.
+update bt set b = set_bit(b, 0, 1) where id = 1;
+select id, b from bt order by id;
+ id |    b     
+----+----------
+  1 | 10101010
+  2 | 11111111
+  3 | 
+(3 rows)
+
+CREATE TYPE jstate AS ENUM ('available', 'cancelled', 'completed');
+CREATE FUNCTION jb_state_in_bitmask(bitmask BIT(8), state jstate) RETURNS boolean LANGUAGE SQL IMMUTABLE AS $$
+    SELECT CASE state
+        WHEN 'available' THEN get_bit(bitmask, 7)
+        WHEN 'cancelled' THEN get_bit(bitmask, 6)
+        WHEN 'completed' THEN get_bit(bitmask, 5)
+    END >= 1;
+$$;
+SELECT jb_state_in_bitmask(B'10000000', 'available'), jb_state_in_bitmask(B'00000001', 'available'), jb_state_in_bitmask(B'00000010', 'cancelled');
+ jb_state_in_bitmask | jb_state_in_bitmask | jb_state_in_bitmask 
+---------------------+---------------------+---------------------
+ f                   | t                   | t
+(1 row)
+
+CREATE TABLE jj (id int, state jstate, mask bit(8) DEFAULT B'00000000');
+INSERT INTO jj (id, state, mask) VALUES (1, 'available', B'00000001'), (2, 'cancelled', B'00000010');
+INSERT INTO jj (id, state) VALUES (3, 'completed');
+SELECT id, mask, jb_state_in_bitmask(mask, state) FROM jj ORDER BY id;
+ id |   mask   | jb_state_in_bitmask 
+----+----------+---------------------
+  1 | 00000001 | t
+  2 | 00000010 | t
+  3 | 00000000 | f
+(3 rows)
+
+SELECT id FROM jj WHERE get_bit(mask, 7) = 1;
+ id 
+----
+  1
+(1 row)
+

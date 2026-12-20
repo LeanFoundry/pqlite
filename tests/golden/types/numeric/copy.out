@@ -1,0 +1,148 @@
+-- COPY of numeric columns, text format
+CREATE TABLE num_copy (id int, a numeric(10,2), b numeric);
+COPY num_copy FROM STDIN;
+SELECT id, a, b FROM num_copy ORDER BY id;
+ id |      a      |                b                 
+----+-------------+----------------------------------
+  1 |        1.50 |                             1.50
+  2 |       -0.01 |                            0.000
+  3 | 99999999.99 | 123456789012345678901234567890.5
+  4 |         NaN |                         Infinity
+  5 |             |                        -Infinity
+  6 |        7.00 |                             1000
+  7 |       16.00 |                           1000.5
+  8 |        0.00 |   0.0000000000000000000000000001
+(8 rows)
+
+COPY num_copy TO STDOUT;
+1	1.50	1.50
+2	-0.01	0.000
+3	99999999.99	123456789012345678901234567890.5
+4	NaN	Infinity
+5	\N	-Infinity
+6	7.00	1000
+7	16.00	1000.5
+8	0.00	0.0000000000000000000000000001
+COPY (SELECT id, b, a FROM num_copy WHERE id > 3 ORDER BY id) TO STDOUT;
+4	Infinity	NaN
+5	-Infinity	\N
+6	1000	7.00
+7	1000.5	16.00
+8	0.0000000000000000000000000001	0.00
+COPY num_copy (b, id) TO STDOUT (NULL 'null');
+1.50	1
+0.000	2
+123456789012345678901234567890.5	3
+Infinity	4
+-Infinity	5
+1000	6
+1000.5	7
+0.0000000000000000000000000001	8
+-- the COPY n tag, which psql -q hides
+\set QUIET off
+COPY num_copy FROM STDIN;
+COPY 2
+\set QUIET on
+-- errors: overflow of numeric(10,2), bad text, infinity in numeric(10,2); a failed COPY loads nothing
+COPY num_copy FROM STDIN;
+ERROR:  numeric field overflow
+DETAIL:  A field with precision 10, scale 2 must round to an absolute value less than 10^8.
+CONTEXT:  COPY num_copy, line 1, column a: "100000000"
+COPY num_copy FROM STDIN;
+ERROR:  numeric field overflow
+DETAIL:  A field with precision 10, scale 2 must round to an absolute value less than 10^8.
+CONTEXT:  COPY num_copy, line 1, column a: "99999999.995"
+COPY num_copy FROM STDIN;
+ERROR:  invalid input syntax for type numeric: "abc"
+CONTEXT:  COPY num_copy, line 1, column a: "abc"
+COPY num_copy FROM STDIN;
+ERROR:  invalid input syntax for type numeric: "1.5x"
+CONTEXT:  COPY num_copy, line 1, column b: "1.5x"
+COPY num_copy FROM STDIN;
+ERROR:  invalid input syntax for type numeric: ""
+CONTEXT:  COPY num_copy, line 1, column a: ""
+COPY num_copy FROM STDIN;
+ERROR:  numeric field overflow
+DETAIL:  A field with precision 10, scale 2 cannot hold an infinite value.
+CONTEXT:  COPY num_copy, line 1, column a: "Infinity"
+COPY num_copy FROM STDIN;
+ERROR:  invalid input syntax for type numeric: "1e"
+CONTEXT:  COPY num_copy, line 1, column b: "1e"
+COPY num_copy FROM STDIN;
+ERROR:  invalid input syntax for type numeric: "0x"
+CONTEXT:  COPY num_copy, line 1, column b: "0x"
+COPY num_copy FROM STDIN;
+ERROR:  numeric field overflow
+DETAIL:  A field with precision 10, scale 2 cannot hold an infinite value.
+CONTEXT:  COPY num_copy, line 3, column a: "-Infinity"
+SELECT count(*) FROM num_copy;
+ count 
+-------
+    10
+(1 row)
+
+SELECT id, a, b FROM num_copy WHERE id >= 9 ORDER BY id;
+ id |  a   | b 
+----+------+---
+  9 | 1.00 | 1
+ 10 | 2.00 | 2
+(2 rows)
+
+-- plain numeric
+CREATE TABLE num_copy2 (n numeric);
+COPY num_copy2 FROM STDIN;
+SELECT n FROM num_copy2 ORDER BY n;
+                    n                     
+------------------------------------------
+                                -Infinity
+                                        0
+                                     0.00
+                                  0.00001
+                                   0.1000
+                                      0.5
+                                        5
+                                     1000
+ 123456789012345678901234567890.123456789
+                                      NaN
+                                         
+(11 rows)
+
+COPY num_copy2 TO STDOUT;
+0.00001
+0
+0.00
+1000
+0.5
+5
+NaN
+-Infinity
+0.1000
+123456789012345678901234567890.123456789
+\N
+COPY num_copy2 FROM STDIN;
+ERROR:  invalid input syntax for type numeric: "x"
+CONTEXT:  COPY num_copy2, line 2, column n: "x"
+COPY num_copy2 FROM STDIN;
+ERROR:  value overflows numeric format
+CONTEXT:  COPY num_copy2, line 1, column n: "1e999999999"
+COPY num_copy2 FROM STDIN;
+ERROR:  invalid input syntax for type numeric: "1__0"
+CONTEXT:  COPY num_copy2, line 1, column n: "1__0"
+SELECT count(*) FROM num_copy2;
+ count 
+-------
+    11
+(1 row)
+
+-- a column list and a typmod: numeric(10,2) rounds, plain numeric keeps its scale
+COPY num_copy (id, a) FROM STDIN;
+SELECT id, a, b FROM num_copy WHERE id >= 30 ORDER BY id;
+ id |   a   | b 
+----+-------+---
+ 30 |  1.01 |  
+ 31 |  1.02 |  
+ 32 | -1.01 |  
+(3 rows)
+
+DROP TABLE num_copy2;
+DROP TABLE num_copy;

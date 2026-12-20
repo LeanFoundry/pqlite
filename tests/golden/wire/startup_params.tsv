@@ -1,0 +1,15 @@
+in_hot_standby	off
+integer_datetimes	on
+TimeZone	Etc/UTC
+IntervalStyle	postgres
+search_path	"$user", public
+is_superuser	on
+application_name	
+default_transaction_read_only	off
+scram_iterations	4096
+DateStyle	ISO, MDY
+standard_conforming_strings	on
+session_authorization	postgres
+client_encoding	UTF8
+server_version	18.7 (Debian 18.7-1.pgdg12+5)
+server_encoding	UTF8

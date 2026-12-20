@@ -1,0 +1,449 @@
+-- CREATE TABLE: plain tables, their catalog rows, names and errors
+CREATE TABLE ddl_table_a (a integer NOT NULL, b text DEFAULT 'x', c varchar(5) CHECK (length(c) > 1), d char(3), e integer[], CONSTRAINT ddl_table_a_pos CHECK (a > 0 AND d <> 'x'));
+CREATE TABLE ddl_table_a (a integer);
+ERROR:  relation "ddl_table_a" already exists
+CREATE TABLE IF NOT EXISTS ddl_table_a (a integer);
+NOTICE:  relation "ddl_table_a" already exists, skipping
+-- pg_class, pg_attribute
+SELECT c.relname, c.relkind, c.relpersistence, c.relnatts, c.relchecks, c.relhasindex, c.relispopulated FROM pg_class c WHERE c.relname = 'ddl_table_a' ORDER BY 1;
+   relname   | relkind | relpersistence | relnatts | relchecks | relhasindex | relispopulated 
+-------------+---------+----------------+----------+-----------+-------------+----------------
+ ddl_table_a | r       | p              |        5 |         2 | f           | t
+(1 row)
+
+SELECT a.attnum, a.attname, t.typname, a.atttypmod, a.attnotnull, a.atthasdef, a.attndims, a.attislocal, a.attisdropped FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_type t ON t.oid = a.atttypid WHERE c.relname = 'ddl_table_a' AND a.attnum > 0 ORDER BY a.attnum;
+ attnum | attname | typname | atttypmod | attnotnull | atthasdef | attndims | attislocal | attisdropped 
+--------+---------+---------+-----------+------------+-----------+----------+------------+--------------
+      1 | a       | int4    |        -1 | t          | f         |        0 | t          | f
+      2 | b       | text    |        -1 | f          | t         |        0 | t          | f
+      3 | c       | varchar |         9 | f          | f         |        0 | t          | f
+      4 | d       | bpchar  |         7 | f          | f         |        0 | t          | f
+      5 | e       | _int4   |        -1 | f          | f         |        1 | t          | f
+(5 rows)
+
+SELECT a.attnum, a.attname, t.typname, a.attlen, a.attbyval, a.attalign, a.attstorage, a.attnotnull, a.attislocal FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_type t ON t.oid = a.atttypid WHERE c.relname = 'ddl_table_a' AND a.attnum < 0 ORDER BY a.attnum DESC;
+ attnum | attname  | typname | attlen | attbyval | attalign | attstorage | attnotnull | attislocal 
+--------+----------+---------+--------+----------+----------+------------+------------+------------
+     -1 | ctid     | tid     |      6 | f        | s        | p          | t          | t
+     -2 | xmin     | xid     |      4 | t        | i        | p          | t          | t
+     -3 | cmin     | cid     |      4 | t        | i        | p          | t          | t
+     -4 | xmax     | xid     |      4 | t        | i        | p          | t          | t
+     -5 | cmax     | cid     |      4 | t        | i        | p          | t          | t
+     -6 | tableoid | oid     |      4 | t        | i        | p          | t          | t
+(6 rows)
+
+-- pg_type: the row type and the array type
+SELECT t.typname, t.typtype, t.typcategory, t.typlen, t.typbyval, t.typisdefined, t.typdelim, t.typalign, t.typstorage, n.nspname FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace WHERE t.typname IN ('ddl_table_a', '_ddl_table_a') ORDER BY t.typtype;
+   typname    | typtype | typcategory | typlen | typbyval | typisdefined | typdelim | typalign | typstorage | nspname 
+--------------+---------+-------------+--------+----------+--------------+----------+----------+------------+---------
+ _ddl_table_a | b       | A           |     -1 | f        | t            | ,        | d        | x          | public
+ ddl_table_a  | c       | C           |     -1 | f        | t            | ,        | d        | x          | public
+(2 rows)
+
+SELECT t.typname, c.relname FROM pg_type t JOIN pg_class c ON c.oid = t.typrelid WHERE t.typname = 'ddl_table_a' ORDER BY 1;
+   typname   |   relname   
+-------------+-------------
+ ddl_table_a | ddl_table_a
+(1 row)
+
+SELECT c.relname, t.typname FROM pg_class c JOIN pg_type t ON t.oid = c.reltype WHERE c.relname = 'ddl_table_a' ORDER BY 1;
+   relname   |   typname   
+-------------+-------------
+ ddl_table_a | ddl_table_a
+(1 row)
+
+SELECT t.typname, e.typname AS elem, e.typarray = t.oid AS is_array_of FROM pg_type t JOIN pg_type e ON e.oid = t.typelem WHERE t.typname = '_ddl_table_a' ORDER BY 1;
+   typname    |    elem     | is_array_of 
+--------------+-------------+-------------
+ _ddl_table_a | ddl_table_a | t
+(1 row)
+
+-- pg_attrdef, pg_constraint
+SELECT a.attname, ad.adnum FROM pg_attrdef ad JOIN pg_class c ON c.oid = ad.adrelid JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = ad.adnum WHERE c.relname = 'ddl_table_a' ORDER BY ad.adnum;
+ attname | adnum 
+---------+-------
+ b       |     2
+(1 row)
+
+SELECT con.conname, con.contype, con.condeferrable, con.convalidated, con.conislocal, con.connoinherit, con.coninhcount FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid WHERE c.relname = 'ddl_table_a' ORDER BY con.conname;
+        conname         | contype | condeferrable | convalidated | conislocal | connoinherit | coninhcount 
+------------------------+---------+---------------+--------------+------------+--------------+-------------
+ ddl_table_a_a_not_null | n       | f             | t            | t          | f            |           0
+ ddl_table_a_c_check    | c       | f             | t            | t          | f            |           0
+ ddl_table_a_pos        | c       | f             | t            | t          | f            |           0
+(3 rows)
+
+-- pg_depend, without the OIDs
+SELECT d.deptype, d.refobjsubid, n.nspname FROM pg_depend d JOIN pg_class c ON d.classid = 1259 AND d.objid = c.oid JOIN pg_namespace n ON d.refclassid = 2615 AND n.oid = d.refobjid WHERE c.relname = 'ddl_table_a' ORDER BY 1, 2, 3;
+ deptype | refobjsubid | nspname 
+---------+-------------+---------
+ n       |           0 | public
+(1 row)
+
+SELECT t.typname, d.deptype, c.relname, e.typname AS ref_type FROM pg_depend d JOIN pg_type t ON d.classid = 1247 AND d.objid = t.oid LEFT JOIN pg_class c ON d.refclassid = 1259 AND c.oid = d.refobjid LEFT JOIN pg_type e ON d.refclassid = 1247 AND e.oid = d.refobjid WHERE t.typname IN ('ddl_table_a', '_ddl_table_a') ORDER BY 1, 2, 3, 4;
+   typname    | deptype |   relname   |  ref_type   
+--------------+---------+-------------+-------------
+ _ddl_table_a | i       |             | ddl_table_a
+ ddl_table_a  | i       | ddl_table_a | 
+(2 rows)
+
+SELECT con.conname, d.deptype, d.refobjsubid FROM pg_depend d JOIN pg_constraint con ON d.classid = 2606 AND d.objid = con.oid JOIN pg_class c ON c.oid = con.conrelid WHERE c.relname = 'ddl_table_a' AND d.refclassid = 1259 ORDER BY 1, 2, 3;
+        conname         | deptype | refobjsubid 
+------------------------+---------+-------------
+ ddl_table_a_a_not_null | a       |           1
+ ddl_table_a_c_check    | a       |           3
+ ddl_table_a_c_check    | n       |           3
+ ddl_table_a_pos        | a       |           1
+ ddl_table_a_pos        | a       |           4
+ ddl_table_a_pos        | n       |           1
+ ddl_table_a_pos        | n       |           4
+(7 rows)
+
+SELECT a.attname, d.deptype FROM pg_depend d JOIN pg_attrdef ad ON d.classid = 2604 AND d.objid = ad.oid JOIN pg_class c ON c.oid = ad.adrelid JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = ad.adnum WHERE c.relname = 'ddl_table_a' AND d.refclassid = 1259 ORDER BY 1, 2;
+ attname | deptype 
+---------+---------
+ b       | a
+(1 row)
+
+-- a NULL default is no default
+CREATE TABLE ddl_table_dflt (a integer DEFAULT NULL, b integer DEFAULT 1 + 1, c text DEFAULT 'x'::text, d integer);
+SELECT a.attname, a.atthasdef FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname = 'ddl_table_dflt' AND a.attnum > 0 ORDER BY a.attnum;
+ attname | atthasdef 
+---------+-----------
+ a       | f
+ b       | t
+ c       | t
+ d       | f
+(4 rows)
+
+SELECT ad.adnum FROM pg_attrdef ad JOIN pg_class c ON c.oid = ad.adrelid WHERE c.relname = 'ddl_table_dflt' ORDER BY 1;
+ adnum 
+-------
+     2
+     3
+(2 rows)
+
+-- constraint names
+CREATE TABLE ddl_table_names (a integer CHECK (a > 0), b integer CHECK (a > b), c integer CHECK (c > 0) CHECK (c < 9), d integer CHECK (true) NOT NULL, e integer CONSTRAINT ddl_table_names_e_nn NOT NULL);
+SELECT con.conname, con.contype FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid WHERE c.relname = 'ddl_table_names' ORDER BY 1;
+          conname           | contype 
+----------------------------+---------
+ ddl_table_names_a_check    | c
+ ddl_table_names_c_check    | c
+ ddl_table_names_c_check1   | c
+ ddl_table_names_check      | c
+ ddl_table_names_check1     | c
+ ddl_table_names_d_not_null | n
+ ddl_table_names_e_nn       | n
+(7 rows)
+
+CREATE TABLE ddl_table_other (a integer, CONSTRAINT ddl_table_names2_a_check CHECK (a > 0));
+CREATE TABLE ddl_table_names2 (a integer CHECK (a > 0));
+SELECT con.conname FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid WHERE c.relname IN ('ddl_table_names2', 'ddl_table_other') ORDER BY 1;
+          conname          
+---------------------------
+ ddl_table_names2_a_check
+ ddl_table_names2_a_check1
+(2 rows)
+
+CREATE TABLE ddl_table_lllllllllllllllllllllllllllllllllllllllllllllllll (a integer CHECK (a > 0), b integer NOT NULL);
+SELECT con.conname, length(con.conname) AS len FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid WHERE c.relname = 'ddl_table_lllllllllllllllllllllllllllllllllllllllllllllllll' ORDER BY 1;
+                             conname                             | len 
+-----------------------------------------------------------------+-----
+ ddl_table_llllllllllllllllllllllllllllllllllllllllll_b_not_null |  63
+ ddl_table_lllllllllllllllllllllllllllllllllllllllllllll_a_check |  63
+(2 rows)
+
+-- a check on several columns
+CREATE TABLE ddl_table_chk (a integer, b integer, c integer, CHECK (c > b AND b > a));
+SELECT con.conname, con.contype FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid WHERE c.relname = 'ddl_table_chk' ORDER BY 1;
+       conname       | contype 
+---------------------+---------
+ ddl_table_chk_check | c
+(1 row)
+
+-- UNLOGGED, USING heap, TABLESPACE pg_default
+CREATE UNLOGGED TABLE ddl_table_u (a integer);
+CREATE TABLE ddl_table_am (a integer) USING heap TABLESPACE pg_default;
+SELECT c.relname, c.relpersistence, c.reltablespace FROM pg_class c WHERE c.relname IN ('ddl_table_u', 'ddl_table_am') ORDER BY 1;
+   relname    | relpersistence | reltablespace 
+--------------+----------------+---------------
+ ddl_table_am | p              |             0
+ ddl_table_u  | u              |             0
+(2 rows)
+
+-- in a schema, and as an element of CREATE SCHEMA
+CREATE SCHEMA ddl_table_s CREATE TABLE t2 (b integer) CREATE TABLE t1 (a integer CHECK (a > 0), b text);
+CREATE TABLE ddl_table_s.t3 (a integer);
+SELECT n.nspname, c.relname, c.relnatts FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'ddl_table_s' ORDER BY 2;
+   nspname   | relname | relnatts 
+-------------+---------+----------
+ ddl_table_s | t1      |        2
+ ddl_table_s | t2      |        1
+ ddl_table_s | t3      |        1
+(3 rows)
+
+SELECT con.conname, n.nspname FROM pg_constraint con JOIN pg_namespace n ON n.oid = con.connamespace WHERE n.nspname = 'ddl_table_s' ORDER BY 1;
+  conname   |   nspname   
+------------+-------------
+ t1_a_check | ddl_table_s
+(1 row)
+
+-- inside a transaction block
+BEGIN;
+CREATE TABLE ddl_table_tx (a integer NOT NULL CHECK (a > 0));
+SELECT relname FROM pg_class WHERE relname = 'ddl_table_tx';
+   relname    
+--------------
+ ddl_table_tx
+(1 row)
+
+ROLLBACK;
+SELECT relname FROM pg_class WHERE relname = 'ddl_table_tx';
+ relname 
+---------
+(0 rows)
+
+SELECT typname FROM pg_type WHERE typname IN ('ddl_table_tx', '_ddl_table_tx') ORDER BY 1;
+ typname 
+---------
+(0 rows)
+
+SELECT conname FROM pg_constraint WHERE conname LIKE 'ddl_table_tx%' ORDER BY 1;
+ conname 
+---------
+(0 rows)
+
+BEGIN;
+CREATE TABLE ddl_table_tx (a integer);
+CREATE TABLE ddl_table_tx (b integer);
+ERROR:  relation "ddl_table_tx" already exists
+SELECT 1;
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK;
+BEGIN;
+CREATE TABLE ddl_table_tx2 (a integer);
+COMMIT;
+SELECT relname FROM pg_class WHERE relname = 'ddl_table_tx2';
+    relname    
+---------------
+ ddl_table_tx2
+(1 row)
+
+-- an array type name that a new table takes
+CREATE TABLE ddl_table_mv (a integer);
+CREATE TABLE _ddl_table_mv (a integer);
+SELECT t.typname, t.typtype, t.typcategory FROM pg_type t WHERE t.typname LIKE '%ddl_table_mv' ORDER BY 1;
+    typname     | typtype | typcategory 
+----------------+---------+-------------
+ __ddl_table_mv | b       | A
+ _ddl_table_mv  | c       | C
+ ddl_table_mv   | c       | C
+(3 rows)
+
+-- not-null names, table-level NOT NULL, NOT ENFORCED, tableoid, storage options, collations
+CREATE TABLE ddl_table_nn (a int NOT NULL CONSTRAINT ddl_table_nn_foo NOT NULL, b int, c int, NOT NULL b, CONSTRAINT ddl_table_nn_c NOT NULL c, NOT NULL a);
+SELECT con.conname, con.contype, a.attname FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = ANY (con.conkey) WHERE c.relname = 'ddl_table_nn' ORDER BY 1;
+         conname         | contype | attname 
+-------------------------+---------+---------
+ ddl_table_nn_b_not_null | n       | b
+ ddl_table_nn_c          | n       | c
+ ddl_table_nn_foo        | n       | a
+(3 rows)
+
+SELECT a.attname, a.attnotnull FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname = 'ddl_table_nn' AND a.attnum > 0 ORDER BY a.attnum;
+ attname | attnotnull 
+---------+------------
+ a       | t
+ b       | t
+ c       | t
+(3 rows)
+
+CREATE TABLE ddl_table_ne (a int CHECK (a > 0) NOT ENFORCED, b int CONSTRAINT ddl_table_ne_b CHECK (b > 0) ENFORCED, c int CHECK (tableoid > 0));
+SELECT con.conname, con.conenforced, con.convalidated FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid WHERE c.relname = 'ddl_table_ne' ORDER BY 1;
+           conname           | conenforced | convalidated 
+-----------------------------+-------------+--------------
+ ddl_table_ne_a_check        | f           | f
+ ddl_table_ne_b              | t           | t
+ ddl_table_ne_tableoid_check | t           | t
+(3 rows)
+
+CREATE TABLE ddl_table_ro (a int) WITH (fillfactor = 70, autovacuum_enabled = false);
+SELECT c.relname, c.reloptions, c.relreplident, c.relfilenode = c.oid AS own_file FROM pg_class c WHERE c.relname IN ('ddl_table_ro', 'ddl_table_a') ORDER BY 1;
+   relname    |                reloptions                | relreplident | own_file 
+--------------+------------------------------------------+--------------+----------
+ ddl_table_a  |                                          | d            | t
+ ddl_table_ro | {fillfactor=70,autovacuum_enabled=false} | d            | t
+(2 rows)
+
+CREATE TABLE ddl_table_co (a text COLLATE "C", b text COLLATE "default", c varchar(3) COLLATE "POSIX", d int);
+SELECT a.attname, co.collname FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid LEFT JOIN pg_collation co ON co.oid = a.attcollation WHERE c.relname = 'ddl_table_co' AND a.attnum > 0 ORDER BY a.attnum;
+ attname | collname 
+---------+----------
+ a       | C
+ b       | default
+ c       | POSIX
+ d       | 
+(4 rows)
+
+-- errors
+CREATE TABLE ddl_table_e (a int, a text);
+ERROR:  column "a" specified more than once
+CREATE TABLE ddl_table_e (ctid int);
+ERROR:  column name "ctid" conflicts with a system column name
+CREATE TABLE ddl_table_e (a int, b nosuchtype);
+ERROR:  type "nosuchtype" does not exist
+LINE 1: CREATE TABLE ddl_table_e (a int, b nosuchtype);
+                                           ^
+CREATE TABLE ddl_table_nosuch.t (a int);
+ERROR:  schema "ddl_table_nosuch" does not exist
+LINE 1: CREATE TABLE ddl_table_nosuch.t (a int);
+                     ^
+CREATE TABLE pg_catalog.ddl_table_e (a int);
+ERROR:  permission denied to create "pg_catalog.ddl_table_e"
+DETAIL:  System catalog modifications are currently disallowed.
+CREATE TABLE ddl_table_e (a anyelement);
+ERROR:  column "a" has pseudo-type anyelement
+CREATE TABLE ddl_table_e (a int DEFAULT 1 DEFAULT 2);
+ERROR:  multiple default values specified for column "a" of table "ddl_table_e"
+LINE 1: CREATE TABLE ddl_table_e (a int DEFAULT 1 DEFAULT 2);
+                                                  ^
+CREATE TABLE ddl_table_e (a int NULL NOT NULL);
+ERROR:  conflicting NULL/NOT NULL declarations for column "a" of table "ddl_table_e"
+LINE 1: CREATE TABLE ddl_table_e (a int NULL NOT NULL);
+                                             ^
+CREATE TABLE ddl_table_e (a int NOT NULL NULL);
+ERROR:  conflicting NULL/NOT NULL declarations for column "a" of table "ddl_table_e"
+LINE 1: CREATE TABLE ddl_table_e (a int NOT NULL NULL);
+                                                 ^
+CREATE TABLE ddl_table_e (a int, CONSTRAINT c CHECK (a > 0), CONSTRAINT c CHECK (a < 9));
+ERROR:  check constraint "c" already exists
+CREATE TABLE ddl_table_e (a int, CHECK (b > 0));
+ERROR:  column "b" does not exist
+LINE 1: CREATE TABLE ddl_table_e (a int, CHECK (b > 0));
+                                                ^
+CREATE TABLE ddl_table_e (a int, CHECK (a));
+ERROR:  argument of CHECK must be type boolean, not type integer
+LINE 1: CREATE TABLE ddl_table_e (a int, CHECK (a));
+                                                ^
+CREATE TABLE ddl_table_e (a int DEFAULT now());
+ERROR:  column "a" is of type integer but default expression is of type timestamp with time zone
+HINT:  You will need to rewrite or cast the expression.
+CREATE TABLE ddl_table_e (a int, b int DEFAULT a);
+ERROR:  cannot use column reference in DEFAULT expression
+LINE 1: CREATE TABLE ddl_table_e (a int, b int DEFAULT a);
+                                                       ^
+CREATE TABLE ddl_table_e (a int DEFAULT (SELECT 1));
+ERROR:  cannot use subquery in DEFAULT expression
+LINE 1: CREATE TABLE ddl_table_e (a int DEFAULT (SELECT 1));
+                                                ^
+CREATE TABLE ddl_table_e (a int CHECK (a > (SELECT 1)));
+ERROR:  cannot use subquery in check constraint
+LINE 1: CREATE TABLE ddl_table_e (a int CHECK (a > (SELECT 1)));
+                                                   ^
+CREATE TABLE ddl_table_e (a int DEFAULT sum(1));
+ERROR:  aggregate functions are not allowed in DEFAULT expressions
+LINE 1: CREATE TABLE ddl_table_e (a int DEFAULT sum(1));
+                                                ^
+CREATE TABLE ddl_table_e (a int CHECK (sum(a) > 0));
+ERROR:  aggregate functions are not allowed in check constraints
+LINE 1: CREATE TABLE ddl_table_e (a int CHECK (sum(a) > 0));
+                                               ^
+CREATE TABLE ddl_table_e (a int CHECK (ctid IS NOT NULL));
+ERROR:  system column "ctid" reference in check constraint is invalid
+LINE 1: CREATE TABLE ddl_table_e (a int CHECK (ctid IS NOT NULL));
+                                               ^
+CREATE TABLE ddl_table_e (a int CHECK (xmin IS NOT NULL));
+ERROR:  system column "xmin" reference in check constraint is invalid
+LINE 1: CREATE TABLE ddl_table_e (a int CHECK (xmin IS NOT NULL));
+                                               ^
+CREATE TABLE ddl_table_e (a int CHECK (other.a > 0));
+ERROR:  missing FROM-clause entry for table "other"
+LINE 1: CREATE TABLE ddl_table_e (a int CHECK (other.a > 0));
+                                               ^
+CREATE TABLE ddl_table_e (a int DEFAULT 'x');
+ERROR:  invalid input syntax for type integer: "x"
+LINE 1: CREATE TABLE ddl_table_e (a int DEFAULT 'x');
+                                                ^
+CREATE TABLE ddl_table_e (a int) TABLESPACE ddl_table_nosuch;
+ERROR:  tablespace "ddl_table_nosuch" does not exist
+CREATE TABLE ddl_table_e (a int) TABLESPACE pg_global;
+ERROR:  only shared relations can be placed in pg_global tablespace
+CREATE TABLE ddl_table_e (a int) ON COMMIT DROP;
+ERROR:  ON COMMIT can only be used on temporary tables
+CREATE TABLE otherdb.public.ddl_table_e (a int);
+ERROR:  cross-database references are not implemented: "otherdb.public.ddl_table_e"
+LINE 1: CREATE TABLE otherdb.public.ddl_table_e (a int);
+                     ^
+CREATE TABLE ddl_table_e (a int CONSTRAINT x NOT NULL CONSTRAINT y NOT NULL);
+ERROR:  conflicting not-null constraint names "x" and "y"
+CREATE TABLE ddl_table_e (a int, NOT NULL b);
+ERROR:  column "b" of relation "ddl_table_e" does not exist
+CREATE TABLE ddl_table_e (a int CHECK (a > 0) DEFERRABLE);
+ERROR:  misplaced DEFERRABLE clause
+LINE 1: CREATE TABLE ddl_table_e (a int CHECK (a > 0) DEFERRABLE);
+                                                      ^
+CREATE TABLE ddl_table_e (a int DEFERRABLE);
+ERROR:  misplaced DEFERRABLE clause
+LINE 1: CREATE TABLE ddl_table_e (a int DEFERRABLE);
+                                        ^
+CREATE TABLE ddl_table_e (a int NOT NULL ENFORCED);
+ERROR:  misplaced ENFORCED clause
+LINE 1: CREATE TABLE ddl_table_e (a int NOT NULL ENFORCED);
+                                                 ^
+CREATE TABLE ddl_table_e (a int NOT NULL NOT ENFORCED);
+ERROR:  misplaced NOT ENFORCED clause
+LINE 1: CREATE TABLE ddl_table_e (a int NOT NULL NOT ENFORCED);
+                                                 ^
+CREATE TABLE ddl_table_e (a int CHECK (a IN (SELECT 1)));
+ERROR:  cannot use subquery in check constraint
+LINE 1: CREATE TABLE ddl_table_e (a int CHECK (a IN (SELECT 1)));
+                                                 ^
+CREATE TABLE ddl_table_e (a int) USING btree;
+ERROR:  access method "btree" is not of type TABLE
+CREATE TABLE ddl_table_e (a int) USING ddl_table_nosuch;
+ERROR:  access method "ddl_table_nosuch" does not exist
+CREATE TABLE ddl_table_e (a int) WITH (ddl_table_nosuch = 1);
+ERROR:  unrecognized parameter "ddl_table_nosuch"
+CREATE TABLE ddl_table_e (a int) WITH (fillfactor = 5);
+ERROR:  value 5 out of bounds for option "fillfactor"
+DETAIL:  Valid values are between "10" and "100".
+CREATE TABLE ddl_table_e (a int) WITH (fillfactor = 'x');
+ERROR:  invalid value for integer option "fillfactor": x
+CREATE TABLE ddl_table_e (a int COLLATE "C");
+ERROR:  collations are not supported by type integer
+LINE 1: CREATE TABLE ddl_table_e (a int COLLATE "C");
+                                        ^
+CREATE TABLE ddl_table_e (a text COLLATE ddl_table_nosuch);
+ERROR:  collation "ddl_table_nosuch" for encoding "UTF8" does not exist
+LINE 1: CREATE TABLE ddl_table_e (a text COLLATE ddl_table_nosuch);
+                                         ^
+SELECT relname FROM pg_class WHERE relname LIKE 'ddl_table_e%' ORDER BY 1;
+ relname 
+---------
+(0 rows)
+
+SELECT relname FROM pg_class WHERE relname LIKE 'ddl_table_nosuch%' ORDER BY 1;
+ relname 
+---------
+(0 rows)
+
+-- clean up
+DROP TABLE ddl_table_a, ddl_table_am, ddl_table_chk, ddl_table_co, ddl_table_dflt, ddl_table_lllllllllllllllllllllllllllllllllllllllllllllllll, ddl_table_mv, _ddl_table_mv, ddl_table_names, ddl_table_names2, ddl_table_ne, ddl_table_nn, ddl_table_other, ddl_table_ro, ddl_table_tx2, ddl_table_u;
+DROP SCHEMA ddl_table_s CASCADE;
+NOTICE:  drop cascades to 3 other objects
+DETAIL:  drop cascades to table ddl_table_s.t2
+drop cascades to table ddl_table_s.t1
+drop cascades to table ddl_table_s.t3
+SELECT count(*) FROM pg_class WHERE relname LIKE '%ddl_table%';
+ count 
+-------
+     0
+(1 row)
+
+SELECT count(*) FROM pg_type WHERE typname LIKE '%ddl_table%';
+ count 
+-------
+     0
+(1 row)
+

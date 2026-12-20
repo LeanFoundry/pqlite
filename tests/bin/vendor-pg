@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Copy the PostgreSQL inputs pqlite needs from a clone at REL_18_7.
+# Usage: tests/bin/vendor-pg <postgres-checkout>
+set -euo pipefail
+unset CDPATH
+
+TAG=REL_18_7
+COMMIT=f5c41f6681c910b3f69951bf6fb97c6d74605d25
+
+if [ $# -ne 1 ]; then
+	echo "usage: $0 <postgres-checkout>" >&2
+	exit 2
+fi
+src=$(cd "$1" && pwd)
+head=$(git -C "$src" rev-parse HEAD)
+if [ "$head" != "$COMMIT" ]; then
+	echo "$src is at $head, want $COMMIT ($TAG)" >&2
+	exit 1
+fi
+paths=(src/test/regress src/include/catalog src/backend/utils/errcodes.txt src/backend/catalog src/timezone/tznames COPYRIGHT)
+if [ -n "$(git -C "$src" status --porcelain --ignored -- "${paths[@]}")" ]; then
+	echo "$src has local or untracked files under the vendored paths" >&2
+	exit 1
+fi
+
+root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+if ! head -n1 "$root/go.mod" | grep -qx 'module pqlite'; then
+	echo "$root is not the pqlite repository" >&2
+	exit 1
+fi
+reg="$root/tests/regress/pg18"
+vend="$root/third_party/postgres"
+
+rm -rf "$reg" "$vend"
+mkdir -p "$reg" "$vend"
+
+# Regression suite, flattened from src/test/regress. 18.x has no input/ or output/.
+for d in sql expected data; do
+	cp -r "$src/src/test/regress/$d" "$reg/$d"
+done
+cp "$src/src/test/regress/parallel_schedule" "$reg/parallel_schedule"
+
+# Catalog and bootstrap inputs, keeping src/... paths.
+cd "$src"
+files=(
+	src/include/catalog/*.dat
+	src/include/catalog/pg_*.h
+	src/backend/utils/errcodes.txt
+	src/backend/catalog/system_functions.sql
+	src/backend/catalog/system_views.sql
+	src/backend/catalog/information_schema.sql
+	src/test/regress/regress.c
+	src/timezone/tznames/Default
+	src/timezone/tznames/Australia
+	src/timezone/tznames/India
+	src/timezone/tznames/*.txt
+	src/timezone/tznames/README
+	COPYRIGHT
+)
+for f in "${files[@]}"; do
+	[ -f "$f" ] || { echo "missing $f in $src" >&2; exit 1; }
+	mkdir -p "$vend/$(dirname "$f")"
+	cp "$f" "$vend/$f"
+done
+
+printf '%s\n%s\n' "$TAG" "$COMMIT" > "$vend/VERSION"
+
+for d in "$reg" "$vend"; do
+	(cd "$d" && find . -type f ! -name MANIFEST.sha256 -printf '%P\0' \
+		| LC_ALL=C sort -z | xargs -0 sha256sum > MANIFEST.sha256)
+done

@@ -1,0 +1,1 @@
+ERROR 0A000: a LATERAL sub-select in a parenthesised join that uses a column of an item outside the parentheses is not supported in pqlite yet

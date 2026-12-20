@@ -1,0 +1,192 @@
+## setup
+> Query "CREATE TABLE ext_copy_in_t (a integer PRIMARY KEY, b text, c integer)"
+< CommandComplete CREATE TABLE
+< Ready I
+## COPY FROM STDIN
+> Query "COPY ext_copy_in_t FROM STDIN"
+> Flush
+< CopyInResponse 0 [0,0,0]
+## CopyData split in the middle of lines and escapes
+> CopyData "1\tone\t1"
+> CopyData "0\n2\ttw"
+> CopyData "o\t\\N\n3\tth\\"
+> CopyData "ty\t30\n"
+> CopyData "\\.\n"
+> CopyDone
+< CommandComplete COPY 3
+< Ready I
+## rows after COPY
+> Query "SELECT a, b, c FROM ext_copy_in_t ORDER BY a"
+< RowDescription a:23:-1:0:1,b:25:-1:0:2,c:23:-1:0:3
+< DataRow "1"|"one"|"10"
+< DataRow "2"|"two"|NULL
+< DataRow "3"|"th\ty"|"30"
+< CommandComplete SELECT 3
+< Ready I
+## COPY FROM STDIN with a column list
+> Query "COPY ext_copy_in_t (a, b) FROM STDIN"
+> Flush
+< CopyInResponse 0 [0,0]
+## CopyData for the column list
+> CopyData "4\tfour\n"
+> CopyDone
+< CommandComplete COPY 1
+< Ready I
+## COPY FROM STDIN before CopyFail
+> Query "COPY ext_copy_in_t FROM STDIN"
+> Flush
+< CopyInResponse 0 [0,0,0]
+## CopyFail
+> CopyData "5\tfive\t50\n"
+> CopyFail "client gave up"
+< Error ERROR 57014 COPY from stdin failed: client gave up |  |  | COPY ext_copy_in_t, line 2 | 
+< Ready I
+## rows after CopyFail
+> Query "SELECT count(*) FROM ext_copy_in_t"
+< RowDescription count:20:-1:0
+< DataRow "4"
+< CommandComplete SELECT 1
+< Ready I
+## COPY FROM STDIN before a data error
+> Query "COPY ext_copy_in_t FROM STDIN"
+> Flush
+< CopyInResponse 0 [0,0,0]
+## data error
+> CopyData "5\tfive\t50\n"
+> CopyData "x\toops\t1\n"
+> CopyData "6\tsix\t60\n"
+> CopyDone
+< Error ERROR 22P02 invalid input syntax for type integer: "x" |  |  | COPY ext_copy_in_t, line 2, column a: "x" | 
+< Ready I
+## CopyData, CopyDone and CopyFail after a failed COPY
+> CopyData "7\tseven\t70\n"
+> CopyDone
+> CopyFail "late"
+> Query "SELECT count(*) FROM ext_copy_in_t"
+< RowDescription count:20:-1:0
+< DataRow "4"
+< CommandComplete SELECT 1
+< Ready I
+## COPY FROM STDIN before Sync and Flush
+> Query "COPY ext_copy_in_t FROM STDIN"
+> Flush
+< CopyInResponse 0 [0,0,0]
+## Sync and Flush during COPY IN
+> Sync
+> Flush
+> CopyData "8\teight\t80\n"
+> Sync
+> Flush
+> CopyDone
+< CommandComplete COPY 1
+< Ready I
+## prepare an extended COPY FROM
+> Parse "ext_copy_in_s" "COPY ext_copy_in_t FROM STDIN" []
+> Describe S "ext_copy_in_s"
+> Sync
+< ParseComplete
+< ParameterDescription
+< NoData
+< Ready I
+## extended COPY FROM
+> Parse "" "COPY ext_copy_in_t FROM STDIN" []
+> Describe S ""
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Describe P ""
+> Execute "" 0
+> Flush
+< ParseComplete
+< ParameterDescription
+< NoData
+< BindComplete
+< NoData
+< CopyInResponse 0 [0,0,0]
+## extended CopyData and CopyDone
+> CopyData "9\tnine\t90\n"
+> CopyDone
+> Sync
+< CommandComplete COPY 1
+< Ready I
+## extended COPY FROM before Sync and Flush
+> Bind "" "ext_copy_in_s" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Flush
+< BindComplete
+< CopyInResponse 0 [0,0,0]
+## extended Sync and Flush during COPY IN
+> Sync
+> Flush
+> CopyData "10\tten\t100\n"
+> Sync
+> Flush
+> CopyDone
+> Sync
+< CommandComplete COPY 1
+< Ready I
+## extended COPY FROM before CopyFail
+> Bind "" "ext_copy_in_s" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Flush
+< BindComplete
+< CopyInResponse 0 [0,0,0]
+## extended CopyFail
+> CopyData "11\televen\t110\n"
+> CopyFail "client gave up"
+> Sync
+< Error ERROR 57014 COPY from stdin failed: client gave up |  |  | COPY ext_copy_in_t, line 2 | 
+< Ready I
+## extended COPY FROM before a data error
+> Bind "" "ext_copy_in_s" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Flush
+< BindComplete
+< CopyInResponse 0 [0,0,0]
+## extended data error
+> CopyData "x\toops\t1\n"
+> CopyDone
+> Sync
+< Error ERROR 22P02 invalid input syntax for type integer: "x" |  |  | COPY ext_copy_in_t, line 1, column a: "x" | 
+< Ready I
+## rows after the extended COPYs
+> Query "SELECT a, b, c FROM ext_copy_in_t ORDER BY a"
+< RowDescription a:23:-1:0:1,b:25:-1:0:2,c:23:-1:0:3
+< DataRow "1"|"one"|"10"
+< DataRow "2"|"two"|NULL
+< DataRow "3"|"th\ty"|"30"
+< DataRow "4"|"four"|NULL
+< DataRow "8"|"eight"|"80"
+< DataRow "9"|"nine"|"90"
+< DataRow "10"|"ten"|"100"
+< CommandComplete SELECT 7
+< Ready I
+## begin
+> Query "BEGIN"
+< CommandComplete BEGIN
+< Ready T
+## fail the block
+> Query "SELECT 1 / 0"
+< Error ERROR 22012 division by zero |  |  |  | 
+< Ready E
+## COPY FROM STDIN in a failed block
+> Query "COPY ext_copy_in_t FROM STDIN"
+< Error ERROR 25P02 current transaction is aborted, commands ignored until end of transaction block |  |  |  | 
+< Ready E
+## extended COPY FROM in a failed block
+> Bind "" "ext_copy_in_s" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Sync
+< Error ERROR 25P02 current transaction is aborted, commands ignored until end of transaction block |  |  |  | 
+< Ready E
+## Parse of COPY FROM in a failed block
+> Parse "" "COPY ext_copy_in_t FROM STDIN" []
+> Sync
+< Error ERROR 25P02 current transaction is aborted, commands ignored until end of transaction block |  |  |  | 
+< Ready E
+## rollback
+> Query "ROLLBACK"
+< CommandComplete ROLLBACK
+< Ready I
+## teardown
+> Query "DROP TABLE ext_copy_in_t"
+< CommandComplete DROP TABLE
+< Ready I

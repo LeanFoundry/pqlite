@@ -1,0 +1,1 @@
+SELECT r1_1.c1 AS c1, r1_1.c2 AS c2 FROM (SELECT r2_1.c1 AS c1, r2_1.c2 AS c2 FROM (SELECT column1 AS c1, column2 AS c2 FROM (VALUES (1, 'x'), (2, 'y'))) AS r2_1) AS r1_1

@@ -1,0 +1,1 @@
+ERROR 0A000: DISTINCT in the recursive term of WITH RECURSIVE is not supported in pqlite yet

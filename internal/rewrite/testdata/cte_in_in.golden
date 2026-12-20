@@ -1,0 +1,1 @@
+SELECT r1_1."amname" AS c1 FROM "pg_am" AS r1_1 WHERE (r1_1."oid" IN (SELECT c1 FROM (WITH pqlite_c1 AS (SELECT r3_1."amhandler" AS c1 FROM "pg_am" AS r3_1) SELECT r2_1.c1 AS c1 FROM pqlite_c1 AS r2_1))) ORDER BY c1 NULLS LAST

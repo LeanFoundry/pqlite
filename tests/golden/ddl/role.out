@@ -1,0 +1,646 @@
+-- role DDL: pg_authid and pg_auth_members rows only
+DROP ROLE IF EXISTS ddl_r1, ddl_r2, ddl_r3, ddl_r4, ddl_r5, ddl_u1, ddl_u2, ddl_g1, ddl_g2, ddl_m1, ddl_a, ddl_b, ddl_c, ddl_o, ddl_many;
+NOTICE:  role "ddl_r1" does not exist, skipping
+NOTICE:  role "ddl_r2" does not exist, skipping
+NOTICE:  role "ddl_r3" does not exist, skipping
+NOTICE:  role "ddl_r4" does not exist, skipping
+NOTICE:  role "ddl_r5" does not exist, skipping
+NOTICE:  role "ddl_u1" does not exist, skipping
+NOTICE:  role "ddl_u2" does not exist, skipping
+NOTICE:  role "ddl_g1" does not exist, skipping
+NOTICE:  role "ddl_g2" does not exist, skipping
+NOTICE:  role "ddl_m1" does not exist, skipping
+NOTICE:  role "ddl_a" does not exist, skipping
+NOTICE:  role "ddl_b" does not exist, skipping
+NOTICE:  role "ddl_c" does not exist, skipping
+NOTICE:  role "ddl_o" does not exist, skipping
+NOTICE:  role "ddl_many" does not exist, skipping
+CREATE ROLE ddl_r1;
+CREATE USER ddl_u1;
+CREATE GROUP ddl_g1;
+CREATE ROLE ddl_r2 SUPERUSER NOINHERIT CREATEROLE CREATEDB LOGIN REPLICATION BYPASSRLS CONNECTION LIMIT 5;
+CREATE USER ddl_u2 NOLOGIN;
+CREATE ROLE ddl_r3 VALID UNTIL '2030-01-02 03:04:05+00';
+CREATE ROLE ddl_r4 SYSID 7 PASSWORD '';
+NOTICE:  SYSID can no longer be specified
+NOTICE:  empty string is not a valid password, clearing password
+CREATE ROLE ddl_r5 PASSWORD NULL;
+SELECT rolname, rolsuper, rolinherit, rolcreaterole, rolcreatedb, rolcanlogin, rolreplication, rolbypassrls, rolconnlimit, rolpassword IS NULL AS nopw, rolvaliduntil IS NOT NULL AS until
+  FROM pg_authid WHERE rolname LIKE 'ddl\_%' ORDER BY 1;
+ rolname | rolsuper | rolinherit | rolcreaterole | rolcreatedb | rolcanlogin | rolreplication | rolbypassrls | rolconnlimit | nopw | until 
+---------+----------+------------+---------------+-------------+-------------+----------------+--------------+--------------+------+-------
+ ddl_g1  | f        | t          | f             | f           | f           | f              | f            |           -1 | t    | f
+ ddl_r1  | f        | t          | f             | f           | f           | f              | f            |           -1 | t    | f
+ ddl_r2  | t        | f          | t             | t           | t           | t              | t            |            5 | t    | f
+ ddl_r3  | f        | t          | f             | f           | f           | f              | f            |           -1 | t    | t
+ ddl_r4  | f        | t          | f             | f           | f           | f              | f            |           -1 | t    | f
+ ddl_r5  | f        | t          | f             | f           | f           | f              | f            |           -1 | t    | f
+ ddl_u1  | f        | t          | f             | f           | t           | f              | f            |           -1 | t    | f
+ ddl_u2  | f        | t          | f             | f           | f           | f              | f            |           -1 | t    | f
+(8 rows)
+
+-- IN ROLE, ROLE and ADMIN
+CREATE ROLE ddl_m1 IN ROLE ddl_r1, ddl_r3 ROLE ddl_u1 ADMIN ddl_u2;
+GRANT ddl_r1 TO ddl_r2;
+SELECT r.rolname AS role, m.rolname AS member, g.rolname AS grantor, a.admin_option, a.inherit_option, a.set_option
+  FROM pg_auth_members a JOIN pg_authid r ON r.oid = a.roleid JOIN pg_authid m ON m.oid = a.member JOIN pg_authid g ON g.oid = a.grantor
+  WHERE r.rolname LIKE 'ddl\_%' ORDER BY 1, 2, 3;
+  role  | member | grantor  | admin_option | inherit_option | set_option 
+--------+--------+----------+--------------+----------------+------------
+ ddl_m1 | ddl_u1 | postgres | f            | t              | t
+ ddl_m1 | ddl_u2 | postgres | t            | t              | t
+ ddl_r1 | ddl_m1 | postgres | f            | t              | t
+ ddl_r1 | ddl_r2 | postgres | f            | f              | t
+ ddl_r3 | ddl_m1 | postgres | f            | t              | t
+(5 rows)
+
+REVOKE ddl_r1 FROM ddl_r2;
+-- ALTER ROLE
+ALTER ROLE ddl_r1 WITH CREATEDB CONNECTION LIMIT 3 NOINHERIT;
+ALTER USER ddl_r1 LOGIN;
+ALTER ROLE ddl_r3 VALID UNTIL 'infinity';
+ALTER ROLE ddl_r2 PASSWORD '';
+NOTICE:  empty string is not a valid password, clearing password
+ALTER ROLE ddl_r2 PASSWORD NULL;
+ALTER ROLE CURRENT_USER BYPASSRLS;
+ALTER ROLE CURRENT_USER NOBYPASSRLS;
+SELECT rolname, rolsuper, rolinherit, rolcreatedb, rolcanlogin, rolconnlimit, rolvaliduntil = 'infinity' AS infinite
+  FROM pg_authid WHERE rolname IN ('ddl_r1', 'ddl_r3', 'ddl_r2') ORDER BY 1;
+ rolname | rolsuper | rolinherit | rolcreatedb | rolcanlogin | rolconnlimit | infinite 
+---------+----------+------------+-------------+-------------+--------------+----------
+ ddl_r1  | f        | f          | t           | t           |            3 | 
+ ddl_r2  | t        | f          | t           | t           |            5 | 
+ ddl_r3  | f        | t          | f           | f           |           -1 | t
+(3 rows)
+
+-- ALTER GROUP ... ADD USER and DROP USER
+ALTER GROUP ddl_g1 ADD USER ddl_u1, ddl_u2;
+ALTER GROUP ddl_g1 ADD USER ddl_u1;
+NOTICE:  role "ddl_u1" has already been granted membership in role "ddl_g1" by role "postgres"
+ALTER GROUP ddl_g1 DROP USER ddl_u1;
+ALTER GROUP ddl_g1 DROP USER ddl_u1;
+WARNING:  role "ddl_u1" has not been granted membership in role "ddl_g1" by role "postgres"
+SELECT m.rolname AS member FROM pg_auth_members a JOIN pg_authid r ON r.oid = a.roleid JOIN pg_authid m ON m.oid = a.member WHERE r.rolname = 'ddl_g1' ORDER BY 1;
+ member 
+--------
+ ddl_u2
+(1 row)
+
+-- RENAME
+ALTER ROLE ddl_g1 RENAME TO ddl_g2;
+ALTER USER ddl_u1 RENAME TO ddl_u3;
+ALTER GROUP ddl_g2 RENAME TO ddl_g1;
+ALTER USER ddl_u3 RENAME TO ddl_u1;
+SELECT m.rolname AS member FROM pg_auth_members a JOIN pg_authid r ON r.oid = a.roleid JOIN pg_authid m ON m.oid = a.member WHERE r.rolname = 'ddl_g1' ORDER BY 1;
+ member 
+--------
+ ddl_u2
+(1 row)
+
+-- GRANT and REVOKE of a role
+CREATE ROLE ddl_a;
+CREATE ROLE ddl_b;
+CREATE ROLE ddl_c;
+GRANT ddl_a TO ddl_b;
+GRANT ddl_a TO ddl_b;
+NOTICE:  role "ddl_b" has already been granted membership in role "ddl_a" by role "postgres"
+GRANT ddl_a TO ddl_b WITH ADMIN OPTION, INHERIT FALSE, SET FALSE;
+GRANT ddl_b, ddl_a TO ddl_c GRANTED BY postgres;
+GRANT ddl_a TO ddl_c, CURRENT_USER;
+NOTICE:  role "ddl_c" has already been granted membership in role "ddl_a" by role "postgres"
+SELECT r.rolname AS role, m.rolname AS member, g.rolname AS grantor, a.admin_option, a.inherit_option, a.set_option
+  FROM pg_auth_members a JOIN pg_authid r ON r.oid = a.roleid JOIN pg_authid m ON m.oid = a.member JOIN pg_authid g ON g.oid = a.grantor
+  WHERE r.rolname LIKE 'ddl\_%' AND r.rolname IN ('ddl_a', 'ddl_b') ORDER BY 1, 2, 3;
+ role  |  member  | grantor  | admin_option | inherit_option | set_option 
+-------+----------+----------+--------------+----------------+------------
+ ddl_a | ddl_b    | postgres | t            | f              | f
+ ddl_a | ddl_c    | postgres | f            | t              | t
+ ddl_a | postgres | postgres | f            | t              | t
+ ddl_b | ddl_c    | postgres | f            | t              | t
+(4 rows)
+
+REVOKE ADMIN OPTION FOR ddl_a FROM ddl_b;
+REVOKE INHERIT OPTION FOR ddl_a FROM ddl_b;
+REVOKE SET OPTION FOR ddl_a FROM ddl_b;
+SELECT a.admin_option, a.inherit_option, a.set_option
+  FROM pg_auth_members a JOIN pg_authid r ON r.oid = a.roleid JOIN pg_authid m ON m.oid = a.member
+  WHERE r.rolname = 'ddl_a' AND m.rolname = 'ddl_b';
+ admin_option | inherit_option | set_option 
+--------------+----------------+------------
+ f            | f              | f
+(1 row)
+
+REVOKE ddl_a FROM ddl_b;
+REVOKE ddl_a FROM ddl_b;
+WARNING:  role "ddl_b" has not been granted membership in role "ddl_a" by role "postgres"
+REVOKE ddl_a FROM ddl_b CASCADE;
+WARNING:  role "ddl_b" has not been granted membership in role "ddl_a" by role "postgres"
+REVOKE ddl_a, ddl_b FROM ddl_c, postgres;
+WARNING:  role "postgres" has not been granted membership in role "ddl_b" by role "postgres"
+-- DROP ROLE deletes its memberships
+GRANT ddl_a TO ddl_b;
+GRANT ddl_b TO ddl_c;
+DROP ROLE ddl_b;
+SELECT count(*) AS memberships FROM pg_auth_members a JOIN pg_authid r ON r.oid = a.roleid WHERE r.rolname LIKE 'ddl\_%' AND r.rolname IN ('ddl_a', 'ddl_b');
+ memberships 
+-------------
+           0
+(1 row)
+
+DROP ROLE IF EXISTS ddl_nosuch, ddl_a;
+NOTICE:  role "ddl_nosuch" does not exist, skipping
+-- a role that owns objects
+CREATE ROLE ddl_o;
+CREATE TABLE ddl_ot (a integer);
+CREATE SEQUENCE ddl_os;
+CREATE INDEX ddl_oi ON ddl_ot (a);
+CREATE SCHEMA ddl_osc AUTHORIZATION ddl_o;
+ALTER TABLE ddl_ot OWNER TO ddl_o;
+ALTER SEQUENCE ddl_os OWNER TO ddl_o;
+DROP ROLE ddl_o;
+ERROR:  role "ddl_o" cannot be dropped because some objects depend on it
+DETAIL:  owner of table ddl_ot
+owner of sequence ddl_os
+owner of schema ddl_osc
+DROP TABLE ddl_ot;
+DROP SEQUENCE ddl_os;
+DROP ROLE ddl_o;
+ERROR:  role "ddl_o" cannot be dropped because some objects depend on it
+DETAIL:  owner of schema ddl_osc
+DROP SCHEMA ddl_osc;
+DROP ROLE ddl_o;
+-- more than 100 objects
+CREATE ROLE ddl_many;
+CREATE SCHEMA ddl_many_001 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_002 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_003 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_004 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_005 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_006 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_007 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_008 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_009 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_010 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_011 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_012 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_013 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_014 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_015 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_016 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_017 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_018 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_019 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_020 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_021 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_022 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_023 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_024 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_025 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_026 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_027 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_028 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_029 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_030 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_031 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_032 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_033 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_034 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_035 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_036 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_037 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_038 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_039 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_040 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_041 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_042 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_043 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_044 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_045 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_046 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_047 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_048 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_049 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_050 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_051 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_052 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_053 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_054 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_055 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_056 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_057 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_058 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_059 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_060 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_061 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_062 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_063 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_064 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_065 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_066 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_067 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_068 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_069 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_070 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_071 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_072 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_073 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_074 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_075 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_076 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_077 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_078 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_079 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_080 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_081 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_082 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_083 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_084 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_085 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_086 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_087 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_088 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_089 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_090 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_091 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_092 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_093 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_094 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_095 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_096 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_097 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_098 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_099 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_100 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_101 AUTHORIZATION ddl_many;
+CREATE SCHEMA ddl_many_102 AUTHORIZATION ddl_many;
+DROP ROLE ddl_many;
+ERROR:  role "ddl_many" cannot be dropped because some objects depend on it
+DETAIL:  owner of schema ddl_many_001
+owner of schema ddl_many_002
+owner of schema ddl_many_003
+owner of schema ddl_many_004
+owner of schema ddl_many_005
+owner of schema ddl_many_006
+owner of schema ddl_many_007
+owner of schema ddl_many_008
+owner of schema ddl_many_009
+owner of schema ddl_many_010
+owner of schema ddl_many_011
+owner of schema ddl_many_012
+owner of schema ddl_many_013
+owner of schema ddl_many_014
+owner of schema ddl_many_015
+owner of schema ddl_many_016
+owner of schema ddl_many_017
+owner of schema ddl_many_018
+owner of schema ddl_many_019
+owner of schema ddl_many_020
+owner of schema ddl_many_021
+owner of schema ddl_many_022
+owner of schema ddl_many_023
+owner of schema ddl_many_024
+owner of schema ddl_many_025
+owner of schema ddl_many_026
+owner of schema ddl_many_027
+owner of schema ddl_many_028
+owner of schema ddl_many_029
+owner of schema ddl_many_030
+owner of schema ddl_many_031
+owner of schema ddl_many_032
+owner of schema ddl_many_033
+owner of schema ddl_many_034
+owner of schema ddl_many_035
+owner of schema ddl_many_036
+owner of schema ddl_many_037
+owner of schema ddl_many_038
+owner of schema ddl_many_039
+owner of schema ddl_many_040
+owner of schema ddl_many_041
+owner of schema ddl_many_042
+owner of schema ddl_many_043
+owner of schema ddl_many_044
+owner of schema ddl_many_045
+owner of schema ddl_many_046
+owner of schema ddl_many_047
+owner of schema ddl_many_048
+owner of schema ddl_many_049
+owner of schema ddl_many_050
+owner of schema ddl_many_051
+owner of schema ddl_many_052
+owner of schema ddl_many_053
+owner of schema ddl_many_054
+owner of schema ddl_many_055
+owner of schema ddl_many_056
+owner of schema ddl_many_057
+owner of schema ddl_many_058
+owner of schema ddl_many_059
+owner of schema ddl_many_060
+owner of schema ddl_many_061
+owner of schema ddl_many_062
+owner of schema ddl_many_063
+owner of schema ddl_many_064
+owner of schema ddl_many_065
+owner of schema ddl_many_066
+owner of schema ddl_many_067
+owner of schema ddl_many_068
+owner of schema ddl_many_069
+owner of schema ddl_many_070
+owner of schema ddl_many_071
+owner of schema ddl_many_072
+owner of schema ddl_many_073
+owner of schema ddl_many_074
+owner of schema ddl_many_075
+owner of schema ddl_many_076
+owner of schema ddl_many_077
+owner of schema ddl_many_078
+owner of schema ddl_many_079
+owner of schema ddl_many_080
+owner of schema ddl_many_081
+owner of schema ddl_many_082
+owner of schema ddl_many_083
+owner of schema ddl_many_084
+owner of schema ddl_many_085
+owner of schema ddl_many_086
+owner of schema ddl_many_087
+owner of schema ddl_many_088
+owner of schema ddl_many_089
+owner of schema ddl_many_090
+owner of schema ddl_many_091
+owner of schema ddl_many_092
+owner of schema ddl_many_093
+owner of schema ddl_many_094
+owner of schema ddl_many_095
+owner of schema ddl_many_096
+owner of schema ddl_many_097
+owner of schema ddl_many_098
+owner of schema ddl_many_099
+owner of schema ddl_many_100
+and 2 other objects (see server log for list)
+DROP SCHEMA ddl_many_001;
+DROP SCHEMA ddl_many_002;
+DROP SCHEMA ddl_many_003;
+DROP SCHEMA ddl_many_004;
+DROP SCHEMA ddl_many_005;
+DROP SCHEMA ddl_many_006;
+DROP SCHEMA ddl_many_007;
+DROP SCHEMA ddl_many_008;
+DROP SCHEMA ddl_many_009;
+DROP SCHEMA ddl_many_010;
+DROP SCHEMA ddl_many_011;
+DROP SCHEMA ddl_many_012;
+DROP SCHEMA ddl_many_013;
+DROP SCHEMA ddl_many_014;
+DROP SCHEMA ddl_many_015;
+DROP SCHEMA ddl_many_016;
+DROP SCHEMA ddl_many_017;
+DROP SCHEMA ddl_many_018;
+DROP SCHEMA ddl_many_019;
+DROP SCHEMA ddl_many_020;
+DROP SCHEMA ddl_many_021;
+DROP SCHEMA ddl_many_022;
+DROP SCHEMA ddl_many_023;
+DROP SCHEMA ddl_many_024;
+DROP SCHEMA ddl_many_025;
+DROP SCHEMA ddl_many_026;
+DROP SCHEMA ddl_many_027;
+DROP SCHEMA ddl_many_028;
+DROP SCHEMA ddl_many_029;
+DROP SCHEMA ddl_many_030;
+DROP SCHEMA ddl_many_031;
+DROP SCHEMA ddl_many_032;
+DROP SCHEMA ddl_many_033;
+DROP SCHEMA ddl_many_034;
+DROP SCHEMA ddl_many_035;
+DROP SCHEMA ddl_many_036;
+DROP SCHEMA ddl_many_037;
+DROP SCHEMA ddl_many_038;
+DROP SCHEMA ddl_many_039;
+DROP SCHEMA ddl_many_040;
+DROP SCHEMA ddl_many_041;
+DROP SCHEMA ddl_many_042;
+DROP SCHEMA ddl_many_043;
+DROP SCHEMA ddl_many_044;
+DROP SCHEMA ddl_many_045;
+DROP SCHEMA ddl_many_046;
+DROP SCHEMA ddl_many_047;
+DROP SCHEMA ddl_many_048;
+DROP SCHEMA ddl_many_049;
+DROP SCHEMA ddl_many_050;
+DROP SCHEMA ddl_many_051;
+DROP SCHEMA ddl_many_052;
+DROP SCHEMA ddl_many_053;
+DROP SCHEMA ddl_many_054;
+DROP SCHEMA ddl_many_055;
+DROP SCHEMA ddl_many_056;
+DROP SCHEMA ddl_many_057;
+DROP SCHEMA ddl_many_058;
+DROP SCHEMA ddl_many_059;
+DROP SCHEMA ddl_many_060;
+DROP SCHEMA ddl_many_061;
+DROP SCHEMA ddl_many_062;
+DROP SCHEMA ddl_many_063;
+DROP SCHEMA ddl_many_064;
+DROP SCHEMA ddl_many_065;
+DROP SCHEMA ddl_many_066;
+DROP SCHEMA ddl_many_067;
+DROP SCHEMA ddl_many_068;
+DROP SCHEMA ddl_many_069;
+DROP SCHEMA ddl_many_070;
+DROP SCHEMA ddl_many_071;
+DROP SCHEMA ddl_many_072;
+DROP SCHEMA ddl_many_073;
+DROP SCHEMA ddl_many_074;
+DROP SCHEMA ddl_many_075;
+DROP SCHEMA ddl_many_076;
+DROP SCHEMA ddl_many_077;
+DROP SCHEMA ddl_many_078;
+DROP SCHEMA ddl_many_079;
+DROP SCHEMA ddl_many_080;
+DROP SCHEMA ddl_many_081;
+DROP SCHEMA ddl_many_082;
+DROP SCHEMA ddl_many_083;
+DROP SCHEMA ddl_many_084;
+DROP SCHEMA ddl_many_085;
+DROP SCHEMA ddl_many_086;
+DROP SCHEMA ddl_many_087;
+DROP SCHEMA ddl_many_088;
+DROP SCHEMA ddl_many_089;
+DROP SCHEMA ddl_many_090;
+DROP SCHEMA ddl_many_091;
+DROP SCHEMA ddl_many_092;
+DROP SCHEMA ddl_many_093;
+DROP SCHEMA ddl_many_094;
+DROP SCHEMA ddl_many_095;
+DROP SCHEMA ddl_many_096;
+DROP SCHEMA ddl_many_097;
+DROP SCHEMA ddl_many_098;
+DROP SCHEMA ddl_many_099;
+DROP SCHEMA ddl_many_100;
+DROP SCHEMA ddl_many_101;
+DROP SCHEMA ddl_many_102;
+DROP ROLE ddl_many;
+-- errors of CREATE ROLE
+CREATE ROLE ddl_r1;
+ERROR:  role "ddl_r1" already exists
+CREATE ROLE pg_ddl;
+ERROR:  role name "pg_ddl" is reserved
+DETAIL:  Role names starting with "pg_" are reserved.
+CREATE ROLE pg_ddl CONNECTION LIMIT -2;
+ERROR:  invalid connection limit: -2
+CREATE ROLE ddl_x CONNECTION LIMIT -2;
+ERROR:  invalid connection limit: -2
+CREATE ROLE ddl_x CONNECTION LIMIT 2147483648;
+ERROR:  syntax error at or near "2147483648"
+LINE 1: CREATE ROLE ddl_x CONNECTION LIMIT 2147483648;
+                                           ^
+CREATE ROLE ddl_x CONNECTION LIMIT 4294967296;
+ERROR:  syntax error at or near "4294967296"
+LINE 1: CREATE ROLE ddl_x CONNECTION LIMIT 4294967296;
+                                           ^
+ALTER ROLE ddl_r1 CONNECTION LIMIT -2147483649;
+ERROR:  syntax error at or near "2147483649"
+LINE 1: ALTER ROLE ddl_r1 CONNECTION LIMIT -2147483649;
+                                            ^
+CREATE ROLE ddl_x CONNECTION LIMIT 1.5;
+ERROR:  syntax error at or near "1.5"
+LINE 1: CREATE ROLE ddl_x CONNECTION LIMIT 1.5;
+                                           ^
+CREATE ROLE ddl_x CREATEDB NOCREATEDB;
+ERROR:  conflicting or redundant options
+LINE 1: CREATE ROLE ddl_x CREATEDB NOCREATEDB;
+                                   ^
+CREATE ROLE ddl_x LOGIN NOLOGIN;
+ERROR:  conflicting or redundant options
+LINE 1: CREATE ROLE ddl_x LOGIN NOLOGIN;
+                                ^
+CREATE ROLE ddl_x VALID UNTIL 'nonsense';
+ERROR:  invalid input syntax for type timestamp with time zone: "nonsense"
+CREATE ROLE ddl_x IN ROLE ddl_nosuch;
+ERROR:  role "ddl_nosuch" does not exist
+CREATE ROLE ddl_x ROLE ddl_nosuch;
+ERROR:  role "ddl_nosuch" does not exist
+CREATE ROLE ddl_x IN ROLE pg_database_owner;
+ERROR:  role "pg_database_owner" cannot have explicit members
+CREATE ROLE ddl_x ROLE pg_database_owner;
+ERROR:  role "pg_database_owner" cannot be a member of any role
+CREATE ROLE public;
+ERROR:  role name "public" is reserved
+LINE 1: CREATE ROLE public;
+                    ^
+CREATE ROLE none;
+ERROR:  role name "none" is reserved
+LINE 1: CREATE ROLE none;
+                    ^
+CREATE ROLE CURRENT_USER;
+ERROR:  CURRENT_USER cannot be used as a role name here
+LINE 1: CREATE ROLE CURRENT_USER;
+                    ^
+CREATE ROLE ddl_x IN ROLE PUBLIC;
+ERROR:  role "public" does not exist
+-- errors of ALTER ROLE
+ALTER ROLE ddl_nosuch LOGIN;
+ERROR:  role "ddl_nosuch" does not exist
+ALTER ROLE pg_monitor LOGIN;
+ERROR:  role name "pg_monitor" is reserved
+DETAIL:  Cannot alter reserved roles.
+ALTER ROLE ddl_r1 CONNECTION LIMIT -5;
+ERROR:  invalid connection limit: -5
+ALTER ROLE ddl_r1 LOGIN NOLOGIN;
+ERROR:  conflicting or redundant options
+LINE 1: ALTER ROLE ddl_r1 LOGIN NOLOGIN;
+                                ^
+ALTER ROLE postgres NOSUPERUSER;
+ERROR:  permission denied to alter role
+DETAIL:  The bootstrap superuser must have the SUPERUSER attribute.
+ALTER GROUP ddl_g1 ADD USER ddl_nosuch;
+ERROR:  role "ddl_nosuch" does not exist
+ALTER GROUP ddl_g1 ADD USER ddl_g1;
+ERROR:  role "ddl_g1" is a member of role "ddl_g1"
+ALTER ROLE ddl_r1 RENAME TO ddl_r2;
+ERROR:  role "ddl_r2" already exists
+ALTER ROLE ddl_nosuch RENAME TO ddl_x;
+ERROR:  role "ddl_nosuch" does not exist
+ALTER ROLE postgres RENAME TO ddl_x;
+ERROR:  session user cannot be renamed
+ALTER ROLE pg_monitor RENAME TO ddl_x;
+ERROR:  role name "pg_monitor" is reserved
+DETAIL:  Role names starting with "pg_" are reserved.
+ALTER ROLE ddl_r1 RENAME TO pg_x;
+ERROR:  role name "pg_x" is reserved
+DETAIL:  Role names starting with "pg_" are reserved.
+ALTER ROLE public RENAME TO ddl_x;
+ERROR:  role name "public" is reserved
+LINE 1: ALTER ROLE public RENAME TO ddl_x;
+                   ^
+ALTER ROLE ddl_r1 RENAME TO public;
+ERROR:  role name "public" is reserved
+LINE 1: ALTER ROLE ddl_r1 RENAME TO public;
+                                    ^
+-- errors of GRANT and REVOKE of a role
+GRANT ddl_c TO ddl_g1;
+GRANT ddl_g1 TO ddl_g1;
+ERROR:  role "ddl_g1" is a member of role "ddl_g1"
+GRANT ddl_nosuch TO ddl_g1;
+ERROR:  role "ddl_nosuch" does not exist
+GRANT ddl_g1 TO ddl_nosuch;
+ERROR:  role "ddl_nosuch" does not exist
+GRANT ddl_g1 TO public;
+ERROR:  role "public" does not exist
+GRANT ddl_g1(c) TO ddl_r1;
+ERROR:  column names cannot be included in GRANT/REVOKE ROLE
+GRANT ddl_g1 TO ddl_r1 WITH FOO TRUE;
+ERROR:  unrecognized role option "foo"
+LINE 1: GRANT ddl_g1 TO ddl_r1 WITH FOO TRUE;
+                                    ^
+GRANT pg_database_owner TO ddl_g1;
+ERROR:  role "pg_database_owner" cannot have explicit members
+GRANT ddl_g1 TO pg_database_owner;
+ERROR:  role "pg_database_owner" cannot be a member of any role
+GRANT ddl_g1 TO none;
+ERROR:  role name "none" is reserved
+LINE 1: GRANT ddl_g1 TO none;
+                        ^
+REVOKE ddl_nosuch FROM ddl_g1;
+ERROR:  role "ddl_nosuch" does not exist
+REVOKE ddl_g1 FROM ddl_nosuch;
+ERROR:  role "ddl_nosuch" does not exist
+-- errors of DROP ROLE
+DROP ROLE ddl_nosuch;
+ERROR:  role "ddl_nosuch" does not exist
+DROP ROLE ddl_r1, ddl_nosuch;
+ERROR:  role "ddl_nosuch" does not exist
+DROP ROLE postgres;
+ERROR:  current user cannot be dropped
+DROP ROLE CURRENT_USER;
+ERROR:  cannot use special role specifier in DROP ROLE
+DROP ROLE public;
+ERROR:  cannot use special role specifier in DROP ROLE
+DROP ROLE "public";
+ERROR:  cannot use special role specifier in DROP ROLE
+DROP ROLE IF EXISTS public;
+ERROR:  cannot use special role specifier in DROP ROLE
+DROP ROLE ddl_r1, public;
+ERROR:  cannot use special role specifier in DROP ROLE
+DROP ROLE pg_monitor;
+ERROR:  cannot drop role pg_monitor because it is required by the database system
+DROP ROLE ddl_r1, pg_monitor;
+ERROR:  cannot drop role pg_monitor because it is required by the database system
+-- a transaction block
+BEGIN;
+CREATE ROLE ddl_t;
+GRANT ddl_t TO ddl_r1;
+ROLLBACK;
+SELECT count(*) AS roles FROM pg_authid WHERE rolname = 'ddl_t';
+ roles 
+-------
+     0
+(1 row)
+
+-- clean up
+DROP ROLE ddl_r1, ddl_r2, ddl_r3, ddl_r4, ddl_r5, ddl_u1, ddl_u2, ddl_g1, ddl_m1, ddl_c;
+SELECT count(*) AS left_over FROM pg_authid WHERE rolname LIKE 'ddl\_%';
+ left_over 
+-----------
+         0
+(1 row)
+

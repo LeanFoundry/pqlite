@@ -1,0 +1,271 @@
+-- create
+CREATE TABLE par_r (a text NOT NULL, b int DEFAULT 5 CHECK (b > 0), c text GENERATED ALWAYS AS (a || 'x') STORED, CONSTRAINT par_r_chk CHECK (length(a) < 10)) PARTITION BY LIST (a);
+CREATE TABLE par_p1 PARTITION OF par_r FOR VALUES IN ('x', 'y', 'x');
+CREATE TABLE par_p2 PARTITION OF par_r FOR VALUES IN ('z', NULL);
+SELECT relname, relkind, relispartition, relhassubclass, relpersistence, relam, relnatts, relchecks, relfilenode = oid AS fn, relhasindex FROM pg_class WHERE relname LIKE 'par\_%' ORDER BY relname;
+ relname | relkind | relispartition | relhassubclass | relpersistence | relam | relnatts | relchecks | fn | relhasindex 
+---------+---------+----------------+----------------+----------------+-------+----------+-----------+----+-------------
+ par_p1  | r       | t              | f              | p              |     2 |        3 |         2 | t  | f
+ par_p2  | r       | t              | f              | p              |     2 |        3 |         2 | t  | f
+ par_r   | p       | f              | t              | p              |     0 |        3 |         2 | f  | f
+(3 rows)
+
+SELECT inhrelid::regclass, inhparent::regclass, inhseqno, inhdetachpending FROM pg_inherits WHERE inhparent::regclass::text LIKE 'par\_%' ORDER BY 1;
+ inhrelid | inhparent | inhseqno | inhdetachpending 
+----------+-----------+----------+------------------
+ par_p1   | par_r     |        1 | f
+ par_p2   | par_r     |        1 | f
+(2 rows)
+
+SELECT partrelid::regclass, partstrat, partnatts, partdefid::regclass, partattrs, partclass, partcollation, partexprs FROM pg_partitioned_table WHERE partrelid::regclass::text LIKE 'par\_%';
+ partrelid | partstrat | partnatts | partdefid | partattrs | partclass | partcollation | partexprs 
+-----------+-----------+-----------+-----------+-----------+-----------+---------------+-----------
+ par_r     | l         |         1 | -         | 1         | 3126      | 100           | 
+(1 row)
+
+SELECT attrelid::regclass, attname, attnum, attnotnull, atthasdef, attgenerated, attislocal, attinhcount, attcollation FROM pg_attribute WHERE attrelid IN ('par_r'::regclass, 'par_p1'::regclass) AND attnum > 0 ORDER BY 1, attnum;
+ attrelid | attname | attnum | attnotnull | atthasdef | attgenerated | attislocal | attinhcount | attcollation 
+----------+---------+--------+------------+-----------+--------------+------------+-------------+--------------
+ par_r    | a       |      1 | t          | f         |              | t          |           0 |          100
+ par_r    | b       |      2 | f          | t         |              | t          |           0 |            0
+ par_r    | c       |      3 | f          | t         | s            | t          |           0 |          100
+ par_p1   | a       |      1 | t          | f         |              | f          |           1 |          100
+ par_p1   | b       |      2 | f          | t         |              | f          |           1 |            0
+ par_p1   | c       |      3 | f          | t         | s            | f          |           1 |          100
+(6 rows)
+
+SELECT conrelid::regclass, conname, contype, conislocal, coninhcount, connoinherit, convalidated, pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid IN ('par_r'::regclass, 'par_p1'::regclass) ORDER BY 1, 2;
+ conrelid |     conname      | contype | conislocal | coninhcount | connoinherit | convalidated |   pg_get_constraintdef   
+----------+------------------+---------+------------+-------------+--------------+--------------+--------------------------
+ par_r    | par_r_a_not_null | n       | t          |           0 | f            | t            | NOT NULL a
+ par_r    | par_r_b_check    | c       | t          |           0 | f            | t            | CHECK ((b > 0))
+ par_r    | par_r_chk        | c       | t          |           0 | f            | t            | CHECK ((length(a) < 10))
+ par_p1   | par_r_a_not_null | n       | f          |           1 | f            | t            | NOT NULL a
+ par_p1   | par_r_b_check    | c       | f          |           1 | f            | t            | CHECK ((b > 0))
+ par_p1   | par_r_chk        | c       | f          |           1 | f            | t            | CHECK ((length(a) < 10))
+(6 rows)
+
+SELECT adrelid::regclass, adnum, pg_get_expr(adbin, adrelid) FROM pg_attrdef WHERE adrelid IN ('par_r'::regclass, 'par_p1'::regclass) ORDER BY 1, 2;
+ adrelid | adnum |   pg_get_expr    
+---------+-------+------------------
+ par_r   |     2 | 5
+ par_r   |     3 | (a || 'x'::text)
+ par_p1  |     2 | 5
+ par_p1  |     3 | (a || 'x'::text)
+(4 rows)
+
+SELECT classid::regclass, objid::regclass, objsubid, refclassid::regclass, refobjid::regclass, refobjsubid, deptype FROM pg_depend WHERE classid = 'pg_class'::regclass AND objid IN ('par_r'::regclass, 'par_p1'::regclass, 'par_p2'::regclass) AND refclassid <> 'pg_namespace'::regclass ORDER BY 2, 3, 5, 6;
+ classid  | objid  | objsubid | refclassid | refobjid | refobjsubid | deptype 
+----------+--------+----------+------------+----------+-------------+---------
+ pg_class | par_r  |        1 | pg_class   | par_r    |           0 | i
+ pg_class | par_p1 |        0 | pg_class   | par_r    |           0 | a
+ pg_class | par_p2 |        0 | pg_class   | par_r    |           0 | a
+(3 rows)
+
+-- default
+CREATE TABLE par_p3 PARTITION OF par_r DEFAULT;
+SELECT partrelid::regclass, partdefid::regclass FROM pg_partitioned_table WHERE partrelid::regclass::text LIKE 'par\_%';
+ partrelid | partdefid 
+-----------+-----------
+ par_r     | par_p3
+(1 row)
+
+CREATE TABLE par_p4 PARTITION OF par_r DEFAULT;
+ERROR:  partition "par_p4" conflicts with existing default partition "par_p3"
+LINE 1: CREATE TABLE par_p4 PARTITION OF par_r DEFAULT;
+                                               ^
+CREATE TABLE par_p4 PARTITION OF par_r FOR VALUES IN ('y');
+ERROR:  partition "par_p4" would overlap partition "par_p1"
+LINE 1: CREATE TABLE par_p4 PARTITION OF par_r FOR VALUES IN ('y');
+                                                              ^
+CREATE TABLE par_p4 PARTITION OF par_r FOR VALUES IN (NULL);
+ERROR:  partition "par_p4" would overlap partition "par_p2"
+LINE 1: CREATE TABLE par_p4 PARTITION OF par_r FOR VALUES IN (NULL);
+                                                              ^
+-- errors
+CREATE TABLE par_p4 PARTITION OF par_r FOR VALUES FROM ('a') TO ('b');
+ERROR:  invalid bound specification for a list partition
+LINE 1: CREATE TABLE par_p4 PARTITION OF par_r FOR VALUES FROM ('a')...
+                                                          ^
+CREATE TABLE par_n (a int);
+CREATE TABLE par_p4 PARTITION OF par_p1 FOR VALUES IN ('q');
+ERROR:  "par_p1" is not partitioned
+CREATE TABLE par_p4 PARTITION OF par_n FOR VALUES IN ('q');
+ERROR:  "par_n" is not partitioned
+CREATE TABLE par_p4 PARTITION OF par_nonexistent FOR VALUES IN ('q');
+ERROR:  relation "par_nonexistent" does not exist
+CREATE TEMP TABLE par_p4 PARTITION OF par_r FOR VALUES IN ('q');
+ERROR:  cannot create a temporary relation as partition of permanent relation "par_r"
+CREATE UNLOGGED TABLE par_u (a int) PARTITION BY LIST (a);
+ERROR:  partitioned tables cannot be unlogged
+CREATE TABLE par_e1 (a int, b int) PARTITION BY LIST (a, b);
+ERROR:  cannot use "list" partition strategy with more than one column
+CREATE TABLE par_e2 (a int) PARTITION BY LIST (nope);
+ERROR:  column "nope" named in partition key does not exist
+LINE 1: CREATE TABLE par_e2 (a int) PARTITION BY LIST (nope);
+                                                       ^
+CREATE TABLE par_e3 (a int) PARTITION BY LIST (xmin);
+ERROR:  cannot use system column "xmin" in partition key
+LINE 1: CREATE TABLE par_e3 (a int) PARTITION BY LIST (xmin);
+                                                       ^
+CREATE TABLE par_e4 (a int, g int GENERATED ALWAYS AS (a + 1) STORED) PARTITION BY LIST (g);
+ERROR:  cannot use generated column in partition key
+LINE 1: ...t GENERATED ALWAYS AS (a + 1) STORED) PARTITION BY LIST (g);
+                                                                    ^
+DETAIL:  Column "g" is a generated column.
+SELECT relname FROM pg_class WHERE relname LIKE 'par\_%' ORDER BY relname;
+ relname 
+---------
+ par_n
+ par_p1
+ par_p2
+ par_p3
+ par_r
+(5 rows)
+
+-- bound values
+CREATE TABLE par_i (a int, b text) PARTITION BY LIST (a);
+CREATE TABLE par_i1 PARTITION OF par_i FOR VALUES IN (1, 2, '3', 4 + 1, (2 + 2)::int);
+CREATE TABLE par_i2 PARTITION OF par_i FOR VALUES IN ('x');
+ERROR:  invalid input syntax for type integer: "x"
+LINE 1: CREATE TABLE par_i2 PARTITION OF par_i FOR VALUES IN ('x');
+                                                              ^
+CREATE TABLE par_i2 PARTITION OF par_i FOR VALUES IN (3);
+ERROR:  partition "par_i2" would overlap partition "par_i1"
+LINE 1: CREATE TABLE par_i2 PARTITION OF par_i FOR VALUES IN (3);
+                                                              ^
+CREATE TABLE par_i2 PARTITION OF par_i FOR VALUES IN (6);
+CREATE TABLE par_i3 PARTITION OF par_i FOR VALUES IN (a);
+ERROR:  cannot use column reference in partition bound expression
+LINE 1: CREATE TABLE par_i3 PARTITION OF par_i FOR VALUES IN (a);
+                                                              ^
+CREATE TABLE par_i3 PARTITION OF par_i FOR VALUES IN ((SELECT 1));
+ERROR:  cannot use subquery in partition bound
+LINE 1: ...TE TABLE par_i3 PARTITION OF par_i FOR VALUES IN ((SELECT 1)...
+                                                             ^
+CREATE TABLE par_i3 PARTITION OF par_i FOR VALUES IN (DEFAULT);
+ERROR:  DEFAULT is not allowed in this context
+LINE 1: ...ATE TABLE par_i3 PARTITION OF par_i FOR VALUES IN (DEFAULT);
+                                                              ^
+CREATE TABLE par_bool (a boolean) PARTITION BY LIST (a);
+CREATE TABLE par_bool1 PARTITION OF par_bool FOR VALUES IN (true);
+CREATE TABLE par_bool2 PARTITION OF par_bool FOR VALUES IN ('f');
+CREATE TABLE par_num (a numeric(5,2)) PARTITION BY LIST (a);
+CREATE TABLE par_num1 PARTITION OF par_num FOR VALUES IN (1.5, 1.50, 2);
+CREATE TABLE par_num2 PARTITION OF par_num FOR VALUES IN (1.500);
+ERROR:  partition "par_num2" would overlap partition "par_num1"
+LINE 1: ...E TABLE par_num2 PARTITION OF par_num FOR VALUES IN (1.500);
+                                                                ^
+CREATE TABLE par_num3 PARTITION OF par_num FOR VALUES IN (123456);
+ERROR:  numeric field overflow
+DETAIL:  A field with precision 5, scale 2 must round to an absolute value less than 10^3.
+CREATE TABLE par_chr (a char(3)) PARTITION BY LIST (a);
+CREATE TABLE par_chr1 PARTITION OF par_chr FOR VALUES IN ('ab', 'abcd');
+ERROR:  value too long for type character(3)
+CREATE TABLE par_dt (a uuid, d date, ts timestamptz) PARTITION BY LIST (d);
+CREATE TABLE par_dt1 PARTITION OF par_dt FOR VALUES IN ('2020-01-01', '2020-02-30');
+ERROR:  date/time field value out of range: "2020-02-30"
+LINE 1: ... PARTITION OF par_dt FOR VALUES IN ('2020-01-01', '2020-02-3...
+                                                             ^
+CREATE TABLE par_dt2 PARTITION OF par_dt FOR VALUES IN ('2020-01-01');
+CREATE TABLE par_txt (a text) PARTITION BY LIST (a);
+CREATE TABLE par_txt1 PARTITION OF par_txt FOR VALUES IN ();
+ERROR:  syntax error at or near ")"
+LINE 1: CREATE TABLE par_txt1 PARTITION OF par_txt FOR VALUES IN ();
+                                                                  ^
+CREATE TABLE par_txt2 PARTITION OF par_txt FOR VALUES IN ('a' || 'b', lower('C'));
+-- schema, persistence and options
+CREATE SCHEMA par_s;
+CREATE TABLE par_s.r (k int NOT NULL, v text) PARTITION BY LIST (k);
+CREATE TABLE par_s.p1 PARTITION OF par_s.r FOR VALUES IN (1, 2);
+CREATE TABLE IF NOT EXISTS par_s.p1 PARTITION OF par_s.r FOR VALUES IN (3);
+NOTICE:  relation "p1" already exists, skipping
+CREATE TABLE par_s.p2 PARTITION OF par_s.r FOR VALUES IN (3);
+CREATE UNLOGGED TABLE par_s.p3 PARTITION OF par_s.r FOR VALUES IN (4);
+CREATE TABLE par_s.p4 PARTITION OF par_s.r FOR VALUES IN (6) USING heap;
+CREATE TABLE par_s.p5 PARTITION OF par_s.r FOR VALUES IN (7) TABLESPACE pg_default;
+CREATE TABLE par_s.p6 PARTITION OF par_s.r FOR VALUES IN (8) INHERITS (par_s.r);
+ERROR:  syntax error at or near "INHERITS"
+LINE 1: ...E par_s.p6 PARTITION OF par_s.r FOR VALUES IN (8) INHERITS (...
+                                                             ^
+CREATE TEMP TABLE par_t (k int) PARTITION BY LIST (k);
+CREATE TEMP TABLE par_t1 PARTITION OF par_t FOR VALUES IN (1);
+CREATE TABLE par_t2 PARTITION OF par_t FOR VALUES IN (2);
+ERROR:  cannot create a permanent relation as partition of temporary relation "par_t"
+CREATE TABLE par_s.p7 PARTITION OF par_t FOR VALUES IN (2);
+ERROR:  cannot create a permanent relation as partition of temporary relation "par_t"
+SELECT c.relname, c.relkind, c.relpersistence, c.relispartition, c.relhassubclass FROM pg_class c WHERE c.relnamespace = 'par_s'::regnamespace OR c.relname LIKE 'par\_t%' ORDER BY 1;
+ relname  | relkind | relpersistence | relispartition | relhassubclass 
+----------+---------+----------------+----------------+----------------
+ p1       | r       | p              | t              | f
+ p2       | r       | p              | t              | f
+ p3       | r       | u              | t              | f
+ p4       | r       | p              | t              | f
+ p5       | r       | p              | t              | f
+ par_t    | p       | t              | f              | t
+ par_t1   | r       | t              | t              | f
+ par_txt  | p       | p              | f              | t
+ par_txt2 | r       | p              | t              | f
+ r        | p       | p              | f              | t
+(10 rows)
+
+SELECT inhrelid::regclass, inhparent::regclass FROM pg_inherits WHERE inhparent IN ('par_s.r'::regclass, 'par_t'::regclass) ORDER BY 1;
+ inhrelid | inhparent 
+----------+-----------
+ par_s.p1 | par_s.r
+ par_s.p2 | par_s.r
+ par_s.p3 | par_s.r
+ par_s.p4 | par_s.r
+ par_s.p5 | par_s.r
+ par_t1   | par_t
+(6 rows)
+
+-- bounds are equal when the values are, not the text of the constants
+CREATE TABLE par_bn (k numeric) PARTITION BY LIST (k);
+CREATE TABLE par_bn1 PARTITION OF par_bn FOR VALUES IN (1.0);
+CREATE TABLE par_bn2 PARTITION OF par_bn FOR VALUES IN (1.00);
+ERROR:  partition "par_bn2" would overlap partition "par_bn1"
+LINE 1: ...EATE TABLE par_bn2 PARTITION OF par_bn FOR VALUES IN (1.00);
+                                                                 ^
+CREATE TABLE par_bn3 PARTITION OF par_bn FOR VALUES IN (2, 2.0, 3);
+INSERT INTO par_bn VALUES (1.000), (2.00), (3);
+SELECT k FROM par_bn1;
+   k   
+-------
+ 1.000
+(1 row)
+
+SELECT count(*) FROM par_bn3;
+ count 
+-------
+     2
+(1 row)
+
+CREATE TABLE par_bf (k float8) PARTITION BY LIST (k);
+CREATE TABLE par_bf1 PARTITION OF par_bf FOR VALUES IN (0);
+CREATE TABLE par_bf2 PARTITION OF par_bf FOR VALUES IN ('-0');
+ERROR:  partition "par_bf2" would overlap partition "par_bf1"
+LINE 1: ...EATE TABLE par_bf2 PARTITION OF par_bf FOR VALUES IN ('-0');
+                                                                 ^
+CREATE TABLE par_bf3 PARTITION OF par_bf FOR VALUES IN ('NaN');
+CREATE TABLE par_bf4 PARTITION OF par_bf FOR VALUES IN ('nan');
+ERROR:  partition "par_bf4" would overlap partition "par_bf3"
+LINE 1: ...ATE TABLE par_bf4 PARTITION OF par_bf FOR VALUES IN ('nan');
+                                                                ^
+CREATE TABLE par_bc (k char(3)) PARTITION BY LIST (k);
+CREATE TABLE par_bc1 PARTITION OF par_bc FOR VALUES IN ('a');
+CREATE TABLE par_bc2 PARTITION OF par_bc FOR VALUES IN ('a  ');
+ERROR:  partition "par_bc2" would overlap partition "par_bc1"
+LINE 1: ...ATE TABLE par_bc2 PARTITION OF par_bc FOR VALUES IN ('a  ');
+                                                                ^
+-- a partitioned table has no NO INHERIT constraint
+CREATE TABLE par_ni1 (a int NOT NULL NO INHERIT) PARTITION BY LIST (a);
+ERROR:  not-null constraints on partitioned tables cannot be NO INHERIT
+CREATE TABLE par_ni2 (a int, NOT NULL a NO INHERIT) PARTITION BY LIST (a);
+ERROR:  not-null constraints on partitioned tables cannot be NO INHERIT
+CREATE TABLE par_ni3 (a int, w int, CHECK (w < 5) NO INHERIT) PARTITION BY LIST (a);
+ERROR:  cannot add NO INHERIT constraint to partitioned table "par_ni3"
+CREATE TABLE par_ni4 (a int, w int CHECK (w < 5) NO INHERIT) PARTITION BY LIST (a);
+ERROR:  cannot add NO INHERIT constraint to partitioned table "par_ni4"
+CREATE TABLE par_ni5 (a int NOT NULL NO INHERIT, w int CHECK (w < 5) NO INHERIT) PARTITION BY LIST (a);
+ERROR:  not-null constraints on partitioned tables cannot be NO INHERIT

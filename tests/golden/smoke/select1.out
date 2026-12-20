@@ -1,0 +1,8 @@
+SELECT 1 AS one;
+ one 
+-----
+   1
+(1 row)
+
+SELECT 1/0;
+ERROR:  division by zero

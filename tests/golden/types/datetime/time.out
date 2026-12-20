@@ -1,0 +1,350 @@
+-- time input and output
+SELECT '13:45:01'::time, '13:45:01.123456'::time, '1:45 PM'::time, '01:45:01 am'::time, '12:00 AM'::time, '12:00 PM'::time, 'allballs'::time, '24:00:00'::time;
+   time   |      time       |   time   |   time   |   time   |   time   |   time   |   time   
+----------+-----------------+----------+----------+----------+----------+----------+----------
+ 13:45:01 | 13:45:01.123456 | 13:45:00 | 01:45:01 | 00:00:00 | 12:00:00 | 00:00:00 | 24:00:00
+(1 row)
+
+SELECT '13:45'::time, '134501'::time, '13:45:01.9999995'::time, '23:59:59.9999995'::time, 'T13:45:01'::time, '2024-02-29 13:45:01'::time, '13:45:01 PST'::time, '13:45:01+05'::time;
+   time   |   time   |   time   |   time   |   time   |   time   |   time   |   time   
+----------+----------+----------+----------+----------+----------+----------+----------
+ 13:45:00 | 13:45:01 | 13:45:02 | 24:00:00 | 13:45:01 | 13:45:01 | 13:45:01 | 13:45:01
+(1 row)
+
+SELECT '24:00:01'::time;
+ERROR:  date/time field value out of range: "24:00:01"
+LINE 1: SELECT '24:00:01'::time;
+               ^
+SELECT '13:60:00'::time;
+ERROR:  date/time field value out of range: "13:60:00"
+LINE 1: SELECT '13:60:00'::time;
+               ^
+SELECT '25:00'::time;
+ERROR:  date/time field value out of range: "25:00"
+LINE 1: SELECT '25:00'::time;
+               ^
+SELECT 'now'::time IS NOT NULL AS has_now;
+ has_now 
+---------
+ t
+(1 row)
+
+SELECT 'infinity'::time;
+ERROR:  invalid input syntax for type time: "infinity"
+LINE 1: SELECT 'infinity'::time;
+               ^
+SELECT ''::time;
+ERROR:  invalid input syntax for type time: ""
+LINE 1: SELECT ''::time;
+               ^
+-- timetz input and output
+SELECT '13:45:01+05'::timetz, '13:45:01-08'::timetz, '13:45:01.5+05:30'::timetz, '13:45:01 PST'::timetz, '13:45:01 PDT'::timetz, '13:45:01 UTC'::timetz, '24:00:00+00'::timetz;
+   timetz    |   timetz    |      timetz      |   timetz    |   timetz    |   timetz    |   timetz    
+-------------+-------------+------------------+-------------+-------------+-------------+-------------
+ 13:45:01+05 | 13:45:01-08 | 13:45:01.5+05:30 | 13:45:01-08 | 13:45:01-07 | 13:45:01+00 | 24:00:00+00
+(1 row)
+
+SELECT '13:45:01 America/New_York'::timetz;
+ERROR:  invalid input syntax for type time with time zone: "13:45:01 America/New_York"
+LINE 1: SELECT '13:45:01 America/New_York'::timetz;
+               ^
+SELECT '2024-07-01 13:45:01 America/New_York'::timetz, '2024-01-01 13:45:01 America/New_York'::timetz, '13:45:01+15:59'::timetz, '13:45:01-15:59:59'::timetz;
+   timetz    |   timetz    |     timetz     |      timetz       
+-------------+-------------+----------------+-------------------
+ 13:45:01-04 | 13:45:01-05 | 13:45:01+15:59 | 13:45:01-15:59:59
+(1 row)
+
+SELECT '13:45:01+16'::timetz;
+ERROR:  time zone displacement out of range: "13:45:01+16"
+LINE 1: SELECT '13:45:01+16'::timetz;
+               ^
+SELECT '13:45:01 foo'::timetz;
+ERROR:  invalid input syntax for type time with time zone: "13:45:01 foo"
+LINE 1: SELECT '13:45:01 foo'::timetz;
+               ^
+SELECT 'allballs'::timetz;
+   timetz    
+-------------
+ 00:00:00+00
+(1 row)
+
+-- typmods and scale
+SELECT '13:45:01.123456'::time(0), '13:45:01.123456'::time(3), '13:45:01.5'::time(0), '23:59:59.5'::time(0), '13:45:01.123456+05'::timetz(2), '23:59:59.99+00'::timetz(1);
+   time   |     time     |   time   |   time   |     timetz     |   timetz    
+----------+--------------+----------+----------+----------------+-------------
+ 13:45:01 | 13:45:01.123 | 13:45:02 | 24:00:00 | 13:45:01.12+05 | 24:00:00+00
+(1 row)
+
+SELECT '13:45:01.123456'::time(7);
+WARNING:  TIME(7) precision reduced to maximum allowed, 6
+LINE 1: SELECT '13:45:01.123456'::time(7);
+                                  ^
+      time       
+-----------------
+ 13:45:01.123456
+(1 row)
+
+SELECT '13:45:01'::time(-1);
+ERROR:  syntax error at or near "-"
+LINE 1: SELECT '13:45:01'::time(-1);
+                                ^
+CREATE TABLE tt (a time(2), b timetz(0), c time without time zone, d time with time zone, e time(6) with time zone);
+INSERT INTO tt VALUES ('13:45:01.126', '13:45:01.6+02', '13:45:01.123456', '13:45:01.123456-03', '13:45:01.1234567+00');
+SELECT * FROM tt;
+      a      |      b      |        c        |         d          |         e          
+-------------+-------------+-----------------+--------------------+--------------------
+ 13:45:01.13 | 13:45:02+02 | 13:45:01.123456 | 13:45:01.123456-03 | 13:45:01.123457+00
+(1 row)
+
+SELECT format_type(atttypid, atttypmod) FROM pg_attribute WHERE attrelid = 'tt'::regclass AND attnum > 0 ORDER BY attnum;
+        format_type        
+---------------------------
+ time(2) without time zone
+ time(0) with time zone
+ time without time zone
+ time with time zone
+ time(6) with time zone
+(5 rows)
+
+DROP TABLE tt;
+-- DateStyle does not change time output
+SET DateStyle = 'ISO, YMD';
+SELECT '13:45:01.5'::time, '13:45:01.5+05:30'::timetz;
+    time    |      timetz      
+------------+------------------
+ 13:45:01.5 | 13:45:01.5+05:30
+(1 row)
+
+SET DateStyle = 'SQL, DMY';
+SELECT '13:45:01.5'::time, '13:45:01.5+05:30'::timetz;
+    time    |      timetz      
+------------+------------------
+ 13:45:01.5 | 13:45:01.5+05:30
+(1 row)
+
+SET DateStyle = 'German';
+SELECT '13:45:01.5'::time, '13:45:01.5+05:30'::timetz;
+    time    |      timetz      
+------------+------------------
+ 13:45:01.5 | 13:45:01.5+05:30
+(1 row)
+
+RESET DateStyle;
+-- casts
+SELECT '2024-02-29 13:45:01.5'::timestamp::time, '2024-07-01 12:00+00'::timestamptz::time, '2024-07-01 12:00+00'::timestamptz::timetz, '2024-01-01 12:00+00'::timestamptz::timetz;
+    time    |   time   |   timetz    |   timetz    
+------------+----------+-------------+-------------
+ 13:45:01.5 | 05:00:00 | 05:00:00-07 | 04:00:00-08
+(1 row)
+
+SELECT '13:45:01+05'::timetz::time, '01:02:03'::interval::time, '13:45:01'::time::interval, '-01:00'::interval::time, '1 day 01:00'::interval::time;
+   time   |   time   |         interval         |   time   |   time   
+----------+----------+--------------------------+----------+----------
+ 13:45:01 | 01:02:03 | @ 13 hours 45 mins 1 sec | 23:00:00 | 01:00:00
+(1 row)
+
+SELECT '13:45'::time::text, '13:45+01'::timetz::varchar, '13:45'::text::time, '13:45+01'::text::timetz;
+   text   |   varchar   |   time   |   timetz    
+----------+-------------+----------+-------------
+ 13:45:00 | 13:45:00+01 | 13:45:00 | 13:45:00+01
+(1 row)
+
+SELECT '2024-02-29'::date + '13:45'::time, '13:45'::time + '2024-02-29'::date, '2024-07-01'::date + '13:45+02'::timetz, '13:45+02'::timetz + '2024-07-01'::date;
+         ?column?         |         ?column?         |           ?column?           |           ?column?           
+--------------------------+--------------------------+------------------------------+------------------------------
+ Thu Feb 29 13:45:00 2024 | Thu Feb 29 13:45:00 2024 | Mon Jul 01 04:45:00 2024 PDT | Mon Jul 01 04:45:00 2024 PDT
+(1 row)
+
+-- comparisons
+SELECT '13:45'::time < '13:46'::time, '13:45'::time = '13:45:00.000000'::time, '24:00'::time > '23:59:59.999999'::time, time_cmp('13:45', '13:44'), time_larger('13:45', '13:46'), time_smaller('13:45', '13:46');
+ ?column? | ?column? | ?column? | time_cmp | time_larger | time_smaller 
+----------+----------+----------+----------+-------------+--------------
+ t        | t        | t        |        1 | 13:46:00    | 13:45:00
+(1 row)
+
+SELECT '13:45+00'::timetz = '14:45+01'::timetz, '13:45+00'::timetz < '14:45+01'::timetz, '14:45+01'::timetz < '13:45+00'::timetz, timetz_cmp('13:45+00', '14:45+01'), timetz_larger('13:45+00', '14:45+01'), timetz_smaller('13:45+00', '14:45+01');
+ ?column? | ?column? | ?column? | timetz_cmp | timetz_larger | timetz_smaller 
+----------+----------+----------+------------+---------------+----------------
+ f        | f        | t        |          1 | 13:45:00+00   | 14:45:00+01
+(1 row)
+
+SELECT '13:45-08'::timetz > '20:00+00'::timetz, '23:00-08'::timetz > '06:00+00'::timetz;
+ ?column? | ?column? 
+----------+----------
+ t        | t
+(1 row)
+
+-- arithmetic
+SELECT '13:45'::time + '01:30'::interval, '01:30'::interval + '13:45'::time, '13:45'::time - '14:00'::interval, '23:00'::time + '2 hours'::interval, '13:45'::time - '12:00'::time, '12:00'::time - '13:45'::time;
+ ?column? | ?column? | ?column? | ?column? |     ?column?     |       ?column?       
+----------+----------+----------+----------+------------------+----------------------
+ 15:15:00 | 15:15:00 | 23:45:00 | 01:00:00 | @ 1 hour 45 mins | @ 1 hour 45 mins ago
+(1 row)
+
+SELECT '13:45'::time + '1 day 1 hour'::interval, '13:45'::time + '1 mon'::interval, '24:00'::time + '0'::interval;
+ ?column? | ?column? | ?column? 
+----------+----------+----------
+ 14:45:00 | 13:45:00 | 00:00:00
+(1 row)
+
+SELECT '13:45+05'::timetz + '01:30'::interval, '01:30'::interval + '13:45+05'::timetz, '00:30+05'::timetz - '01:00'::interval, '23:30-02'::timetz + '1 hour'::interval;
+  ?column?   |  ?column?   |  ?column?   |  ?column?   
+-------------+-------------+-------------+-------------
+ 15:15:00+05 | 15:15:00+05 | 23:30:00+05 | 00:30:00-02
+(1 row)
+
+SELECT '13:45'::time + 'infinity'::interval;
+ERROR:  cannot add infinite interval to time
+SELECT '13:45+05'::timetz - '-infinity'::interval;
+ERROR:  cannot subtract infinite interval from time
+-- extract and date_part
+SELECT extract(hour FROM '13:45:01.5'::time), extract(minute FROM '13:45:01.5'::time), extract(second FROM '13:45:01.5'::time), extract(milliseconds FROM '13:45:01.5'::time), extract(microseconds FROM '13:45:01.5'::time), extract(epoch FROM '13:45:01.5'::time);
+ extract | extract | extract  | extract  | extract |   extract    
+---------+---------+----------+----------+---------+--------------
+      13 |      45 | 1.500000 | 1500.000 | 1500000 | 49501.500000
+(1 row)
+
+SELECT date_part('hour', '13:45:01.5'::time), date_part('epoch', '24:00'::time), date_part('second', '13:45:01.5'::time);
+ date_part | date_part | date_part 
+-----------+-----------+-----------
+        13 |     86400 |       1.5
+(1 row)
+
+SELECT extract(day FROM '13:45'::time);
+ERROR:  unit "day" not supported for type time without time zone
+SELECT extract(timezone FROM '13:45'::time);
+ERROR:  unit "timezone" not supported for type time without time zone
+SELECT extract(hour FROM '13:45:01.5+05:30'::timetz), extract(timezone FROM '13:45:01.5+05:30'::timetz), extract(timezone_hour FROM '13:45:01.5-05:30'::timetz), extract(timezone_minute FROM '13:45:01.5-05:30'::timetz), extract(epoch FROM '13:45:01.5+05:30'::timetz);
+ extract | extract | extract | extract |   extract    
+---------+---------+---------+---------+--------------
+      13 |   19800 |      -5 |     -30 | 29701.500000
+(1 row)
+
+SELECT date_part('timezone', '13:45+05:30'::timetz), date_part('epoch', '00:00-01'::timetz);
+ date_part | date_part 
+-----------+-----------
+     19800 |      3600
+(1 row)
+
+SELECT extract(month FROM '13:45+05'::timetz);
+ERROR:  unit "month" not supported for type time with time zone
+SELECT extract(foo FROM '13:45'::time);
+ERROR:  unit "foo" not recognized for type time without time zone
+-- AT TIME ZONE and timezone() on timetz
+SELECT '13:45+05'::timetz AT TIME ZONE 'UTC', '13:45+05'::timetz AT TIME ZONE '-02:00', '13:45+05'::timetz AT TIME ZONE INTERVAL '03:30', timezone('Asia/Kolkata', '13:45+00'::timetz);
+  timezone   |  timezone   |    timezone    |    timezone    
+-------------+-------------+----------------+----------------
+ 08:45:00+00 | 10:45:00+02 | 12:15:00+03:30 | 19:15:00+05:30
+(1 row)
+
+SELECT '13:45+05'::timetz AT TIME ZONE 'America/New_York' IS NOT NULL AS has_value, '13:45+05'::timetz AT LOCAL IS NOT NULL AS has_local;
+ has_value | has_local 
+-----------+-----------
+ t         | t
+(1 row)
+
+SELECT '13:45+05'::timetz AT TIME ZONE 'Mars/Olympus';
+ERROR:  time zone "Mars/Olympus" not recognized
+SELECT '13:45+05'::timetz AT TIME ZONE INTERVAL '1 day';
+ERROR:  interval time zone "@ 1 day" must not include months or days
+-- a time without zone takes the session zone's offset of today: a zone without DST keeps it fixed
+SET TimeZone = 'Asia/Tokyo';
+SELECT '13:45:01'::timetz, '13:45:01'::time::timetz, '13:45'::time AT TIME ZONE 'UTC', '13:45'::time AT LOCAL, CURRENT_TIME::text LIKE '%+09' AS tokyo;
+   timetz    |   timetz    |  timezone   |  timezone   | tokyo 
+-------------+-------------+-------------+-------------+-------
+ 13:45:01+09 | 13:45:01+09 | 04:45:00+00 | 13:45:00+09 | t
+(1 row)
+
+RESET TimeZone;
+-- make_time
+SELECT make_time(13, 45, 1.5), make_time(0, 0, 0), make_time(24, 0, 0);
+ make_time  | make_time | make_time 
+------------+-----------+-----------
+ 13:45:01.5 | 00:00:00  | 24:00:00
+(1 row)
+
+SELECT make_time(24, 0, 0.5);
+ERROR:  time field value out of range: 24:00:0.5
+SELECT make_time(13, 60, 0);
+ERROR:  time field value out of range: 13:60:00
+-- clock values: only types and relations
+SELECT pg_typeof(CURRENT_TIME), pg_typeof(CURRENT_TIME(2)), pg_typeof(LOCALTIME), pg_typeof(LOCALTIME(0));
+      pg_typeof      |      pg_typeof      |       pg_typeof        |       pg_typeof        
+---------------------+---------------------+------------------------+------------------------
+ time with time zone | time with time zone | time without time zone | time without time zone
+(1 row)
+
+SELECT CURRENT_TIME = now()::timetz, LOCALTIME = now()::time, LOCALTIME(0) = date_trunc('second', now())::time OR LOCALTIME(0) = date_trunc('second', now() + '0.5 s'::interval)::time;
+ ?column? | ?column? | ?column? 
+----------+----------+----------
+ t        | t        | t
+(1 row)
+
+-- columns, keys, ORDER BY
+CREATE TABLE tc (id int PRIMARY KEY, t time UNIQUE, z timetz);
+INSERT INTO tc VALUES (1, '13:45', '13:45+00'), (2, '00:00', '14:45+01'), (3, '24:00', '05:00-08'), (4, '23:59:59.999999', '13:44:59.999999+00'), (5, NULL, NULL);
+INSERT INTO tc VALUES (6, '13:45:00', '00:00+00');
+ERROR:  duplicate key value violates unique constraint "tc_t_key"
+DETAIL:  Key (t)=(13:45:00) already exists.
+SELECT id, t FROM tc ORDER BY t, id;
+ id |        t        
+----+-----------------
+  2 | 00:00:00
+  1 | 13:45:00
+  4 | 23:59:59.999999
+  3 | 24:00:00
+  5 | 
+(5 rows)
+
+SELECT id, z FROM tc ORDER BY z, id;
+ id |         z          
+----+--------------------
+  3 | 05:00:00-08
+  4 | 13:44:59.999999+00
+  2 | 14:45:00+01
+  1 | 13:45:00+00
+  5 | 
+(5 rows)
+
+SELECT id FROM tc WHERE t BETWEEN '12:00' AND '24:00' ORDER BY id;
+ id 
+----
+  1
+  3
+  4
+(3 rows)
+
+SELECT id FROM tc WHERE z = '13:45+00' ORDER BY id;
+ id 
+----
+  1
+(1 row)
+
+SELECT min(t), max(t), min(z), max(z) FROM tc;
+   min    |   max    |     min     |     max     
+----------+----------+-------------+-------------
+ 00:00:00 | 24:00:00 | 05:00:00-08 | 13:45:00+00
+(1 row)
+
+SELECT DISTINCT z = '13:45+00' AS same FROM tc WHERE id <= 2 ORDER BY 1;
+ same 
+------
+ f
+ t
+(2 rows)
+
+CREATE INDEX tc_z ON tc (z);
+SELECT id FROM tc WHERE z > '13:45+00' ORDER BY z;
+ id 
+----
+(0 rows)
+
+DROP TABLE tc;
+CREATE TABLE pt (t time PRIMARY KEY);
+CREATE TABLE ct (t time REFERENCES pt);
+INSERT INTO pt VALUES ('13:45');
+INSERT INTO ct VALUES ('1:45 PM');
+INSERT INTO ct VALUES ('13:46');
+ERROR:  insert or update on table "ct" violates foreign key constraint "ct_t_fkey"
+DETAIL:  Key (t)=(13:46:00) is not present in table "pt".
+DROP TABLE ct, pt;

@@ -1,0 +1,150 @@
+## SET
+> Parse "" "SET application_name = 'ext_utility'" []
+> Describe S ""
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Describe P ""
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription
+< NoData
+< BindComplete
+< NoData
+< CommandComplete SET
+< ParameterStatus application_name=ext_utility
+< Ready I
+## SHOW
+> Parse "" "SHOW application_name" []
+> Describe S ""
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Describe P ""
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription
+< RowDescription application_name:25:-1:0
+< BindComplete
+< RowDescription application_name:25:-1:0
+< DataRow "ext_utility"
+< CommandComplete SHOW
+< Ready I
+## RESET
+> Parse "" "RESET application_name" []
+> Describe S ""
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Describe P ""
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription
+< NoData
+< BindComplete
+< NoData
+< CommandComplete RESET
+< ParameterStatus application_name=
+< Ready I
+## SET LOCAL outside a block
+> Parse "" "SET LOCAL application_name = 'x'" []
+> Describe S ""
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Describe P ""
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription
+< NoData
+< BindComplete
+< NoData
+< Notice WARNING 25P01 SET LOCAL can only be used in transaction blocks
+< CommandComplete SET
+< Ready I
+## CREATE TABLE
+> Parse "" "CREATE TABLE ext_utility_t (a integer PRIMARY KEY, b text)" []
+> Describe S ""
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Describe P ""
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription
+< NoData
+< BindComplete
+< NoData
+< CommandComplete CREATE TABLE
+< Ready I
+## INSERT
+> Parse "ext_utility_i" "INSERT INTO ext_utility_t VALUES ($1, $2)" []
+> Bind "" "ext_utility_i" pformats=[] params=["1","one"] rformats=[]
+> Execute "" 0
+> Sync
+< ParseComplete
+< BindComplete
+< CommandComplete INSERT 0 1
+< Ready I
+## ALTER TABLE
+> Parse "" "ALTER TABLE ext_utility_t ADD COLUMN c text" []
+> Describe S ""
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Describe P ""
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription
+< NoData
+< BindComplete
+< NoData
+< CommandComplete ALTER TABLE
+< Ready I
+## TRUNCATE
+> Parse "" "TRUNCATE ext_utility_t" []
+> Describe S ""
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Describe P ""
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription
+< NoData
+< BindComplete
+< NoData
+< CommandComplete TRUNCATE TABLE
+< Ready I
+## CREATE and DROP INDEX
+> Parse "" "CREATE INDEX ext_utility_x ON ext_utility_t (b)" []
+> Describe S ""
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Describe P ""
+> Execute "" 0
+> Parse "" "DROP INDEX ext_utility_x" []
+> Describe S ""
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Describe P ""
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription
+< NoData
+< BindComplete
+< NoData
+< CommandComplete CREATE INDEX
+< ParseComplete
+< ParameterDescription
+< NoData
+< BindComplete
+< NoData
+< CommandComplete DROP INDEX
+< Ready I
+## DROP TABLE
+> Parse "" "DROP TABLE ext_utility_t" []
+> Describe S ""
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Describe P ""
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription
+< NoData
+< BindComplete
+< NoData
+< CommandComplete DROP TABLE
+< Ready I

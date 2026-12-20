@@ -1,0 +1,1 @@
+SELECT CASE r1_1."relname" WHEN 'pg_class' THEN 1 WHEN 'pg_type' THEN 2 ELSE NULL END AS c1 FROM "pg_class" AS r1_1 WHERE (r1_1."relname" = 'pg_class')

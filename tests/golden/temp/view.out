@@ -1,0 +1,97 @@
+-- temp views: explicit, implicit through a temp table, errors, CASCADE
+CREATE TEMP TABLE tmp_t (id int, v text);
+INSERT INTO tmp_t VALUES (1, 'one'), (2, 'two');
+CREATE TEMP VIEW tmp_tv AS SELECT id FROM tmp_t;
+CREATE VIEW tmp_v AS SELECT id, v FROM tmp_t;
+NOTICE:  view "tmp_v" will be a temporary view
+CREATE VIEW public.tmp_v2 AS SELECT id FROM tmp_t;
+NOTICE:  view "tmp_v2" will be a temporary view
+ERROR:  cannot create temporary relation in non-temporary schema
+CREATE VIEW tmp_v3 AS SELECT id FROM tmp_tv;
+NOTICE:  view "tmp_v3" will be a temporary view
+CREATE VIEW tmp_v4 AS SELECT s.id FROM (SELECT id FROM tmp_t) s;
+NOTICE:  view "tmp_v4" will be a temporary view
+CREATE VIEW tmp_v5 AS SELECT t.id FROM tmp_t t JOIN (SELECT 1 AS k) j ON true;
+NOTICE:  view "tmp_v5" will be a temporary view
+CREATE VIEW tmp_v6 AS SELECT 1 AS one;
+CREATE TEMP VIEW tmp_tv2 AS SELECT one FROM tmp_v6;
+SELECT relname, relkind, relpersistence FROM pg_class WHERE relname IN ('tmp_tv', 'tmp_v', 'tmp_v2', 'tmp_v3', 'tmp_v4', 'tmp_v5', 'tmp_v6', 'tmp_tv2') ORDER BY relname;
+ relname | relkind | relpersistence 
+---------+---------+----------------
+ tmp_tv  | v       | t
+ tmp_tv2 | v       | t
+ tmp_v   | v       | t
+ tmp_v3  | v       | t
+ tmp_v4  | v       | t
+ tmp_v5  | v       | t
+ tmp_v6  | v       | p
+(7 rows)
+
+SELECT id FROM tmp_tv ORDER BY id;
+ id 
+----
+  1
+  2
+(2 rows)
+
+SELECT id, v FROM tmp_v ORDER BY id;
+ id |  v  
+----+-----
+  1 | one
+  2 | two
+(2 rows)
+
+SELECT id FROM tmp_v3 ORDER BY id;
+ id 
+----
+  1
+  2
+(2 rows)
+
+SELECT id FROM tmp_v4 ORDER BY id;
+ id 
+----
+  1
+  2
+(2 rows)
+
+SELECT id FROM tmp_v5 ORDER BY id;
+ id 
+----
+  1
+  2
+(2 rows)
+
+SELECT one FROM tmp_tv2;
+ one 
+-----
+   1
+(1 row)
+
+-- the temp schema takes a view with or without TEMP
+CREATE TEMP VIEW pg_temp.tmp_x AS SELECT id FROM tmp_t;
+CREATE VIEW pg_temp.tmp_y AS SELECT 1 AS one;
+SELECT relname, relpersistence FROM pg_class WHERE relname IN ('tmp_x', 'tmp_y') ORDER BY relname;
+ relname | relpersistence 
+---------+----------------
+ tmp_x   | t
+ tmp_y   | t
+(2 rows)
+
+DROP VIEW tmp_x, tmp_y, tmp_tv2, tmp_v5, tmp_v4, tmp_v3, tmp_v, tmp_tv;
+DROP VIEW tmp_v6;
+-- a dependent view blocks DROP TABLE, CASCADE drops it
+CREATE TEMP TABLE tmp_c1 (id int);
+CREATE TEMP VIEW tmp_cv AS SELECT id FROM tmp_c1;
+DROP TABLE tmp_c1;
+ERROR:  cannot drop table tmp_c1 because other objects depend on it
+DETAIL:  view tmp_cv depends on table tmp_c1
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DROP TABLE tmp_c1 CASCADE;
+NOTICE:  drop cascades to view tmp_cv
+SELECT relname FROM pg_class WHERE relname IN ('tmp_c1', 'tmp_cv') ORDER BY 1;
+ relname 
+---------
+(0 rows)
+
+DROP TABLE tmp_t;

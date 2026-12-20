@@ -1,0 +1,419 @@
+-- to_number: every pattern
+SELECT to_number('-34,338,492', '99G999G999'), to_number('-34,338,492.654,878', '99G999G999D999G999'), to_number('<564646.654564>', '999999.999999PR'), to_number('0.00001-', '9.999999S'), to_number('5.01-', 'FM9.999999S'), to_number('5.01-', 'FM9.999999MI');
+ to_number |    to_number     |   to_number    | to_number | to_number | to_number 
+-----------+------------------+----------------+-----------+-----------+-----------
+ -34338492 | -34338492.654878 | -564646.654564 |  -0.00001 |     -5.01 |     -5.01
+(1 row)
+
+SELECT to_number('5 4 4 4 4 8 . 7 8', '9 9 9 9 9 9 . 9 9'), to_number('.01', 'FM9.99'), to_number('.0', '99999999.99999999'), to_number('0', '99.99'), to_number('.-01', 'S99.99'), to_number('.01-', '99.99S'), to_number(' . 0 1-', ' 9 9 . 9 9 S');
+ to_number | to_number | to_number | to_number | to_number | to_number | to_number 
+-----------+-----------+-----------+-----------+-----------+-----------+-----------
+ 544448.78 |      0.01 |       0.0 |         0 |     -0.01 |     -0.01 |     -0.01
+(1 row)
+
+SELECT to_number('34,50', '999,99'), to_number('123,000', '999G'), to_number('123456', '999G999'), to_number('$1234.56', 'L9,999.99'), to_number('$1,234.56', 'L9,999.99'), to_number('1234.56', 'L99,999.99'), to_number('1,234.56', 'L99,999.99');
+ to_number | to_number | to_number | to_number | to_number | to_number | to_number 
+-----------+-----------+-----------+-----------+-----------+-----------+-----------
+      3450 |       123 |    123456 |   1234.56 |   1234.56 |   1234.56 |   1234.56
+(1 row)
+
+SELECT to_number('42nd', '99th'), to_number('42ND', '99TH'), to_number('1st', '9th'), to_number('123456', '99999V99'), to_number('12345', '999V99'), to_number('12.5', '99V9'), to_number('1', '9V999');
+ to_number | to_number | to_number |        to_number        |       to_number        |      to_number      |       to_number       
+-----------+-----------+-----------+-------------------------+------------------------+---------------------+-----------------------
+        42 |        42 |         1 | 1234.560000000000000000 | 123.450000000000000000 | 1.20000000000000000 | 0.0010000000000000000
+(1 row)
+
+SELECT to_number('12', '99'), to_number('12', '9999'), to_number('1234', '99'), to_number('12.345', '99.9'), to_number('12.345', '99.999'), to_number('12.3', '99.999'), to_number('0012', '0999'), to_number('12', '0000'), to_number('  12', '9999');
+ to_number | to_number | to_number | to_number | to_number | to_number | to_number | to_number | to_number 
+-----------+-----------+-----------+-----------+-----------+-----------+-----------+-----------+-----------
+        12 |        12 |        12 |      12.3 |    12.345 |      12.3 |        12 |        12 |        12
+(1 row)
+
+SELECT to_number('-12', '99'), to_number('+12', '99'), to_number('-12', 'S99'), to_number('+12', 'S99'), to_number('12-', '99S'), to_number('12+', '99S'), to_number('12', 'S99'), to_number('- 12', 'S99'), to_number('-12', '99S');
+ to_number | to_number | to_number | to_number | to_number | to_number | to_number | to_number | to_number 
+-----------+-----------+-----------+-----------+-----------+-----------+-----------+-----------+-----------
+       -12 |        12 |       -12 |        12 |       -12 |        12 |        12 |        -1 |       -12
+(1 row)
+
+SELECT to_number('-12', 'MI99'), to_number('12-', '99MI'), to_number('12', '99MI'), to_number(' 12', 'MI99'), to_number('+12', 'PL99'), to_number('12+', '99PL'), to_number('-12', 'PL99'), to_number('-12', 'SG99'), to_number('+12', 'SG99'), to_number('12-', '99SG');
+ to_number | to_number | to_number | to_number | to_number | to_number | to_number | to_number | to_number | to_number 
+-----------+-----------+-----------+-----------+-----------+-----------+-----------+-----------+-----------+-----------
+       -12 |       -12 |        12 |        12 |        12 |        12 |       -12 |       -12 |        12 |       -12
+(1 row)
+
+SELECT to_number('<12>', '99PR'), to_number('12', '99PR'), to_number('<12', '99PR'), to_number(' <12> ', '99PR'), to_number('<12.5>', '99.9PR'), to_number('-12', '99PR');
+ to_number | to_number | to_number | to_number | to_number | to_number 
+-----------+-----------+-----------+-----------+-----------+-----------
+       -12 |        12 |       -12 |       -12 |     -12.5 |       -12
+(1 row)
+
+SELECT to_number('12.5', '99D9');
+ to_number 
+-----------
+      12.5
+(1 row)
+
+SELECT to_number('12,5', '99D9');
+ERROR:  numeric field overflow
+DETAIL:  A field with precision 2, scale 0 must round to an absolute value less than 10^2.
+SELECT to_number('1,234', '9G999');
+ to_number 
+-----------
+      1234
+(1 row)
+
+SELECT to_number('1.234', '9G999');
+ to_number 
+-----------
+       123
+(1 row)
+
+SELECT to_number('1 234', '9G999');
+ to_number 
+-----------
+      1234
+(1 row)
+
+SELECT to_number('1234', '9G999');
+ to_number 
+-----------
+      1234
+(1 row)
+
+SELECT to_number('1,234,567.89', '9G999G999D99');
+ to_number  
+------------
+ 1234567.89
+(1 row)
+
+SELECT to_number('1,,234', '9G999');
+ to_number 
+-----------
+       123
+(1 row)
+
+SELECT to_number('$12', 'L99');
+ to_number 
+-----------
+        12
+(1 row)
+
+SELECT to_number(' 12', 'L99');
+ to_number 
+-----------
+        12
+(1 row)
+
+SELECT to_number('12', 'L99');
+ to_number 
+-----------
+        12
+(1 row)
+
+SELECT to_number('12$', '99L');
+ to_number 
+-----------
+        12
+(1 row)
+
+SELECT to_number('USD12', 'L99');
+ERROR:  invalid input syntax for type numeric: " "
+SELECT to_number('€12', 'L99');
+ to_number 
+-----------
+        12
+(1 row)
+
+SELECT to_number('12€', '99L');
+ to_number 
+-----------
+        12
+(1 row)
+
+SELECT to_number('$ 12', 'L 99');
+ to_number 
+-----------
+        12
+(1 row)
+
+SELECT to_number('.5', '.9');
+ to_number 
+-----------
+       0.5
+(1 row)
+
+SELECT to_number('5.', '9.');
+ to_number 
+-----------
+         5
+(1 row)
+
+SELECT to_number('.5', '9.9');
+ to_number 
+-----------
+       0.5
+(1 row)
+
+SELECT to_number('0.5', '.9');
+ to_number 
+-----------
+         0
+(1 row)
+
+SELECT to_number('-.5', 'S.9');
+ERROR:  invalid input syntax for type numeric: " "
+SELECT to_number('.5-', '.9S');
+ to_number 
+-----------
+      -0.5
+(1 row)
+
+SELECT to_number('1.2.3', '9.9.9');
+ERROR:  multiple decimal points
+SELECT to_number('1.5', '99');
+ to_number 
+-----------
+         1
+(1 row)
+
+SELECT to_number('1.5', '9D9');
+ to_number 
+-----------
+       1.5
+(1 row)
+
+SELECT to_number('12', 'B99');
+ to_number 
+-----------
+        12
+(1 row)
+
+SELECT to_number('  ', 'B99');
+ERROR:  invalid input syntax for type numeric: " "
+SELECT to_number('12', 'FM99');
+ to_number 
+-----------
+        12
+(1 row)
+
+SELECT to_number(' 12 ', 'FM99');
+ to_number 
+-----------
+        12
+(1 row)
+
+SELECT to_number('12', 'FM9999');
+ to_number 
+-----------
+        12
+(1 row)
+
+SELECT to_number('012', 'FM999');
+ to_number 
+-----------
+        12
+(1 row)
+
+SELECT to_number('12', '99FM');
+ to_number 
+-----------
+        12
+(1 row)
+
+SELECT to_number('1 2', '9 9'), to_number('1x2', '9 9'), to_number('1x2', '9"y"9'), to_number('a12', '"a"99'), to_number('abc12', '"abc"99'), to_number('12abc', '99"abc"'), to_number('1-2', '9-9'), to_number('1/2', '9/9');
+ to_number | to_number | to_number | to_number | to_number | to_number | to_number | to_number 
+-----------+-----------+-----------+-----------+-----------+-----------+-----------+-----------
+        12 |        12 |        12 |        12 |        12 |        12 |        12 |        12
+(1 row)
+
+SELECT to_number('12', '99C'), to_number('12', 'C99'), to_number('12', '99SP'), to_number('12', '9,9'), to_number('1,2', '99'), to_number('1,2', '9,9'), to_number('12', ',99');
+ to_number | to_number | to_number | to_number | to_number | to_number | to_number 
+-----------+-----------+-----------+-----------+-----------+-----------+-----------
+        12 |        12 |        12 |        12 |         1 |        12 |        12
+(1 row)
+
+SELECT to_number('１２', '99');
+ERROR:  invalid input syntax for type numeric: " "
+SELECT to_number('12', '９９');
+ERROR:  invalid input syntax for type numeric: " "
+SELECT to_number('−12', 'S99');
+ERROR:  invalid input syntax for type numeric: " "
+SELECT to_number('é12', 'L99');
+ to_number 
+-----------
+        12
+(1 row)
+
+SELECT to_number('12é', '99L');
+ to_number 
+-----------
+        12
+(1 row)
+
+SELECT to_number('日12', '"x"99');
+ to_number 
+-----------
+        12
+(1 row)
+
+SELECT to_number('123456789012345678901234567890', '999999999999999999999999999999'), to_number('0.000000000000000000001', '9.999999999999999999999'), to_number('99999999999999999999.99999999999999999999', '99999999999999999999D99999999999999999999');
+           to_number            |        to_number        |                 to_number                 
+--------------------------------+-------------------------+-------------------------------------------
+ 123456789012345678901234567890 | 0.000000000000000000001 | 99999999999999999999.99999999999999999999
+(1 row)
+
+SELECT to_number('1e5', '9999');
+ to_number 
+-----------
+        15
+(1 row)
+
+SELECT to_number('1e5', '9.99');
+ERROR:  numeric field overflow
+DETAIL:  A field with precision 1, scale 0 must round to an absolute value less than 10^1.
+SELECT to_number('NaN', '999');
+ERROR:  invalid input syntax for type numeric: " "
+SELECT to_number('Infinity', '99999999');
+ERROR:  invalid input syntax for type numeric: " "
+SELECT to_number('0x1F', '9999');
+ to_number 
+-----------
+         1
+(1 row)
+
+SELECT to_number('1_000', '9999');
+ to_number 
+-----------
+       100
+(1 row)
+
+SELECT to_number('12', '') IS NULL, to_number(NULL, '99') IS NULL, to_number('12', NULL) IS NULL, pg_typeof(to_number('12', '99')), to_number('-0', 'S9'), to_number('0-', '9S'), to_number('000', '999'), to_number('-0.0', 'S9.9');
+ ?column? | ?column? | ?column? | pg_typeof | to_number | to_number | to_number | to_number 
+----------+----------+----------+-----------+-----------+-----------+-----------+-----------
+ t        | t        | t        | numeric   |         0 |         0 |         0 |       0.0
+(1 row)
+
+SELECT to_number('12', '99V9'), to_number('12', '99V99'), to_number('-12', 'S99V99'), to_number('1', '9V9999999999'), to_number('123', '9V99'), to_number('1.5', '9V9');
+      to_number      |      to_number       |       to_number       |          to_number           |      to_number       |      to_number      
+---------------------+----------------------+-----------------------+------------------------------+----------------------+---------------------
+ 1.20000000000000000 | 0.120000000000000000 | -0.120000000000000000 | 0.00000000010000000000000000 | 1.230000000000000000 | 0.10000000000000000
+(1 row)
+
+SELECT to_number('12 ', '99 '), to_number(' 12', ' 99'), to_number('	12', '99'), to_number('12' || E'\n', '99'), to_number('1' || E'\t' || '2', '99');
+ to_number | to_number | to_number | to_number | to_number 
+-----------+-----------+-----------+-----------+-----------
+        12 |        12 |         1 |        12 |         1
+(1 row)
+
+-- Roman numerals
+SELECT to_number('CvIiI', 'rn'), to_number('MMXX  ', 'RN'), to_number('  XIV', '  RN'), to_number('  XIV  ', '  RN'), to_number('M CC', 'RN'), to_number('MMMCMXCIX', 'RN'), to_number('I', 'RN'), to_number('iv', 'RN'), to_number('XLII', 'FMRN'), to_number('  XLII', 'FMRN');
+ to_number | to_number | to_number | to_number | to_number | to_number | to_number | to_number | to_number | to_number 
+-----------+-----------+-----------+-----------+-----------+-----------+-----------+-----------+-----------+-----------
+       108 |      2020 |        14 |        14 |      1000 |      3999 |         1 |         4 |        42 |        42
+(1 row)
+
+SELECT to_number('IX', 'RN'), to_number('XC', 'RN'), to_number('CD', 'RN'), to_number('CM', 'RN'), to_number('MCMXCIV', 'RN'), to_number('DCCCLXXXVIII', 'RN'), to_number('MMMDCCCLXXXVIII', 'RN'), to_number('XIV trailing', 'RN');
+ to_number | to_number | to_number | to_number | to_number | to_number | to_number | to_number 
+-----------+-----------+-----------+-----------+-----------+-----------+-----------+-----------
+         9 |        90 |       400 |       900 |      1994 |       888 |      3888 |        14
+(1 row)
+
+SELECT to_number('viv', 'RN');
+ERROR:  invalid Roman numeral
+SELECT to_number('DCCCD', 'RN');
+ERROR:  invalid Roman numeral
+SELECT to_number('XIXL', 'RN');
+ERROR:  invalid Roman numeral
+SELECT to_number('MCCM', 'RN');
+ERROR:  invalid Roman numeral
+SELECT to_number('MMMM', 'RN');
+ERROR:  invalid Roman numeral
+SELECT to_number('VV', 'RN');
+ERROR:  invalid Roman numeral
+SELECT to_number('IIII', 'RN');
+ERROR:  invalid Roman numeral
+SELECT to_number('IL', 'RN');
+ERROR:  invalid Roman numeral
+SELECT to_number('VIX', 'RN');
+ERROR:  invalid Roman numeral
+SELECT to_number('LXXXX', 'RN');
+ERROR:  invalid Roman numeral
+SELECT to_number('CCCC', 'RN');
+ERROR:  invalid Roman numeral
+SELECT to_number('IXI', 'RN');
+ERROR:  invalid Roman numeral
+SELECT to_number('XIIX', 'RN');
+ERROR:  invalid Roman numeral
+SELECT to_number('qiv', 'RN');
+ERROR:  invalid Roman numeral
+SELECT to_number('', 'RN');
+ERROR:  invalid input syntax for type numeric: " "
+SELECT to_number('  ', 'RN');
+ERROR:  invalid Roman numeral
+SELECT to_number('12', 'RN');
+ERROR:  invalid Roman numeral
+SELECT to_number('MMMDCCCLXXXVIIII', 'RN');
+ to_number 
+-----------
+      3888
+(1 row)
+
+-- input the numeric parser rejects, and template errors
+SELECT to_number('', '99');
+ERROR:  invalid input syntax for type numeric: " "
+SELECT to_number('abc', '999');
+ERROR:  invalid input syntax for type numeric: " "
+SELECT to_number('   ', '999');
+ERROR:  invalid input syntax for type numeric: " "
+SELECT to_number('-', 'S99');
+ERROR:  invalid input syntax for type numeric: "-"
+SELECT to_number('.', '9.9');
+ERROR:  invalid input syntax for type numeric: " "
+SELECT to_number('$', 'L99');
+ERROR:  invalid input syntax for type numeric: " "
+SELECT to_number('<>', '99PR');
+ERROR:  invalid input syntax for type numeric: "-"
+SELECT to_number('1e5', '9EEEE');
+ERROR:  "EEEE" not supported for input
+SELECT to_number('1.23e5', '9.99EEEE');
+ERROR:  "EEEE" not supported for input
+SELECT to_number('12', '9.9.9');
+ERROR:  multiple decimal points
+SELECT to_number('12', '9V9.9');
+ERROR:  cannot use "V" and decimal point together
+SELECT to_number('12', 'S9S');
+ERROR:  cannot use "S" twice
+SELECT to_number('12', 'S9PR');
+ERROR:  cannot use "PR" and "S"/"PL"/"MI"/"SG" together
+SELECT to_number('12', 'S9MI');
+ERROR:  cannot use "S" and "MI" together
+SELECT to_number('12', 'S9PL');
+ERROR:  cannot use "S" and "PL" together
+SELECT to_number('12', 'S9SG');
+ERROR:  cannot use "S" and "SG" together
+SELECT to_number('12', '9PRS');
+ERROR:  cannot use "S" and "PL"/"MI"/"SG"/"PR" together
+SELECT to_number('12', 'PR9');
+ERROR:  "9" must be ahead of "PR"
+SELECT to_number('12', 'PR0');
+ERROR:  "0" must be ahead of "PR"
+SELECT to_number('XII', 'RNRN');
+ERROR:  cannot use "RN" twice
+SELECT to_number('XII', '9RN');
+ to_number 
+-----------
+         2
+(1 row)
+
+SELECT to_number('XII', 'RN9');
+ to_number 
+-----------
+        12
+(1 row)
+
+SELECT to_number('XII', 'FMRN'), to_number('XII', 'RNFM'), to_number('xii', 'FMrn');
+ to_number | to_number | to_number 
+-----------+-----------+-----------
+        12 |        12 |        12
+(1 row)
+

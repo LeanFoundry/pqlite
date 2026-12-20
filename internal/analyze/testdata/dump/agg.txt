@@ -1,0 +1,200 @@
+-- SELECT count(*) FROM pg_am
+Query commandtype=1 hasaggs=true haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="count" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Aggref aggfnoid=2803 aggtype=20 aggcollid=0 inputcollid=0 aggargtypes=[] aggstar=true aggvariadic=false aggkind=n agglevelsup=0 | loc=7
+
+-- SELECT count(DISTINCT amname) FROM pg_am
+Query commandtype=1 hasaggs=true haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="count" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Aggref aggfnoid=2147 aggtype=20 aggcollid=0 inputcollid=950 aggargtypes=[19] aggstar=false aggvariadic=false aggkind=n agglevelsup=0 | loc=7
+        args:
+          TargetEntry resno=1 resname="" ressortgroupref=1 resorigtbl=0 resorigcol=0 resjunk=false
+            Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=22
+        aggdistinct:
+          SortGroupClause tlesortgroupref=1 eqop=93 sortop=660 reverse_sort=false nulls_first=false hashable=true
+
+-- SELECT amtype, count(*) AS c FROM pg_am GROUP BY amtype HAVING count(*) > 1
+Query commandtype=1 hasaggs=true haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=true hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry eref="*GROUP*" erefcols=["amtype"] rtekind=9 lateral=false infromcl=false
+      groupexprs:
+        Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="amtype" ressortgroupref=1 resorigtbl=2601 resorigcol=4 resjunk=false
+      Var varno=2 varattno=1 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+    TargetEntry resno=2 resname="c" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Aggref aggfnoid=2803 aggtype=20 aggcollid=0 inputcollid=0 aggargtypes=[] aggstar=true aggvariadic=false aggkind=n agglevelsup=0 | loc=15
+  groupclause:
+    SortGroupClause tlesortgroupref=1 eqop=92 sortop=631 reverse_sort=false nulls_first=false hashable=true
+  havingqual:
+    OpExpr opno=419 opfuncid=477 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=72
+      Aggref aggfnoid=2803 aggtype=20 aggcollid=0 inputcollid=0 aggargtypes=[] aggstar=true aggvariadic=false aggkind=n agglevelsup=0 | loc=63
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=74
+
+-- SELECT count(*) FILTER (WHERE oid > 1) FROM pg_am
+Query commandtype=1 hasaggs=true haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="count" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Aggref aggfnoid=2803 aggtype=20 aggcollid=0 inputcollid=0 aggargtypes=[] aggstar=true aggvariadic=false aggkind=n agglevelsup=0 | loc=7
+        aggfilter:
+          OpExpr opno=610 opfuncid=1638 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=34
+            Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=30
+            RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2 | loc=-1
+              Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=36
+
+-- SELECT string_agg(DISTINCT amname, ',' ORDER BY amname) FROM pg_am
+Query commandtype=1 hasaggs=true haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="string_agg" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Aggref aggfnoid=3538 aggtype=25 aggcollid=950 inputcollid=950 aggargtypes=[25 25] aggstar=false aggvariadic=false aggkind=n agglevelsup=0 | loc=7
+        args:
+          TargetEntry resno=1 resname="" ressortgroupref=1 resorigtbl=0 resorigcol=0 resjunk=false
+            FuncExpr funcid=406 funcresulttype=25 funcretset=false funcvariadic=false funcformat=2 funccollid=950 inputcollid=950 | vol=i loc=-1
+              Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=27
+          TargetEntry resno=2 resname="" ressortgroupref=2 resorigtbl=0 resorigcol=0 resjunk=false
+            Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="," loc=35
+        aggorder:
+          SortGroupClause tlesortgroupref=1 eqop=98 sortop=664 reverse_sort=false nulls_first=false hashable=true
+        aggdistinct:
+          SortGroupClause tlesortgroupref=1 eqop=98 sortop=664 reverse_sort=false nulls_first=false hashable=true
+          SortGroupClause tlesortgroupref=2 eqop=98 sortop=664 reverse_sort=false nulls_first=false hashable=true
+
+-- SELECT string_agg(amname, ',' ORDER BY oid DESC) FROM pg_am
+Query commandtype=1 hasaggs=true haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="string_agg" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Aggref aggfnoid=3538 aggtype=25 aggcollid=950 inputcollid=950 aggargtypes=[25 25] aggstar=false aggvariadic=false aggkind=n agglevelsup=0 | loc=7
+        args:
+          TargetEntry resno=1 resname="" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+            FuncExpr funcid=406 funcresulttype=25 funcretset=false funcvariadic=false funcformat=2 funccollid=950 inputcollid=950 | vol=i loc=-1
+              Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=18
+          TargetEntry resno=2 resname="" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+            Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="," loc=26
+          TargetEntry resno=3 resname="" ressortgroupref=1 resorigtbl=0 resorigcol=0 resjunk=true
+            Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=39
+        aggorder:
+          SortGroupClause tlesortgroupref=1 eqop=607 sortop=610 reverse_sort=true nulls_first=true hashable=true
+
+-- SELECT string_agg(DISTINCT amname, ',' ORDER BY oid) FROM pg_am
+ERROR 42P10 pos=49: in an aggregate with DISTINCT, ORDER BY expressions must appear in argument list
+
+-- SELECT amname, count(*) FROM pg_am
+ERROR 42803 pos=8: column "pg_am.amname" must appear in the GROUP BY clause or be used in an aggregate function
+
+-- SELECT count(count(*)) FROM pg_am
+ERROR 42803 pos=14: aggregate function calls cannot be nested
+
+-- SELECT max(oid) FROM pg_am WHERE count(*) > 1
+ERROR 42803 pos=34: aggregate functions are not allowed in WHERE
+
+-- SELECT * FROM pg_am a, LATERAL (SELECT count(a.oid) AS c) s
+ERROR 42803 pos=40: aggregate functions are not allowed in FROM clause of their own query level
+
+-- SELECT max(amname COLLATE "C") FROM pg_am
+Query commandtype=1 hasaggs=true haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="max" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Aggref aggfnoid=2129 aggtype=25 aggcollid=950 inputcollid=950 aggargtypes=[25] aggstar=false aggvariadic=false aggkind=n agglevelsup=0 | loc=7
+        args:
+          TargetEntry resno=1 resname="" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+            CollateExpr colloid=950 | loc=18
+              FuncExpr funcid=406 funcresulttype=25 funcretset=false funcvariadic=false funcformat=2 funccollid=950 inputcollid=950 | vol=i loc=-1
+                Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=11
+
+-- SELECT string_agg(amname COLLATE "C", amname COLLATE "POSIX") FROM pg_am
+ERROR 42P21 pos=46: collation mismatch between explicit collations "C" and "POSIX"
+
+-- SELECT max(n.nspname) FROM pg_am a LEFT JOIN pg_namespace n ON a.oid = n.oid
+Query commandtype=1 hasaggs=true haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry alias="a" eref="a" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry alias="n" eref="n" erefcols=["oid" "nspname" "nspowner" "nspacl"] rtekind=0 relid=2615 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry eref="unnamed_join" erefcols=["oid" "amname" "amhandler" "amtype" "oid" "nspname" "nspowner" "nspacl"] rtekind=2 jointype=1 joinmergedcols=0 joinleftcols=[1 2 3 4] joinrightcols=[1 2 3 4] lateral=false infromcl=true
+      joinaliasvars:
+        Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+        Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=-1
+        Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+        Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+        Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 varnullingrels=[3] | loc=-1
+        Var varno=2 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 varnullingrels=[3] | loc=-1
+        Var varno=2 varattno=3 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 varnullingrels=[3] | loc=-1
+        Var varno=2 varattno=4 vartype=1034 vartypmod=-1 varcollid=0 varlevelsup=0 varnullingrels=[3] | loc=-1
+  jointree:
+    FromExpr
+      fromlist:
+        JoinExpr jointype=1 isnatural=false usingclause=[] rtindex=3
+          larg:
+            RangeTblRef rtindex=1
+          rarg:
+            RangeTblRef rtindex=2
+          quals:
+            OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=69
+              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=63
+              Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=71
+  targetlist:
+    TargetEntry resno=1 resname="max" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Aggref aggfnoid=2129 aggtype=25 aggcollid=950 inputcollid=950 aggargtypes=[25] aggstar=false aggvariadic=false aggkind=n agglevelsup=0 | loc=7
+        args:
+          TargetEntry resno=1 resname="" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+            FuncExpr funcid=406 funcresulttype=25 funcretset=false funcvariadic=false funcformat=2 funccollid=950 inputcollid=950 | vol=i loc=-1
+              Var varno=2 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 varnullingrels=[3] | loc=11
+
+-- SELECT count() FROM pg_am
+ERROR 42809 pos=8: count(*) must be used to call a parameterless aggregate function
+
+-- SELECT string_agg(amname ORDER BY amname, ',') FROM pg_am
+ERROR 42883 pos=8: function string_agg(name) does not exist
+HINT: No aggregate function matches the given name and argument types. Perhaps you misplaced ORDER BY; ORDER BY must appear after all regular arguments of the aggregate.
+
+-- SELECT mode() FROM pg_am
+ERROR 42883 pos=8: function mode() does not exist
+HINT: No function matches the given name and argument types. You might need to add explicit type casts.
+
+-- SELECT array_agg(DISTINCT prosqlbody) FROM pg_proc
+ERROR 42704 pos=0: could not find array type for data type pg_node_tree
+
+-- SELECT max(relpages) + relpages FROM pg_class
+ERROR 42803 pos=24: column "pg_class.relpages" must appear in the GROUP BY clause or be used in an aggregate function

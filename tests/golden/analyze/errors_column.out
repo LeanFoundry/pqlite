@@ -1,0 +1,63 @@
+-- errors of column and table references: message, detail, hint and cursor position
+SET search_path = pg_catalog;
+SELECT amnam FROM pg_am;
+ERROR:  column "amnam" does not exist
+LINE 1: SELECT amnam FROM pg_am;
+               ^
+HINT:  Perhaps you meant to reference the column "pg_am.amname".
+SELECT a.amnam FROM pg_am a;
+ERROR:  column a.amnam does not exist
+LINE 1: SELECT a.amnam FROM pg_am a;
+               ^
+HINT:  Perhaps you meant to reference the column "a.amname".
+SELECT amname FROM pg_am a WHERE pg_am.amname = 'btree';
+ERROR:  invalid reference to FROM-clause entry for table "pg_am"
+LINE 1: SELECT amname FROM pg_am a WHERE pg_am.amname = 'btree';
+                                         ^
+HINT:  Perhaps you meant to reference the table alias "a".
+SELECT x.amname FROM pg_am a;
+ERROR:  missing FROM-clause entry for table "x"
+LINE 1: SELECT x.amname FROM pg_am a;
+               ^
+SELECT oid FROM pg_am, pg_language;
+ERROR:  column reference "oid" is ambiguous
+LINE 1: SELECT oid FROM pg_am, pg_language;
+               ^
+SELECT amname FROM pg_am a, (SELECT oid FROM pg_language WHERE amname = 'x') l;
+ERROR:  column "amname" does not exist
+LINE 1: ... FROM pg_am a, (SELECT oid FROM pg_language WHERE amname = '...
+                                                             ^
+DETAIL:  There is a column named "amname" in table "a", but it cannot be referenced from this part of the query.
+HINT:  To reference that column, you must mark this subquery with LATERAL.
+SELECT lanname FROM pg_language l, (SELECT 1 FROM pg_am WHERE amname = lanname) s;
+ERROR:  column "lanname" does not exist
+LINE 1: ...g_language l, (SELECT 1 FROM pg_am WHERE amname = lanname) s...
+                                                             ^
+DETAIL:  There is a column named "lanname" in table "l", but it cannot be referenced from this part of the query.
+HINT:  To reference that column, you must mark this subquery with LATERAL.
+SELECT 1 FROM pg_am a, pg_am a;
+ERROR:  table name "a" specified more than once
+SELECT 1 FROM nosuch;
+ERROR:  relation "nosuch" does not exist
+LINE 1: SELECT 1 FROM nosuch;
+                      ^
+SELECT 1 FROM nosuch.pg_am;
+ERROR:  relation "nosuch.pg_am" does not exist
+LINE 1: SELECT 1 FROM nosuch.pg_am;
+                      ^
+SELECT 1 FROM pg_am a(v, w, x, y, z);
+ERROR:  table "a" has 4 columns available but 5 columns specified
+SELECT 1 FROM pg_am JOIN pg_language USING (nosuch);
+ERROR:  column "nosuch" specified in USING clause does not exist in left table
+SELECT 1 FROM pg_am JOIN pg_language USING (oid, oid);
+ERROR:  column name "oid" appears more than once in USING clause
+SELECT 1 FROM pg_am a JOIN pg_language l ON a.oid = l.oid JOIN pg_am b USING (oid);
+ERROR:  common column name "oid" appears more than once in left table
+SELECT *;
+ERROR:  SELECT * with no tables specified is not valid
+LINE 1: SELECT *;
+               ^
+SELECT amname FROM pg_am LIMIT amname;
+ERROR:  argument of LIMIT must be type bigint, not type name
+LINE 1: SELECT amname FROM pg_am LIMIT amname;
+                                       ^

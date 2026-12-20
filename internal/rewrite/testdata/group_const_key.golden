@@ -1,0 +1,1 @@
+SELECT 5 AS c1, count(*) AS c2 FROM "pg_am" AS r1_1 GROUP BY NULL

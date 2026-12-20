@@ -1,0 +1,37 @@
+-- arrays_basic: constructors, input and output, casts, ANY/ALL, subscripts and slices.
+SELECT ARRAY[1, 2, 3], ARRAY['a', 'b'], ARRAY[1.5, 2], ARRAY[true, NULL];
+SELECT ARRAY[1, NULL, 3], ARRAY[NULL]::int[], ARRAY[]::text[], '{}'::int[];
+SELECT pg_typeof(ARRAY[1, 2]), pg_typeof(ARRAY[1, 2.5]), pg_typeof(ARRAY[1, 2::bigint]), pg_typeof(ARRAY['a', NULL]);
+SELECT ARRAY[[1, 2], [3, 4]], ARRAY[ARRAY[1, 2], ARRAY[3, 4]], ARRAY[[1, 2], [3, 4]]::text[];
+SELECT ARRAY[1, 2]::bigint[], ARRAY['1', '2']::int[], ARRAY[1, 2]::text[], ARRAY['a', 'bcd']::varchar(2)[];
+SELECT '{1,2,3}'::int[]::bigint[], '{1.5,2.5}'::numeric[]::int[], '{1,2}'::int[]::text[], '{abc,de}'::text[]::varchar(2)[];
+SELECT '{a,"b c",NULL,"NULL","",d\"q}'::text[], '{{1,2},{3,4}}'::int[], '[0:2]={1,2,3}'::int[], '[2:3][0:1]={{1,2},{3,4}}'::int[];
+SELECT '{t,f,NULL}'::bool[], '{1,-2}'::bigint[], '{1.5,NaN,-Infinity}'::float8[], '{1.50,2}'::numeric[], '{"\\x6162",NULL}'::bytea[];
+SELECT '{2024-01-02,2024-12-31}'::date[], '{"2024-01-02 03:04:05"}'::timestamp[], '{"1 day 02:00:00"}'::interval[];
+SELECT x, ARRAY[x, x * 2, NULL] FROM (VALUES (1), (2), (NULL)) v(x);
+SELECT ARRAY[ARRAY[x, 1], ARRAY[2, x]] FROM (VALUES (5), (6)) v(x);
+SELECT 2 = ANY (ARRAY[1, 2, 3]), 5 = ANY (ARRAY[1, 2, 3]), 5 = ANY (ARRAY[1, NULL]), 1 <> ALL (ARRAY[2, 3]), 1 <> ALL (ARRAY[2, NULL]), 3 > ALL (ARRAY[1, 2]);
+SELECT x FROM (VALUES (1), (2), (3), (4)) v(x) WHERE x = ANY (ARRAY[2, 4, x - 10]) ORDER BY x;
+SELECT x FROM (VALUES ('a'), ('b'), ('c')) v(x) WHERE x = ANY ('{a,c}'::text[]) ORDER BY x;
+SELECT x FROM (VALUES ('a'), ('b'), ('c')) v(x) WHERE x <> ALL (ARRAY['a', 'c']) ORDER BY x;
+SELECT 1 = ANY ('{}'::int[]), 1 <> ALL ('{}'::int[]), 1 = ANY (NULL::int[]), NULL = ANY (ARRAY[1]);
+SELECT (ARRAY[10, 20, 30])[1], (ARRAY[10, 20, 30])[3], (ARRAY[10, 20, 30])[0], (ARRAY[10, 20, 30])[4], (ARRAY[10, 20, 30])[NULL::int];
+SELECT ('{{1,2,3},{4,5,6}}'::int[])[2][3], ('{{1,2,3},{4,5,6}}'::int[])[2], ('[0:2]={1,2,3}'::int[])[0];
+SELECT (ARRAY[10, 20, 30, 40])[2:3], (ARRAY[10, 20, 30, 40])[:2], (ARRAY[10, 20, 30, 40])[3:], (ARRAY[10, 20, 30, 40])[:], (ARRAY[10, 20, 30, 40])[5:6], (ARRAY[10, 20, 30, 40])[0:1];
+SELECT ('{{1,2,3},{4,5,6}}'::int[])[1:2][2:3], ('{{1,2,3},{4,5,6}}'::int[])[2:2], ('{{1,2,3},{4,5,6}}'::int[])[1:2][2], ('[0:2]={1,2,3}'::int[])[0:1];
+SELECT a[1], a[2:3], a[x] FROM (VALUES ('{5,6,7}'::int[], 2), (NULL, 1), ('{}', 1)) v(a, x);
+SELECT ('1 2 3'::int2vector)[0], ('1 2 3'::int2vector)[2], ('10 20'::oidvector)[1];
+-- Errors.
+SELECT ARRAY[];
+SELECT ARRAY[1, 'a'];
+SELECT ARRAY[[1, 2], [3]];
+SELECT ARRAY[ARRAY[x, 1], ARRAY[x]] FROM (VALUES (5)) v(x);
+SELECT '{1,2'::int[];
+SELECT '{1,a}'::int[];
+SELECT '{{1,2},{3}}'::int[];
+SELECT 1 = ANY (5);
+SELECT (5)[1];
+SELECT (ARRAY[1, 2])['a'];
+SELECT ARRAY['abc']::int[];
+SELECT '{1,2}'::int[]::date[];
+SELECT ARRAY['abcdef']::varchar(2)[], '{abcdef}'::text[]::int[];

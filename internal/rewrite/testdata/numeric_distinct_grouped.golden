@@ -1,0 +1,1 @@
+SELECT c1 FROM (SELECT pga(-31, c1) AS c1 FROM (SELECT pga(-31, r1_1.c1) AS c1 FROM (SELECT r2_1.c1 AS c1 FROM (SELECT column1 AS c1 FROM (VALUES ('1.0'))) AS r2_1) AS r1_1 GROUP BY pgi(-20, r1_1.c1) HAVING (count(*) > 0)) GROUP BY pgi(-20, c1))

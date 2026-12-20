@@ -1,0 +1,78 @@
+## setup
+> Query "CREATE TABLE ext_replan_t (a integer PRIMARY KEY, b text); INSERT INTO ext_replan_t VALUES (1, 'one')"
+< CommandComplete CREATE TABLE
+< CommandComplete INSERT 0 1
+< Ready I
+## prepare
+> Parse "ext_replan_s" "SELECT a, b FROM ext_replan_t WHERE a > $1" []
+> Describe S "ext_replan_s"
+> Parse "ext_replan_star" "SELECT * FROM ext_replan_t" []
+> Parse "ext_replan_i" "INSERT INTO ext_replan_t (a, b) VALUES ($1, $2)" []
+> Sync
+< ParseComplete
+< ParameterDescription 23
+< RowDescription a:23:-1:0:1,b:25:-1:0:2
+< ParseComplete
+< ParseComplete
+< Ready I
+## execute before the change
+> Bind "" "ext_replan_s" pformats=[] params=["0"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< DataRow "1"|"one"
+< CommandComplete SELECT 1
+< Ready I
+## change the type of a column
+> Query "ALTER TABLE ext_replan_t ALTER COLUMN b TYPE varchar(10)"
+< CommandComplete ALTER TABLE
+< Ready I
+## Bind after the change
+> Bind "" "ext_replan_s" pformats=[] params=["0"] rformats=[]
+> Execute "" 0
+> Sync
+< Error ERROR 0A000 cached plan must not change result type |  |  |  | 
+< Ready I
+## Describe after the change
+> Describe S "ext_replan_s"
+> Sync
+< ParameterDescription 23
+< Error ERROR 0A000 cached plan must not change result type |  |  |  | 
+< Ready I
+## a statement without rows still runs
+> Bind "" "ext_replan_i" pformats=[] params=["2","two"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< CommandComplete INSERT 0 1
+< Ready I
+## parse again after Close
+> Close S "ext_replan_s"
+> Parse "ext_replan_s" "SELECT a, b FROM ext_replan_t WHERE a > $1" []
+> Describe S "ext_replan_s"
+> Bind "" "ext_replan_s" pformats=[] params=["0"] rformats=[]
+> Execute "" 0
+> Sync
+< CloseComplete
+< ParseComplete
+< ParameterDescription 23
+< RowDescription a:23:-1:0:1,b:1043:14:0:2
+< BindComplete
+< DataRow "1"|"one"
+< DataRow "2"|"two"
+< CommandComplete SELECT 2
+< Ready I
+## add a column
+> Query "ALTER TABLE ext_replan_t ADD COLUMN c integer"
+< CommandComplete ALTER TABLE
+< Ready I
+## Bind after a column was added
+> Bind "" "ext_replan_star" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Sync
+< Error ERROR 0A000 cached plan must not change result type |  |  |  | 
+< Ready I
+## teardown
+> Query "DROP TABLE ext_replan_t"
+< CommandComplete DROP TABLE
+< Ready I

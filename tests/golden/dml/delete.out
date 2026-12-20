@@ -1,0 +1,95 @@
+-- DELETE: WHERE, USING, subqueries and command tags
+CREATE TABLE dml_del_t (a integer, b text);
+CREATE TABLE dml_del_u (k integer, v text);
+INSERT INTO dml_del_t VALUES (1, 'one'), (2, 'two'), (3, 'three'), (4, 'four'), (5, 'five'), (6, 'six');
+INSERT INTO dml_del_u VALUES (2, 'x'), (4, 'y'), (4, 'z');
+DELETE FROM dml_del_t WHERE a = 1;
+DELETE FROM dml_del_t WHERE a = 999;
+SELECT a, b FROM dml_del_t ORDER BY a;
+ a |   b   
+---+-------
+ 2 | two
+ 3 | three
+ 4 | four
+ 5 | five
+ 6 | six
+(5 rows)
+
+DELETE FROM dml_del_t WHERE a IN (SELECT k FROM dml_del_u WHERE v = 'x');
+SELECT a, b FROM dml_del_t ORDER BY a;
+ a |   b   
+---+-------
+ 3 | three
+ 4 | four
+ 5 | five
+ 6 | six
+(4 rows)
+
+-- DELETE ... USING; a target row matched twice is deleted once
+DELETE FROM dml_del_t t USING dml_del_u u WHERE u.k = t.a;
+SELECT a, b FROM dml_del_t ORDER BY a;
+ a |   b   
+---+-------
+ 3 | three
+ 5 | five
+ 6 | six
+(3 rows)
+
+DELETE FROM dml_del_t AS t WHERE EXISTS (SELECT 1 FROM dml_del_u u WHERE u.k + 1 = t.a);
+SELECT a, b FROM dml_del_t ORDER BY a;
+ a |  b  
+---+-----
+ 6 | six
+(1 row)
+
+DELETE FROM dml_del_t WHERE a = (SELECT k FROM dml_del_u WHERE k = 4);
+ERROR:  more than one row returned by a subquery used as an expression
+-- inside a transaction block
+BEGIN;
+DELETE FROM dml_del_t;
+SELECT count(*) FROM dml_del_t;
+ count 
+-------
+     0
+(1 row)
+
+ROLLBACK;
+SELECT a, b FROM dml_del_t ORDER BY a;
+ a |  b  
+---+-----
+ 6 | six
+(1 row)
+
+-- no WHERE
+DELETE FROM dml_del_t;
+SELECT count(*) FROM dml_del_t;
+ count 
+-------
+     0
+(1 row)
+
+-- errors
+DELETE FROM dml_del_nosuch;
+ERROR:  relation "dml_del_nosuch" does not exist
+LINE 1: DELETE FROM dml_del_nosuch;
+                    ^
+DELETE FROM dml_del_t WHERE nosuch = 1;
+ERROR:  column "nosuch" does not exist
+LINE 1: DELETE FROM dml_del_t WHERE nosuch = 1;
+                                    ^
+DELETE FROM dml_del_t WHERE a = 'x';
+ERROR:  invalid input syntax for type integer: "x"
+LINE 1: DELETE FROM dml_del_t WHERE a = 'x';
+                                        ^
+DELETE FROM dml_del_t WHERE 1;
+ERROR:  argument of WHERE must be type boolean, not type integer
+LINE 1: DELETE FROM dml_del_t WHERE 1;
+                                    ^
+-- clean up
+DROP TABLE dml_del_t, dml_del_u;
+SELECT count(*) FROM pg_class WHERE relname LIKE 'dml_del%';
+ count 
+-------
+     0
+(1 row)
+

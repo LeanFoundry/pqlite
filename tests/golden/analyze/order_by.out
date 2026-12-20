@@ -1,0 +1,107 @@
+-- ORDER BY, DISTINCT and DISTINCT ON over fixed initdb catalogs
+SET search_path = pg_catalog;
+SELECT amname FROM pg_am ORDER BY amname;
+ amname 
+--------
+ brin
+ btree
+ gin
+ gist
+ hash
+ heap
+ spgist
+(7 rows)
+
+SELECT amname AS n FROM pg_am ORDER BY n DESC;
+   n    
+--------
+ spgist
+ heap
+ hash
+ gist
+ gin
+ btree
+ brin
+(7 rows)
+
+SELECT amname, amtype FROM pg_am ORDER BY 2, 1;
+ amname | amtype 
+--------+--------
+ brin   | i
+ btree  | i
+ gin    | i
+ gist   | i
+ hash   | i
+ spgist | i
+ heap   | t
+(7 rows)
+
+SELECT amname FROM pg_am ORDER BY length(amname), amname USING >;
+ amname 
+--------
+ gin
+ heap
+ hash
+ gist
+ brin
+ btree
+ spgist
+(7 rows)
+
+SELECT lanname FROM pg_language WHERE lanname <> 'plpgsql' ORDER BY lanpltrusted NULLS FIRST, lanname;
+ lanname  
+----------
+ c
+ internal
+ sql
+(3 rows)
+
+SELECT DISTINCT amtype FROM pg_am ORDER BY amtype;
+ amtype 
+--------
+ i
+ t
+(2 rows)
+
+SELECT DISTINCT ON (amtype) amtype, amname FROM pg_am ORDER BY amtype, amname;
+ amtype | amname 
+--------+--------
+ i      | brin
+ t      | heap
+(2 rows)
+
+SELECT amname FROM pg_am ORDER BY 3;
+ERROR:  ORDER BY position 3 is not in select list
+LINE 1: SELECT amname FROM pg_am ORDER BY 3;
+                                          ^
+SELECT amname FROM pg_am ORDER BY 'x';
+ERROR:  non-integer constant in ORDER BY
+LINE 1: SELECT amname FROM pg_am ORDER BY 'x';
+                                          ^
+SELECT DISTINCT amtype FROM pg_am ORDER BY amname;
+ERROR:  for SELECT DISTINCT, ORDER BY expressions must appear in select list
+LINE 1: SELECT DISTINCT amtype FROM pg_am ORDER BY amname;
+                                                   ^
+SELECT DISTINCT ON (amname) amtype FROM pg_am ORDER BY amtype;
+ERROR:  SELECT DISTINCT ON expressions must match initial ORDER BY expressions
+LINE 1: SELECT DISTINCT ON (amname) amtype FROM pg_am ORDER BY amtyp...
+                            ^
+SELECT amname FROM pg_am ORDER BY amname USING @@;
+ERROR:  operator requires run-time type coercion: name @@ name
+LINE 1: SELECT amname FROM pg_am ORDER BY amname USING @@;
+                                                       ^
+SELECT oid, amname FROM pg_am ORDER BY amname OFFSET 2 LIMIT 3;
+ oid  | amname 
+------+--------
+ 2742 | gin
+  783 | gist
+  405 | hash
+(3 rows)
+
+SELECT amname FROM pg_am ORDER BY amname FETCH FIRST 2 ROWS WITH TIES;
+ amname 
+--------
+ brin
+ btree
+(2 rows)
+

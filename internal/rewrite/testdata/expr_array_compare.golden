@@ -1,0 +1,1 @@
+SELECT (pgi(-22, r1_1."reloptions", 1) = pgi(-22, r1_1."reloptions", 1)) AS c1, (pgi(-22, r1_1."reloptions") < pgi(-22, r1_1."reloptions")) AS c2, (pgi(-22, r1_1."reloptions", 1) <> pgi(-22, r1_1."reloptions", 1)) AS c3 FROM "pg_class" AS r1_1 ORDER BY pgi(-22, r1_1."reloptions") NULLS LAST

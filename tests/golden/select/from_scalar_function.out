@@ -1,0 +1,160 @@
+-- A function that returns one value, or a record of OUT parameters, in FROM is one row, also after LATERAL, in ROWS FROM
+-- and with WITH ORDINALITY; pg_input_error_info gives the soft error of an input function.
+select * from upper('a');
+ upper 
+-------
+ A
+(1 row)
+
+select upper from upper('a');
+ upper 
+-------
+ A
+(1 row)
+
+select * from upper('a') as u;
+ u 
+---
+ A
+(1 row)
+
+select * from upper('a') as u(x);
+ x 
+---
+ A
+(1 row)
+
+select * from upper(NULL::text);
+ upper 
+-------
+ 
+(1 row)
+
+select * from abs(-3) with ordinality;
+ abs | ordinality 
+-----+------------
+   3 |          1
+(1 row)
+
+select s, pg_typeof(s) from sin(0.5) as t(s);
+         s         |    pg_typeof     
+-------------------+------------------
+ 0.479425538604203 | double precision
+(1 row)
+
+select * from rows from (upper('a'), generate_series(1, 2)) as r(a, b);
+ a | b 
+---+---
+ A | 1
+   | 2
+(2 rows)
+
+select * from rows from (upper('a'), lower('B')) with ordinality;
+ upper | lower | ordinality 
+-------+-------+------------
+ A     | b     |          1
+(1 row)
+
+select v.s, x from (values ('a'), ('b')) v(s), upper(v.s) x order by 1;
+ s | x 
+---+---
+ a | A
+ b | B
+(2 rows)
+
+select v.s, x from (values ('a'), (null)) v(s) left join lateral upper(v.s) x on true order by 1;
+ s | x 
+---+---
+ a | A
+   | 
+(2 rows)
+
+select * from pg_input_error_info('junk', 'bool');
+                    message                    | detail | hint | sql_error_code 
+-----------------------------------------------+--------+------+----------------
+ invalid input syntax for type boolean: "junk" |        |      | 22P02
+(1 row)
+
+select * from pg_input_error_info('42', 'int4');
+ message | detail | hint | sql_error_code 
+---------+--------+------+----------------
+         |        |      | 
+(1 row)
+
+select * from pg_input_error_info(NULL, 'int4');
+ message | detail | hint | sql_error_code 
+---------+--------+------+----------------
+         |        |      | 
+(1 row)
+
+select message, sql_error_code from pg_input_error_info('1e400', 'float4');
+                message                | sql_error_code 
+---------------------------------------+----------------
+ "1e400" is out of range for type real | 22003
+(1 row)
+
+select * from pg_input_error_info('junk', 'int4') with ordinality;
+                    message                    | detail | hint | sql_error_code | ordinality 
+-----------------------------------------------+--------+------+----------------+------------
+ invalid input syntax for type integer: "junk" |        |      | 22P02          |          1
+(1 row)
+
+select * from pg_input_error_info('200', 'int2');
+ message | detail | hint | sql_error_code 
+---------+--------+------+----------------
+         |        |      | 
+(1 row)
+
+select * from pg_input_error_info('{1,2', 'int4[]');
+             message             |          detail          | hint | sql_error_code 
+---------------------------------+--------------------------+------+----------------
+ malformed array literal: "{1,2" | Unexpected end of input. |      | 22P02
+(1 row)
+
+select * from pg_input_error_info('x', 'numeric(3,1)');
+                  message                   | detail | hint | sql_error_code 
+--------------------------------------------+--------+------+----------------
+ invalid input syntax for type numeric: "x" |        |      | 22P02
+(1 row)
+
+select * from pg_input_error_info('999', 'numeric(3,1)');
+        message         |                                      detail                                       | hint | sql_error_code 
+------------------------+-----------------------------------------------------------------------------------+------+----------------
+ numeric field overflow | A field with precision 3, scale 1 must round to an absolute value less than 10^2. |      | 22003
+(1 row)
+
+select * from pg_input_error_info('Nonexistent', 'regnamespace');
+               message               | detail | hint | sql_error_code 
+-------------------------------------+--------+------+----------------
+ schema "nonexistent" does not exist |        |      | 3F000
+(1 row)
+
+select * from pg_input_error_info('1', 'nosuchtype');
+ERROR:  type "nosuchtype" does not exist
+select * from pg_input_error_info('1', 'int4') f(a, b);
+ a | b | hint | sql_error_code 
+---+---+------+----------------
+   |   |      | 
+(1 row)
+
+select * from pg_input_error_info('junk', 'bool') f(a, b);
+                       a                       | b | hint | sql_error_code 
+-----------------------------------------------+---+------+----------------
+ invalid input syntax for type boolean: "junk" |   |      | 22P02
+(1 row)
+
+select * from pg_input_error_info('junk', 'bool') f(a, b, c, d, e);
+ERROR:  table "f" has 4 columns available but 5 columns specified
+select a.* from (select 1) s, pg_input_error_info('junk','bool') a;
+                    message                    | detail | hint | sql_error_code 
+-----------------------------------------------+--------+------+----------------
+ invalid input syntax for type boolean: "junk" |        |      | 22P02
+(1 row)
+
+select * from rows from (pg_input_error_info('junk', 'bool'), generate_series(1, 2)) as r(a, b, c, d, e);
+                       a                       | b | c |   d   | e 
+-----------------------------------------------+---+---+-------+---
+ invalid input syntax for type boolean: "junk" |   |   | 22P02 | 1
+                                               |   |   |       | 2
+(2 rows)
+

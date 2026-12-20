@@ -1,0 +1,240 @@
+-- deparse functions used by ORM schema introspection
+CREATE TABLE dp_p (id int PRIMARY KEY, code text UNIQUE, a int, b int, CONSTRAINT dp_p_ab UNIQUE (a, b));
+CREATE TABLE dp_c (
+  id bigserial PRIMARY KEY,
+  pid int NOT NULL REFERENCES dp_p ON DELETE CASCADE,
+  pa int, pb int,
+  qty numeric(10,2) DEFAULT 0 CHECK (qty >= 0),
+  name varchar(40) DEFAULT 'x'::text,
+  created timestamptz DEFAULT now(),
+  flag boolean DEFAULT true NOT NULL,
+  kind text CHECK (kind IN ('a', 'b')),
+  lo int, hi int,
+  CONSTRAINT dp_c_range CHECK (lo < hi AND lo > -1),
+  CONSTRAINT dp_c_ab FOREIGN KEY (pa, pb) REFERENCES dp_p (a, b) ON UPDATE SET NULL DEFERRABLE INITIALLY DEFERRED,
+  CONSTRAINT dp_c_code FOREIGN KEY (name) REFERENCES dp_p (code) ON DELETE SET NULL
+);
+ALTER TABLE dp_c ADD CONSTRAINT dp_c_nv CHECK (hi < 1000) NOT VALID;
+CREATE INDEX dp_c_name ON dp_c (name);
+CREATE UNIQUE INDEX dp_c_lower ON dp_c (lower(name), pid DESC NULLS LAST);
+CREATE INDEX dp_c_part ON dp_c (created) WHERE flag;
+CREATE INDEX dp_c_incl ON dp_c (pid) INCLUDE (qty);
+CREATE INDEX dp_c_pat ON dp_c (kind text_pattern_ops);
+CREATE INDEX dp_c_coll ON dp_c (name COLLATE "C" ASC NULLS FIRST);
+SELECT conname, contype, pg_get_constraintdef(oid), pg_get_constraintdef(oid, true) FROM pg_constraint WHERE conrelid = 'dp_c'::regclass ORDER BY conname;
+      conname       | contype |                                    pg_get_constraintdef                                     |                                    pg_get_constraintdef                                     
+--------------------+---------+---------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------
+ dp_c_ab            | f       | FOREIGN KEY (pa, pb) REFERENCES dp_p(a, b) ON UPDATE SET NULL DEFERRABLE INITIALLY DEFERRED | FOREIGN KEY (pa, pb) REFERENCES dp_p(a, b) ON UPDATE SET NULL DEFERRABLE INITIALLY DEFERRED
+ dp_c_code          | f       | FOREIGN KEY (name) REFERENCES dp_p(code) ON DELETE SET NULL                                 | FOREIGN KEY (name) REFERENCES dp_p(code) ON DELETE SET NULL
+ dp_c_flag_not_null | n       | NOT NULL flag                                                                               | NOT NULL flag
+ dp_c_id_not_null   | n       | NOT NULL id                                                                                 | NOT NULL id
+ dp_c_kind_check    | c       | CHECK ((kind = ANY (ARRAY['a'::text, 'b'::text])))                                          | CHECK (kind = ANY (ARRAY['a'::text, 'b'::text]))
+ dp_c_nv            | c       | CHECK ((hi < 1000)) NOT VALID                                                               | CHECK (hi < 1000) NOT VALID
+ dp_c_pid_fkey      | f       | FOREIGN KEY (pid) REFERENCES dp_p(id) ON DELETE CASCADE                                     | FOREIGN KEY (pid) REFERENCES dp_p(id) ON DELETE CASCADE
+ dp_c_pid_not_null  | n       | NOT NULL pid                                                                                | NOT NULL pid
+ dp_c_pkey          | p       | PRIMARY KEY (id)                                                                            | PRIMARY KEY (id)
+ dp_c_qty_check     | c       | CHECK ((qty >= (0)::numeric))                                                               | CHECK (qty >= 0::numeric)
+ dp_c_range         | c       | CHECK (((lo < hi) AND (lo > '-1'::integer)))                                                | CHECK (lo < hi AND lo > '-1'::integer)
+(11 rows)
+
+SELECT conname, pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid = 'dp_p'::regclass ORDER BY conname;
+     conname      | pg_get_constraintdef 
+------------------+----------------------
+ dp_p_ab          | UNIQUE (a, b)
+ dp_p_code_key    | UNIQUE (code)
+ dp_p_id_not_null | NOT NULL id
+ dp_p_pkey        | PRIMARY KEY (id)
+(4 rows)
+
+SELECT c.relname, pg_get_indexdef(i.indexrelid) FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE i.indrelid = 'dp_c'::regclass ORDER BY 1;
+  relname   |                                           pg_get_indexdef                                            
+------------+------------------------------------------------------------------------------------------------------
+ dp_c_coll  | CREATE INDEX dp_c_coll ON public.dp_c USING btree (name COLLATE "C" NULLS FIRST)
+ dp_c_incl  | CREATE INDEX dp_c_incl ON public.dp_c USING btree (pid) INCLUDE (qty)
+ dp_c_lower | CREATE UNIQUE INDEX dp_c_lower ON public.dp_c USING btree (lower((name)::text), pid DESC NULLS LAST)
+ dp_c_name  | CREATE INDEX dp_c_name ON public.dp_c USING btree (name)
+ dp_c_part  | CREATE INDEX dp_c_part ON public.dp_c USING btree (created) WHERE flag
+ dp_c_pat   | CREATE INDEX dp_c_pat ON public.dp_c USING btree (kind text_pattern_ops)
+ dp_c_pkey  | CREATE UNIQUE INDEX dp_c_pkey ON public.dp_c USING btree (id)
+(7 rows)
+
+SELECT pg_get_indexdef('dp_c_lower'::regclass, 0, true), pg_get_indexdef('dp_c_lower'::regclass, 1, true), pg_get_indexdef('dp_c_lower'::regclass, 2, false), pg_get_indexdef('dp_c_lower'::regclass, 3, true);
+                                       pg_get_indexdef                                       |  pg_get_indexdef  | pg_get_indexdef | pg_get_indexdef 
+---------------------------------------------------------------------------------------------+-------------------+-----------------+-----------------
+ CREATE UNIQUE INDEX dp_c_lower ON dp_c USING btree (lower(name::text), pid DESC NULLS LAST) | lower(name::text) | pid             | 
+(1 row)
+
+SELECT a.attname, pg_get_expr(d.adbin, d.adrelid), pg_get_expr(d.adbin, d.adrelid, true) FROM pg_attrdef d JOIN pg_attribute a ON a.attrelid = d.adrelid AND a.attnum = d.adnum WHERE d.adrelid = 'dp_c'::regclass ORDER BY a.attnum;
+ attname |           pg_get_expr            |           pg_get_expr            
+---------+----------------------------------+----------------------------------
+ id      | nextval('dp_c_id_seq'::regclass) | nextval('dp_c_id_seq'::regclass)
+ qty     | 0                                | 0
+ name    | 'x'::text                        | 'x'::text
+ created | now()                            | now()
+ flag    | true                             | true
+(5 rows)
+
+SELECT c.relname, pg_get_expr(i.indpred, i.indrelid), pg_get_expr(i.indexprs, i.indrelid) FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE i.indrelid = 'dp_c'::regclass AND (i.indpred IS NOT NULL OR i.indexprs IS NOT NULL) ORDER BY 1;
+  relname   | pg_get_expr |     pg_get_expr     
+------------+-------------+---------------------
+ dp_c_lower |             | lower((name)::text)
+ dp_c_part  | flag        | 
+(2 rows)
+
+SELECT conname, pg_get_expr(conbin, conrelid) FROM pg_constraint WHERE conrelid = 'dp_c'::regclass AND contype = 'c' ORDER BY 1;
+     conname     |                pg_get_expr                 
+-----------------+--------------------------------------------
+ dp_c_kind_check | (kind = ANY (ARRAY['a'::text, 'b'::text]))
+ dp_c_nv         | (hi < 1000)
+ dp_c_qty_check  | (qty >= (0)::numeric)
+ dp_c_range      | ((lo < hi) AND (lo > '-1'::integer))
+(4 rows)
+
+SELECT schemaname, tablename, indexname, tablespace, indexdef FROM pg_indexes WHERE tablename IN ('dp_p', 'dp_c') ORDER BY indexname;
+ schemaname | tablename |   indexname   | tablespace |                                               indexdef                                               
+------------+-----------+---------------+------------+------------------------------------------------------------------------------------------------------
+ public     | dp_c      | dp_c_coll     |            | CREATE INDEX dp_c_coll ON public.dp_c USING btree (name COLLATE "C" NULLS FIRST)
+ public     | dp_c      | dp_c_incl     |            | CREATE INDEX dp_c_incl ON public.dp_c USING btree (pid) INCLUDE (qty)
+ public     | dp_c      | dp_c_lower    |            | CREATE UNIQUE INDEX dp_c_lower ON public.dp_c USING btree (lower((name)::text), pid DESC NULLS LAST)
+ public     | dp_c      | dp_c_name     |            | CREATE INDEX dp_c_name ON public.dp_c USING btree (name)
+ public     | dp_c      | dp_c_part     |            | CREATE INDEX dp_c_part ON public.dp_c USING btree (created) WHERE flag
+ public     | dp_c      | dp_c_pat      |            | CREATE INDEX dp_c_pat ON public.dp_c USING btree (kind text_pattern_ops)
+ public     | dp_c      | dp_c_pkey     |            | CREATE UNIQUE INDEX dp_c_pkey ON public.dp_c USING btree (id)
+ public     | dp_p      | dp_p_ab       |            | CREATE UNIQUE INDEX dp_p_ab ON public.dp_p USING btree (a, b)
+ public     | dp_p      | dp_p_code_key |            | CREATE UNIQUE INDEX dp_p_code_key ON public.dp_p USING btree (code)
+ public     | dp_p      | dp_p_pkey     |            | CREATE UNIQUE INDEX dp_p_pkey ON public.dp_p USING btree (id)
+(10 rows)
+
+SELECT pg_get_constraintdef(0), pg_get_indexdef(0), pg_get_expr(NULL, 0);
+ pg_get_constraintdef | pg_get_indexdef | pg_get_expr 
+----------------------+-----------------+-------------
+                      |                 | 
+(1 row)
+
+SELECT pg_get_expr(adbin, 'dp_p'::regclass) FROM pg_attrdef WHERE adrelid = 'dp_c'::regclass AND adnum = 1;
+           pg_get_expr            
+----------------------------------
+ nextval('dp_c_id_seq'::regclass)
+(1 row)
+
+CREATE SCHEMA "Dp";
+CREATE TABLE "Dp"."T" ("Id" int PRIMARY KEY, "Ref" int REFERENCES "Dp"."T" ("Id"), "select" int CHECK ("select" <> 0));
+CREATE INDEX "T Idx" ON "Dp"."T" ("Ref", "select");
+SELECT conname, pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid = '"Dp"."T"'::regclass ORDER BY conname;
+    conname     |             pg_get_constraintdef              
+----------------+-----------------------------------------------
+ T_Id_not_null  | NOT NULL "Id"
+ T_Ref_fkey     | FOREIGN KEY ("Ref") REFERENCES "Dp"."T"("Id")
+ T_pkey         | PRIMARY KEY ("Id")
+ T_select_check | CHECK (("select" <> 0))
+(4 rows)
+
+SELECT pg_get_indexdef('"Dp"."T Idx"'::regclass);
+                        pg_get_indexdef                         
+----------------------------------------------------------------
+ CREATE INDEX "T Idx" ON "Dp"."T" USING btree ("Ref", "select")
+(1 row)
+
+SET search_path = "Dp", public;
+SELECT pg_get_indexdef('"T Idx"'::regclass);
+                        pg_get_indexdef                         
+----------------------------------------------------------------
+ CREATE INDEX "T Idx" ON "Dp"."T" USING btree ("Ref", "select")
+(1 row)
+
+SELECT conname, pg_get_constraintdef(oid) FROM pg_constraint WHERE conname = 'T_Ref_fkey';
+  conname   |           pg_get_constraintdef           
+------------+------------------------------------------
+ T_Ref_fkey | FOREIGN KEY ("Ref") REFERENCES "T"("Id")
+(1 row)
+
+RESET search_path;
+DROP SCHEMA "Dp" CASCADE;
+NOTICE:  drop cascades to table "Dp"."T"
+-- advisory locks
+SELECT pg_advisory_lock(42);
+ pg_advisory_lock 
+------------------
+ 
+(1 row)
+
+SELECT pg_try_advisory_lock(42), pg_try_advisory_lock(1, 2);
+ pg_try_advisory_lock | pg_try_advisory_lock 
+----------------------+----------------------
+ t                    | t
+(1 row)
+
+SELECT pg_advisory_unlock(42), pg_advisory_unlock(42), pg_advisory_unlock(42);
+WARNING:  you don't own a lock of type ExclusiveLock
+ pg_advisory_unlock | pg_advisory_unlock | pg_advisory_unlock 
+--------------------+--------------------+--------------------
+ t                  | t                  | f
+(1 row)
+
+SELECT pg_advisory_unlock(7);
+WARNING:  you don't own a lock of type ExclusiveLock
+ pg_advisory_unlock 
+--------------------
+ f
+(1 row)
+
+SELECT pg_advisory_unlock(1, 2);
+ pg_advisory_unlock 
+--------------------
+ t
+(1 row)
+
+SELECT pg_advisory_lock_shared(5), pg_try_advisory_lock_shared(5);
+ pg_advisory_lock_shared | pg_try_advisory_lock_shared 
+-------------------------+-----------------------------
+                         | t
+(1 row)
+
+SELECT pg_advisory_unlock_shared(5), pg_advisory_unlock_shared(5), pg_advisory_unlock_shared(5);
+WARNING:  you don't own a lock of type ShareLock
+ pg_advisory_unlock_shared | pg_advisory_unlock_shared | pg_advisory_unlock_shared 
+---------------------------+---------------------------+---------------------------
+ t                         | t                         | f
+(1 row)
+
+SELECT pg_advisory_lock(9);
+ pg_advisory_lock 
+------------------
+ 
+(1 row)
+
+SELECT pg_advisory_unlock_all();
+ pg_advisory_unlock_all 
+------------------------
+ 
+(1 row)
+
+SELECT pg_advisory_unlock(9);
+WARNING:  you don't own a lock of type ExclusiveLock
+ pg_advisory_unlock 
+--------------------
+ f
+(1 row)
+
+BEGIN;
+SELECT pg_advisory_xact_lock(11), pg_try_advisory_xact_lock(12), pg_advisory_xact_lock_shared(13), pg_try_advisory_xact_lock_shared(14);
+ pg_advisory_xact_lock | pg_try_advisory_xact_lock | pg_advisory_xact_lock_shared | pg_try_advisory_xact_lock_shared 
+-----------------------+---------------------------+------------------------------+----------------------------------
+                       | t                         |                              | t
+(1 row)
+
+SELECT pg_advisory_unlock(11);
+WARNING:  you don't own a lock of type ExclusiveLock
+ pg_advisory_unlock 
+--------------------
+ f
+(1 row)
+
+COMMIT;
+SELECT pg_try_advisory_lock(11), pg_advisory_unlock(11);
+ pg_try_advisory_lock | pg_advisory_unlock 
+----------------------+--------------------
+ t                    | t
+(1 row)
+
+DROP TABLE dp_c, dp_p;

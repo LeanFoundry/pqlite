@@ -1,0 +1,1 @@
+SELECT r1_1."amname" AS c1 FROM "pg_am" AS r1_1 ORDER BY r1_1."amtype" NULLS LAST LIMIT 0

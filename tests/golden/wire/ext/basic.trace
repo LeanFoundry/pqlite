@@ -1,0 +1,150 @@
+## setup
+> Query "CREATE TABLE ext_basic_t (a integer PRIMARY KEY, b text); INSERT INTO ext_basic_t VALUES (1, 'one'), (2, 'two'), (3, 'three')"
+< CommandComplete CREATE TABLE
+< CommandComplete INSERT 0 3
+< Ready I
+## unnamed statement and portal
+> Parse "" "SELECT a, b FROM ext_basic_t WHERE a = $1" []
+> Bind "" "" pformats=[] params=["2"] rformats=[]
+> Describe P ""
+> Execute "" 0
+> Sync
+< ParseComplete
+< BindComplete
+< RowDescription a:23:-1:0:1,b:25:-1:0:2
+< DataRow "2"|"two"
+< CommandComplete SELECT 1
+< Ready I
+## describe the unnamed statement
+> Parse "" "SELECT 'x' AS c, $1::integer AS n" []
+> Describe S ""
+> Bind "" "" pformats=[] params=["7"] rformats=[]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 23
+< RowDescription c:25:-1:0,n:23:-1:0
+< BindComplete
+< DataRow "x"|"7"
+< CommandComplete SELECT 1
+< Ready I
+## describe a named statement
+> Parse "ext_basic_s" "SELECT b FROM ext_basic_t WHERE a > $1 ORDER BY a" []
+> Describe S "ext_basic_s"
+> Sync
+< ParseComplete
+< ParameterDescription 23
+< RowDescription b:25:-1:0:2
+< Ready I
+## two named portals of one statement
+> Bind "ext_basic_p1" "ext_basic_s" pformats=[] params=["1"] rformats=[]
+> Describe P "ext_basic_p1"
+> Execute "ext_basic_p1" 0
+> Bind "ext_basic_p2" "ext_basic_s" pformats=[] params=["2"] rformats=[]
+> Execute "ext_basic_p2" 0
+> Sync
+< BindComplete
+< RowDescription b:25:-1:0:2
+< DataRow "two"
+< DataRow "three"
+< CommandComplete SELECT 2
+< BindComplete
+< DataRow "three"
+< CommandComplete SELECT 1
+< Ready I
+## the unnamed portal is replaced silently
+> Bind "" "ext_basic_s" pformats=[] params=["0"] rformats=[]
+> Bind "" "ext_basic_s" pformats=[] params=["2"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< BindComplete
+< DataRow "three"
+< CommandComplete SELECT 1
+< Ready I
+## no parameters and no rows
+> Parse "ext_basic_n" "SELECT 1 WHERE false" []
+> Describe S "ext_basic_n"
+> Bind "" "ext_basic_n" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription
+< RowDescription ?column?:23:-1:0
+< BindComplete
+< CommandComplete SELECT 0
+< Ready I
+## insert
+> Parse "ext_basic_i" "INSERT INTO ext_basic_t VALUES ($1, $2)" []
+> Describe S "ext_basic_i"
+> Bind "" "ext_basic_i" pformats=[] params=["4","four"] rformats=[]
+> Describe P ""
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 23,25
+< NoData
+< BindComplete
+< NoData
+< CommandComplete INSERT 0 1
+< Ready I
+## update and delete
+> Parse "" "UPDATE ext_basic_t SET b = $2 WHERE a = $1" []
+> Bind "" "" pformats=[] params=["4","vier"] rformats=[]
+> Execute "" 0
+> Parse "" "DELETE FROM ext_basic_t WHERE a > $1" []
+> Bind "" "" pformats=[] params=["3"] rformats=[]
+> Execute "" 0
+> Sync
+< ParseComplete
+< BindComplete
+< CommandComplete UPDATE 1
+< ParseComplete
+< BindComplete
+< CommandComplete DELETE 1
+< Ready I
+## parse replaces the unnamed statement
+> Parse "" "SELECT 1" []
+> Parse "" "SELECT 2" []
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParseComplete
+< BindComplete
+< DataRow "2"
+< CommandComplete SELECT 1
+< Ready I
+## close accepts missing names
+> Close S "ext_basic_s"
+> Close P "ext_basic_p1"
+> Close S "ext_basic_nope"
+> Close P "ext_basic_nope"
+> Sync
+< CloseComplete
+< CloseComplete
+< CloseComplete
+< CloseComplete
+< Ready I
+## a closed name can be parsed again
+> Parse "ext_basic_s" "SELECT 3" []
+> Bind "" "ext_basic_s" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Sync
+< ParseComplete
+< BindComplete
+< DataRow "3"
+< CommandComplete SELECT 1
+< Ready I
+## rows after the statements
+> Query "SELECT a, b FROM ext_basic_t ORDER BY a"
+< RowDescription a:23:-1:0:1,b:25:-1:0:2
+< DataRow "1"|"one"
+< DataRow "2"|"two"
+< DataRow "3"|"three"
+< CommandComplete SELECT 3
+< Ready I
+## teardown
+> Query "DROP TABLE ext_basic_t"
+< CommandComplete DROP TABLE
+< Ready I

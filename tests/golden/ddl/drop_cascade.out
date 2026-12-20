@@ -1,0 +1,122 @@
+-- cascading drops across tables, views, sequences, indexes and constraints
+CREATE SCHEMA ddl_dc;
+CREATE TABLE ddl_dc.p (id serial PRIMARY KEY, name text UNIQUE);
+CREATE TABLE ddl_dc.c (id integer REFERENCES ddl_dc.p, note text CHECK (note <> ''));
+CREATE INDEX ddl_dc_c_note ON ddl_dc.c (lower(note));
+CREATE SEQUENCE ddl_dc.s OWNED BY ddl_dc.c.id;
+CREATE VIEW ddl_dc.v1 AS SELECT p.id, p.name, c.note FROM ddl_dc.p p JOIN ddl_dc.c c ON c.id = p.id;
+CREATE VIEW ddl_dc.v2 AS SELECT id FROM ddl_dc.v1 WHERE note IS NOT NULL;
+CREATE VIEW ddl_dc.v3 AS SELECT count(*) AS n FROM ddl_dc.v2;
+CREATE TABLE ddl_dc.d (x bigint DEFAULT nextval('ddl_dc.s'));
+-- RESTRICT lists every dependent
+DROP TABLE ddl_dc.p;
+ERROR:  cannot drop table ddl_dc.p because other objects depend on it
+DETAIL:  constraint c_id_fkey on table ddl_dc.c depends on table ddl_dc.p
+view ddl_dc.v1 depends on table ddl_dc.p
+view ddl_dc.v2 depends on view ddl_dc.v1
+view ddl_dc.v3 depends on view ddl_dc.v2
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DROP TABLE ddl_dc.c;
+ERROR:  cannot drop table ddl_dc.c because other objects depend on it
+DETAIL:  default value for column x of table ddl_dc.d depends on sequence ddl_dc.s
+view ddl_dc.v1 depends on table ddl_dc.c
+view ddl_dc.v2 depends on view ddl_dc.v1
+view ddl_dc.v3 depends on view ddl_dc.v2
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DROP VIEW ddl_dc.v1;
+ERROR:  cannot drop view ddl_dc.v1 because other objects depend on it
+DETAIL:  view ddl_dc.v2 depends on view ddl_dc.v1
+view ddl_dc.v3 depends on view ddl_dc.v2
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DROP VIEW ddl_dc.v2;
+ERROR:  cannot drop view ddl_dc.v2 because other objects depend on it
+DETAIL:  view ddl_dc.v3 depends on view ddl_dc.v2
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DROP SEQUENCE ddl_dc.s;
+ERROR:  cannot drop sequence ddl_dc.s because other objects depend on it
+DETAIL:  default value for column x of table ddl_dc.d depends on sequence ddl_dc.s
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DROP INDEX ddl_dc.p_pkey;
+ERROR:  cannot drop index ddl_dc.p_pkey because constraint p_pkey on table ddl_dc.p requires it
+HINT:  You can drop constraint p_pkey on table ddl_dc.p instead.
+-- CASCADE takes them with it
+DROP VIEW ddl_dc.v1 CASCADE;
+NOTICE:  drop cascades to 2 other objects
+DETAIL:  drop cascades to view ddl_dc.v2
+drop cascades to view ddl_dc.v3
+SELECT relname, relkind FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'ddl_dc' ORDER BY 1;
+    relname    | relkind 
+---------------+---------
+ c             | r
+ d             | r
+ ddl_dc_c_note | i
+ p             | r
+ p_id_seq      | S
+ p_name_key    | i
+ p_pkey        | i
+ s             | S
+(8 rows)
+
+CREATE VIEW ddl_dc.v1 AS SELECT p.id, p.name, c.note FROM ddl_dc.p p JOIN ddl_dc.c c ON c.id = p.id;
+CREATE VIEW ddl_dc.v2 AS SELECT id FROM ddl_dc.v1;
+DROP TABLE ddl_dc.c CASCADE;
+NOTICE:  drop cascades to 3 other objects
+DETAIL:  drop cascades to default value for column x of table ddl_dc.d
+drop cascades to view ddl_dc.v1
+drop cascades to view ddl_dc.v2
+SELECT relname, relkind FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'ddl_dc' ORDER BY 1;
+  relname   | relkind 
+------------+---------
+ d          | r
+ p          | r
+ p_id_seq   | S
+ p_name_key | i
+ p_pkey     | i
+(5 rows)
+
+SELECT a.attname, a.atthasdef FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname = 'd' AND a.attnum > 0 ORDER BY 1;
+ attname | atthasdef 
+---------+-----------
+ x       | f
+(1 row)
+
+-- views in another schema that use this one
+CREATE SCHEMA ddl_dc_o;
+CREATE VIEW ddl_dc_o.w AS SELECT id, name FROM ddl_dc.p;
+CREATE VIEW ddl_dc.pv AS SELECT name FROM ddl_dc_o.w;
+DROP SCHEMA ddl_dc;
+ERROR:  cannot drop schema ddl_dc because other objects depend on it
+DETAIL:  table ddl_dc.p depends on schema ddl_dc
+view ddl_dc_o.w depends on table ddl_dc.p
+table ddl_dc.d depends on schema ddl_dc
+view ddl_dc.pv depends on schema ddl_dc
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DROP SCHEMA ddl_dc_o;
+ERROR:  cannot drop schema ddl_dc_o because other objects depend on it
+DETAIL:  view ddl_dc_o.w depends on schema ddl_dc_o
+view ddl_dc.pv depends on view ddl_dc_o.w
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DROP SCHEMA ddl_dc, ddl_dc_o CASCADE;
+NOTICE:  drop cascades to 4 other objects
+DETAIL:  drop cascades to table ddl_dc.p
+drop cascades to view ddl_dc_o.w
+drop cascades to table ddl_dc.d
+drop cascades to view ddl_dc.pv
+SELECT count(*) FROM pg_namespace WHERE nspname LIKE 'ddl_dc%';
+ count 
+-------
+     0
+(1 row)
+
+SELECT count(*) FROM pg_rewrite r LEFT JOIN pg_class c ON c.oid = r.ev_class WHERE c.oid IS NULL;
+ count 
+-------
+     0
+(1 row)
+
+SELECT count(*) FROM pg_depend d WHERE d.classid = 2618 AND NOT EXISTS (SELECT 1 FROM pg_rewrite r WHERE r.oid = d.objid);
+ count 
+-------
+     0
+(1 row)
+

@@ -1,0 +1,91 @@
+-- bit and bit varying: literals, input and output, casts, typmod checks
+select B'1010', X'1F', pg_typeof(B'1010'), B'', X'';
+ ?column? | ?column? | pg_typeof | ?column? | ?column? 
+----------+----------+-----------+----------+----------
+ 1010     | 00011111 | bit       |          | 
+(1 row)
+
+select '101'::bit(3), '101'::bit varying(5), '1'::bit, pg_typeof('1'::bit);
+ bit | varbit | bit | pg_typeof 
+-----+--------+-----+-----------
+ 101 | 101    | 1   | bit
+(1 row)
+
+select '101'::bit;
+ bit 
+-----
+ 1
+(1 row)
+
+select '101'::bit(4);
+ bit  
+------
+ 1010
+(1 row)
+
+select '10101'::varbit(3);
+ varbit 
+--------
+ 101
+(1 row)
+
+select B'1x';
+ERROR:  "x" is not a valid binary digit
+LINE 1: select B'1x';
+               ^
+select X'1G';
+ERROR:  "G" is not a valid hexadecimal digit
+LINE 1: select X'1G';
+               ^
+select 5::bit(8), (-1)::bit(4), 5::bigint::bit(70), 255::bit(3);
+   bit    | bit  |                                  bit                                   | bit 
+----------+------+------------------------------------------------------------------------+-----
+ 00000101 | 1111 | 0000000000000000000000000000000000000000000000000000000000000000000101 | 111
+(1 row)
+
+select B'0101'::int4, B'11111111111111111111111111111111'::int4, B'1'::int8, B'1'::int4;
+ int4 | int4 | int8 | int4 
+------+------+------+------
+    5 |   -1 |    1 |    1
+(1 row)
+
+select '101'::text::bit(3), B'101'::text, B'101'::varchar;
+ bit | text | varchar 
+-----+------+---------
+ 101 | 101  | 101
+(1 row)
+
+select B'101'::bit(5), B'101'::varbit, B'10101'::bit(3);
+  bit  | varbit | bit 
+-------+--------+-----
+ 10100 | 101    | 101
+(1 row)
+
+select ARRAY[B'1', B'10'], pg_typeof(ARRAY[B'1']), '{101,010}'::bit(3)[];
+ array  | pg_typeof |    bit    
+--------+-----------+-----------
+ {1,10} | bit[]     | {101,010}
+(1 row)
+
+select format_type(1560, 8), format_type(1562, 8), format_type(1562, -1);
+ format_type |  format_type   | format_type 
+-------------+----------------+-------------
+ bit(8)      | bit varying(8) | bit varying
+(1 row)
+
+select B'1'::bit(1)::int4, int4 '7'::bit(3)::int4, int8 '7'::bit(3)::int8, '7'::bit(3);
+ERROR:  "7" is not a valid binary digit
+LINE 1: ..., int4 '7'::bit(3)::int4, int8 '7'::bit(3)::int8, '7'::bit(3...
+                                                             ^
+select mask::varbit(4), mask::bit(4), mask::bit varying from (values (B'00000001'::bit(8))) v(mask);
+ mask | mask |   mask   
+------+------+----------
+ 0000 | 0000 | 00000001
+(1 row)
+
+select B'100000000000000000000000000000000'::int4;
+ERROR:  integer out of range
+select 5::bit(0);
+ERROR:  length for type bit must be at least 1
+LINE 1: select 5::bit(0);
+                  ^

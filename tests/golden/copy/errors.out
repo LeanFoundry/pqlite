@@ -1,0 +1,247 @@
+-- COPY FROM STDIN errors: the message, DETAIL and the CONTEXT line (table, line, column, text)
+-- a failed COPY leaves no row of its own, whatever the failing row's position
+CREATE TABLE cpe_t (a int, b int, c text);
+INSERT INTO cpe_t VALUES (0, 0, 'before');
+-- conversion error: the CONTEXT names the column and shows the field
+COPY cpe_t FROM STDIN;
+ERROR:  invalid input syntax for type integer: "abc"
+CONTEXT:  COPY cpe_t, line 2, column b: "abc"
+SELECT a, b, c FROM cpe_t ORDER BY a;
+ a | b |   c    
+---+---+--------
+ 0 | 0 | before
+(1 row)
+
+-- the first line, the last column, an empty field, out-of-range values
+COPY cpe_t FROM STDIN;
+ERROR:  invalid input syntax for type integer: "x"
+CONTEXT:  COPY cpe_t, line 1, column a: "x"
+COPY cpe_t FROM STDIN;
+ERROR:  invalid input syntax for type integer: "4x"
+CONTEXT:  COPY cpe_t, line 2, column b: "4x"
+COPY cpe_t FROM STDIN;
+ERROR:  invalid input syntax for type integer: ""
+CONTEXT:  COPY cpe_t, line 1, column b: ""
+COPY cpe_t FROM STDIN;
+ERROR:  value "2147483648" is out of range for type integer
+CONTEXT:  COPY cpe_t, line 1, column b: "2147483648"
+COPY cpe_t FROM STDIN;
+ERROR:  invalid input syntax for type integer: "1.5"
+CONTEXT:  COPY cpe_t, line 1, column b: "1.5"
+COPY cpe_t FROM STDIN;
+ERROR:  invalid input syntax for type integer: " "
+CONTEXT:  COPY cpe_t, line 2, column b: " "
+SELECT a, b, c FROM cpe_t ORDER BY a;
+ a | b |   c    
+---+---+--------
+ 0 | 0 | before
+(1 row)
+
+-- other types: boolean, varchar(n), bytea, arrays
+CREATE TABLE cpe_types (v varchar(5), b bool, by bytea, ia int[]);
+COPY cpe_types FROM STDIN;
+ERROR:  invalid input syntax for type boolean: "maybe"
+CONTEXT:  COPY cpe_types, line 1, column b: "maybe"
+COPY cpe_types FROM STDIN;
+ERROR:  value too long for type character varying(5)
+CONTEXT:  COPY cpe_types, line 1, column v: "abcdef"
+COPY cpe_types FROM STDIN;
+ERROR:  invalid hexadecimal digit: "Z"
+CONTEXT:  COPY cpe_types, line 1, column by: "\xZZ"
+COPY cpe_types FROM STDIN;
+ERROR:  invalid input syntax for type integer: "x"
+CONTEXT:  COPY cpe_types, line 1, column ia: "{1,x}"
+SELECT count(*) FROM cpe_types;
+ count 
+-------
+     0
+(1 row)
+
+-- null input into a NOT NULL column: the whole line is shown
+CREATE TABLE cpe_nn (a int, b int NOT NULL, c text);
+COPY cpe_nn FROM STDIN;
+ERROR:  null value in column "b" of relation "cpe_nn" violates not-null constraint
+DETAIL:  Failing row contains (2, null, null in b).
+CONTEXT:  COPY cpe_nn, line 2: "2	\N	null in b"
+SELECT count(*) FROM cpe_nn;
+ count 
+-------
+     0
+(1 row)
+
+-- missing data and extra data, SQLSTATE 22P04, with the line as CONTEXT
+CREATE TABLE cpe_cols (a int, b int, c int);
+COPY cpe_cols FROM STDIN;
+ERROR:  missing data for column "c"
+CONTEXT:  COPY cpe_cols, line 2: "4	5"
+COPY cpe_cols FROM STDIN;
+ERROR:  missing data for column "b"
+CONTEXT:  COPY cpe_cols, line 2: "4"
+COPY cpe_cols FROM STDIN;
+COPY cpe_cols FROM STDIN;
+ERROR:  extra data after last expected column
+CONTEXT:  COPY cpe_cols, line 1: "1	2	3	4"
+COPY cpe_cols FROM STDIN;
+ERROR:  extra data after last expected column
+CONTEXT:  COPY cpe_cols, line 1: "1	2	3	"
+COPY cpe_cols (a, b) FROM STDIN;
+ERROR:  extra data after last expected column
+CONTEXT:  COPY cpe_cols, line 1: "1	2	3"
+COPY cpe_cols (a, b) FROM STDIN;
+ERROR:  missing data for column "b"
+CONTEXT:  COPY cpe_cols, line 1: "1"
+COPY cpe_cols FROM STDIN;
+ERROR:  invalid input syntax for type integer: ""
+CONTEXT:  COPY cpe_cols, line 2, column a: ""
+SELECT count(*) FROM cpe_cols;
+ count 
+-------
+     1
+(1 row)
+
+-- one column: an empty line is an empty field, a tab is one field too many
+CREATE TABLE cpe_one (v int);
+COPY cpe_one FROM STDIN;
+ERROR:  invalid input syntax for type integer: ""
+CONTEXT:  COPY cpe_one, line 2, column v: ""
+COPY cpe_one FROM STDIN;
+ERROR:  extra data after last expected column
+CONTEXT:  COPY cpe_one, line 1: "1	2"
+-- a check constraint: the CONTEXT shows the line, not the column
+CREATE TABLE cpe_chk (a int CHECK (a > 0), t text);
+COPY cpe_chk FROM STDIN;
+ERROR:  new row for relation "cpe_chk" violates check constraint "cpe_chk_a_check"
+DETAIL:  Failing row contains (-5, bad).
+CONTEXT:  COPY cpe_chk, line 2: "-5	bad"
+SELECT count(*) FROM cpe_chk;
+ count 
+-------
+     0
+(1 row)
+
+-- a unique violation: the CONTEXT has the line number only
+CREATE TABLE cpe_uq (id int PRIMARY KEY, t text, u int UNIQUE);
+INSERT INTO cpe_uq VALUES (1, 'existing', 100);
+COPY cpe_uq FROM STDIN;
+ERROR:  duplicate key value violates unique constraint "cpe_uq_pkey"
+DETAIL:  Key (id)=(1) already exists.
+CONTEXT:  COPY cpe_uq, line 2
+COPY cpe_uq FROM STDIN;
+ERROR:  duplicate key value violates unique constraint "cpe_uq_u_key"
+DETAIL:  Key (u)=(200) already exists.
+CONTEXT:  COPY cpe_uq, line 2
+COPY cpe_uq FROM STDIN;
+ERROR:  duplicate key value violates unique constraint "cpe_uq_pkey"
+DETAIL:  Key (id)=(5) already exists.
+CONTEXT:  COPY cpe_uq, line 3
+SELECT id, t, u FROM cpe_uq ORDER BY id;
+ id |    t     |  u  
+----+----------+-----
+  1 | existing | 100
+(1 row)
+
+CREATE TABLE cpe_uq2 (a int, b text, PRIMARY KEY (a, b));
+COPY cpe_uq2 FROM STDIN;
+ERROR:  duplicate key value violates unique constraint "cpe_uq2_pkey"
+DETAIL:  Key (a, b)=(1, x) already exists.
+CONTEXT:  COPY cpe_uq2, line 3
+-- a foreign key violation has no CONTEXT line (PostgreSQL checks it after the last row)
+CREATE TABLE cpe_parent (id int PRIMARY KEY);
+INSERT INTO cpe_parent VALUES (1), (2);
+CREATE TABLE cpe_child (id int, pid int REFERENCES cpe_parent);
+COPY cpe_child FROM STDIN;
+ERROR:  insert or update on table "cpe_child" violates foreign key constraint "cpe_child_pid_fkey"
+DETAIL:  Key (pid)=(9) is not present in table "cpe_parent".
+SELECT count(*) FROM cpe_child;
+ count 
+-------
+     0
+(1 row)
+
+-- the CONTEXT clips the text it shows to 100 bytes and ends with ...
+CREATE TABLE cpe_long (a int, t text);
+COPY cpe_long FROM STDIN;
+ERROR:  invalid input syntax for type integer: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+CONTEXT:  COPY cpe_long, line 1, column a: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..."
+CREATE TABLE cpe_long2 (a int CHECK (a > 0), t text);
+COPY cpe_long2 FROM STDIN;
+ERROR:  new row for relation "cpe_long2" violates check constraint "cpe_long2_a_check"
+DETAIL:  Failing row contains (-1, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...).
+CONTEXT:  COPY cpe_long2, line 1: "-1	xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..."
+CREATE TABLE cpe_long3 (a int, t text);
+COPY cpe_long3 FROM STDIN;
+ERROR:  invalid input syntax for type integer: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxéééé"
+CONTEXT:  COPY cpe_long3, line 1, column a: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..."
+COPY cpe_long3 FROM STDIN;
+ERROR:  invalid input syntax for type integer: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+CONTEXT:  COPY cpe_long3, line 1, column a: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+COPY cpe_long3 FROM STDIN;
+ERROR:  invalid input syntax for type integer: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+CONTEXT:  COPY cpe_long3, line 1, column a: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..."
+-- the column value in the CONTEXT is shown after the escapes are processed
+COPY cpe_long3 FROM STDIN;
+ERROR:  invalid input syntax for type integer: "a	b\c"
+CONTEXT:  COPY cpe_long3, line 1, column a: "a	b\c"
+-- a backslash in the field: the CONTEXT shows the value after de-escaping
+CREATE TABLE cpe_ctx (a int, b int);
+COPY cpe_ctx FROM STDIN;
+ERROR:  invalid input syntax for type integer: "3\4"
+CONTEXT:  COPY cpe_ctx, line 2, column a: "3\4"
+-- end-of-copy marker: \. followed by something
+CREATE TABLE cpe_eod (v text);
+COPY cpe_eod FROM STDIN;
+ERROR:  end-of-copy marker is not alone on its line
+CONTEXT:  COPY cpe_eod, line 2
+-- a literal carriage return in the data
+COPY cpe_eod FROM STDIN;
+SELECT count(*) FROM cpe_eod;
+ count 
+-------
+     2
+(1 row)
+
+-- errors before the data is read: the relation and the column list (no data lines follow)
+COPY cpe_nosuch FROM STDIN;
+ERROR:  relation "cpe_nosuch" does not exist
+COPY cpe_t (nope) FROM STDIN;
+ERROR:  column "nope" of relation "cpe_t" does not exist
+COPY cpe_t (a, a) FROM STDIN;
+ERROR:  column "a" specified more than once
+COPY cpe_t () FROM STDIN;
+ERROR:  syntax error at or near ")"
+LINE 1: COPY cpe_t () FROM STDIN;
+                    ^
+COPY cpe_t FROM;
+ERROR:  syntax error at or near ";"
+LINE 1: COPY cpe_t FROM;
+                       ^
+COPY FROM STDIN;
+ERROR:  syntax error at or near "FROM"
+LINE 1: COPY FROM STDIN;
+             ^
+-- views and sequences are not targets
+CREATE VIEW cpe_view AS SELECT a, b FROM cpe_t;
+COPY cpe_view FROM STDIN;
+ERROR:  cannot copy to view "cpe_view"
+HINT:  To enable copying to a view, provide an INSTEAD OF INSERT trigger.
+COPY cpe_view TO STDOUT;
+ERROR:  cannot copy from view "cpe_view"
+HINT:  Try the COPY (SELECT ...) TO variant.
+CREATE SEQUENCE cpe_seq;
+COPY cpe_seq FROM STDIN;
+ERROR:  cannot copy to sequence "cpe_seq"
+COPY cpe_seq TO STDOUT;
+ERROR:  cannot copy from sequence "cpe_seq"
+-- a quoted table name is shown without quotes in the CONTEXT, without the schema
+CREATE SCHEMA cpe_s;
+CREATE TABLE cpe_s."Mixed Case" (a int);
+COPY cpe_s."Mixed Case" FROM STDIN;
+ERROR:  invalid input syntax for type integer: "x"
+CONTEXT:  COPY Mixed Case, line 1, column a: "x"
+-- the session is usable after each error
+SELECT 'still here' AS state;
+   state    
+------------
+ still here
+(1 row)
+

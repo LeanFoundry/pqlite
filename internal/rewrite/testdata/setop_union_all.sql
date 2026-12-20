@@ -1,0 +1,1 @@
+SELECT amtype FROM pg_am UNION ALL SELECT 'x'

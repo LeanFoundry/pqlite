@@ -1,0 +1,1 @@
+ERROR 0A000: a LIMIT or OFFSET that uses a column of an outer query is not supported in pqlite yet

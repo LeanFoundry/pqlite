@@ -1,0 +1,38 @@
+-- arrays_funcs: array functions and operators, comparison, ORDER BY, GROUP BY and DISTINCT.
+SELECT array_length(ARRAY[1, 2, 3], 1), array_length(ARRAY[1, 2, 3], 2), array_length('{}'::int[], 1), array_length('{{1,2,3},{4,5,6}}'::int[], 2), array_length(NULL::int[], 1);
+SELECT cardinality(ARRAY[1, 2, 3]), cardinality('{}'::int[]), cardinality('{{1,2},{3,4}}'::int[]), array_ndims('{{1,2},{3,4}}'::int[]), array_ndims('{}'::int[]);
+SELECT array_dims('{{1,2,3},{4,5,6}}'::int[]), array_dims('[0:1]={1,2}'::int[]), array_lower('[0:1]={1,2}'::int[], 1), array_upper('[0:1]={1,2}'::int[], 1), array_upper('{}'::int[], 1);
+SELECT array_position(ARRAY['a', 'b', 'c', 'b'], 'b'), array_position(ARRAY['a', 'b', 'c', 'b'], 'b', 3), array_position(ARRAY[1, NULL, 3], NULL), array_position(ARRAY[1, 2], 5);
+SELECT array_positions(ARRAY[1, 2, 1, NULL, 1], 1), array_positions(ARRAY[1, 2], 5), array_positions(ARRAY[1, NULL, NULL], NULL), array_position(ARRAY[1.0, 2.50], 2.5);
+SELECT array_append(ARRAY[1, 2], 3), array_append(NULL::int[], 1), array_append(ARRAY[1], NULL), array_prepend(0, ARRAY[1, 2]), array_prepend('a', '{}'::text[]);
+SELECT array_cat(ARRAY[1, 2], ARRAY[3]), array_cat(ARRAY[1], NULL), array_cat('{{1,2}}'::int[], '{{3,4}}'::int[]), array_cat('{{1,2},{3,4}}'::int[], ARRAY[5, 6]), array_cat('{}'::int[], ARRAY[1]);
+SELECT ARRAY[1, 2] || ARRAY[3, 4], ARRAY[1, 2] || 3, 0 || ARRAY[1, 2], ARRAY['a'] || 'b'::text, ARRAY[1, 2] || NULL::int, '{1}'::int[] || '{2,3}';
+SELECT array_remove(ARRAY[1, 2, 1, NULL], 1), array_remove(ARRAY[1, NULL, 2], NULL), array_remove('{}'::int[], 1);
+SELECT array_to_string(ARRAY[1, 2, 3], ','), array_to_string(ARRAY['a', NULL, 'c'], '-'), array_to_string(ARRAY['a', NULL, 'c'], '-', '*'), array_to_string('{{1,2},{3,4}}'::int[], ''), array_to_string('{}'::int[], ','), array_to_string(ARRAY[1.50, 2], '|');
+SELECT string_to_array('a,b,,c', ','), string_to_array('a,b', NULL), string_to_array('abc', ''), string_to_array('', ','), string_to_array('a,NULL,b', ',', 'NULL'), string_to_array(NULL, ','), string_to_array('a--b', '--');
+SELECT ARRAY[1, 2, 3] @> ARRAY[2, 3], ARRAY[1, 2] @> ARRAY[3], ARRAY[1, 2] @> '{}', ARRAY[1, NULL] @> ARRAY[NULL]::int[], ARRAY[2] <@ ARRAY[1, 2], ARRAY[1, 2] && ARRAY[2, 3], ARRAY[1, 2] && ARRAY[3], ARRAY['a'] && ARRAY['a', 'b'];
+SELECT ARRAY[1, 2] = ARRAY[1, 2], ARRAY[1, 2] = ARRAY[2, 1], ARRAY[1, 2] <> ARRAY[1, 2, 3], ARRAY[1, NULL] = ARRAY[1, NULL], ARRAY[1, 2] = '[0:1]={1,2}', '{{1,2}}'::int[] = ARRAY[1, 2];
+SELECT ARRAY[1, 2] < ARRAY[1, 3], ARRAY[1, 2] < ARRAY[1, 2, 0], ARRAY[2] > ARRAY[1, 9], ARRAY[1, NULL] > ARRAY[1, 5], ARRAY[]::int[] < ARRAY[1], ARRAY['a', 'b'] <= ARRAY['a', 'b'];
+SELECT ARRAY[1.0] = ARRAY[1.00], ARRAY['a '::char(2)] = ARRAY['a'::char(2)], '{-0}'::float8[] = '{0}'::float8[], '{NaN}'::float8[] = '{NaN}'::float8[], '{NaN}'::float8[] > '{Infinity}'::float8[];
+SELECT ARRAY[1, 2] IS DISTINCT FROM ARRAY[1, 2], ARRAY[1, 2] IS NOT DISTINCT FROM NULL, NULLIF(ARRAY[1], ARRAY[1]), ARRAY[1, 2] IN (ARRAY[3], ARRAY[1, 2]);
+SELECT a FROM (VALUES ('{3}'::int[]), ('{1,2}'), ('{1,NULL}'), ('{}'), (NULL), ('{1}'), ('{1,2,3}'), ('{{1,2}}'), ('[0:1]={1,2}')) v(a) ORDER BY a;
+SELECT a FROM (VALUES ('{3}'::int[]), ('{1,2}'), ('{1,NULL}'), ('{}'), (NULL), ('{1}')) v(a) ORDER BY a DESC NULLS LAST;
+SELECT a FROM (VALUES ('{b,a}'::text[]), ('{b}'), ('{a,z}'), ('{B}'), ('{"",a}'), ('{ab}')) v(a) ORDER BY a;
+SELECT a FROM (VALUES ('{1.5,2}'::numeric[]), ('{1.50,1}'), ('{-1}'), ('{NaN}'), ('{10}')) v(a) ORDER BY a;
+SELECT a FROM (VALUES ('{1.5,NaN}'::float8[]), ('{1.5,Infinity}'), ('{-0}'), ('{-Infinity}'), ('{1e300}')) v(a) ORDER BY a;
+SELECT a FROM (VALUES ('{2024-03-01}'::date[]), ('{2023-12-31,2024-01-01}'), ('{2023-12-31}')) v(a) ORDER BY a;
+SELECT a, count(*) FROM (VALUES ('{1,2}'::int[]), ('{1,2}'), ('{2,1}'), (NULL), (NULL), ('{}')) v(a) GROUP BY a ORDER BY a;
+SELECT DISTINCT a FROM (VALUES ('{a}'::text[]), ('{a}'), ('{a,b}'), ('{}'), ('{}')) v(a) ORDER BY a;
+SELECT a FROM (VALUES ('{1}'::int[]), ('{2}')) v(a) UNION SELECT ARRAY[1] ORDER BY 1;
+SELECT x, a FROM (VALUES (1, '{b}'::text[]), (2, '{a}'), (3, '{a}')) v(x, a) ORDER BY a, x DESC;
+-- Errors.
+SELECT array_length(5, 1);
+SELECT array_append(ARRAY[1], 'a');
+SELECT array_append('{{1,2}}'::int[], 3);
+SELECT array_cat(ARRAY[1], ARRAY['a']);
+SELECT array_cat('{{1,2}}'::int[], '{{1,2,3}}'::int[]);
+SELECT array_position('{{1,2}}'::int[], 1);
+SELECT array_position(ARRAY[1, 2], 1, NULL);
+SELECT ARRAY[1] = ARRAY['a'];
+SELECT ARRAY[1] @> ARRAY[1::bigint];
+SELECT ARRAY[1] || 'a';

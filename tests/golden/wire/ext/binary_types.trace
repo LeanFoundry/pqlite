@@ -1,0 +1,1762 @@
+## bool
+> Parse "" "SELECT $1" [16]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x01] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["t"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x01] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x00] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["false"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x00] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x01] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["yes"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x01] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 16
+< RowDescription ?column?:16:-1:0
+< BindComplete
+< DataRow "t"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x01
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x01
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "f"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "t"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x01
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x01
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## int2
+> Parse "" "SELECT $1" [21]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x0000] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["0"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x0000] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x8000] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["-32768"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x8000] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x7fff] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["32767"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x7fff] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 21
+< RowDescription ?column?:21:-1:0
+< BindComplete
+< DataRow "0"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x0000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x0000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "-32768"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x8000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x8000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "32767"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x7fff
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x7fff
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## int4
+> Parse "" "SELECT $1" [23]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x00000000] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["0"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x00000000] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x80000000] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["-2147483648"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x80000000] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x7fffffff] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["2147483647"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x7fffffff] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 23
+< RowDescription ?column?:23:-1:0
+< BindComplete
+< DataRow "0"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "-2147483648"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x80000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x80000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "2147483647"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x7fffffff
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x7fffffff
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## int8
+> Parse "" "SELECT $1" [20]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x0000000000000000] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["0"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x0000000000000000] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x8000000000000000] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["-9223372036854775808"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x8000000000000000] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x7fffffffffffffff] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["9223372036854775807"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x7fffffffffffffff] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 20
+< RowDescription ?column?:20:-1:0
+< BindComplete
+< DataRow "0"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x0000000000000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x0000000000000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "-9223372036854775808"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x8000000000000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x8000000000000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "9223372036854775807"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x7fffffffffffffff
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x7fffffffffffffff
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## oid
+> Parse "" "SELECT $1" [26]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x00000000] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["0"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x00000000] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0xffffffff] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["4294967295"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0xffffffff] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 26
+< RowDescription ?column?:26:-1:0
+< BindComplete
+< DataRow "0"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "4294967295"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0xffffffff
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0xffffffff
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## xid
+> Parse "" "SELECT $1" [28]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x00000000] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["0"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x00000000] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0xffffffff] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["4294967295"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0xffffffff] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 28
+< RowDescription ?column?:28:-1:0
+< BindComplete
+< DataRow "0"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "4294967295"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0xffffffff
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0xffffffff
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## cid
+> Parse "" "SELECT $1" [29]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x00000000] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["0"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x00000000] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0xffffffff] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["4294967295"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0xffffffff] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 29
+< RowDescription ?column?:29:-1:0
+< BindComplete
+< DataRow "0"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "4294967295"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0xffffffff
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0xffffffff
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## float4
+> Parse "" "SELECT $1" [700]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x3fc00000] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["1.5"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x3fc00000] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0xc0100000] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["-2.25"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0xc0100000] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x3dcccccd] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["0.1"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x3dcccccd] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x7fc00000] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["NaN"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x7fc00000] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x7f800000] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["Infinity"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x7f800000] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0xff800000] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["-Infinity"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0xff800000] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x501502f9] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["1e10"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x501502f9] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 700
+< RowDescription ?column?:700:-1:0
+< BindComplete
+< DataRow "1.5"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x3fc00000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x3fc00000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "-2.25"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0xc0100000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0xc0100000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "0.1"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x3dcccccd
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x3dcccccd
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "NaN"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x7fc00000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x7fc00000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "Infinity"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x7f800000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x7f800000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "-Infinity"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0xff800000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0xff800000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "1e+10"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x501502f9
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x501502f9
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## float8
+> Parse "" "SELECT $1" [701]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x3ff8000000000000] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["1.5"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x3ff8000000000000] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0xc002000000000000] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["-2.25"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0xc002000000000000] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x3fb999999999999a] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["0.1"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x3fb999999999999a] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x7ff8000000000000] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["NaN"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x7ff8000000000000] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x7ff0000000000000] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["Infinity"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x7ff0000000000000] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0xfff0000000000000] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["-Infinity"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0xfff0000000000000] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x54b249ad2594c37d] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["1e100"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x54b249ad2594c37d] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 701
+< RowDescription ?column?:701:-1:0
+< BindComplete
+< DataRow "1.5"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x3ff8000000000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x3ff8000000000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "-2.25"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0xc002000000000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0xc002000000000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "0.1"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x3fb999999999999a
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x3fb999999999999a
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "NaN"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x7ff8000000000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x7ff8000000000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "Infinity"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x7ff0000000000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x7ff0000000000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "-Infinity"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0xfff0000000000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0xfff0000000000000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "1e+100"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x54b249ad2594c37d
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x54b249ad2594c37d
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## text
+> Parse "" "SELECT $1" [25]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[""] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x616263] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["abc"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x616263] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x68c3a96c6c6f2077c3b6726c64] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["héllo wörld"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x68c3a96c6c6f2077c3b6726c64] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x617c622022632220276427] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["a|b \"c\" 'd'"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x617c622022632220276427] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 25
+< RowDescription ?column?:25:-1:0
+< BindComplete
+< DataRow ""
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "abc"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x616263
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x616263
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "héllo wörld"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x68c3a96c6c6f2077c3b6726c64
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x68c3a96c6c6f2077c3b6726c64
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "a|b \"c\" 'd'"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x617c622022632220276427
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x617c622022632220276427
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## varchar
+> Parse "" "SELECT $1" [1043]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[""] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x616263] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["abc"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x616263] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x68c3a96c6c6f] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["héllo"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x68c3a96c6c6f] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 1043
+< RowDescription ?column?:1043:-1:0
+< BindComplete
+< DataRow ""
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "abc"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x616263
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x616263
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "héllo"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x68c3a96c6c6f
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x68c3a96c6c6f
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## bpchar
+> Parse "" "SELECT $1" [1042]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x6162] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["ab"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x6162] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x61622020] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["ab  "] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x61622020] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0xc3a9] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["é"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0xc3a9] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 1042
+< RowDescription ?column?:1042:-1:0
+< BindComplete
+< DataRow "ab"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x6162
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x6162
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "ab  "
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x61622020
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x61622020
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "é"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0xc3a9
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0xc3a9
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## name
+> Parse "" "SELECT $1" [19]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x616263] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["abc"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x616263] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 19
+< RowDescription ?column?:19:-1:0
+< BindComplete
+< DataRow "abc"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x616263
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x616263
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## char
+> Parse "" "SELECT $1" [18]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x61] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["a"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x61] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x5a] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["Z"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x5a] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x37] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["7"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x37] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 18
+< RowDescription ?column?:18:-1:0
+< BindComplete
+< DataRow "a"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x61
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x61
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "Z"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x5a
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x5a
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "7"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x37
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x37
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## bytea
+> Parse "" "SELECT $1" [17]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x00ff10] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["\\x00ff10"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x00ff10] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["\\x"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0xdeadbeef] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["\\xdeadbeef"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0xdeadbeef] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 17
+< RowDescription ?column?:17:-1:0
+< BindComplete
+< DataRow "\\x00ff10"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00ff10
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00ff10
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "\\x"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "\\xdeadbeef"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0xdeadbeef
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0xdeadbeef
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## regclass
+> Parse "" "SELECT $1" [2205]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x000004eb] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["pg_class"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x000004eb] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x000004df] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["pg_type"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x000004df] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 2205
+< RowDescription ?column?:2205:-1:0
+< BindComplete
+< DataRow "pg_class"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x000004eb
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x000004eb
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "pg_type"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x000004df
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x000004df
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## regtype
+> Parse "" "SELECT $1" [2206]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x00000017] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["integer"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x00000017] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x00000019] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["text"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x00000019] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 2206
+< RowDescription ?column?:2206:-1:0
+< BindComplete
+< DataRow "integer"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00000017
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00000017
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "text"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00000019
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00000019
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## regnamespace
+> Parse "" "SELECT $1" [4089]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x0000000b] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["pg_catalog"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x0000000b] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 4089
+< RowDescription ?column?:4089:-1:0
+< BindComplete
+< DataRow "pg_catalog"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x0000000b
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x0000000b
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## oidvector
+> Parse "" "SELECT $1" [30]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x00000001000000000000001a0000000300000000000000040000000100000004000000020000000400000003] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["1 2 3"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x00000001000000000000001a0000000300000000000000040000000100000004000000020000000400000003] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x00000001000000000000001a000000010000000000000004ffffffff] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["4294967295"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x00000001000000000000001a000000010000000000000004ffffffff] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 30
+< RowDescription ?column?:30:-1:0
+< BindComplete
+< DataRow "1 2 3"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00000001000000000000001a0000000300000000000000040000000100000004000000020000000400000003
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00000001000000000000001a0000000300000000000000040000000100000004000000020000000400000003
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "4294967295"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00000001000000000000001a000000010000000000000004ffffffff
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00000001000000000000001a000000010000000000000004ffffffff
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## int2vector
+> Parse "" "SELECT $1" [22]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x0000000100000000000000150000000300000000000000020001000000020002000000020003] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["1 2 3"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x0000000100000000000000150000000300000000000000020001000000020002000000020003] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x000000010000000000000015000000010000000000000002ffff] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["-1"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x000000010000000000000015000000010000000000000002ffff] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 22
+< RowDescription ?column?:22:-1:0
+< BindComplete
+< DataRow "1 2 3"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x0000000100000000000000150000000300000000000000020001000000020002000000020003
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x0000000100000000000000150000000300000000000000020001000000020002000000020003
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "-1"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x000000010000000000000015000000010000000000000002ffff
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x000000010000000000000015000000010000000000000002ffff
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## int2[]
+> Parse "" "SELECT $1" [1005]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x0000000100000000000000150000000300000001000000020001000000020002000000020003] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["{1,2,3}"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x0000000100000000000000150000000300000001000000020001000000020002000000020003] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x000000000000000000000015] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["{}"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x000000000000000000000015] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x0000000100000001000000150000000300000001000000020001ffffffff000000020003] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["{1,NULL,3}"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x0000000100000001000000150000000300000001000000020001ffffffff000000020003] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 1005
+< RowDescription ?column?:1005:-1:0
+< BindComplete
+< DataRow "{1,2,3}"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x0000000100000000000000150000000300000001000000020001000000020002000000020003
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x0000000100000000000000150000000300000001000000020001000000020002000000020003
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "{}"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x000000000000000000000015
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x000000000000000000000015
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "{1,NULL,3}"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x0000000100000001000000150000000300000001000000020001ffffffff000000020003
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x0000000100000001000000150000000300000001000000020001ffffffff000000020003
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## int4[]
+> Parse "" "SELECT $1" [1007]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x0000000100000000000000170000000300000001000000040000000100000004000000020000000400000003] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["{1,2,3}"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x0000000100000000000000170000000300000001000000040000000100000004000000020000000400000003] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x000000000000000000000017] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["{}"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x000000000000000000000017] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x0000000100000001000000170000000100000001ffffffff] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["{NULL}"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x0000000100000001000000170000000100000001ffffffff] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 1007
+< RowDescription ?column?:1007:-1:0
+< BindComplete
+< DataRow "{1,2,3}"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x0000000100000000000000170000000300000001000000040000000100000004000000020000000400000003
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x0000000100000000000000170000000300000001000000040000000100000004000000020000000400000003
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "{}"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x000000000000000000000017
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x000000000000000000000017
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "{NULL}"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x0000000100000001000000170000000100000001ffffffff
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x0000000100000001000000170000000100000001ffffffff
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## text[]
+> Parse "" "SELECT $1" [1009]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x00000001000000010000001900000004000000010000000161000000016200000003632064ffffffff] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["{a,b,\"c d\",NULL}"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x00000001000000010000001900000004000000010000000161000000016200000003632064ffffffff] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x000000000000000000000019] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["{}"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x000000000000000000000019] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x0000000100000000000000190000000100000001000000037b787d] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["{\"{x}\"}"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x0000000100000000000000190000000100000001000000037b787d] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 1009
+< RowDescription ?column?:1009:-1:0
+< BindComplete
+< DataRow "{a,b,\"c d\",NULL}"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00000001000000010000001900000004000000010000000161000000016200000003632064ffffffff
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00000001000000010000001900000004000000010000000161000000016200000003632064ffffffff
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "{}"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x000000000000000000000019
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x000000000000000000000019
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow "{\"{x}\"}"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x0000000100000000000000190000000100000001000000037b787d
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x0000000100000000000000190000000100000001000000037b787d
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## name[]
+> Parse "" "SELECT $1" [1003]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x000000010000000000000013000000020000000100000001610000000162] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["{a,b}"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x000000010000000000000013000000020000000100000001610000000162] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 1003
+< RowDescription ?column?:1003:-1:0
+< BindComplete
+< DataRow "{a,b}"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x000000010000000000000013000000020000000100000001610000000162
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x000000010000000000000013000000020000000100000001610000000162
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## oid[]
+> Parse "" "SELECT $1" [1028]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x00000001000000000000001a0000000200000001000000040000000100000004ffffffff] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["{1,4294967295}"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x00000001000000000000001a0000000200000001000000040000000100000004ffffffff] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 1028
+< RowDescription ?column?:1028:-1:0
+< BindComplete
+< DataRow "{1,4294967295}"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00000001000000000000001a0000000200000001000000040000000100000004ffffffff
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x00000001000000000000001a0000000200000001000000040000000100000004ffffffff
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## "char"[]
+> Parse "" "SELECT $1" [1002]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x000000010000000000000012000000020000000100000001610000000162] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["{a,b}"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x000000010000000000000012000000020000000100000001610000000162] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 1002
+< RowDescription ?column?:1002:-1:0
+< BindComplete
+< DataRow "{a,b}"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x000000010000000000000012000000020000000100000001610000000162
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x000000010000000000000012000000020000000100000001610000000162
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## float4[]
+> Parse "" "SELECT $1" [1021]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x0000000100000000000002bc0000000200000001000000043fc00000000000047fc00000] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=["{1.5,NaN}"] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[0x0000000100000000000002bc0000000200000001000000043fc00000000000047fc00000] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[]
+> Execute "" 0
+> Bind "" "" pformats=[] params=[NULL] rformats=[1]
+> Execute "" 0
+> Bind "" "" pformats=[1] params=[NULL] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 1021
+< RowDescription ?column?:1021:-1:0
+< BindComplete
+< DataRow "{1.5,NaN}"
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x0000000100000000000002bc0000000200000001000000043fc00000000000047fc00000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow 0x0000000100000000000002bc0000000200000001000000043fc00000000000047fc00000
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< BindComplete
+< DataRow NULL
+< CommandComplete SELECT 1
+< Ready I
+## aclitem as text
+> Parse "" "SELECT $1" [1033]
+> Describe S ""
+> Bind "" "" pformats=[] params=["postgres=r/postgres"] rformats=[]
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 1033
+< RowDescription ?column?:1033:-1:0
+< BindComplete
+< DataRow "postgres=r/postgres"
+< CommandComplete SELECT 1
+< Ready I
+## aclitem as a binary parameter
+> Parse "" "SELECT $1" [1033]
+> Bind "" "" pformats=[1] params=[0x706f7374677265733d722f706f737467726573] rformats=[]
+> Sync
+< ParseComplete
+< Error ERROR 42883 no binary input function available for type aclitem |  |  | unnamed portal parameter $1 | 
+< Ready I
+## aclitem as a binary result
+> Parse "" "SELECT $1" [1033]
+> Bind "" "" pformats=[] params=["postgres=r/postgres"] rformats=[1]
+> Execute "" 0
+> Sync
+< ParseComplete
+< BindComplete
+< Error ERROR 42883 no binary output function available for type aclitem |  |  |  | 
+< Ready I
+## binary results of a table
+> Parse "" "SELECT relname, relkind FROM pg_class WHERE oid = $1" [26]
+> Describe S ""
+> Bind "" "" pformats=[1] params=[0x000004eb] rformats=[1]
+> Describe P ""
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription 26
+< RowDescription relname:19:-1:0:2,relkind:18:-1:0:18
+< BindComplete
+< RowDescription relname:19:-1:1:2,relkind:18:-1:1:18
+< DataRow 0x70675f636c617373|0x72
+< CommandComplete SELECT 1
+< Ready I
+## one text and one binary result column
+> Parse "" "SELECT 'a'::text, 1::integer" []
+> Bind "" "" pformats=[] params=[] rformats=[0,1]
+> Describe P ""
+> Execute "" 0
+> Sync
+< ParseComplete
+< BindComplete
+< RowDescription text:25:-1:0,int4:23:-1:1
+< DataRow "a"|0x00000001
+< CommandComplete SELECT 1
+< Ready I

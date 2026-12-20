@@ -1,0 +1,42 @@
+-- json of whole rows: row_to_json and json_agg over a sub-select's row, as ORMs send them.
+CREATE TABLE doc (id int PRIMARY KEY, t text, b bool, arr int[]);
+INSERT INTO doc VALUES (1, 'he said "hi"', true, '{1,2}'), (2, NULL, false, '{}'), (3, 'c', NULL, NULL);
+SELECT row_to_json(s) FROM (SELECT id, t, arr FROM doc WHERE id = 1) s;
+                row_to_json                
+-------------------------------------------
+ {"id":1,"t":"he said \"hi\"","arr":[1,2]}
+(1 row)
+
+SELECT json_agg(s ORDER BY s.id) FROM (SELECT id, b FROM doc) s;
+       json_agg        
+-----------------------
+ [{"id":1,"b":true},  +
+  {"id":2,"b":false}, +
+  {"id":3,"b":null}]
+(1 row)
+
+SELECT row_to_json(d) FROM doc d ORDER BY id;
+                    row_to_json                     
+----------------------------------------------------
+ {"id":1,"t":"he said \"hi\"","b":true,"arr":[1,2]}
+ {"id":2,"t":null,"b":false,"arr":[]}
+ {"id":3,"t":"c","b":null,"arr":null}
+(3 rows)
+
+SELECT coalesce(json_agg(x ORDER BY x.id), '[]') FROM (SELECT id, t FROM doc WHERE id > 1) x;
+       coalesce       
+----------------------
+ [{"id":2,"t":null}, +
+  {"id":3,"t":"c"}]
+(1 row)
+
+SELECT d.id, (SELECT json_agg(y) FROM (SELECT d.id AS parent, v FROM unnest(d.arr) v) y) FROM doc d ORDER BY d.id;
+ id |       json_agg        
+----+-----------------------
+  1 | [{"parent":1,"v":1}, +
+    |  {"parent":1,"v":2}]
+  2 | 
+  3 | 
+(3 rows)
+
+DROP TABLE doc;

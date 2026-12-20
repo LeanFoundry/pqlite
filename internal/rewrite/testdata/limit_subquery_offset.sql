@@ -1,0 +1,1 @@
+SELECT amtype FROM pg_am ORDER BY amtype OFFSET (SELECT 1)

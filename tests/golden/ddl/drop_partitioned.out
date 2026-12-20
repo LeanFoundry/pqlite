@@ -1,0 +1,195 @@
+-- TRUNCATE, DROP and ALTER of partitioned tables and their partitions
+CREATE TABLE drp (k text NOT NULL, id int NOT NULL, PRIMARY KEY (k, id)) PARTITION BY LIST (k);
+CREATE TABLE drp_a PARTITION OF drp FOR VALUES IN ('a');
+CREATE TABLE drp_b PARTITION OF drp FOR VALUES IN ('b');
+CREATE TABLE drp_d PARTITION OF drp DEFAULT;
+INSERT INTO drp VALUES ('a', 1), ('b', 2), ('z', 3), ('a', 4);
+TRUNCATE ONLY drp;
+ERROR:  cannot truncate only a partitioned table
+HINT:  Do not specify the ONLY keyword, or use TRUNCATE ONLY on the partitions directly.
+TRUNCATE drp_a;
+SELECT * FROM drp ORDER BY id;
+ k | id 
+---+----
+ b |  2
+ z |  3
+(2 rows)
+
+TRUNCATE ONLY drp_b;
+SELECT * FROM drp ORDER BY id;
+ k | id 
+---+----
+ z |  3
+(1 row)
+
+TRUNCATE drp;
+SELECT count(*) FROM drp;
+ count 
+-------
+     0
+(1 row)
+
+INSERT INTO drp VALUES ('a', 1), ('b', 2), ('z', 3), ('a', 4);
+CREATE TABLE drp_c (k text, id int, FOREIGN KEY (k, id) REFERENCES drp);
+TRUNCATE drp;
+ERROR:  cannot truncate a table referenced in a foreign key constraint
+DETAIL:  Table "drp_c" references "drp".
+HINT:  Truncate table "drp_c" at the same time, or use TRUNCATE ... CASCADE.
+TRUNCATE drp_a;
+ERROR:  cannot truncate a table referenced in a foreign key constraint
+DETAIL:  Table "drp_c" references "drp_a".
+HINT:  Truncate table "drp_c" at the same time, or use TRUNCATE ... CASCADE.
+TRUNCATE drp_a, drp_c;
+SELECT * FROM drp ORDER BY id;
+ k | id 
+---+----
+ b |  2
+ z |  3
+(2 rows)
+
+INSERT INTO drp VALUES ('a', 1);
+INSERT INTO drp_c VALUES ('a', 1), ('b', 2);
+TRUNCATE drp, drp_c;
+SELECT count(*) FROM drp;
+ count 
+-------
+     0
+(1 row)
+
+INSERT INTO drp VALUES ('a', 1), ('b', 2);
+INSERT INTO drp_c VALUES ('a', 1);
+TRUNCATE drp CASCADE;
+NOTICE:  truncate cascades to table "drp_c"
+SELECT count(*) FROM drp_c;
+ count 
+-------
+     0
+(1 row)
+
+DROP TABLE drp_c;
+-- drop the default partition, then one with rows, then add one back
+INSERT INTO drp VALUES ('a', 1), ('b', 2), ('z', 3), ('a', 4);
+SELECT relname, partdefid::regclass FROM pg_partitioned_table JOIN pg_class ON oid = partrelid WHERE relname = 'drp';
+ relname | partdefid 
+---------+-----------
+ drp     | drp_d
+(1 row)
+
+DROP TABLE drp_d;
+SELECT relname, partdefid::regclass FROM pg_partitioned_table JOIN pg_class ON oid = partrelid WHERE relname = 'drp';
+ relname | partdefid 
+---------+-----------
+ drp     | -
+(1 row)
+
+SELECT * FROM drp ORDER BY id;
+ k | id 
+---+----
+ a |  1
+ b |  2
+ a |  4
+(3 rows)
+
+INSERT INTO drp VALUES ('c', 3);
+ERROR:  no partition of relation "drp" found for row
+DETAIL:  Partition key of the failing row contains (k) = (c).
+DROP TABLE drp_a;
+SELECT * FROM drp ORDER BY id;
+ k | id 
+---+----
+ b |  2
+(1 row)
+
+INSERT INTO drp VALUES ('a', 1);
+ERROR:  no partition of relation "drp" found for row
+DETAIL:  Partition key of the failing row contains (k) = (a).
+SELECT relname FROM pg_class WHERE relname LIKE 'drp%' AND relkind IN ('r', 'p') ORDER BY 1;
+ relname 
+---------
+ drp
+ drp_b
+(2 rows)
+
+SELECT inhrelid::regclass FROM pg_inherits WHERE inhparent = 'drp'::regclass;
+ inhrelid 
+----------
+ drp_b
+(1 row)
+
+DROP TABLE drp_b;
+SELECT relname, relhassubclass FROM pg_class WHERE relname LIKE 'drp%' AND relkind IN ('r', 'p') ORDER BY 1;
+ relname | relhassubclass 
+---------+----------------
+ drp     | t
+(1 row)
+
+INSERT INTO drp VALUES ('a', 1);
+ERROR:  no partition of relation "drp" found for row
+DETAIL:  Partition key of the failing row contains (k) = (a).
+CREATE TABLE drp_e PARTITION OF drp FOR VALUES IN ('a');
+INSERT INTO drp VALUES ('a', 1);
+SELECT * FROM drp;
+ k | id 
+---+----
+ a |  1
+(1 row)
+
+DROP TABLE drp;
+SELECT relname FROM pg_class WHERE relname LIKE 'drp%' AND relkind IN ('r', 'p') ORDER BY 1;
+ relname 
+---------
+(0 rows)
+
+-- the partitions go with the root
+CREATE TABLE drp (k int, v int) PARTITION BY LIST (k);
+CREATE TABLE drp_a PARTITION OF drp FOR VALUES IN (1);
+CREATE TABLE drp_b PARTITION OF drp FOR VALUES IN (2);
+INSERT INTO drp VALUES (1, 1), (2, 2);
+DROP TABLE drp, drp_a;
+SELECT relname FROM pg_class WHERE relname LIKE 'drp%' AND relkind IN ('r', 'p') ORDER BY 1;
+ relname 
+---------
+(0 rows)
+
+DROP TABLE IF EXISTS drp;
+NOTICE:  table "drp" does not exist, skipping
+CREATE TABLE drp (k int, v int) PARTITION BY LIST (k);
+CREATE TABLE drp_a PARTITION OF drp FOR VALUES IN (1);
+DROP INDEX drp_a;
+ERROR:  "drp_a" is not an index
+HINT:  Use DROP TABLE to remove a table.
+DROP VIEW drp;
+ERROR:  "drp" is not a view
+HINT:  Use DROP TABLE to remove a table.
+DROP SEQUENCE drp_a;
+ERROR:  "drp_a" is not a sequence
+HINT:  Use DROP TABLE to remove a table.
+-- ALTER TABLE on the root and on a partition
+ALTER TABLE drp OWNER TO CURRENT_USER;
+ALTER TABLE drp_a OWNER TO CURRENT_USER;
+ALTER TABLE drp_a SET UNLOGGED;
+SELECT relname, relpersistence FROM pg_class WHERE relname LIKE 'drp%' AND relkind IN ('r', 'p') ORDER BY 1;
+ relname | relpersistence 
+---------+----------------
+ drp     | p
+ drp_a   | u
+(2 rows)
+
+ALTER TABLE drp_a SET LOGGED;
+SELECT relname, relpersistence FROM pg_class WHERE relname LIKE 'drp%' AND relkind IN ('r', 'p') ORDER BY 1;
+ relname | relpersistence 
+---------+----------------
+ drp     | p
+ drp_a   | p
+(2 rows)
+
+ALTER TABLE drp SET UNLOGGED;
+ERROR:  ALTER action SET UNLOGGED cannot be performed on relation "drp"
+DETAIL:  This operation is not supported for partitioned tables.
+TRUNCATE drp_a, drp;
+DROP TABLE drp;
+SELECT relname FROM pg_class WHERE relname LIKE 'drp%' AND relkind IN ('r', 'p') ORDER BY 1;
+ relname 
+---------
+(0 rows)
+

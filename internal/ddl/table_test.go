@@ -1,0 +1,1019 @@
+package ddl
+
+import (
+	"context"
+	"database/sql/driver"
+	"fmt"
+	"io"
+	"reflect"
+	"slices"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/LeanFoundry/pqlite/internal/analyze"
+	"github.com/LeanFoundry/pqlite/internal/catalog"
+	"github.com/LeanFoundry/pqlite/internal/ddl/ddltest"
+	"github.com/LeanFoundry/pqlite/internal/pgerr"
+	"github.com/LeanFoundry/pqlite/internal/pgoid"
+	"github.com/LeanFoundry/pqlite/internal/sqlitex"
+)
+
+// rows runs a query on the writer, which sees the rows of the open transaction, and returns every
+// row with its columns as strings.
+func (e *env) rows(sql string, args ...driver.Value) [][]string {
+	e.t.Helper()
+	r, err := e.x.Conn.Query(context.Background(), sql, args...)
+	if err != nil {
+		e.t.Fatalf("%s: %v", sql, err)
+	}
+	defer r.Close()
+	var out [][]string
+	dest := make([]driver.Value, len(r.Columns()))
+	for {
+		if err := r.Next(dest); err == io.EOF {
+			return out
+		} else if err != nil {
+			e.t.Fatalf("%s: %v", sql, err)
+		}
+		row := make([]string, len(dest))
+		for i, v := range dest {
+			row[i] = fmt.Sprint(v)
+		}
+		out = append(out, row)
+	}
+}
+
+// scalar is the one column of the one row of a query.
+func (e *env) scalar(sql string, args ...driver.Value) string {
+	e.t.Helper()
+	r := e.rows(sql, args...)
+	if len(r) != 1 || len(r[0]) != 1 {
+		e.t.Fatalf("%s: rows %v, want one value", sql, r)
+	}
+	return r[0][0]
+}
+
+// class returns the pg_class row of the table name in public.
+func (e *env) class(name string) *catalog.Class {
+	e.t.Helper()
+	return e.classIn(2200, name)
+}
+
+func (e *env) classIn(nsp uint32, name string) *catalog.Class {
+	e.t.Helper()
+	c, err := e.x.Tx.ClassByName(context.Background(), name, nsp)
+	if err != nil || c == nil {
+		e.t.Fatalf("table %s: %v, %v", name, c, err)
+	}
+	return c
+}
+
+// run executes a statement that must succeed, and then checks that the SQLite schema is what the
+// catalog says.
+func (e *env) run(sql string) {
+	e.t.Helper()
+	if _, err := e.exec(sql); err != nil {
+		e.t.Fatalf("%s: %v", sql, err)
+	}
+	e.checkPhys()
+}
+
+func (e *env) checkPhys() {
+	e.t.Helper()
+	ddltest.CheckPhys(e.t, e.x.Conn, e.x.Tx.Snapshot, PhysDDL, PhysIndexDDL)
+}
+
+// constraints returns the pg_constraint rows of a table by name.
+func (e *env) constraints(rel uint32) map[string]*catalog.Constraint {
+	e.t.Helper()
+	cs, err := e.x.Tx.ConstraintsOf(context.Background(), rel)
+	if err != nil {
+		e.t.Fatal(err)
+	}
+	m := map[string]*catalog.Constraint{}
+	for _, c := range cs {
+		m[c.Name] = c
+	}
+	return m
+}
+
+func TestCreateTableCatalogRows(t *testing.T) {
+	e := newEnv(t)
+	ctx := context.Background()
+	tag, err := e.exec(`CREATE TABLE ddl_t1 (a integer NOT NULL, b text DEFAULT 'x', c varchar(5) CHECK (length(c) > 1), d char(3), e integer[],
+		CONSTRAINT ddl_t1_pos CHECK (a > 0 AND d <> 'x'))`)
+	if err != nil || tag != "CREATE TABLE" {
+		t.Fatalf("CREATE TABLE: %q, %v", tag, err)
+	}
+	e.checkPhys()
+	rel := e.class("ddl_t1")
+
+	// pg_class.
+	want := catalog.Class{OID: rel.OID, Name: "ddl_t1", Namespace: 2200, Type: rel.OID + 2, Owner: 10, AM: 2, Kind: 'r', Persistence: 'p', NAtts: 5, Checks: 2,
+		ReplIdent: 'd', FileNode: rel.OID}
+	if !reflect.DeepEqual(*rel, want) {
+		t.Errorf("pg_class row\n got  %+v\n want %+v", *rel, want)
+	}
+
+	// pg_type: the row type and the array type look like those of a catalog, apart from the names.
+	cl, err := e.x.Tx.Class(ctx, 1259)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantRow, err := e.x.Tx.Type(ctx, cl.Type)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantArr, err := e.x.Tx.Type(ctx, wantRow.Array)
+	if err != nil {
+		t.Fatal(err)
+	}
+	row, err := e.x.Tx.Type(ctx, rel.Type)
+	if err != nil || row == nil {
+		t.Fatalf("row type: %v, %v", row, err)
+	}
+	arr, err := e.x.Tx.Type(ctx, row.Array)
+	if err != nil || arr == nil {
+		t.Fatalf("array type: %v, %v", arr, err)
+	}
+	if row.Array != rel.OID+1 || arr.OID != rel.OID+1 {
+		t.Errorf("array type OID %d, %d; want %d", row.Array, arr.OID, rel.OID+1)
+	}
+	gr := *row
+	gr.OID, gr.Name, gr.Namespace, gr.Relid, gr.Array = wantRow.OID, wantRow.Name, wantRow.Namespace, wantRow.Relid, wantRow.Array
+	if gr != *wantRow || row.Name != "ddl_t1" || row.Namespace != 2200 || row.Relid != rel.OID {
+		t.Errorf("row type %+v, want the shape of %+v", *row, *wantRow)
+	}
+	ga := *arr
+	ga.OID, ga.Name, ga.Namespace, ga.Elem = wantArr.OID, wantArr.Name, wantArr.Namespace, wantArr.Elem
+	if ga != *wantArr || arr.Name != "_ddl_t1" || arr.Namespace != 2200 || arr.Elem != row.OID {
+		t.Errorf("array type %+v, want the shape of %+v", *arr, *wantArr)
+	}
+
+	// pg_attribute.
+	attrs, err := e.x.Tx.Attributes(ctx, rel.OID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	type att struct {
+		name                string
+		typ                 uint32
+		typmod              int32
+		ln                  int16
+		byval               bool
+		align, storage      byte
+		notnull, hasdef     bool
+		ndims               int32
+		collation           uint32
+		local, dropped      bool
+		identity, generated byte
+	}
+	wantAtts := []att{
+		{"a", pgoid.INT4OID, -1, 4, true, 'i', 'p', true, false, 0, 0, true, false, 0, 0},
+		{"b", pgoid.TEXTOID, -1, -1, false, 'i', 'x', false, true, 0, 100, true, false, 0, 0},
+		{"c", pgoid.VARCHAROID, 9, -1, false, 'i', 'x', false, false, 0, 100, true, false, 0, 0},
+		{"d", pgoid.BPCHAROID, 7, -1, false, 'i', 'x', false, false, 0, 100, true, false, 0, 0},
+		{"e", 1007, -1, -1, false, 'i', 'x', false, false, 1, 0, true, false, 0, 0},
+	}
+	if len(attrs) != len(wantAtts) {
+		t.Fatalf("%d attributes, want %d", len(attrs), len(wantAtts))
+	}
+	for i, a := range attrs {
+		got := att{a.Name, a.TypeID, a.TypMod, a.Len, a.ByVal, a.Align, a.Storage, a.NotNull, a.HasDef, a.NDims, a.Collation, a.IsLocal, a.IsDropped, a.Identity, a.Generated}
+		if got != wantAtts[i] || a.Num != int16(i+1) || a.RelID != rel.OID || a.InhCount != 0 || a.HasMissing {
+			t.Errorf("attribute %d\n got  %+v\n want %+v", i+1, got, wantAtts[i])
+		}
+	}
+	// The system columns, as SysAtt of heap.c has them.
+	sys := e.rows(`SELECT attnum, attname, atttypid, attlen, attbyval, attalign, attstorage, attnotnull, attislocal FROM pg_attribute WHERE attrelid = ? AND attnum < 0 ORDER BY attnum DESC`, int64(rel.OID))
+	wantSys := [][]string{
+		{"-1", "ctid", "27", "6", "0", "s", "p", "1", "1"}, {"-2", "xmin", "28", "4", "1", "i", "p", "1", "1"},
+		{"-3", "cmin", "29", "4", "1", "i", "p", "1", "1"}, {"-4", "xmax", "28", "4", "1", "i", "p", "1", "1"},
+		{"-5", "cmax", "29", "4", "1", "i", "p", "1", "1"}, {"-6", "tableoid", "26", "4", "1", "i", "p", "1", "1"},
+	}
+	if fmt.Sprint(sys) != fmt.Sprint(wantSys) {
+		t.Errorf("system columns\n got  %v\n want %v", sys, wantSys)
+	}
+
+	// pg_attrdef: one row, for b, whose expression is the text constant.
+	defs, err := e.x.Tx.AttrDefs(ctx, rel.OID)
+	if err != nil || len(defs) != 1 || defs[0].Num != 2 || defs[0].OID != rel.OID+3 {
+		t.Fatalf("pg_attrdef rows %+v, %v; want one for column 2 with OID %d", defs, err, rel.OID+3)
+	}
+	n, err := analyze.UnmarshalNode(defs[0].Bin)
+	if c, ok := n.(*analyze.Const); err != nil || !ok || c.Type != pgoid.TEXTOID || c.Val != "x" {
+		t.Errorf("adbin %q decodes to %#v, %v; want the text constant x", defs[0].Bin, n, err)
+	}
+
+	// pg_constraint: two checks and the not-null constraint, in the order of PostgreSQL's calls.
+	cons := e.constraints(rel.OID)
+	if len(cons) != 3 {
+		t.Fatalf("%d constraints, want 3: %v", len(cons), cons)
+	}
+	for _, c := range []struct {
+		name string
+		oid  uint32
+		typ  byte
+		key  []int16
+		bin  bool
+	}{
+		{"ddl_t1_c_check", rel.OID + 4, 'c', []int16{3}, true},
+		{"ddl_t1_pos", rel.OID + 5, 'c', []int16{1, 4}, true},
+		{"ddl_t1_a_not_null", rel.OID + 6, 'n', []int16{1}, false},
+	} {
+		got := cons[c.name]
+		if got == nil {
+			t.Errorf("no constraint %s", c.name)
+			continue
+		}
+		if got.OID != c.oid || got.Type != c.typ || !slices.Equal(got.Key, c.key) || (got.Bin != "") != c.bin ||
+			got.Namespace != 2200 || got.RelID != rel.OID || got.TypID != 0 || got.IndID != 0 || got.ParentID != 0 || got.FRelID != 0 ||
+			!got.Enforced || !got.Validated || got.Deferrable || got.Deferred || !got.IsLocal || got.InhCount != 0 || got.NoInherit ||
+			got.UpdType != ' ' || got.DelType != ' ' || got.MatchType != ' ' {
+			t.Errorf("constraint %s: %+v", c.name, *got)
+		}
+		if c.bin {
+			if n, err := analyze.UnmarshalNode(got.Bin); err != nil || analyze.ExprType(n.(analyze.Expr)) != pgoid.BOOLOID {
+				t.Errorf("conbin of %s: %v, %v", c.name, n, err)
+			}
+		}
+	}
+
+	// pg_depend: every row whose depender is one of the objects, with the OIDs of the table in
+	// terms of the table's.
+	ids := []string{}
+	for _, o := range []uint32{rel.OID, rel.Type, rel.OID + 1, rel.OID + 3, rel.OID + 4, rel.OID + 5, rel.OID + 6} {
+		ids = append(ids, strconv.Itoa(int(o)))
+	}
+	var deps []string
+	for _, r := range e.rows(`SELECT classid, objid, objsubid, refclassid, refobjid, refobjsubid, deptype FROM pg_depend WHERE objid IN (` + strings.Join(ids, ",") + `) ORDER BY objid, objsubid, refclassid, refobjid, refobjsubid, deptype`) {
+		deps = append(deps, strings.Join(r, " "))
+	}
+	relS, rowS, arrS := strconv.Itoa(int(rel.OID)), strconv.Itoa(int(rel.Type)), strconv.Itoa(int(rel.OID+1))
+	def, c1, c2, nn := strconv.Itoa(int(rel.OID+3)), strconv.Itoa(int(rel.OID+4)), strconv.Itoa(int(rel.OID+5)), strconv.Itoa(int(rel.OID+6))
+	wantDeps := []string{
+		"1259 " + relS + " 0 2615 2200 0 n",         // the table on its schema
+		"1247 " + arrS + " 0 1247 " + rowS + " 0 i", // the array type on the row type
+		"1247 " + rowS + " 0 1259 " + relS + " 0 i", // the row type on the table
+		"2604 " + def + " 0 1259 " + relS + " 2 a",  // the default on its column
+		"2606 " + c1 + " 0 1259 " + relS + " 3 a",   // each check on the columns it names ...
+		"2606 " + c1 + " 0 1259 " + relS + " 3 n",   // ... and, as an expression, again
+		"2606 " + c2 + " 0 1259 " + relS + " 1 a",
+		"2606 " + c2 + " 0 1259 " + relS + " 1 n",
+		"2606 " + c2 + " 0 1259 " + relS + " 4 a",
+		"2606 " + c2 + " 0 1259 " + relS + " 4 n",
+		"2606 " + nn + " 0 1259 " + relS + " 1 a", // not null on its column
+	}
+	slices.Sort(wantDeps)
+	got := slices.Clone(deps)
+	slices.Sort(got)
+	if !slices.Equal(got, wantDeps) {
+		t.Errorf("pg_depend rows\n got  %q\n want %q", got, wantDeps)
+	}
+}
+
+// TestCreateTableOIDOrder is R38: OIDs come in the order of PostgreSQL's calls, because the order of
+// DETAIL lines of a cascading drop follows OID order. The relation, its array type and its row type
+// come first (heap_create_with_catalog), then the defaults in column order, the CHECK constraints in
+// the order of the statement and last the not-null constraints in column order.
+func TestCreateTableOIDOrder(t *testing.T) {
+	e := newEnv(t)
+	e.run(`CREATE TABLE ddl_o1 (a int NOT NULL DEFAULT 1, b int CHECK (b > 0) NOT NULL DEFAULT 2, c text DEFAULT 'c', CONSTRAINT ddl_o1_t CHECK (a < b))`)
+	rel := e.class("ddl_o1")
+	defs, err := e.x.Tx.AttrDefs(context.Background(), rel.OID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cons := e.constraints(rel.OID)
+	got := map[string]uint32{
+		"array": rel.OID + 1, "row": rel.Type, "def a": 0, "def b": 0, "def c": 0,
+		"check b": cons["ddl_o1_b_check"].OID, "check t": cons["ddl_o1_t"].OID,
+		"nn a": cons["ddl_o1_a_not_null"].OID, "nn b": cons["ddl_o1_b_not_null"].OID,
+	}
+	for _, d := range defs {
+		got["def "+string(rune('a'+d.Num-1))] = d.OID
+	}
+	order := []string{"array", "row", "def a", "def b", "def c", "check b", "check t", "nn a", "nn b"}
+	for i, k := range order {
+		if want := rel.OID + 1 + uint32(i); got[k] != want {
+			t.Errorf("%s has OID %d, want relation OID + %d = %d", k, got[k], i+1, want)
+		}
+	}
+	// A second table gets later OIDs.
+	e.run(`CREATE TABLE ddl_o2 (a int)`)
+	if e.class("ddl_o2").OID <= got["nn b"] {
+		t.Errorf("second table OID %d is not above %d", e.class("ddl_o2").OID, got["nn b"])
+	}
+}
+
+func TestConstraintNames(t *testing.T) {
+	e := newEnv(t)
+	e.run(`CREATE TABLE ddl_cn1 (a int CHECK (a > 0), b int CHECK (a > b), c int CHECK (c > 0) CHECK (c < 9), d int CHECK (true) NOT NULL, e int CONSTRAINT mynn NOT NULL)`)
+	names := func(rel uint32) []string {
+		var out []string
+		for n := range e.constraints(rel) {
+			out = append(out, n)
+		}
+		slices.Sort(out)
+		return out
+	}
+	// ChooseConstraintName: the column only when the expression has exactly one, and a number after
+	// the label when the name is taken.
+	want := []string{"ddl_cn1_a_check", "ddl_cn1_c_check", "ddl_cn1_c_check1", "ddl_cn1_check", "ddl_cn1_check1", "ddl_cn1_d_not_null", "mynn"}
+	if got := names(e.class("ddl_cn1").OID); !slices.Equal(got, want) {
+		t.Errorf("constraint names\n got  %q\n want %q", got, want)
+	}
+
+	// A name that another table of the schema has is taken, as ChooseConstraintName looks in the
+	// namespace; a name given in the statement is used as it is.
+	e.run(`CREATE TABLE ddl_cn5 (a int, CONSTRAINT ddl_cn6_a_check CHECK (a > 0))`)
+	e.run(`CREATE TABLE ddl_cn6 (a int CHECK (a > 0))`)
+	if got, want := names(e.class("ddl_cn6").OID), []string{"ddl_cn6_a_check1"}; !slices.Equal(got, want) {
+		t.Errorf("names in a schema that has the name: %q, want %q", got, want)
+	}
+
+	// makeObjectName cuts the longer name first, to 63 bytes.
+	long := "ddl_" + strings.Repeat("x", 55)
+	e.run(`CREATE TABLE ` + long + ` (a int CHECK (a > 0))`)
+	if got, want := names(e.class(long).OID), []string{long[:55] + "_a_check"}; !slices.Equal(got, want) {
+		t.Errorf("long names: %q, want %q", got, want)
+	}
+
+	for _, c := range []struct{ n1, n2, label, want string }{
+		{"a", "b", "check", "a_b_check"},
+		{"a", "", "check", "a_check"},
+		{"", "foo", "", "_foo"},
+		{"", "foo", "1", "_foo_1"},
+		{"abc", "", "", "abc"},
+		{strings.Repeat("é", 40), "a", "check", strings.Repeat("é", 27) + "_a_check"}, // 55 bytes cut back to a character
+		{"a", strings.Repeat("y", 70), "check", "a_" + strings.Repeat("y", 55) + "_check"},
+	} {
+		if got := makeObjectName(c.n1, c.n2, c.label); got != c.want || len(got) > 63 {
+			t.Errorf("makeObjectName(%q, %q, %q) = %q, want %q", c.n1, c.n2, c.label, got, c.want)
+		}
+	}
+}
+
+func TestCreateTableErrors(t *testing.T) {
+	e := newEnv(t)
+	e.run(`CREATE TABLE ddl_e0 (a int)`)
+	// A type of the namespace without a relation, which a table of the same name collides with.
+	if err := e.x.Tx.InsertType(context.Background(), &catalog.Type{OID: 16999, Name: "ddl_ty", Namespace: 2200, Owner: 10, Len: 4, ByVal: true,
+		Typtype: 'b', Category: 'U', IsDefined: true, Delim: ',', Align: 'i', Storage: 'p', TypMod: -1}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.x.Tx.Exec(context.Background(), `INSERT INTO pg_am (oid, amname, amhandler, amtype) VALUES (16998, 'ddl_am', 0, 't')`); err != nil {
+		t.Fatal(err)
+	}
+	many := make([]string, 1601)
+	for i := range many {
+		many[i] = "c" + strconv.Itoa(i) + " int"
+	}
+	tests := []struct {
+		sql, code, msg string
+		pos            int
+		detail, hint   string
+	}{
+		{sql: `CREATE TABLE ddl_e0 (a int)`, code: "42P07", msg: `relation "ddl_e0" already exists`},
+		{sql: `CREATE TABLE ddl_e1 (a int, a text)`, code: "42701", msg: `column "a" specified more than once`},
+		{sql: `CREATE TABLE ddl_e1 (ctid int)`, code: "42701", msg: `column name "ctid" conflicts with a system column name`},
+		{sql: `CREATE TABLE ddl_e1 (a int, b nosuchtype)`, code: "42704", msg: `type "nosuchtype" does not exist`, pos: 31},
+		{sql: `CREATE TABLE nosuch.ddl_e1 (a int)`, code: "3F000", msg: `schema "nosuch" does not exist`, pos: 14},
+		{sql: `CREATE TABLE otherdb.public.ddl_e1 (a int)`, code: "0A000", msg: `cross-database references are not implemented: "otherdb.public.ddl_e1"`, pos: 14},
+		{sql: `CREATE TABLE pg_catalog.ddl_e1 (a int)`, code: "42501", msg: `permission denied to create "pg_catalog.ddl_e1"`,
+			detail: "System catalog modifications are currently disallowed."},
+		{sql: `CREATE TABLE ddl_ty (a int)`, code: "42710", msg: `type "ddl_ty" already exists`,
+			hint: "A relation has an associated type of the same name, so you must use a name that doesn't conflict with any existing type."},
+		{sql: `CREATE TABLE ddl_e1 (a anyelement)`, code: "42P16", msg: `column "a" has pseudo-type anyelement`},
+		{sql: `CREATE TABLE ddl_e1 (a SETOF int)`, code: "42P16", msg: `column "a" cannot be declared SETOF`},
+		{sql: `CREATE TABLE ddl_e1 (` + strings.Join(many, ", ") + `)`, code: "54011", msg: `tables can have at most 1600 columns`},
+		{sql: `CREATE TABLE ddl_e1 (a int DEFAULT 1 DEFAULT 2)`, code: "42601", msg: `multiple default values specified for column "a" of table "ddl_e1"`, pos: 38},
+		{sql: `CREATE TABLE ddl_e1 (a int NULL NOT NULL)`, code: "42601", msg: `conflicting NULL/NOT NULL declarations for column "a" of table "ddl_e1"`, pos: 33},
+		{sql: `CREATE TABLE ddl_e1 (a int, CONSTRAINT c CHECK (a > 0), CONSTRAINT c CHECK (a < 9))`, code: "42710", msg: `check constraint "c" already exists`},
+		{sql: `CREATE TABLE ddl_e1 (a int, CHECK (b > 0))`, code: "42703", msg: `column "b" does not exist`, pos: 36},
+		{sql: `CREATE TABLE ddl_e1 (a int, CHECK (a))`, code: "42804", msg: `argument of CHECK must be type boolean, not type integer`, pos: 36},
+		{sql: `CREATE TABLE ddl_e1 (a int DEFAULT now())`, code: "42804", msg: `column "a" is of type integer but default expression is of type timestamp with time zone`,
+			hint: "You will need to rewrite or cast the expression."},
+		{sql: `CREATE TABLE ddl_e1 (a int, b int DEFAULT a)`, code: "0A000", msg: `cannot use column reference in DEFAULT expression`, pos: 43},
+		{sql: `CREATE TABLE ddl_e1 (a int DEFAULT (SELECT 1))`, code: "0A000", msg: `cannot use subquery in DEFAULT expression`, pos: 36},
+		{sql: `CREATE TABLE ddl_e1 (a int CHECK (a > (SELECT 1)))`, code: "0A000", msg: `cannot use subquery in check constraint`, pos: 39},
+		{sql: `CREATE TABLE ddl_e1 ()`, code: "0A000", msg: `tables without columns are not supported in pqlite yet`},
+		{sql: `CREATE TABLE ddl_e1 (a int) ON COMMIT DROP`, code: "42P16", msg: `ON COMMIT can only be used on temporary tables`},
+		{sql: `CREATE TABLE ddl_e1 (a int COLLATE "C")`, code: "42804", msg: `collations are not supported by type integer`, pos: 28},
+		{sql: `CREATE TABLE ddl_e1 (a text COLLATE nosuch)`, code: "42704", msg: `collation "nosuch" for encoding "UTF8" does not exist`, pos: 29},
+		{sql: `CREATE TABLE ddl_e1 (a text COLLATE "ucs_basic")`, code: "0A000", msg: `collation "ucs_basic" is not supported in pqlite yet`},
+		{sql: `CREATE TABLE ddl_e1 (a int GENERATED ALWAYS AS (1) STORED)`, code: "0A000", msg: `tables with only generated columns are not supported in pqlite yet`},
+		{sql: `CREATE TABLE ddl_e1 (a int, EXCLUDE USING btree (a WITH =))`, code: "0A000", msg: `exclusion constraints are not supported in pqlite yet`},
+		{sql: `CREATE TABLE ddl_e1 (a int CHECK (a > 0) NOT ENFORCED ENFORCED)`, code: "42601", msg: `multiple ENFORCED/NOT ENFORCED clauses not allowed`, pos: 55},
+		{sql: `CREATE TABLE ddl_e1 (a int CHECK (a > 0) DEFERRABLE)`, code: "42601", msg: `misplaced DEFERRABLE clause`, pos: 42},
+		{sql: `CREATE TABLE ddl_e1 (a int DEFERRABLE)`, code: "42601", msg: `misplaced DEFERRABLE clause`, pos: 28},
+		{sql: `CREATE TABLE ddl_e1 (a int NOT NULL ENFORCED)`, code: "42601", msg: `misplaced ENFORCED clause`, pos: 37},
+		{sql: `CREATE TABLE ddl_e1 (a int NOT NULL NOT ENFORCED)`, code: "42601", msg: `misplaced NOT ENFORCED clause`, pos: 37},
+		{sql: `CREATE TABLE ddl_e1 (a int NOT NULL NO INHERIT NOT NULL)`, code: "42601", msg: `conflicting NO INHERIT declarations for not-null constraints on column "a"`},
+		{sql: `CREATE TABLE ddl_e1 (a int NOT NULL NO INHERIT PRIMARY KEY)`, code: "42601", msg: `conflicting NO INHERIT declarations for not-null constraints on column "a"`},
+		{sql: `CREATE TABLE ddl_e1 (a int CONSTRAINT x NOT NULL CONSTRAINT y NOT NULL)`, code: "XX000", msg: `conflicting not-null constraint names "x" and "y"`},
+		{sql: `CREATE TABLE ddl_e1 (a int, NOT NULL b)`, code: "42703", msg: `column "b" of relation "ddl_e1" does not exist`},
+		{sql: `CREATE TABLE ddl_e1 (a int, NOT NULL ctid)`, code: "0A000", msg: `cannot add not-null constraint on system column "ctid"`},
+		{sql: `CREATE TABLE ddl_e1 (a int, NOT NULL a, NOT NULL a NO INHERIT)`, code: "42601", msg: `conflicting NO INHERIT declaration for not-null constraint on column "a"`},
+		{sql: `CREATE TABLE ddl_e1 (a int, NOT NULL a, CONSTRAINT x NOT NULL a, CONSTRAINT y NOT NULL a)`, code: "42601", msg: `conflicting not-null constraint names "x" and "y"`},
+		{sql: `CREATE TABLE ddl_e1 (a int CONSTRAINT x NOT NULL, b int, CONSTRAINT x NOT NULL b)`, code: "42710", msg: `constraint "x" for relation "ddl_e1" already exists`},
+		{sql: `CREATE TABLE ddl_e1 (a int) INHERITS (ddl_e0)`, code: "0A000", msg: `table inheritance is not supported in pqlite yet`},
+		{sql: `CREATE TABLE ddl_e1 (a int) PARTITION BY HASH (a)`, code: "0A000", msg: `PARTITION BY HASH is not supported in pqlite yet`},
+		{sql: `CREATE TABLE ddl_e1 PARTITION OF ddl_e0 FOR VALUES FROM (1) TO (2)`, code: "42P17", msg: `"ddl_e0" is not partitioned`},
+		{sql: `CREATE TABLE ddl_e1 OF ddl_ty`, code: "0A000", msg: `typed tables are not supported in pqlite yet`},
+		{sql: `CREATE TABLE ddl_e1 (LIKE ddl_nosuch)`, code: "42P01", msg: `relation "ddl_nosuch" does not exist`, pos: 27},
+		{sql: `CREATE TABLE ddl_e1 (a int) WITH (nosuch = 1)`, code: "22023", msg: `unrecognized parameter "nosuch"`},
+		{sql: `CREATE TABLE ddl_e1 (a int) WITH (other.fillfactor = 70)`, code: "22023", msg: `unrecognized parameter namespace "other"`},
+		{sql: `CREATE TABLE ddl_e1 (a int) WITH (toast.fillfactor = 70)`, code: "22023", msg: `unrecognized parameter "fillfactor"`},
+		{sql: `CREATE TABLE ddl_e1 (a int) WITH (fillfactor = 5)`, code: "22023", msg: `value 5 out of bounds for option "fillfactor"`, detail: `Valid values are between "10" and "100".`},
+		{sql: `CREATE TABLE ddl_e1 (a int) WITH (fillfactor = 'x')`, code: "22023", msg: `invalid value for integer option "fillfactor": x`},
+		{sql: `CREATE TABLE ddl_e1 (a int) WITH (parallel_workers)`, code: "22023", msg: `invalid value for integer option "parallel_workers": true`},
+		{sql: `CREATE TABLE ddl_e1 (a int) WITH (fillfactor = 70, fillfactor = 80)`, code: "22023", msg: `parameter "fillfactor" specified more than once`},
+		{sql: `CREATE TABLE ddl_e1 (a int) WITH (autovacuum_enabled = 'x')`, code: "22023", msg: `invalid value for boolean option "autovacuum_enabled": x`},
+		{sql: `CREATE TABLE ddl_e1 (a int) WITH (autovacuum_vacuum_scale_factor = 101)`, code: "22023", msg: `value 101 out of bounds for option "autovacuum_vacuum_scale_factor"`, detail: `Valid values are between "0.000000" and "100.000000".`},
+		{sql: `CREATE TABLE ddl_e1 (a int) WITH (autovacuum_vacuum_scale_factor = 'x')`, code: "22023", msg: `invalid value for floating point option "autovacuum_vacuum_scale_factor": x`},
+		{sql: `CREATE TABLE ddl_e1 (a int) WITH (vacuum_index_cleanup = 'x')`, code: "22023", msg: `invalid value for enum option "vacuum_index_cleanup": x`, detail: `Valid values are "on", "off", and "auto".`},
+		{sql: `CREATE TABLE ddl_e1 (a int) WITH (oids = true)`, code: "0A000", msg: `tables declared WITH OIDS are not supported`},
+		{sql: `CREATE TABLE ddl_e1 (a int) USING nosuch`, code: "42704", msg: `access method "nosuch" does not exist`},
+		{sql: `CREATE TABLE ddl_e1 (a int) USING btree`, code: "42809", msg: `access method "btree" is not of type TABLE`},
+		{sql: `CREATE TABLE ddl_e1 (a int) USING ddl_am`, code: "0A000", msg: `table access methods other than heap are not supported in pqlite yet`},
+		// Order of the checks: the namespace before the clauses that are refused, the column count before
+		// the repeated names, the type that is taken before the permission on pg_catalog.
+		{sql: `CREATE TABLE nosuch.ddl_e1 (a int) INHERITS (ddl_e0)`, code: "3F000", msg: `schema "nosuch" does not exist`, pos: 14},
+		{sql: `CREATE TABLE ddl_e1 (c0 int, c0 int, ` + strings.Join(many[2:], ", ") + `)`, code: "54011", msg: `tables can have at most 1600 columns`},
+		// BuildDescForRelation (SETOF) comes after the repeated names and before the system column names,
+		// the pseudo-types and the access method.
+		{sql: `CREATE TABLE ddl_e1 (a SETOF int, a int)`, code: "42701", msg: `column "a" specified more than once`},
+		{sql: `CREATE TABLE ddl_e1 (a SETOF int, ctid int)`, code: "42P16", msg: `column "a" cannot be declared SETOF`},
+		{sql: `CREATE TABLE ddl_e1 (a SETOF anyelement)`, code: "42P16", msg: `column "a" cannot be declared SETOF`},
+		{sql: `CREATE TABLE ddl_e1 (a SETOF int) USING nosuch`, code: "42P16", msg: `column "a" cannot be declared SETOF`},
+		{sql: `CREATE TABLE ddl_e1 (a anyelement, ctid int)`, code: "42701", msg: `column name "ctid" conflicts with a system column name`},
+		{sql: `CREATE TABLE ddl_e1 (a int, a int, b nosuchtype)`, code: "42704", msg: `type "nosuchtype" does not exist`, pos: 38},
+		{sql: `CREATE TABLE ddl_e1 (a int CHECK (a IN (SELECT 1)))`, code: "0A000", msg: `cannot use subquery in check constraint`, pos: 37},
+		{sql: `CREATE TABLE pg_catalog.int4 (a int)`, code: "42710", msg: `type "int4" already exists`,
+			hint: "A relation has an associated type of the same name, so you must use a name that doesn't conflict with any existing type."},
+		{sql: `CREATE TABLE ddl_e1 (a int) TABLESPACE nosuch`, code: "42704", msg: `tablespace "nosuch" does not exist`},
+		{sql: `CREATE TABLE ddl_e1 (a int) TABLESPACE pg_global`, code: "22023", msg: `only shared relations can be placed in pg_global tablespace`},
+	}
+	e.end("COMMIT")
+	e.begin()
+	for _, c := range tests {
+		_, err := e.exec(c.sql)
+		// An error aborts the transaction, so the next statement starts in a new one.
+		e.end("ROLLBACK")
+		e.begin()
+		e.checkPhys()
+		pe, ok := err.(*pgerr.Error)
+		if !ok {
+			t.Errorf("%.70s: error %v (%T), want %s %q", c.sql, err, err, c.code, c.msg)
+			continue
+		}
+		if pe.Code != c.code || pe.Message != c.msg || pe.Position != c.pos || pe.Detail != c.detail || pe.Hint != c.hint {
+			t.Errorf("%.70s\n got  %s %q at %d, detail %q, hint %q\n want %s %q at %d, detail %q, hint %q", c.sql, pe.Code, pe.Message, pe.Position, pe.Detail, pe.Hint,
+				c.code, c.msg, c.pos, c.detail, c.hint)
+		}
+	}
+
+	// No schema to create in.
+	e.setPath("nosuchschema")
+	_, err := e.exec(`CREATE TABLE ddl_e1 (a int)`)
+	wantErr(t, err, "3F000", "no schema has been selected to create in")
+	if pe := err.(*pgerr.Error); pe.Position != 14 {
+		t.Errorf("no schema to create in: position %d, want 14", pe.Position)
+	}
+}
+
+// TestCreateTableNumeric: a numeric column is accepted. A typmod follows with numerictypmodin.
+func TestCreateTableNumeric(t *testing.T) {
+	e := newEnv(t)
+	e.run(`CREATE TABLE ddl_n (a numeric)`)
+	got := e.rows(`SELECT attname, atttypid, atttypmod FROM pg_attribute WHERE attrelid = (SELECT oid FROM pg_class WHERE relname = 'ddl_n') AND attnum > 0 ORDER BY attnum`)
+	if want := [][]string{{"a", "1700", "-1"}}; !reflect.DeepEqual(got, want) {
+		t.Errorf("pg_attribute rows = %v, want %v", got, want)
+	}
+}
+
+// TestRollbackLeavesNoTrace: a transaction that created, altered or dropped a table, or failed half-way through creating
+// one, leaves nothing behind after ROLLBACK: every catalog table, every SQLite table and the SQLite
+// schema read as they did before.
+func TestRollbackLeavesNoTrace(t *testing.T) {
+	e := newEnv(t)
+	// dump is every row of every catalog table, SQLite table and the SQLite schema, in order.
+	dump := func() []string {
+		var out []string
+		for _, tb := range e.rows(`SELECT name FROM sqlite_schema WHERE type = 'table' AND (name GLOB 'pg_*' OR name GLOB 't[0-9]*' OR name = 'pqlite_meta') ORDER BY name`) {
+			order := make([]string, len(e.rows(`SELECT name FROM pragma_table_info(?)`, tb[0])))
+			for i := range order {
+				order[i] = strconv.Itoa(i + 1)
+			}
+			for _, r := range e.rows(`SELECT * FROM "` + tb[0] + `" ORDER BY ` + strings.Join(order, ",")) {
+				out = append(out, tb[0]+": "+strings.Join(r, "|"))
+			}
+		}
+		for _, r := range e.rows(`SELECT type, name, tbl_name, rootpage, sql FROM sqlite_schema ORDER BY name, type`) {
+			out = append(out, "sqlite_schema: "+strings.Join(r, "|"))
+		}
+		return out
+	}
+	e.run(`CREATE TABLE ddl_x (a int)`) // its array type _ddl_x is the one the third statement moves
+	e.run(`CREATE SCHEMA ddl_rs CREATE TABLE t1 (a int NOT NULL DEFAULT 1 CHECK (a > 0), b text DEFAULT 'x') CREATE TABLE t2 (a int)`)
+	e.run(`CREATE INDEX ddl_x_i ON ddl_x (a)`)
+	e.run(`CREATE TABLE ddl_rp (a int PRIMARY KEY, b int UNIQUE)`)
+	e.run(`CREATE TABLE ddl_rc (a int REFERENCES ddl_rp)`)
+	e.x.Fn.Session = &seqSession{next: map[uint32]int64{}}
+	e.run(`CREATE TABLE ddl_ra (a int PRIMARY KEY, b text DEFAULT 'x', c int UNIQUE, d int CHECK (d > 0), e serial)`)
+	e.insertRows("ddl_ra", "c1, c2, c3, c4, c5", "(1, 'one', 1, 1, 1)", "(2, 'two', 2, 2, 2)")
+	e.run(`CREATE VIEW ddl_rv AS SELECT a FROM ddl_ra`)
+	e.run(`CREATE SEQUENCE ddl_rq`)
+	// The catalog version moves with the first write and is then not part of the comparison.
+	e.end("COMMIT")
+	e.begin()
+	before := dump()
+
+	for _, sqls := range [][]string{
+		{`CREATE TABLE ddl_r1 (a int NOT NULL DEFAULT 1, b text CHECK (b <> ''), CHECK (a > 0))`},
+		// An error after the rows of the table are written: the second CHECK names a missing column.
+		{`CREATE TABLE ddl_r2 (a int NOT NULL DEFAULT 1, CHECK (a > 0), CHECK (zz > 0))`},
+		// The array type of ddl_x gives way to the new table.
+		{`CREATE TABLE _ddl_x (a int)`},
+		{`DROP TABLE ddl_x`},
+		{`DROP SCHEMA ddl_rs CASCADE`},
+		// A DROP followed by a CREATE of the same name.
+		{`DROP TABLE ddl_x`, `CREATE TABLE ddl_x (b text CHECK (b <> ''))`},
+		{`DROP TABLE ddl_rs.t1, ddl_rs.t2`, `DROP SCHEMA ddl_rs`},
+		{`CREATE INDEX ddl_r_i ON ddl_x (a DESC, a)`},
+		{`CREATE UNIQUE INDEX ddl_r_n ON ddl_x (a) NULLS NOT DISTINCT`},
+		{`CREATE TABLE ddl_r3 (a int PRIMARY KEY, b char(3) UNIQUE NULLS NOT DISTINCT)`},
+		{`CREATE TABLE ddl_r6 (a serial PRIMARY KEY, b bigserial, c text)`},
+		// An error after the sequence is made and the table is not.
+		{`CREATE TABLE ddl_r7 (a serial, CHECK (zz > 0))`},
+		{`CREATE SCHEMA ddl_rt CREATE TABLE t (id serial)`},
+		{`DROP TABLE ddl_rs.t2`, `CREATE TABLE ddl_rs.t2 (id smallserial)`, `DROP TABLE ddl_rs.t2`},
+		{`CREATE TABLE ddl_r4 (a int REFERENCES ddl_rp, b int REFERENCES ddl_rp (b) ON DELETE CASCADE)`},
+		// An error after the table and its index are written: a foreign key of a missing column.
+		{`CREATE TABLE ddl_r5 (a int PRIMARY KEY, b int, FOREIGN KEY (b, yy) REFERENCES ddl_rp (a, b))`},
+		{`DROP INDEX ddl_x_i`},
+		{`DROP TABLE ddl_rp CASCADE`},
+		{`DROP TABLE ddl_rp, ddl_rc`},
+		{`DROP TABLE ddl_rc, ddl_rp`},
+		// ALTER TABLE, the renames, SET SCHEMA, OWNER TO and COMMENT; ddl_ra has rows, a view and an owned sequence.
+		{`ALTER TABLE ddl_ra RENAME TO ddl_ra2`},
+		{`ALTER TABLE ddl_ra RENAME COLUMN b TO bb`},
+		{`ALTER TABLE ddl_ra RENAME CONSTRAINT ddl_ra_c_key TO ddl_ra_u`},
+		{`ALTER INDEX ddl_ra_pkey RENAME TO ddl_ra_pk`},
+		{`ALTER SEQUENCE ddl_rq RENAME TO ddl_rq2`},
+		{`ALTER VIEW ddl_rv RENAME TO ddl_rv2`},
+		{`ALTER TABLE ddl_ra SET SCHEMA ddl_rs`},
+		{`ALTER SEQUENCE ddl_rq SET SCHEMA ddl_rs`},
+		{`ALTER VIEW ddl_rv SET SCHEMA ddl_rs`},
+		{`ALTER TABLE ddl_ra OWNER TO pg_monitor`},
+		{`ALTER TABLE ddl_ra ALTER COLUMN b SET DEFAULT 'y'`},
+		{`ALTER TABLE ddl_ra ALTER COLUMN b DROP DEFAULT`},
+		{`ALTER TABLE ddl_ra ALTER COLUMN a SET STATISTICS 5`},
+		{`ALTER TABLE ddl_ra ALTER COLUMN b SET STORAGE plain`},
+		{`ALTER TABLE ddl_ra ALTER COLUMN a SET (n_distinct = 5)`},
+		{`ALTER TABLE ddl_ra SET (fillfactor = 70)`},
+		{`ALTER TABLE ddl_ra ADD COLUMN g int DEFAULT 7 CHECK (g > 0)`},
+		{`ALTER TABLE ddl_ra ADD COLUMN g serial`},
+		{`ALTER TABLE ddl_ra ALTER COLUMN b SET NOT NULL`, `ALTER TABLE ddl_ra ALTER COLUMN b DROP NOT NULL`},
+		{`ALTER TABLE ddl_ra ALTER COLUMN c SET NOT NULL`},
+		{`ALTER TABLE ddl_ra DROP COLUMN c`},
+		{`ALTER TABLE ddl_ra DROP COLUMN d, DROP COLUMN e`},
+		{`ALTER TABLE ddl_rp DROP COLUMN a CASCADE`},
+		// ADD and DROP CONSTRAINT, VALIDATE and ALTER COLUMN TYPE; ddl_ra has rows that satisfy them.
+		{`ALTER TABLE ddl_ra ADD CONSTRAINT ddl_ra_k CHECK (a > 0)`},
+		{`ALTER TABLE ddl_ra ADD CONSTRAINT ddl_ra_nv CHECK (a > 0) NOT VALID`, `ALTER TABLE ddl_ra VALIDATE CONSTRAINT ddl_ra_nv`},
+		{`ALTER TABLE ddl_ra ADD UNIQUE (b)`},
+		{`ALTER TABLE ddl_ra ADD CONSTRAINT ddl_ra_nn NOT NULL b`},
+		{`ALTER TABLE ddl_ra ADD FOREIGN KEY (c) REFERENCES ddl_ra (a)`},
+		{`ALTER TABLE ddl_ra ADD COLUMN g int UNIQUE, ADD COLUMN h int REFERENCES ddl_rp (a)`},
+		{`ALTER TABLE ddl_ra ADD CONSTRAINT ddl_ra_k CHECK (a > 0), ADD CHECK (zz > 0)`},
+		{`ALTER TABLE ddl_ra DROP CONSTRAINT ddl_ra_c_key`},
+		{`ALTER TABLE ddl_ra DROP CONSTRAINT ddl_ra_d_check, DROP CONSTRAINT ddl_ra_pkey`},
+		{`ALTER TABLE ddl_rp DROP CONSTRAINT ddl_rp_pkey CASCADE`},
+		{`ALTER TABLE ddl_ra ALTER COLUMN c TYPE bigint`},
+		{`ALTER TABLE ddl_ra ALTER COLUMN b DROP DEFAULT`, `ALTER TABLE ddl_ra ALTER COLUMN b TYPE integer USING length(b)`},
+		{`ALTER TABLE ddl_ra ALTER COLUMN d TYPE bigint`},
+		{`ALTER TABLE ddl_ra ALTER COLUMN b SET DEFAULT 'y'`, `ALTER TABLE ddl_ra ALTER COLUMN b TYPE varchar(9)`},
+		{`ALTER TABLE ddl_rp ALTER COLUMN b TYPE bigint`},
+		{`COMMENT ON TABLE ddl_ra IS 'x'`, `COMMENT ON COLUMN ddl_ra.a IS 'x'`, `COMMENT ON CONSTRAINT ddl_ra_pkey ON ddl_ra IS 'x'`, `COMMENT ON SCHEMA ddl_rs IS 'x'`},
+	} {
+		sql := strings.Join(sqls, "; ")
+		for _, one := range sqls {
+			_, err := e.exec(one)
+			if strings.Contains(one, "zz") {
+				wantErr(t, err, "42703", `column "zz" does not exist`)
+			} else if strings.Contains(one, "yy") {
+				wantErr(t, err, "42703", `column "yy" referenced in foreign key constraint does not exist`)
+			} else if err != nil {
+				t.Fatal(err)
+			}
+		}
+		if slices.Equal(dump(), before) {
+			t.Errorf("%s left no rows before the rollback", sql)
+		}
+		e.end("ROLLBACK")
+		e.begin()
+		got := dump()
+		for i := 0; i < max(len(got), len(before)); i++ {
+			if i >= len(got) || i >= len(before) || got[i] != before[i] {
+				t.Errorf("after %s and ROLLBACK, line %d of %d differs\n got  %.200s\n want %.200s", sql, i, len(before), at(got, i), at(before, i))
+				break
+			}
+		}
+	}
+	e.checkPhys()
+}
+
+// at is s[i], or "" past its end.
+func at(s []string, i int) string {
+	if i < len(s) {
+		return s[i]
+	}
+	return ""
+}
+
+func TestPhysDDLText(t *testing.T) {
+	e := newEnv(t)
+	ctx := context.Background()
+	phys := func(name string) (string, *catalog.Class) {
+		t.Helper()
+		rel := e.class(name)
+		s, err := PhysDDL(ctx, e.x.Tx.Snapshot, rel.OID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return s, rel
+	}
+	tests := []struct {
+		name, sql string
+		want      string // %[1]d is the OID of the table, %[2]d the OID of its first constraint
+	}{
+		{"ddl_p1", `CREATE TABLE ddl_p1 (a int, b text, c float8, d bytea, e bool, f smallint)`,
+			`CREATE TABLE t%[1]d (c1 INTEGER, c2 TEXT, c3, c4 BLOB, c5 INTEGER, c6 INTEGER)`},
+		{"ddl_p2", `CREATE TABLE ddl_p2 (a char(3) NOT NULL, b varchar(4) NOT NULL, c text)`,
+			`CREATE TABLE t%[1]d (c1 TEXT COLLATE RTRIM NOT NULL, c2 TEXT NOT NULL, c3 TEXT)`},
+		{"ddl_p3", `CREATE TABLE ddl_p3 (a int CHECK (a > 0), b int, CONSTRAINT ddl_p3_x CHECK (a < b))`,
+			`CREATE TABLE t%[1]d (c1 INTEGER, c2 INTEGER, CONSTRAINT k%[2]d CHECK ((c1 > 0)), CONSTRAINT k%[3]d CHECK ((c1 < c2)))`},
+		{"ddl_p4", `CREATE TABLE ddl_p4 (a int DEFAULT 5, b text DEFAULT 'x' NOT NULL)`,
+			`CREATE TABLE t%[1]d (c1 INTEGER, c2 TEXT NOT NULL)`},
+		{"ddl_p5", `CREATE TABLE ddl_p5 (a int[], b varchar)`,
+			`CREATE TABLE t%[1]d (c1 BLOB, c2 TEXT)`},
+	}
+	for _, c := range tests {
+		e.run(c.sql)
+		got, rel := phys(c.name)
+		oids := []any{rel.OID}
+		cons, err := e.x.Tx.ConstraintsOf(ctx, rel.OID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		slices.SortFunc(cons, func(a, b *catalog.Constraint) int { return int(a.OID) - int(b.OID) })
+		for _, k := range cons {
+			if k.Type == 'c' {
+				oids = append(oids, k.OID)
+			}
+		}
+		if want := fmt.Sprintf(c.want, oids...); got != want {
+			t.Errorf("%s\n got  %s\n want %s", c.name, got, want)
+		}
+	}
+
+	// The same through ALTER TABLE: a column added, one dropped and one of a row type, which has no
+	// SQLite type, and a CHECK added with a column.
+	e.run(`CREATE TABLE ddl_p7 (a int, b text, c int CHECK (c > 0))`)
+	e.run(`ALTER TABLE ddl_p7 ADD COLUMN d bigint NOT NULL DEFAULT 1 CONSTRAINT ddl_p7_d_pos CHECK (d > 0), ADD COLUMN r ddl_p1`)
+	e.run(`ALTER TABLE ddl_p7 DROP COLUMN b`)
+	got7, rel7 := phys("ddl_p7")
+	cons7 := e.constraints(rel7.OID)
+	if want := fmt.Sprintf(`CREATE TABLE t%d (c1 INTEGER, c2, c3 INTEGER, c4 INTEGER NOT NULL, c5, CONSTRAINT k%d CHECK ((c3 > 0)), CONSTRAINT k%d CHECK ((c4 > 0)))`,
+		rel7.OID, cons7["ddl_p7_c_check"].OID, cons7["ddl_p7_d_pos"].OID); got7 != want {
+		t.Errorf("ALTER TABLE\n got  %s\n want %s", got7, want)
+	}
+
+	// ADD CONSTRAINT and ALTER COLUMN TYPE: a NOT VALID CHECK is in the table, and the type of a column
+	// changes its SQLite type.
+	e.run(`ALTER TABLE ddl_p7 ADD CONSTRAINT ddl_p7_nv CHECK (a > 0) NOT VALID, ADD CONSTRAINT ddl_p7_nn NOT NULL a, ADD COLUMN e int`)
+	e.run(`ALTER TABLE ddl_p7 ALTER COLUMN a TYPE bigint, ALTER COLUMN e TYPE text USING e::text`)
+	got7, rel7 = phys("ddl_p7")
+	cons7 = e.constraints(rel7.OID)
+	if want := fmt.Sprintf(`CREATE TABLE t%d (c1 INTEGER NOT NULL, c2, c3 INTEGER, c4 INTEGER NOT NULL, c5, c6 TEXT, CONSTRAINT k%d CHECK ((c3 > 0)), CONSTRAINT k%d CHECK ((c4 > 0)), CONSTRAINT k%d CHECK ((c1 > 0)))`,
+		rel7.OID, cons7["ddl_p7_c_check"].OID, cons7["ddl_p7_d_pos"].OID, cons7["ddl_p7_nv"].OID); got7 != want {
+		t.Errorf("ADD CONSTRAINT and ALTER COLUMN TYPE\n got  %s\n want %s", got7, want)
+	}
+
+	// A dropped column is a bare name and no constraint; its number stays.
+	e.run(`CREATE TABLE ddl_p6 (a int NOT NULL, b text NOT NULL, c int CHECK (c > 0))`)
+	rel := e.class("ddl_p6")
+	attrs, err := e.x.Tx.Attributes(ctx, rel.OID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dropped := *attrs[1]
+	dropped.Name, dropped.TypeID, dropped.IsDropped, dropped.NotNull = "........pg.dropped.2........", 0, true, false
+	if err := e.x.Tx.UpdateAttribute(ctx, &dropped); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := phys("ddl_p6")
+	cons := e.constraints(rel.OID)
+	if want := fmt.Sprintf(`CREATE TABLE t%d (c1 INTEGER NOT NULL, c2, c3 INTEGER, CONSTRAINT k%d CHECK ((c3 > 0)))`, rel.OID, cons["ddl_p6_c_check"].OID); got != want {
+		t.Errorf("dropped column\n got  %s\n want %s", got, want)
+	}
+
+	// A relation that does not exist is an error.
+	if _, err := PhysDDL(ctx, e.x.Tx.Snapshot, 0); err == nil {
+		t.Errorf("PhysDDL of a missing relation succeeded")
+	}
+}
+
+// TestCheckWithCallback is U1 at the level of DDL: a CHECK that calls a function through pgg (pgi, pinned) is
+// enforced on a row that SQLite checks outside exec.Run, with the function context on the connection
+// as R31 asks, and fails without it.
+func TestCheckWithCallback(t *testing.T) {
+	e := newEnv(t)
+	e.run(`CREATE TABLE ddl_cb (a int, b text CHECK (upper(b) <> 'BAD'), CHECK (abs(a) < 10))`)
+	rel := e.class("ddl_cb")
+	phys, err := PhysDDL(context.Background(), e.x.Tx.Snapshot, rel.OID)
+	if err != nil || !strings.Contains(phys, "pgg(") {
+		t.Fatalf("PhysDDL %q, %v: want a pgg call in the CHECK", phys, err)
+	}
+	ctx := context.Background()
+	insert := func(a int, b string) error {
+		_, err := e.x.Conn.Exec(ctx, fmt.Sprintf(`INSERT INTO t%d (c1, c2) VALUES (?, ?)`, rel.OID), int64(a), b)
+		return err
+	}
+	// Without a function context the callback cannot run.
+	if err := insert(1, "ok"); err == nil || !strings.Contains(err.Error(), "no function context") {
+		t.Errorf("insert without a function context: %v", err)
+	}
+	e.x.Conn.Data = e.x.Fn
+	defer func() { e.x.Conn.Data = nil }()
+	if err := insert(1, "ok"); err != nil {
+		t.Errorf("valid row: %v", err)
+	}
+	for _, r := range []struct {
+		a int
+		b string
+	}{{1, "bad"}, {11, "ok"}} {
+		err := insert(r.a, r.b)
+		if !isCode(err, pgerr.CheckViolation) {
+			t.Errorf("insert(%d, %q): %v, want 23514", r.a, r.b, err)
+		}
+	}
+	e.x.Conn.Data = nil
+	e.checkPhys() // integrity_check evaluates the CHECK on the row
+}
+
+// TestInstallDDL: installDDL replaces the SQL of a table in sqlite_schema, and every connection
+// sees it after the commit (S12).
+func TestInstallDDL(t *testing.T) {
+	e := newEnv(t)
+	ctx := context.Background()
+	e.run(`CREATE TABLE ddl_i1 (a int, b text)`)
+	rel := e.class("ddl_i1")
+	// The catalog says a is NOT NULL now, as ALTER TABLE will do; installDDL makes SQLite agree.
+	attrs, err := e.x.Tx.Attributes(ctx, rel.OID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := *attrs[0]
+	a.NotNull = true
+	if err := e.x.Tx.UpdateAttribute(ctx, &a); err != nil {
+		t.Fatal(err)
+	}
+	// Until then CheckPhys sees the difference.
+	var rec checkRecorder
+	ddltest.CheckPhys(&rec, e.x.Conn, e.x.Tx.Snapshot, PhysDDL, PhysIndexDDL)
+	if len(rec.msgs) != 1 || !strings.Contains(rec.msgs[0], "sqlite_schema of") {
+		t.Errorf("CheckPhys before installDDL reported %q, want the one table that differs", rec.msgs)
+	}
+	version := e.scalar(`PRAGMA schema_version`)
+	if err := installDDL(ctx, e.x, rel.OID); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := e.scalar(`SELECT sql FROM sqlite_schema WHERE name = ?`, fmt.Sprintf("t%d", rel.OID)), fmt.Sprintf(`CREATE TABLE t%d (c1 INTEGER NOT NULL, c2 TEXT)`, rel.OID); got != want {
+		t.Errorf("sql\n got  %s\n want %s", got, want)
+	}
+	if got := e.scalar(`PRAGMA writable_schema`); got != "0" {
+		t.Errorf("writable_schema = %s after installDDL, want 0", got)
+	}
+	v0, _ := strconv.Atoi(version)
+	if got := e.scalar(`PRAGMA schema_version`); got != strconv.Itoa(v0+1) {
+		t.Errorf("schema_version = %s, want %d", got, v0+1)
+	}
+	// The writer itself enforces it at once (without the bump it would keep the old constraints).
+	if _, err := e.x.Conn.Exec(ctx, fmt.Sprintf(`INSERT INTO t%d (c1, c2) VALUES (NULL, 'x')`, rel.OID)); err == nil {
+		t.Errorf("a NULL in the NOT NULL column was accepted")
+	}
+	e.checkPhys()
+
+	// A reader that has the old schema cached sees the new one after the commit.
+	e.end("COMMIT")
+	r := openReaderOf(t, e)
+	_, err = r.Exec(ctx, fmt.Sprintf(`INSERT INTO t%d (c1, c2) VALUES (NULL, 'x')`, rel.OID))
+	if err == nil {
+		t.Errorf("a reader accepted NULL in the NOT NULL column")
+	}
+}
+
+// checkRecorder collects what CheckPhys reports, so that a test can expect a difference.
+type checkRecorder struct {
+	testing.TB
+	msgs []string
+}
+
+func (r *checkRecorder) Helper() {}
+func (r *checkRecorder) Errorf(format string, args ...any) {
+	r.msgs = append(r.msgs, fmt.Sprintf(format, args...))
+}
+
+// openReaderOf is a second connection to the database of e.
+func openReaderOf(t *testing.T, e *env) *sqlitex.Conn {
+	t.Helper()
+	r, err := e.db.OpenReader()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { r.Close() })
+	return r
+}
+
+func TestCreateTableIfNotExists(t *testing.T) {
+	e := newEnv(t)
+	e.run(`CREATE TABLE IF NOT EXISTS ddl_n1 (a int)`)
+	oid := e.class("ddl_n1").OID
+	tag, err := e.exec(`CREATE TABLE IF NOT EXISTS ddl_n1 (a text)`)
+	if err != nil || tag != "CREATE TABLE" || len(e.notices) != 1 {
+		t.Fatalf("IF NOT EXISTS: %q, %v, %d notices", tag, err, len(e.notices))
+	}
+	if n := e.notices[0]; n.Severity != "NOTICE" || n.Code != "42P07" || n.Message != `relation "ddl_n1" already exists, skipping` {
+		t.Errorf("notice %+v", n)
+	}
+	if e.class("ddl_n1").OID != oid {
+		t.Errorf("the table was replaced")
+	}
+	// UNLOGGED is recorded.
+	e.run(`CREATE UNLOGGED TABLE ddl_n2 (a int)`)
+	if p := e.class("ddl_n2").Persistence; p != 'u' {
+		t.Errorf("relpersistence %c, want u", p)
+	}
+	// An array type name that a new table wants is moved out of the way (moveArrayTypeName).
+	e.run(`CREATE TABLE _ddl_n1 (a int)`)
+	ty, err := e.x.Tx.Type(context.Background(), e.class("ddl_n1").Type)
+	if err != nil {
+		t.Fatal(err)
+	}
+	arr, err := e.x.Tx.Type(context.Background(), ty.Array)
+	if err != nil || arr.Name != "__ddl_n1" {
+		t.Errorf("array type of ddl_n1 is %v, %v; want it renamed to __ddl_n1", arr, err)
+	}
+	if got := e.class("_ddl_n1"); got == nil {
+		t.Errorf("no table _ddl_n1")
+	}
+}
+
+func TestCreateSchemaElements(t *testing.T) {
+	e := newEnv(t)
+	e.run(`CREATE SCHEMA ddl_cs1 CREATE TABLE t2 (b int) CREATE TABLE t1 (a int CHECK (a > 0), b text)`)
+	ns := e.namespace("ddl_cs1")
+	t1, t2 := e.classIn(ns.OID, "t1"), e.classIn(ns.OID, "t2")
+	if t1.Namespace != ns.OID || t2.Namespace != ns.OID || t1.NAtts != 2 || t1.Checks != 1 {
+		t.Errorf("tables %+v, %+v", t1, t2)
+	}
+	if c := e.constraints(t1.OID); c["t1_a_check"] == nil || c["t1_a_check"].Namespace != ns.OID {
+		t.Errorf("constraints of t1: %v", c)
+	}
+	// A schema of its own in an element is checked (setSchemaName).
+	_, err := e.exec(`CREATE SCHEMA ddl_cs2 CREATE TABLE other.t (a int)`)
+	wantErr(t, err, "42P15", "CREATE specifies a schema (other) different from the one being created (ddl_cs2)")
+}
+
+// TestCreateTableClauses: table-level NOT NULL, NOT ENFORCED, tableoid in a CHECK, storage options,
+// column collations, USING heap and the array type that gives way, as PostgreSQL 18.7 does them
+// (tests/golden/ddl/table.out).
+func TestCreateTableClauses(t *testing.T) {
+	e := newEnv(t)
+	ctx := context.Background()
+	names := func(rel uint32) map[string]string {
+		m := map[string]string{}
+		for n, c := range e.constraints(rel) {
+			m[n] = fmt.Sprintf("%c %d %v %v", c.Type, c.Key, c.Enforced, c.Validated)
+		}
+		return m
+	}
+
+	// A NOT NULL of the table, one that repeats a column's, and a name given to the column's.
+	e.run(`CREATE TABLE ddl_nn (a int NOT NULL CONSTRAINT ddl_nn_foo NOT NULL, b int, c int, NOT NULL b, CONSTRAINT ddl_nn_c NOT NULL c, NOT NULL a)`)
+	nn := e.class("ddl_nn")
+	want := map[string]string{"ddl_nn_foo": "n [1] true true", "ddl_nn_b_not_null": "n [2] true true", "ddl_nn_c": "n [3] true true"}
+	if got := names(nn.OID); !reflect.DeepEqual(got, want) {
+		t.Errorf("not-null constraints\n got  %v\n want %v", got, want)
+	}
+	attrs, err := e.x.Tx.Attributes(ctx, nn.OID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, a := range attrs[:3] {
+		if !a.NotNull {
+			t.Errorf("column %s is not attnotnull", a.Name)
+		}
+	}
+
+	// NOT ENFORCED is neither enforced nor valid and is not in the SQLite table; tableoid is the
+	// column of the name.
+	e.run(`CREATE TABLE ddl_ne (a int CHECK (a > 0) NOT ENFORCED, b int CONSTRAINT ddl_ne_b CHECK (b > 0) ENFORCED, c int CHECK (tableoid > 0))`)
+	ne := e.class("ddl_ne")
+	want = map[string]string{"ddl_ne_a_check": "c [1] false false", "ddl_ne_b": "c [2] true true", "ddl_ne_tableoid_check": "c [-6] true true"}
+	if got := names(ne.OID); !reflect.DeepEqual(got, want) || ne.Checks != 3 {
+		t.Errorf("checks (relchecks %d)\n got  %v\n want %v", ne.Checks, got, want)
+	}
+	if got := e.scalar(`SELECT count(*) FROM sqlite_schema WHERE name = ? AND sql LIKE '%CHECK%CHECK%CHECK%'`, fmt.Sprintf("t%d", ne.OID)); got != "0" {
+		t.Errorf("the SQLite table of ddl_ne has three CHECKs")
+	}
+
+	// reloptions as PostgreSQL prints them, the toast ones validated and not stored, oids = false skipped.
+	e.run(`CREATE TABLE ddl_ro (a int) WITH (fillfactor = 70, autovacuum_enabled = false, toast.autovacuum_enabled = false, oids = false)`)
+	e.run(`CREATE TABLE ddl_ro2 (a int) WITH (fillfactor = 70.0, vacuum_index_cleanup = 'OFF', autovacuum_vacuum_scale_factor = 0.5)`)
+	e.run(`CREATE TABLE ddl_ro3 (a int) WITH (autovacuum_enabled)`)
+	for _, c := range []struct {
+		table string
+		want  []string
+	}{
+		{"ddl_ro", []string{"fillfactor=70", "autovacuum_enabled=false"}},
+		{"ddl_ro3", []string{"autovacuum_enabled=true"}},
+	} {
+		rel := e.class(c.table)
+		if !reflect.DeepEqual(rel.Options, c.want) || rel.ReplIdent != 'd' || rel.FileNode != rel.OID {
+			t.Errorf("%s: reloptions %q, replident %c, relfilenode %d; want %q, d, %d", c.table, rel.Options, rel.ReplIdent, rel.FileNode, c.want, rel.OID)
+		}
+	}
+	if got := e.class("ddl_ro2").Options; len(got) != 3 || got[0] != "fillfactor=70.0" || got[1] != "vacuum_index_cleanup=OFF" || got[2] != "autovacuum_vacuum_scale_factor=0.5" {
+		t.Errorf("ddl_ro2: reloptions %q", got)
+	}
+	if got := e.class("ddl_nn").Options; got != nil {
+		t.Errorf("a table without options has reloptions %q, want NULL", got)
+	}
+
+	// attcollation: the clause's collation, the type's without one, none for an integer.
+	e.run(`CREATE TABLE ddl_co (a text COLLATE "C", b text COLLATE "default", c varchar(3) COLLATE "POSIX", d int, e text, f text[] COLLATE pg_catalog."C")`)
+	attrs, err = e.x.Tx.Attributes(ctx, e.class("ddl_co").OID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var colls []uint32
+	for _, a := range attrs[:6] {
+		colls = append(colls, a.Collation)
+	}
+	if want := []uint32{950, 100, 951, 0, 100, 950}; !slices.Equal(colls, want) {
+		t.Errorf("attcollation %v, want %v", colls, want)
+	}
+
+	// USING heap is the default access method.
+	e.run(`CREATE TABLE ddl_am (a int) USING heap`)
+	if am := e.class("ddl_am").AM; am != 2 {
+		t.Errorf("relam %d, want 2", am)
+	}
+
+	// The array type of ddl_mv gives way to the table _ddl_mv, and the array type of that one
+	// takes the next free name.
+	e.run(`CREATE TABLE ddl_mv (a int)`)
+	e.run(`CREATE TABLE _ddl_mv (a int)`)
+	var got []string
+	for _, r := range e.rows(`SELECT typname || ' ' || typtype FROM pg_type WHERE typname LIKE '%ddl_mv%' ORDER BY 1`) {
+		got = append(got, r[0])
+	}
+	if want := []string{"__ddl_mv b", "__ddl_mv_1 b", "_ddl_mv c", "ddl_mv c"}; !slices.Equal(got, want) {
+		t.Errorf("types %q, want %q", got, want)
+	}
+}
+
+// TestInstallDDLFailure: SQLite refusing the new SQL of a table is an XX000 of the statement.
+func TestInstallDDLFailure(t *testing.T) {
+	e := newEnv(t)
+	ctx := context.Background()
+	e.run(`CREATE TABLE ddl_if (a int)`)
+	rel := e.class("ddl_if")
+	// An expression nested deeper than SQLite's limit of 1000 is refused when SQLite parses the table.
+	var deep analyze.Expr = &analyze.Var{RT: 1, Att: 1, Type: pgoid.INT4OID, TypMod: -1}
+	for i := 0; i < 1100; i++ {
+		deep = &analyze.NullTest{Arg: deep, Test: analyze.IsNull}
+	}
+	bin, err := analyze.MarshalNode(deep)
+	if err != nil {
+		t.Fatal(err)
+	}
+	oid, err := e.x.Tx.NewOID(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := e.x.Tx.InsertConstraint(ctx, &catalog.Constraint{OID: oid, Name: "ddl_if_bad", Namespace: 2200, Type: 'c', RelID: rel.OID,
+		Enforced: true, Validated: true, IsLocal: true, UpdType: ' ', DelType: ' ', MatchType: ' ', Key: []int16{1}, Bin: bin}); err != nil {
+		t.Fatal(err)
+	}
+	err = installDDL(ctx, e.x, rel.OID)
+	pe, ok := err.(*pgerr.Error)
+	if want := fmt.Sprintf("could not install the SQLite table of relation %d: ", rel.OID); !ok || pe.Code != "XX000" || !strings.HasPrefix(pe.Message, want) {
+		t.Errorf("installDDL: error %v, want XX000 with the prefix %q", err, want)
+	}
+}

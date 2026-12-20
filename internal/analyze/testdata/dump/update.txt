@@ -1,0 +1,210 @@
+-- UPDATE pg_description SET description = 'x'
+Query commandtype=2 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=true relkind=r lateral=false infromcl=false
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=4 resname="description" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="x" loc=40
+
+-- UPDATE pg_description SET description = 'x', objsubid = 1
+Query commandtype=2 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=true relkind=r lateral=false infromcl=false
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=4 resname="description" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="x" loc=40
+    TargetEntry resno=3 resname="objsubid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=56
+
+-- UPDATE pg_description SET objsubid = DEFAULT, description = DEFAULT
+Query commandtype=2 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=true relkind=r lateral=false infromcl=false
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=3 resname="objsubid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      SetToDefault typeid=23 typemod=-1 collation=0 | loc=37
+    TargetEntry resno=4 resname="description" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      SetToDefault typeid=25 typemod=-1 collation=950 | loc=60
+
+-- UPDATE pg_description SET objoid = classoid
+Query commandtype=2 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=true relkind=r lateral=false infromcl=false
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="objoid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=1 varattno=2 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=35
+
+-- UPDATE pg_class SET relhasindex = 'true'
+Query commandtype=2 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_class" erefcols=["oid" "relname" "relnamespace" "reltype" "reloftype" "relowner" "relam" "relfilenode" "reltablespace" "relpages" "reltuples" "relallvisible" "relallfrozen" "reltoastrelid" "relhasindex" "relisshared" "relpersistence" "relkind" "relnatts" "relchecks" "relhasrules" "relhastriggers" "relhassubclass" "relrowsecurity" "relforcerowsecurity" "relispopulated" "relreplident" "relispartition" "relrewrite" "relfrozenxid" "relminmxid" "relacl" "reloptions" "relpartbound"] rtekind=0 relid=1259 inh=true relkind=r lateral=false infromcl=false
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=15 resname="relhasindex" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=16 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=34
+
+-- UPDATE pg_description SET (objsubid, description) = (1, DEFAULT)
+Query commandtype=2 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=true relkind=r lateral=false infromcl=false
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=3 resname="objsubid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=53
+    TargetEntry resno=4 resname="description" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      SetToDefault typeid=25 typemod=-1 collation=950 | loc=56
+
+-- UPDATE pg_description SET (objoid, classoid) = (classoid, objoid)
+Query commandtype=2 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=true relkind=r lateral=false infromcl=false
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="objoid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=1 varattno=2 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=48
+    TargetEntry resno=2 resname="classoid" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=58
+
+-- UPDATE pg_description SET description = 'a', description = 'b'
+ERROR 42601 pos=0: multiple assignments to same column "description"
+
+-- UPDATE pg_description SET pg_description.description = 'x'
+ERROR 42703 pos=27: column "pg_description" of relation "pg_description" does not exist
+HINT: SET target columns cannot be qualified with the relation name.
+
+-- UPDATE pg_description SET ctid = '(0,1)'
+ERROR 0A000 pos=27: cannot assign to system column "ctid"
+
+-- UPDATE pg_description SET description = (SELECT amname FROM pg_am a WHERE a.oid = pg_description.objoid)
+Query commandtype=2 hasaggs=false haswindowfuncs=false hassublinks=true hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry eref="pg_description" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=true relkind=r lateral=false infromcl=false
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=4 resname="description" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      FuncExpr funcid=406 funcresulttype=25 funcretset=false funcvariadic=false funcformat=2 funccollid=950 inputcollid=950 | vol=i loc=-1
+        SubLink sublinktype=4 opername=[] | loc=40
+          subselect:
+            Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+              rtable:
+                RangeTblEntry alias="a" eref="a" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+              jointree:
+                FromExpr
+                  fromlist:
+                    RangeTblRef rtindex=1
+                  quals:
+                    OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=80
+                      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=74
+                      Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=1 | loc=82
+              targetlist:
+                TargetEntry resno=1 resname="amname" ressortgroupref=0 resorigtbl=2601 resorigcol=2 resjunk=false
+                  Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=48
+
+-- UPDATE pg_description d SET description = a.amname FROM pg_am a WHERE d.objoid = a.oid
+Query commandtype=2 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry alias="d" eref="d" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=true relkind=r lateral=false infromcl=false
+    RangeTblEntry alias="a" eref="a" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+        RangeTblRef rtindex=2
+      quals:
+        OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=79
+          Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=70
+          Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=81
+  targetlist:
+    TargetEntry resno=4 resname="description" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      FuncExpr funcid=406 funcresulttype=25 funcretset=false funcvariadic=false funcformat=2 funccollid=950 inputcollid=950 | vol=i loc=-1
+        Var varno=2 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=42
+
+-- UPDATE pg_description d SET description = a.amname FROM pg_am a CROSS JOIN LATERAL (SELECT a.oid) s WHERE d.objoid = s.oid
+Query commandtype=2 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry alias="d" eref="d" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=true relkind=r lateral=false infromcl=false
+    RangeTblEntry alias="a" eref="a" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry alias="s" eref="s" erefcols=["oid"] rtekind=1 lateral=true infromcl=true
+      subquery:
+        Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+          jointree:
+            FromExpr
+          targetlist:
+            TargetEntry resno=1 resname="oid" ressortgroupref=0 resorigtbl=2601 resorigcol=1 resjunk=false
+              Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=1 | loc=91
+    RangeTblEntry eref="unnamed_join" erefcols=["oid" "amname" "amhandler" "amtype" "oid"] rtekind=2 jointype=0 joinmergedcols=0 joinleftcols=[1 2 3 4] joinrightcols=[1] lateral=false infromcl=true
+      joinaliasvars:
+        Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+        Var varno=2 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=-1
+        Var varno=2 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+        Var varno=2 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+        Var varno=3 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+        JoinExpr jointype=0 isnatural=false usingclause=[] rtindex=4
+          larg:
+            RangeTblRef rtindex=2
+          rarg:
+            RangeTblRef rtindex=3
+      quals:
+        OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=115
+          Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=106
+          Var varno=3 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=117
+  targetlist:
+    TargetEntry resno=4 resname="description" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      FuncExpr funcid=406 funcresulttype=25 funcretset=false funcvariadic=false funcformat=2 funccollid=950 inputcollid=950 | vol=i loc=-1
+        Var varno=2 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=42
+
+-- UPDATE pg_am SET amname = 'x' FROM LATERAL (SELECT pg_am.oid) s
+ERROR 42P10 pos=52: invalid reference to FROM-clause entry for table "pg_am"
+HINT: There is an entry for table "pg_am", but it cannot be referenced from this part of the query.
+
+-- UPDATE pg_description AS d SET description = 'x' WHERE d.objoid = 1
+Query commandtype=2 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0 resultrelation=1 override=0 returningoldalias="" returningnewalias=""
+  rtable:
+    RangeTblEntry alias="d" eref="d" erefcols=["objoid" "classoid" "objsubid" "description"] rtekind=0 relid=2609 inh=true relkind=r lateral=false infromcl=false
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+      quals:
+        OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=64
+          Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=55
+          RelabelType resulttype=26 resulttypmod=-1 resultcollid=0 relabelformat=2 | loc=-1
+            Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=66
+  targetlist:
+    TargetEntry resno=4 resname="description" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="x" loc=45
+
+-- UPDATE pg_description SET objsubid = count(*)
+ERROR 42803 pos=38: aggregate functions are not allowed in UPDATE

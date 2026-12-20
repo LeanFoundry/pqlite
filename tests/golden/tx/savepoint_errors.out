@@ -1,0 +1,93 @@
+-- savepoint statements outside a block and with unknown names
+-- outside a transaction block: 25P01
+SAVEPOINT a;
+ERROR:  SAVEPOINT can only be used in transaction blocks
+RELEASE a;
+ERROR:  RELEASE SAVEPOINT can only be used in transaction blocks
+RELEASE SAVEPOINT a;
+ERROR:  RELEASE SAVEPOINT can only be used in transaction blocks
+ROLLBACK TO a;
+ERROR:  ROLLBACK TO SAVEPOINT can only be used in transaction blocks
+ROLLBACK TO SAVEPOINT a;
+ERROR:  ROLLBACK TO SAVEPOINT can only be used in transaction blocks
+-- the session is still idle
+SELECT 1 AS one;
+ one 
+-----
+   1
+(1 row)
+
+-- unknown names: 3B001, and the block is then aborted
+BEGIN;
+RELEASE nope;
+ERROR:  savepoint "nope" does not exist
+ROLLBACK;
+BEGIN;
+ROLLBACK TO nope;
+ERROR:  savepoint "nope" does not exist
+ROLLBACK;
+BEGIN;
+SAVEPOINT a;
+RELEASE a;
+RELEASE a;
+ERROR:  savepoint "a" does not exist
+ROLLBACK;
+BEGIN;
+SAVEPOINT a;
+RELEASE a;
+ROLLBACK TO a;
+ERROR:  savepoint "a" does not exist
+ROLLBACK;
+-- names fold to lower case unless quoted
+BEGIN;
+SAVEPOINT Fold;
+ROLLBACK TO fold;
+RELEASE FOLD;
+COMMIT;
+BEGIN;
+SAVEPOINT "Quoted";
+ROLLBACK TO quoted;
+ERROR:  savepoint "quoted" does not exist
+ROLLBACK TO "Quoted";
+RELEASE "Quoted";
+COMMIT;
+-- an implicit block of a multi-statement query is a block with an error
+SELECT 1 AS one\; SAVEPOINT a;
+ one 
+-----
+   1
+(1 row)
+
+ERROR:  SAVEPOINT can only be used in transaction blocks
+SELECT 2 AS two;
+ two 
+-----
+   2
+(1 row)
+
+SELECT 1 AS one\; RELEASE a;
+ one 
+-----
+   1
+(1 row)
+
+ERROR:  RELEASE SAVEPOINT can only be used in transaction blocks
+SELECT 2 AS two;
+ two 
+-----
+   2
+(1 row)
+
+SELECT 1 AS one\; ROLLBACK TO a;
+ one 
+-----
+   1
+(1 row)
+
+ERROR:  ROLLBACK TO SAVEPOINT can only be used in transaction blocks
+SELECT 2 AS two;
+ two 
+-----
+   2
+(1 row)
+

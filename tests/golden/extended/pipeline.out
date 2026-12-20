@@ -1,0 +1,34 @@
+-- pipeline mode: statements are sent without waiting, an error skips to the next sync
+CREATE TABLE ext_pipeline_t (a integer PRIMARY KEY, b text NOT NULL);
+\startpipeline
+SELECT $1::int AS x \bind 1 \sendpipeline
+SELECT $1::int AS x \bind 2 \sendpipeline
+\endpipeline
+ x 
+---
+ 1
+(1 row)
+
+ x 
+---
+ 2
+(1 row)
+
+\startpipeline
+INSERT INTO ext_pipeline_t VALUES ($1, $2) \bind 1 one \sendpipeline
+INSERT INTO ext_pipeline_t VALUES ($1, $2) \bind 2 two \sendpipeline
+\syncpipeline
+INSERT INTO ext_pipeline_t VALUES ($1, $2) \bind 3 three \sendpipeline
+INSERT INTO ext_pipeline_t VALUES (1, 'dup') \bind \sendpipeline
+INSERT INTO ext_pipeline_t VALUES ($1, $2) \bind 4 four \sendpipeline
+\endpipeline
+ERROR:  duplicate key value violates unique constraint "ext_pipeline_t_pkey"
+DETAIL:  Key (a)=(1) already exists.
+SELECT a, b FROM ext_pipeline_t ORDER BY a;
+ a |  b  
+---+-----
+ 1 | one
+ 2 | two
+(2 rows)
+
+DROP TABLE ext_pipeline_t;

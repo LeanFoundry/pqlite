@@ -1,0 +1,1 @@
+SELECT (r1_1."relpages" IS NOT 1) AS c1, (NOT (r1_1."relname" IS NOT 'a')) AS c2, (r1_1."relname" IS NOT 'a') AS c3, (pgi(668, pgi(408, r1_1."relname"), 14, 1) COLLATE RTRIM IS NOT 'a         ' COLLATE RTRIM) AS c4 FROM "pg_class" AS r1_1 WHERE (r1_1."relname" = 'pg_class')

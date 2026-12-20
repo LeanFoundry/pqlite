@@ -1,0 +1,699 @@
+-- PARTITION BY RANGE: one column, bounds with MINVALUE and MAXVALUE, several columns, overlaps and empty ranges
+CREATE TABLE rg (a int NOT NULL, b text) PARTITION BY RANGE (a);
+CREATE TABLE rg1 PARTITION OF rg FOR VALUES FROM (MINVALUE) TO (10);
+CREATE TABLE rg2 PARTITION OF rg FOR VALUES FROM (10) TO (20);
+CREATE TABLE rg3 PARTITION OF rg FOR VALUES FROM (30) TO (MAXVALUE);
+CREATE TABLE rg4 PARTITION OF rg FOR VALUES FROM (1 + 20) TO (20 + 5);
+SELECT relname, relkind, relispartition, relhassubclass FROM pg_class WHERE relname LIKE 'rg%' ORDER BY relname;
+ relname | relkind | relispartition | relhassubclass 
+---------+---------+----------------+----------------
+ rg      | p       | f              | t
+ rg1     | r       | t              | f
+ rg2     | r       | t              | f
+ rg3     | r       | t              | f
+ rg4     | r       | t              | f
+(5 rows)
+
+SELECT partrelid::regclass, partstrat, partnatts, partdefid::regclass, partattrs, partclass, partcollation, partexprs FROM pg_partitioned_table WHERE partrelid::regclass::text LIKE 'rg%';
+ partrelid | partstrat | partnatts | partdefid | partattrs | partclass | partcollation | partexprs 
+-----------+-----------+-----------+-----------+-----------+-----------+---------------+-----------
+ rg        | r         |         1 | -         | 1         | 1978      | 0             | 
+(1 row)
+
+SELECT pg_get_partkeydef('rg'::regclass);
+ pg_get_partkeydef 
+-------------------
+ RANGE (a)
+(1 row)
+
+SELECT relname, pg_get_expr(relpartbound, oid) FROM pg_class WHERE relname LIKE 'rg%' AND relkind IN ('r', 'p') ORDER BY 1;
+ relname |            pg_get_expr             
+---------+------------------------------------
+ rg      | 
+ rg1     | FOR VALUES FROM (MINVALUE) TO (10)
+ rg2     | FOR VALUES FROM (10) TO (20)
+ rg3     | FOR VALUES FROM (30) TO (MAXVALUE)
+ rg4     | FOR VALUES FROM (21) TO (25)
+(5 rows)
+
+SELECT objid::regclass, objsubid, refclassid::regclass, refobjsubid, deptype FROM pg_depend WHERE classid = 'pg_class'::regclass AND objid = 'rg'::regclass AND refclassid <> 'pg_namespace'::regclass ORDER BY 2, 3, 4;
+ objid | objsubid | refclassid | refobjsubid | deptype 
+-------+----------+------------+-------------+---------
+ rg    |        1 | pg_class   |           0 | i
+(1 row)
+
+-- rows are routed by the bounds: the lower one is in, the upper one is out
+INSERT INTO rg VALUES (-100, 'm'), (0, 'z'), (9, 'n'), (10, 'o'), (19, 'p'), (21, 'q'), (24, 'r'), (30, 's'), (999999, 't');
+SELECT * FROM rg ORDER BY a;
+   a    | b 
+--------+---
+   -100 | m
+      0 | z
+      9 | n
+     10 | o
+     19 | p
+     21 | q
+     24 | r
+     30 | s
+ 999999 | t
+(9 rows)
+
+SELECT * FROM rg1 ORDER BY a;
+  a   | b 
+------+---
+ -100 | m
+    0 | z
+    9 | n
+(3 rows)
+
+SELECT * FROM rg2 ORDER BY a;
+ a  | b 
+----+---
+ 10 | o
+ 19 | p
+(2 rows)
+
+SELECT * FROM rg3 ORDER BY a;
+   a    | b 
+--------+---
+     30 | s
+ 999999 | t
+(2 rows)
+
+SELECT * FROM rg4 ORDER BY a;
+ a  | b 
+----+---
+ 21 | q
+ 24 | r
+(2 rows)
+
+INSERT INTO rg VALUES (20, 'x');
+ERROR:  no partition of relation "rg" found for row
+DETAIL:  Partition key of the failing row contains (a) = (20).
+INSERT INTO rg VALUES (25, 'x');
+ERROR:  no partition of relation "rg" found for row
+DETAIL:  Partition key of the failing row contains (a) = (25).
+INSERT INTO rg VALUES (29, 'x');
+ERROR:  no partition of relation "rg" found for row
+DETAIL:  Partition key of the failing row contains (a) = (29).
+INSERT INTO rg VALUES (NULL, 'x');
+ERROR:  no partition of relation "rg" found for row
+DETAIL:  Partition key of the failing row contains (a) = (null).
+INSERT INTO rg VALUES (5, 'a'), (27, 'x');
+ERROR:  no partition of relation "rg" found for row
+DETAIL:  Partition key of the failing row contains (a) = (27).
+SELECT count(*) FROM rg;
+ count 
+-------
+     9
+(1 row)
+
+SELECT count(*) FROM rg;
+ count 
+-------
+     9
+(1 row)
+
+UPDATE rg SET a = 22 WHERE a = 0;
+UPDATE rg SET a = 27 WHERE a = 22;
+ERROR:  no partition of relation "rg" found for row
+DETAIL:  Partition key of the failing row contains (a) = (27).
+UPDATE rg SET a = 23 WHERE a = 21;
+UPDATE rg2 SET b = 'two' WHERE a = 10 RETURNING *;
+ a  |  b  
+----+-----
+ 10 | two
+(1 row)
+
+DELETE FROM rg3 WHERE a = 999999 RETURNING *;
+   a    | b 
+--------+---
+ 999999 | t
+(1 row)
+
+SELECT * FROM rg ORDER BY a;
+  a   |  b  
+------+-----
+ -100 | m
+    9 | n
+   10 | two
+   19 | p
+   22 | z
+   23 | q
+   24 | r
+   30 | s
+(8 rows)
+
+-- a default partition takes what no bound takes
+CREATE TABLE rgd PARTITION OF rg DEFAULT;
+INSERT INTO rg VALUES (26, 'dflt'), (28, 'dflt2');
+SELECT * FROM rgd ORDER BY a;
+ a  |   b   
+----+-------
+ 26 | dflt
+ 28 | dflt2
+(2 rows)
+
+SELECT relname, pg_get_expr(relpartbound, oid) FROM pg_class WHERE relname LIKE 'rg%' AND relkind IN ('r', 'p') ORDER BY 1;
+ relname |            pg_get_expr             
+---------+------------------------------------
+ rg      | 
+ rg1     | FOR VALUES FROM (MINVALUE) TO (10)
+ rg2     | FOR VALUES FROM (10) TO (20)
+ rg3     | FOR VALUES FROM (30) TO (MAXVALUE)
+ rg4     | FOR VALUES FROM (21) TO (25)
+ rgd     | DEFAULT
+(6 rows)
+
+CREATE TABLE rg5 PARTITION OF rg FOR VALUES FROM (26) TO (28);
+ERROR:  updated partition constraint for default partition "rgd" would be violated by some row
+CREATE TABLE rg5 PARTITION OF rg FOR VALUES FROM (28) TO (29);
+ERROR:  updated partition constraint for default partition "rgd" would be violated by some row
+SELECT * FROM rgd ORDER BY a;
+ a  |   b   
+----+-------
+ 26 | dflt
+ 28 | dflt2
+(2 rows)
+
+DELETE FROM rgd WHERE a = 28;
+CREATE TABLE rg5 PARTITION OF rg FOR VALUES FROM (28) TO (29);
+INSERT INTO rg VALUES (28, 'five');
+SELECT * FROM rg5 ORDER BY a;
+ a  |  b   
+----+------
+ 28 | five
+(1 row)
+
+SELECT * FROM rgd ORDER BY a;
+ a  |  b   
+----+------
+ 26 | dflt
+(1 row)
+
+CREATE TABLE rg6 PARTITION OF rg FOR VALUES FROM (28) TO (29);
+ERROR:  partition "rg6" would overlap partition "rg5"
+LINE 1: CREATE TABLE rg6 PARTITION OF rg FOR VALUES FROM (28) TO (29...
+                                                          ^
+-- overlaps and empty ranges
+CREATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (5) TO (15);
+ERROR:  partition "rge1" would overlap partition "rg1"
+LINE 1: ...REATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (5) TO (15)...
+                                                             ^
+CREATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (-5) TO (5);
+ERROR:  partition "rge1" would overlap partition "rg1"
+LINE 1: ...REATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (-5) TO (5)...
+                                                             ^
+CREATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (19) TO (21);
+ERROR:  partition "rge1" would overlap partition "rg2"
+LINE 1: ...REATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (19) TO (21...
+                                                             ^
+CREATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (0) TO (100);
+ERROR:  partition "rge1" would overlap partition "rg1"
+LINE 1: ...REATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (0) TO (100...
+                                                             ^
+CREATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (10) TO (20);
+ERROR:  partition "rge1" would overlap partition "rg2"
+LINE 1: ...REATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (10) TO (20...
+                                                             ^
+CREATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (12) TO (13);
+ERROR:  partition "rge1" would overlap partition "rg2"
+LINE 1: ...REATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (12) TO (13...
+                                                             ^
+CREATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (29) TO (31);
+ERROR:  partition "rge1" would overlap partition "rg3"
+LINE 1: ...ATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (29) TO (31);
+                                                                   ^
+CREATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (MINVALUE) TO (MAXVALUE);
+ERROR:  partition "rge1" would overlap partition "rg1"
+LINE 1: ...REATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (MINVALUE) ...
+                                                             ^
+CREATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (40) TO (40);
+ERROR:  empty range bound specified for partition "rge1"
+LINE 1: ...REATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (40) TO (40...
+                                                             ^
+DETAIL:  Specified lower bound (40) is greater than or equal to upper bound (40).
+CREATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (50) TO (40);
+ERROR:  empty range bound specified for partition "rge1"
+LINE 1: ...REATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (50) TO (40...
+                                                             ^
+DETAIL:  Specified lower bound (50) is greater than or equal to upper bound (40).
+CREATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (MAXVALUE) TO (MINVALUE);
+ERROR:  empty range bound specified for partition "rge1"
+LINE 1: ...REATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (MAXVALUE) ...
+                                                             ^
+DETAIL:  Specified lower bound (MAXVALUE) is greater than or equal to upper bound (MINVALUE).
+CREATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (MINVALUE) TO (MINVALUE);
+ERROR:  empty range bound specified for partition "rge1"
+LINE 1: ...REATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (MINVALUE) ...
+                                                             ^
+DETAIL:  Specified lower bound (MINVALUE) is greater than or equal to upper bound (MINVALUE).
+CREATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (MAXVALUE) TO (MAXVALUE);
+ERROR:  empty range bound specified for partition "rge1"
+LINE 1: ...REATE TABLE rge1 PARTITION OF rg FOR VALUES FROM (MAXVALUE) ...
+                                                             ^
+DETAIL:  Specified lower bound (MAXVALUE) is greater than or equal to upper bound (MAXVALUE).
+CREATE TABLE rge1 PARTITION OF rg DEFAULT;
+ERROR:  partition "rge1" conflicts with existing default partition "rgd"
+LINE 1: CREATE TABLE rge1 PARTITION OF rg DEFAULT;
+                                          ^
+-- bound syntax
+CREATE TABLE rge2 PARTITION OF rg FOR VALUES IN (1);
+ERROR:  invalid bound specification for a range partition
+LINE 1: CREATE TABLE rge2 PARTITION OF rg FOR VALUES IN (1);
+                                                     ^
+CREATE TABLE rge2 PARTITION OF rg FOR VALUES FROM (1, 2) TO (3);
+ERROR:  FROM must specify exactly one value per partitioning column
+CREATE TABLE rge2 PARTITION OF rg FOR VALUES FROM (1) TO (3, 4);
+ERROR:  TO must specify exactly one value per partitioning column
+CREATE TABLE rge2 PARTITION OF rg FOR VALUES FROM (NULL) TO (3);
+ERROR:  cannot specify NULL in range bound
+CREATE TABLE rge2 PARTITION OF rg FOR VALUES FROM ('x') TO (3);
+ERROR:  invalid input syntax for type integer: "x"
+LINE 1: ...REATE TABLE rge2 PARTITION OF rg FOR VALUES FROM ('x') TO (3...
+                                                             ^
+CREATE TABLE rge2 PARTITION OF rg FOR VALUES FROM (a) TO (3);
+ERROR:  cannot use column reference in partition bound expression
+LINE 1: ...REATE TABLE rge2 PARTITION OF rg FOR VALUES FROM (a) TO (3);
+                                                             ^
+CREATE TABLE rge2 PARTITION OF rg FOR VALUES FROM ("minvalue") TO (3);
+ERROR:  partition "rge2" would overlap partition "rg1"
+LINE 1: ...REATE TABLE rge2 PARTITION OF rg FOR VALUES FROM ("minvalue"...
+                                                             ^
+CREATE TABLE rge2 PARTITION OF rg FOR VALUES WITH (modulus 2, remainder 0);
+ERROR:  invalid bound specification for a range partition
+LINE 1: CREATE TABLE rge2 PARTITION OF rg FOR VALUES WITH (modulus 2...
+                                                     ^
+SELECT relname FROM pg_class WHERE relname LIKE 'rge%';
+ relname 
+---------
+(0 rows)
+
+-- several columns
+CREATE TABLE rm (a int, b int, c text) PARTITION BY RANGE (a, b);
+CREATE TABLE rm1 PARTITION OF rm FOR VALUES FROM (MINVALUE, MINVALUE) TO (1, 1);
+CREATE TABLE rm2 PARTITION OF rm FOR VALUES FROM (1, 1) TO (1, 10);
+CREATE TABLE rm3 PARTITION OF rm FOR VALUES FROM (1, 10) TO (1, MAXVALUE);
+CREATE TABLE rm4 PARTITION OF rm FOR VALUES FROM (2, MINVALUE) TO (2, 5);
+CREATE TABLE rm5 PARTITION OF rm FOR VALUES FROM (2, 5) TO (3, MINVALUE);
+CREATE TABLE rm6 PARTITION OF rm FOR VALUES FROM (3, 0) TO (MAXVALUE, MAXVALUE);
+SELECT pg_get_partkeydef('rm'::regclass);
+ pg_get_partkeydef 
+-------------------
+ RANGE (a, b)
+(1 row)
+
+SELECT partstrat, partnatts, partattrs, partclass, partcollation FROM pg_partitioned_table WHERE partrelid = 'rm'::regclass;
+ partstrat | partnatts | partattrs | partclass | partcollation 
+-----------+-----------+-----------+-----------+---------------
+ r         |         2 | 1 2       | 1978 1978 | 0 0
+(1 row)
+
+SELECT relname, pg_get_expr(relpartbound, oid) FROM pg_class WHERE relname LIKE 'rm%' AND relkind IN ('r', 'p') ORDER BY 1;
+ relname |                  pg_get_expr                   
+---------+------------------------------------------------
+ rm      | 
+ rm1     | FOR VALUES FROM (MINVALUE, MINVALUE) TO (1, 1)
+ rm2     | FOR VALUES FROM (1, 1) TO (1, 10)
+ rm3     | FOR VALUES FROM (1, 10) TO (1, MAXVALUE)
+ rm4     | FOR VALUES FROM (2, MINVALUE) TO (2, 5)
+ rm5     | FOR VALUES FROM (2, 5) TO (3, MINVALUE)
+ rm6     | FOR VALUES FROM (3, 0) TO (MAXVALUE, MAXVALUE)
+(7 rows)
+
+SELECT objid::regclass, objsubid, refclassid::regclass, refobjsubid, deptype FROM pg_depend WHERE classid = 'pg_class'::regclass AND objid = 'rm'::regclass AND refclassid <> 'pg_namespace'::regclass ORDER BY 2, 3, 4;
+ objid | objsubid | refclassid | refobjsubid | deptype 
+-------+----------+------------+-------------+---------
+ rm    |        1 | pg_class   |           0 | i
+ rm    |        2 | pg_class   |           0 | i
+(2 rows)
+
+INSERT INTO rm VALUES (0, 100, 'rm1'), (1, 0, 'rm1'), (1, 1, 'rm2'), (1, 9, 'rm2'), (1, 10, 'rm3'), (1, 1000, 'rm3');
+INSERT INTO rm VALUES (2, -5, 'rm4'), (2, 4, 'rm4'), (2, 5, 'rm5'), (2, 1000, 'rm5');
+INSERT INTO rm VALUES (3, -1, 'none');
+ERROR:  no partition of relation "rm" found for row
+DETAIL:  Partition key of the failing row contains (a, b) = (3, -1).
+INSERT INTO rm VALUES (3, 0, 'rm6'), (4, -50, 'rm6'), (2147483647, 1, 'rm6'), (2147483647, 2147483647, 'rm6');
+INSERT INTO rm VALUES (1, NULL, 'none');
+ERROR:  no partition of relation "rm" found for row
+DETAIL:  Partition key of the failing row contains (a, b) = (1, null).
+INSERT INTO rm VALUES (NULL, 1, 'none');
+ERROR:  no partition of relation "rm" found for row
+DETAIL:  Partition key of the failing row contains (a, b) = (null, 1).
+SELECT a, b, c FROM rm ORDER BY a, b;
+     a      |     b      |  c  
+------------+------------+-----
+          0 |        100 | rm1
+          1 |          0 | rm1
+          1 |          1 | rm2
+          1 |          9 | rm2
+          1 |         10 | rm3
+          1 |       1000 | rm3
+          2 |         -5 | rm4
+          2 |          4 | rm4
+          2 |          5 | rm5
+          2 |       1000 | rm5
+          3 |          0 | rm6
+          4 |        -50 | rm6
+ 2147483647 |          1 | rm6
+ 2147483647 | 2147483647 | rm6
+(14 rows)
+
+SELECT c, count(*) FROM rm GROUP BY c ORDER BY c;
+  c  | count 
+-----+-------
+ rm1 |     2
+ rm2 |     2
+ rm3 |     2
+ rm4 |     2
+ rm5 |     2
+ rm6 |     4
+(6 rows)
+
+SELECT a, b FROM rm1 ORDER BY a, b;
+ a |  b  
+---+-----
+ 0 | 100
+ 1 |   0
+(2 rows)
+
+SELECT a, b FROM rm2 ORDER BY a, b;
+ a | b 
+---+---
+ 1 | 1
+ 1 | 9
+(2 rows)
+
+SELECT a, b FROM rm3 ORDER BY a, b;
+ a |  b   
+---+------
+ 1 |   10
+ 1 | 1000
+(2 rows)
+
+SELECT a, b FROM rm4 ORDER BY a, b;
+ a | b  
+---+----
+ 2 | -5
+ 2 |  4
+(2 rows)
+
+SELECT a, b FROM rm5 ORDER BY a, b;
+ a |  b   
+---+------
+ 2 |    5
+ 2 | 1000
+(2 rows)
+
+SELECT a, b FROM rm6 ORDER BY a, b;
+     a      |     b      
+------------+------------
+          3 |          0
+          4 |        -50
+ 2147483647 |          1
+ 2147483647 | 2147483647
+(4 rows)
+
+CREATE TABLE rme PARTITION OF rm FOR VALUES FROM (1, 5) TO (1, 7);
+ERROR:  partition "rme" would overlap partition "rm2"
+LINE 1: ...ATE TABLE rme PARTITION OF rm FOR VALUES FROM (1, 5) TO (1, ...
+                                                             ^
+CREATE TABLE rme PARTITION OF rm FOR VALUES FROM (2, 4) TO (2, 6);
+ERROR:  partition "rme" would overlap partition "rm4"
+LINE 1: ...ATE TABLE rme PARTITION OF rm FOR VALUES FROM (2, 4) TO (2, ...
+                                                             ^
+CREATE TABLE rme PARTITION OF rm FOR VALUES FROM (2, 5) TO (2, 6);
+ERROR:  partition "rme" would overlap partition "rm5"
+LINE 1: ...ATE TABLE rme PARTITION OF rm FOR VALUES FROM (2, 5) TO (2, ...
+                                                             ^
+CREATE TABLE rme PARTITION OF rm FOR VALUES FROM (0, 0) TO (1, 1);
+ERROR:  partition "rme" would overlap partition "rm1"
+LINE 1: CREATE TABLE rme PARTITION OF rm FOR VALUES FROM (0, 0) TO (...
+                                                          ^
+CREATE TABLE rme PARTITION OF rm FOR VALUES FROM (0, 0) TO (1, 2);
+ERROR:  partition "rme" would overlap partition "rm1"
+LINE 1: CREATE TABLE rme PARTITION OF rm FOR VALUES FROM (0, 0) TO (...
+                                                          ^
+CREATE TABLE rme PARTITION OF rm FOR VALUES FROM (3, 0) TO (3, 1);
+ERROR:  partition "rme" would overlap partition "rm6"
+LINE 1: CREATE TABLE rme PARTITION OF rm FOR VALUES FROM (3, 0) TO (...
+                                                          ^
+CREATE TABLE rme PARTITION OF rm FOR VALUES FROM (1, 1) TO (1, 1);
+ERROR:  empty range bound specified for partition "rme"
+LINE 1: ...ATE TABLE rme PARTITION OF rm FOR VALUES FROM (1, 1) TO (1, ...
+                                                             ^
+DETAIL:  Specified lower bound (1, 1) is greater than or equal to upper bound (1, 1).
+CREATE TABLE rme PARTITION OF rm FOR VALUES FROM (1, 5) TO (1, 2);
+ERROR:  empty range bound specified for partition "rme"
+LINE 1: ...ATE TABLE rme PARTITION OF rm FOR VALUES FROM (1, 5) TO (1, ...
+                                                             ^
+DETAIL:  Specified lower bound (1, 5) is greater than or equal to upper bound (1, 2).
+CREATE TABLE rme PARTITION OF rm FOR VALUES FROM (2, 1) TO (1, 5);
+ERROR:  empty range bound specified for partition "rme"
+LINE 1: CREATE TABLE rme PARTITION OF rm FOR VALUES FROM (2, 1) TO (...
+                                                          ^
+DETAIL:  Specified lower bound (2, 1) is greater than or equal to upper bound (1, 5).
+CREATE TABLE rme PARTITION OF rm FOR VALUES FROM (5, 5) TO (5, MINVALUE);
+ERROR:  empty range bound specified for partition "rme"
+LINE 1: ...ATE TABLE rme PARTITION OF rm FOR VALUES FROM (5, 5) TO (5, ...
+                                                             ^
+DETAIL:  Specified lower bound (5, 5) is greater than or equal to upper bound (5, MINVALUE).
+CREATE TABLE rme PARTITION OF rm FOR VALUES FROM (1) TO (2);
+ERROR:  FROM must specify exactly one value per partitioning column
+CREATE TABLE rme PARTITION OF rm FOR VALUES FROM (1, MAXVALUE) TO (2, 1);
+ERROR:  partition "rme" would overlap partition "rm4"
+LINE 1: ...rme PARTITION OF rm FOR VALUES FROM (1, MAXVALUE) TO (2, 1);
+                                                                    ^
+CREATE TABLE rme PARTITION OF rm FOR VALUES FROM (MAXVALUE, 1) TO (MAXVALUE, 2);
+ERROR:  every bound following MAXVALUE must also be MAXVALUE
+LINE 1: ...LE rme PARTITION OF rm FOR VALUES FROM (MAXVALUE, 1) TO (MAX...
+                                                             ^
+CREATE TABLE rme PARTITION OF rm FOR VALUES FROM (MINVALUE, 1) TO (2, 1);
+ERROR:  every bound following MINVALUE must also be MINVALUE
+LINE 1: ...LE rme PARTITION OF rm FOR VALUES FROM (MINVALUE, 1) TO (2, ...
+                                                             ^
+CREATE TABLE rme PARTITION OF rm FOR VALUES FROM (MINVALUE, MAXVALUE) TO (MAXVALUE, MINVALUE);
+ERROR:  every bound following MINVALUE must also be MINVALUE
+LINE 1: ...LE rme PARTITION OF rm FOR VALUES FROM (MINVALUE, MAXVALUE) ...
+                                                             ^
+UPDATE rm SET b = 7 WHERE c = 'rm4' AND b = 4;
+UPDATE rm SET a = 3, b = 0 WHERE c = 'rm4' AND b = 4;
+DELETE FROM rm4 WHERE b = -5;
+SELECT a, b, c FROM rm4 ORDER BY a, b;
+ a | b | c 
+---+---+---
+(0 rows)
+
+-- a primary key must have every column of the key
+CREATE TABLE rk (a int, b int, c int, PRIMARY KEY (a)) PARTITION BY RANGE (a, b);
+ERROR:  unique constraint on partitioned table must include all partitioning columns
+DETAIL:  PRIMARY KEY constraint on table "rk" lacks column "b" which is part of the partition key.
+CREATE TABLE rk (a int, b int, c int, PRIMARY KEY (b, a)) PARTITION BY RANGE (a, b);
+CREATE TABLE rk1 PARTITION OF rk FOR VALUES FROM (1, 1) TO (2, 2);
+INSERT INTO rk VALUES (1, 1, 1), (1, 2, 1);
+CREATE UNIQUE INDEX rk_c ON rk (c);
+ERROR:  unique constraint on partitioned table must include all partitioning columns
+DETAIL:  UNIQUE constraint on table "rk" lacks column "a" which is part of the partition key.
+CREATE UNIQUE INDEX rk_ac ON rk (a, c);
+ERROR:  unique constraint on partitioned table must include all partitioning columns
+DETAIL:  UNIQUE constraint on table "rk" lacks column "b" which is part of the partition key.
+CREATE UNIQUE INDEX rk_abc ON rk (c, b, a);
+-- key columns of other types
+CREATE TABLE rt (d date, ts timestamptz, n numeric(6,2), f float8, s varchar(5), c char(3), t text, bo boolean, i8 bigint, u uuid) PARTITION BY RANGE (d, n);
+CREATE TABLE rt1 PARTITION OF rt FOR VALUES FROM ('2024-01-01', 0) TO ('2024-02-01', MINVALUE);
+CREATE TABLE rt2 PARTITION OF rt FOR VALUES FROM ('2024-02-01', MINVALUE) TO ('2024-02-01', 10.5);
+CREATE TABLE rt3 PARTITION OF rt FOR VALUES FROM ('2024-02-01', 10.50) TO ('2024-03-01', 0);
+CREATE TABLE rt4 PARTITION OF rt FOR VALUES FROM ('2024-02-01', 10.5000) TO ('2024-03-01', 0);
+ERROR:  partition "rt4" would overlap partition "rt3"
+LINE 1: CREATE TABLE rt4 PARTITION OF rt FOR VALUES FROM ('2024-02-0...
+                                                          ^
+SELECT relname, pg_get_expr(relpartbound, oid) FROM pg_class WHERE relname LIKE 'rt%' AND relkind IN ('r', 'p') ORDER BY 1;
+ relname |                            pg_get_expr                            
+---------+-------------------------------------------------------------------
+ rt      | 
+ rt1     | FOR VALUES FROM ('01-01-2024', 0.00) TO ('02-01-2024', MINVALUE)
+ rt2     | FOR VALUES FROM ('02-01-2024', MINVALUE) TO ('02-01-2024', 10.50)
+ rt3     | FOR VALUES FROM ('02-01-2024', 10.50) TO ('03-01-2024', 0.00)
+(4 rows)
+
+INSERT INTO rt (d, n) VALUES ('2024-01-31', 99.99), ('2024-01-01', 0), ('2024-02-01', 10.49), ('2024-02-01', 10.50), ('2024-02-29', 1000), ('2024-03-01', -1);
+INSERT INTO rt (d, n) VALUES ('2024-03-01', 0);
+ERROR:  no partition of relation "rt" found for row
+DETAIL:  Partition key of the failing row contains (d, n) = (03-01-2024, 0.00).
+INSERT INTO rt (d, n) VALUES ('2023-12-31', 5);
+ERROR:  no partition of relation "rt" found for row
+DETAIL:  Partition key of the failing row contains (d, n) = (12-31-2023, 5.00).
+INSERT INTO rt (d, n) VALUES ('2024-01-01', -0.01);
+ERROR:  no partition of relation "rt" found for row
+DETAIL:  Partition key of the failing row contains (d, n) = (01-01-2024, -0.01).
+SELECT d, n FROM rt1 ORDER BY d, n;
+     d      |   n   
+------------+-------
+ 01-01-2024 |  0.00
+ 01-31-2024 | 99.99
+(2 rows)
+
+SELECT d, n FROM rt2 ORDER BY d, n;
+     d      |   n   
+------------+-------
+ 02-01-2024 | 10.49
+(1 row)
+
+SELECT d, n FROM rt3 ORDER BY d, n;
+     d      |    n    
+------------+---------
+ 02-01-2024 |   10.50
+ 02-29-2024 | 1000.00
+ 03-01-2024 |   -1.00
+(3 rows)
+
+CREATE TABLE rtf (f float8, i int) PARTITION BY RANGE (f);
+CREATE TABLE rtf1 PARTITION OF rtf FOR VALUES FROM ('-infinity') TO (0);
+CREATE TABLE rtf2 PARTITION OF rtf FOR VALUES FROM (0) TO ('infinity');
+CREATE TABLE rtf3 PARTITION OF rtf FOR VALUES FROM ('infinity') TO ('NaN');
+CREATE TABLE rtf4 PARTITION OF rtf FOR VALUES FROM ('NaN') TO (MAXVALUE);
+CREATE TABLE rtf5 PARTITION OF rtf FOR VALUES FROM ('-0') TO (1);
+ERROR:  partition "rtf5" would overlap partition "rtf2"
+LINE 1: ...EATE TABLE rtf5 PARTITION OF rtf FOR VALUES FROM ('-0') TO (...
+                                                             ^
+INSERT INTO rtf VALUES ('-infinity', 1), (-1.5, 2), ('-0', 3), (0, 4), (1e300, 5), ('infinity', 6), ('NaN', 7);
+SELECT f, i FROM rtf1 ORDER BY i;
+     f     | i 
+-----------+---
+ -Infinity | 1
+      -1.5 | 2
+(2 rows)
+
+SELECT f, i FROM rtf2 ORDER BY i;
+   f    | i 
+--------+---
+     -0 | 3
+      0 | 4
+ 1e+300 | 5
+(3 rows)
+
+SELECT f, i FROM rtf3 ORDER BY i;
+    f     | i 
+----------+---
+ Infinity | 6
+(1 row)
+
+SELECT f, i FROM rtf4 ORDER BY i;
+  f  | i 
+-----+---
+ NaN | 7
+(1 row)
+
+CREATE TABLE rtx (t text, c char(3), s varchar(5)) PARTITION BY RANGE (t, c);
+CREATE TABLE rtx1 PARTITION OF rtx FOR VALUES FROM ('a', 'x') TO ('a', 'y');
+CREATE TABLE rtx2 PARTITION OF rtx FOR VALUES FROM ('a', 'x  ') TO ('b', MINVALUE);
+ERROR:  partition "rtx2" would overlap partition "rtx1"
+LINE 1: ...EATE TABLE rtx2 PARTITION OF rtx FOR VALUES FROM ('a', 'x  '...
+                                                             ^
+CREATE TABLE rtx2 PARTITION OF rtx FOR VALUES FROM ('a', 'y  ') TO ('b', MINVALUE);
+CREATE TABLE rtx3 PARTITION OF rtx FOR VALUES FROM ('b', 'abcd') TO ('c', 'abc');
+ERROR:  value too long for type character(3)
+CREATE TABLE rtx3 PARTITION OF rtx FOR VALUES FROM ('b', 'abc') TO ('c', 'abc');
+INSERT INTO rtx VALUES ('a', 'x', 'p'), ('a', 'xx', 'q'), ('a', 'y', 'r'), ('a', 'y ', 's'), ('b', 'abc', 't'), ('b', 'zzz', 'u');
+SELECT t, c, s FROM rtx1 ORDER BY s;
+ t |  c  | s 
+---+-----+---
+ a | x   | p
+ a | xx  | q
+(2 rows)
+
+SELECT t, c, s FROM rtx2 ORDER BY s;
+ t |  c  | s 
+---+-----+---
+ a | y   | r
+ a | y   | s
+(2 rows)
+
+SELECT t, c, s FROM rtx3 ORDER BY s;
+ t |  c  | s 
+---+-----+---
+ b | abc | t
+ b | zzz | u
+(2 rows)
+
+-- the key
+CREATE TABLE rke1 (a int) PARTITION BY RANGE (nope);
+ERROR:  column "nope" named in partition key does not exist
+LINE 1: CREATE TABLE rke1 (a int) PARTITION BY RANGE (nope);
+                                                      ^
+CREATE TABLE rke2 (a int) PARTITION BY RANGE (xmin);
+ERROR:  cannot use system column "xmin" in partition key
+LINE 1: CREATE TABLE rke2 (a int) PARTITION BY RANGE (xmin);
+                                                      ^
+CREATE TABLE rke3 (a int, g int GENERATED ALWAYS AS (a + 1) STORED) PARTITION BY RANGE (a, g);
+ERROR:  cannot use generated column in partition key
+LINE 1: ...NERATED ALWAYS AS (a + 1) STORED) PARTITION BY RANGE (a, g);
+                                                                    ^
+DETAIL:  Column "g" is a generated column.
+CREATE TABLE rke4 (a int, b int) PARTITION BY RANGE (a, b, nope);
+ERROR:  column "nope" named in partition key does not exist
+LINE 1: ...E TABLE rke4 (a int, b int) PARTITION BY RANGE (a, b, nope);
+                                                                 ^
+CREATE TABLE rke6 (a int) PARTITION BY RANGE ();
+ERROR:  syntax error at or near ")"
+LINE 1: CREATE TABLE rke6 (a int) PARTITION BY RANGE ();
+                                                      ^
+CREATE TABLE rke9 (c1 int, c2 int, c3 int, c4 int, c5 int, c6 int, c7 int, c8 int, c9 int, c10 int, c11 int, c12 int, c13 int, c14 int, c15 int, c16 int, c17 int, c18 int, c19 int, c20 int, c21 int, c22 int, c23 int, c24 int, c25 int, c26 int, c27 int, c28 int, c29 int, c30 int, c31 int, c32 int, c33 int) PARTITION BY RANGE (c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16, c17, c18, c19, c20, c21, c22, c23, c24, c25, c26, c27, c28, c29, c30, c31, c32, c33);
+ERROR:  cannot partition using more than 32 columns
+CREATE TABLE rke9 (c1 int, c2 int, c3 int, c4 int, c5 int, c6 int, c7 int, c8 int, c9 int, c10 int, c11 int, c12 int, c13 int, c14 int, c15 int, c16 int, c17 int, c18 int, c19 int, c20 int, c21 int, c22 int, c23 int, c24 int, c25 int, c26 int, c27 int, c28 int, c29 int, c30 int, c31 int, c32 int, c33 int) PARTITION BY RANGE (c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16, c17, c18, c19, c20, c21, c22, c23, c24, c25, c26, c27, c28, c29, c30, c31, c32);
+SELECT partnatts FROM pg_partitioned_table WHERE partrelid = 'rke9'::regclass;
+ partnatts 
+-----------
+        32
+(1 row)
+
+DROP TABLE rke9;
+CREATE TABLE rke7 (a int) PARTITION BY RANGE (a, a);
+CREATE TABLE rke8 (a int, b int) PARTITION BY RANGE (a, b);
+CREATE TABLE rke8_1 PARTITION OF rke8 FOR VALUES FROM (1, 2) TO (1, 2);
+ERROR:  empty range bound specified for partition "rke8_1"
+LINE 1: ...ABLE rke8_1 PARTITION OF rke8 FOR VALUES FROM (1, 2) TO (1, ...
+                                                             ^
+DETAIL:  Specified lower bound (1, 2) is greater than or equal to upper bound (1, 2).
+CREATE TABLE rke8_2 PARTITION OF rke8 FOR VALUES FROM (1, 1) TO (1, 2);
+INSERT INTO rke8 VALUES (1, 1);
+INSERT INTO rke8 VALUES (1, 2);
+ERROR:  no partition of relation "rke8" found for row
+DETAIL:  Partition key of the failing row contains (a, b) = (1, 2).
+SELECT relname FROM pg_class WHERE relname LIKE 'rke%' ORDER BY 1;
+ relname 
+---------
+ rke7
+ rke8
+ rke8_2
+(3 rows)
+
+DROP TABLE rke8_2;
+SELECT * FROM rke8;
+ a | b 
+---+---
+(0 rows)
+
+-- partitions are dropped and detached rows and bounds go with them
+DROP TABLE rg2;
+SELECT * FROM rg ORDER BY a;
+  a   |  b   
+------+------
+ -100 | m
+    9 | n
+   22 | z
+   23 | q
+   24 | r
+   26 | dflt
+   28 | five
+   30 | s
+(8 rows)
+
+CREATE TABLE rg2 PARTITION OF rg FOR VALUES FROM (10) TO (20);
+DROP TABLE rg CASCADE;
+DROP TABLE rm, rk, rt, rtf, rtx, rke7, rke8;
+SELECT relname FROM pg_class WHERE relname LIKE 'rg%' OR relname LIKE 'rm%' OR relname LIKE 'rk%' OR relname LIKE 'rt%' ORDER BY 1;
+ relname 
+---------
+(0 rows)
+

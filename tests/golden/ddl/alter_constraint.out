@@ -1,0 +1,232 @@
+-- ALTER TABLE ADD/DROP CONSTRAINT and ALTER COLUMN TYPE on empty tables
+CREATE TABLE ddl_acn_p (id integer, name text, code varchar(10));
+CREATE TABLE ddl_acn_c (pid integer, note text, qty smallint);
+-- ADD CONSTRAINT
+ALTER TABLE ddl_acn_p ADD PRIMARY KEY (id);
+ALTER TABLE ddl_acn_p ADD CONSTRAINT ddl_acn_name_uq UNIQUE (name);
+ALTER TABLE ddl_acn_p ADD CHECK (length(code) > 1);
+ALTER TABLE ddl_acn_c ADD CONSTRAINT ddl_acn_fk FOREIGN KEY (pid) REFERENCES ddl_acn_p ON DELETE CASCADE;
+ALTER TABLE ddl_acn_c ADD CONSTRAINT ddl_acn_qty CHECK (qty >= 0), ADD UNIQUE (pid, note);
+SELECT con.conname, con.contype, c.relname, ci.relname AS index, con.conkey, con.confkey, con.confdeltype FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid LEFT JOIN pg_class ci ON ci.oid = con.conindid WHERE c.relname LIKE 'ddl_acn%' ORDER BY 1;
+        conname         | contype |  relname  |         index          | conkey | confkey | confdeltype 
+------------------------+---------+-----------+------------------------+--------+---------+-------------
+ ddl_acn_c_pid_note_key | u       | ddl_acn_c | ddl_acn_c_pid_note_key | {1,2}  |         |  
+ ddl_acn_fk             | f       | ddl_acn_c | ddl_acn_p_pkey         | {1}    | {1}     | c
+ ddl_acn_name_uq        | u       | ddl_acn_p | ddl_acn_name_uq        | {2}    |         |  
+ ddl_acn_p_code_check   | c       | ddl_acn_p |                        | {3}    |         |  
+ ddl_acn_p_id_not_null  | n       | ddl_acn_p |                        | {1}    |         |  
+ ddl_acn_p_pkey         | p       | ddl_acn_p | ddl_acn_p_pkey         | {1}    |         |  
+ ddl_acn_qty            | c       | ddl_acn_c |                        | {3}    |         |  
+(7 rows)
+
+SELECT a.attname, a.attnotnull FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname = 'ddl_acn_p' AND a.attnum > 0 ORDER BY a.attnum;
+ attname | attnotnull 
+---------+------------
+ id      | t
+ name    | f
+ code    | f
+(3 rows)
+
+SELECT c.relname, c.relchecks, c.relhasindex FROM pg_class c WHERE c.relname IN ('ddl_acn_p', 'ddl_acn_c') ORDER BY 1;
+  relname  | relchecks | relhasindex 
+-----------+-----------+-------------
+ ddl_acn_c |         1 | t
+ ddl_acn_p |         1 | t
+(2 rows)
+
+-- ADD CONSTRAINT errors
+ALTER TABLE ddl_acn_p ADD PRIMARY KEY (name);
+ERROR:  multiple primary keys for table "ddl_acn_p" are not allowed
+ALTER TABLE ddl_acn_p ADD CONSTRAINT ddl_acn_name_uq UNIQUE (code);
+ERROR:  relation "ddl_acn_name_uq" already exists
+ALTER TABLE ddl_acn_p ADD CONSTRAINT ddl_acn_p_pkey CHECK (id > 0);
+ERROR:  constraint "ddl_acn_p_pkey" for relation "ddl_acn_p" already exists
+ALTER TABLE ddl_acn_p ADD UNIQUE (nosuch);
+ERROR:  column "nosuch" named in key does not exist
+ALTER TABLE ddl_acn_p ADD CHECK (nosuch > 0);
+ERROR:  column "nosuch" does not exist
+ALTER TABLE ddl_acn_p ADD CHECK (id > (SELECT 1));
+ERROR:  cannot use subquery in check constraint
+ALTER TABLE ddl_acn_c ADD FOREIGN KEY (note) REFERENCES ddl_acn_p;
+ERROR:  foreign key constraint "ddl_acn_c_note_fkey" cannot be implemented
+DETAIL:  Key columns "note" of the referencing table and "id" of the referenced table are of incompatible types: text and integer.
+ALTER TABLE ddl_acn_c ADD FOREIGN KEY (pid) REFERENCES ddl_acn_p (code);
+ERROR:  there is no unique constraint matching given keys for referenced table "ddl_acn_p"
+ALTER TABLE ddl_acn_c ADD FOREIGN KEY (pid) REFERENCES ddl_acn_nosuch;
+ERROR:  relation "ddl_acn_nosuch" does not exist
+ALTER TABLE ddl_acn_c ADD CONSTRAINT ddl_acn_nv CHECK (qty < 100) NOT VALID;
+ALTER TABLE ddl_acn_c VALIDATE CONSTRAINT ddl_acn_qty;
+SELECT count(*) FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid WHERE c.relname LIKE 'ddl_acn%';
+ count 
+-------
+     8
+(1 row)
+
+-- DROP CONSTRAINT
+ALTER TABLE ddl_acn_p DROP CONSTRAINT ddl_acn_p_pkey;
+ERROR:  cannot drop constraint ddl_acn_p_pkey on table ddl_acn_p because other objects depend on it
+DETAIL:  constraint ddl_acn_fk on table ddl_acn_c depends on index ddl_acn_p_pkey
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+ALTER TABLE ddl_acn_p DROP CONSTRAINT ddl_acn_p_pkey CASCADE;
+NOTICE:  drop cascades to constraint ddl_acn_fk on table ddl_acn_c
+SELECT con.conname FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid WHERE c.relname LIKE 'ddl_acn%' ORDER BY 1;
+        conname         
+------------------------
+ ddl_acn_c_pid_note_key
+ ddl_acn_name_uq
+ ddl_acn_nv
+ ddl_acn_p_code_check
+ ddl_acn_p_id_not_null
+ ddl_acn_qty
+(6 rows)
+
+SELECT relname FROM pg_class WHERE relname LIKE 'ddl_acn%' ORDER BY 1;
+        relname         
+------------------------
+ ddl_acn_c
+ ddl_acn_c_pid_note_key
+ ddl_acn_name_uq
+ ddl_acn_p
+(4 rows)
+
+ALTER TABLE ddl_acn_c DROP CONSTRAINT ddl_acn_qty, DROP CONSTRAINT ddl_acn_c_pid_note_key;
+ALTER TABLE ddl_acn_c DROP CONSTRAINT nosuch;
+ERROR:  constraint "nosuch" of relation "ddl_acn_c" does not exist
+ALTER TABLE ddl_acn_c DROP CONSTRAINT IF EXISTS nosuch;
+NOTICE:  constraint "nosuch" of relation "ddl_acn_c" does not exist, skipping
+ALTER TABLE ddl_acn_p DROP CONSTRAINT ddl_acn_p_code_check;
+SELECT c.relname, c.relchecks FROM pg_class c WHERE c.relname IN ('ddl_acn_p', 'ddl_acn_c') ORDER BY 1;
+  relname  | relchecks 
+-----------+-----------
+ ddl_acn_c |         1
+ ddl_acn_p |         0
+(2 rows)
+
+SELECT a.attname, a.attnotnull FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname = 'ddl_acn_p' AND a.attnum > 0 ORDER BY a.attnum;
+ attname | attnotnull 
+---------+------------
+ id      | t
+ name    | f
+ code    | f
+(3 rows)
+
+-- NOT NULL constraints by name
+ALTER TABLE ddl_acn_p ADD CONSTRAINT ddl_acn_nn NOT NULL name;
+SELECT con.conname, con.contype FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid WHERE c.relname = 'ddl_acn_p' AND con.contype = 'n' ORDER BY 1;
+        conname        | contype 
+-----------------------+---------
+ ddl_acn_nn            | n
+ ddl_acn_p_id_not_null | n
+(2 rows)
+
+ALTER TABLE ddl_acn_p DROP CONSTRAINT ddl_acn_nn;
+SELECT a.attname, a.attnotnull FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname = 'ddl_acn_p' AND a.attnum = 2 ORDER BY 1;
+ attname | attnotnull 
+---------+------------
+ name    | f
+(1 row)
+
+-- ALTER COLUMN TYPE
+ALTER TABLE ddl_acn_p ADD PRIMARY KEY (id);
+CREATE INDEX ddl_acn_p_lower ON ddl_acn_p (lower(name));
+ALTER TABLE ddl_acn_p ALTER COLUMN id TYPE bigint;
+ALTER TABLE ddl_acn_p ALTER code TYPE varchar(20), ALTER name SET DATA TYPE varchar(50);
+ALTER TABLE ddl_acn_c ALTER COLUMN qty TYPE integer USING qty::integer;
+ALTER TABLE ddl_acn_c ALTER COLUMN note TYPE integer USING length(note);
+SELECT c.relname, a.attname, t.typname, a.atttypmod FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_type t ON t.oid = a.atttypid WHERE c.relname IN ('ddl_acn_p', 'ddl_acn_c') AND a.attnum > 0 AND NOT a.attisdropped ORDER BY 1, a.attnum;
+  relname  | attname | typname | atttypmod 
+-----------+---------+---------+-----------
+ ddl_acn_c | pid     | int4    |        -1
+ ddl_acn_c | note    | int4    |        -1
+ ddl_acn_c | qty     | int4    |        -1
+ ddl_acn_p | id      | int8    |        -1
+ ddl_acn_p | name    | varchar |        54
+ ddl_acn_p | code    | varchar |        24
+(6 rows)
+
+SELECT ci.relname, i.indisprimary, i.indisunique FROM pg_index i JOIN pg_class ci ON ci.oid = i.indexrelid JOIN pg_class c ON c.oid = i.indrelid WHERE c.relname = 'ddl_acn_p' ORDER BY 1;
+     relname     | indisprimary | indisunique 
+-----------------+--------------+-------------
+ ddl_acn_name_uq | f            | t
+ ddl_acn_p_lower | f            | f
+ ddl_acn_p_pkey  | t            | t
+(3 rows)
+
+SELECT con.conname, con.conkey FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid WHERE c.relname = 'ddl_acn_p' AND con.contype IN ('p', 'u', 'c') ORDER BY 1;
+     conname     | conkey 
+-----------------+--------
+ ddl_acn_name_uq | {2}
+ ddl_acn_p_pkey  | {1}
+(2 rows)
+
+-- ALTER COLUMN TYPE errors
+ALTER TABLE ddl_acn_p ALTER COLUMN name TYPE integer;
+ERROR:  column "name" cannot be cast automatically to type integer
+HINT:  You might need to specify "USING name::integer".
+ALTER TABLE ddl_acn_p ALTER COLUMN name TYPE ddl_acn_nosuch_type;
+ERROR:  type "ddl_acn_nosuch_type" does not exist
+LINE 1: ALTER TABLE ddl_acn_p ALTER COLUMN name TYPE ddl_acn_nosuch_...
+                                                     ^
+ALTER TABLE ddl_acn_p ALTER COLUMN nosuch TYPE integer;
+ERROR:  column "nosuch" of relation "ddl_acn_p" does not exist
+ALTER TABLE ddl_acn_p ALTER COLUMN ctid TYPE integer;
+ERROR:  cannot alter system column "ctid"
+LINE 1: ALTER TABLE ddl_acn_p ALTER COLUMN ctid TYPE integer;
+                                           ^
+ALTER TABLE ddl_acn_c ALTER COLUMN qty TYPE integer USING nosuch;
+ERROR:  column "nosuch" does not exist
+LINE 1: ... TABLE ddl_acn_c ALTER COLUMN qty TYPE integer USING nosuch;
+                                                                ^
+CREATE VIEW ddl_acn_v AS SELECT id, name FROM ddl_acn_p;
+ALTER TABLE ddl_acn_p ALTER COLUMN name TYPE text;
+ERROR:  cannot alter type of a column used by a view or rule
+DETAIL:  rule _RETURN on view ddl_acn_v depends on column "name"
+DROP VIEW ddl_acn_v;
+ALTER TABLE ddl_acn_p ALTER COLUMN name TYPE text;
+-- a default is converted with the column
+ALTER TABLE ddl_acn_c ALTER COLUMN qty SET DEFAULT 5;
+ALTER TABLE ddl_acn_c ALTER COLUMN qty TYPE bigint;
+SELECT a.attname, a.atthasdef FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname = 'ddl_acn_c' AND a.attname = 'qty' ORDER BY 1;
+ attname | atthasdef 
+---------+-----------
+ qty     | t
+(1 row)
+
+-- PRIMARY KEY with NOT NULL NO INHERIT
+CREATE TABLE ddl_acn_x (a integer PRIMARY KEY NOT NULL NO INHERIT);
+ERROR:  conflicting NO INHERIT declarations for not-null constraints on column "a"
+-- inside a transaction block
+BEGIN;
+ALTER TABLE ddl_acn_c ADD CONSTRAINT ddl_acn_tx CHECK (qty > 0);
+ALTER TABLE ddl_acn_c ALTER COLUMN qty TYPE integer;
+ALTER TABLE ddl_acn_p DROP CONSTRAINT ddl_acn_p_pkey CASCADE;
+ROLLBACK;
+SELECT con.conname, con.contype FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid WHERE c.relname LIKE 'ddl_acn%' ORDER BY 1;
+        conname        | contype 
+-----------------------+---------
+ ddl_acn_name_uq       | u
+ ddl_acn_nv            | c
+ ddl_acn_p_id_not_null | n
+ ddl_acn_p_pkey        | p
+(4 rows)
+
+SELECT t.typname FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_type t ON t.oid = a.atttypid WHERE c.relname = 'ddl_acn_c' AND a.attname = 'qty' ORDER BY 1;
+ typname 
+---------
+ int8
+(1 row)
+
+-- clean up
+DROP TABLE ddl_acn_c, ddl_acn_p;
+SELECT count(*) FROM pg_class WHERE relname LIKE 'ddl_acn%';
+ count 
+-------
+     0
+(1 row)
+
+SELECT count(*) FROM pg_constraint con WHERE NOT EXISTS (SELECT 1 FROM pg_class c WHERE c.oid = con.conrelid) AND con.conrelid <> 0;
+ count 
+-------
+     0
+(1 row)
+

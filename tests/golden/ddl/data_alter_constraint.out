@@ -1,0 +1,83 @@
+-- ADD CONSTRAINT validation and ALTER COLUMN TYPE on tables with rows
+CREATE TABLE ddl_dac_p (id integer, name text, n text);
+INSERT INTO ddl_dac_p VALUES (1, 'a', '10'), (2, 'b', '20'), (3, 'b', NULL);
+CREATE TABLE ddl_dac_c (pid integer, q integer);
+INSERT INTO ddl_dac_c VALUES (1, 5), (4, -1);
+-- validation failures
+ALTER TABLE ddl_dac_p ADD UNIQUE (name);
+ERROR:  could not create unique index "ddl_dac_p_name_key"
+DETAIL:  Key (name)=(b) is duplicated.
+ALTER TABLE ddl_dac_p ADD CONSTRAINT ddl_dac_n_nn NOT NULL n;
+ERROR:  column "n" of relation "ddl_dac_p" contains null values
+ALTER TABLE ddl_dac_p ADD PRIMARY KEY (id);
+ALTER TABLE ddl_dac_c ADD CHECK (q > 0);
+ERROR:  check constraint "ddl_dac_c_q_check" of relation "ddl_dac_c" is violated by some row
+ALTER TABLE ddl_dac_c ADD FOREIGN KEY (pid) REFERENCES ddl_dac_p;
+ERROR:  insert or update on table "ddl_dac_c" violates foreign key constraint "ddl_dac_c_pid_fkey"
+DETAIL:  Key (pid)=(4) is not present in table "ddl_dac_p".
+ALTER TABLE ddl_dac_c ADD CONSTRAINT ddl_dac_nv CHECK (q > 0) NOT VALID;
+INSERT INTO ddl_dac_c VALUES (1, 0);
+ERROR:  new row for relation "ddl_dac_c" violates check constraint "ddl_dac_nv"
+DETAIL:  Failing row contains (1, 0).
+ALTER TABLE ddl_dac_c VALIDATE CONSTRAINT ddl_dac_nv;
+ERROR:  check constraint "ddl_dac_nv" of relation "ddl_dac_c" is violated by some row
+DELETE FROM ddl_dac_c WHERE q <= 0;
+ALTER TABLE ddl_dac_c VALIDATE CONSTRAINT ddl_dac_nv;
+SELECT con.conname, con.convalidated FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid WHERE c.relname = 'ddl_dac_c' ORDER BY 1;
+  conname   | convalidated 
+------------+--------------
+ ddl_dac_nv | t
+(1 row)
+
+ALTER TABLE ddl_dac_c ADD FOREIGN KEY (pid) REFERENCES ddl_dac_p;
+INSERT INTO ddl_dac_c VALUES (9, 1);
+ERROR:  insert or update on table "ddl_dac_c" violates foreign key constraint "ddl_dac_c_pid_fkey"
+DETAIL:  Key (pid)=(9) is not present in table "ddl_dac_p".
+-- ALTER COLUMN TYPE converts the rows
+ALTER TABLE ddl_dac_p ALTER COLUMN n TYPE integer;
+ERROR:  column "n" cannot be cast automatically to type integer
+HINT:  You might need to specify "USING n::integer".
+ALTER TABLE ddl_dac_p ALTER COLUMN n TYPE integer USING n::integer;
+SELECT id, n, n + 1 AS m FROM ddl_dac_p ORDER BY id;
+ id | n  | m  
+----+----+----
+  1 | 10 | 11
+  2 | 20 | 21
+  3 |    |   
+(3 rows)
+
+ALTER TABLE ddl_dac_p ALTER COLUMN name TYPE varchar(1);
+UPDATE ddl_dac_p SET name = 'cc' WHERE id = 3;
+ERROR:  value too long for type character varying(1)
+ALTER TABLE ddl_dac_p ALTER COLUMN name TYPE varchar(1) USING substr(name, 1, 1);
+SELECT id, name FROM ddl_dac_p ORDER BY id;
+ id | name 
+----+------
+  1 | a
+  2 | b
+  3 | b
+(3 rows)
+
+-- a referenced key changes type only without the foreign key (pqlite: D9)
+ALTER TABLE ddl_dac_c DROP CONSTRAINT ddl_dac_c_pid_fkey;
+ALTER TABLE ddl_dac_p ALTER COLUMN id TYPE bigint;
+INSERT INTO ddl_dac_p VALUES (1, 'z', 0);
+ERROR:  duplicate key value violates unique constraint "ddl_dac_p_pkey"
+DETAIL:  Key (id)=(1) already exists.
+INSERT INTO ddl_dac_p VALUES (4, 'd', 4);
+INSERT INTO ddl_dac_c VALUES (4, 2);
+SELECT pid, q FROM ddl_dac_c ORDER BY pid;
+ pid | q 
+-----+---
+   1 | 5
+   4 | 2
+(2 rows)
+
+-- clean up
+DROP TABLE ddl_dac_c, ddl_dac_p;
+SELECT count(*) FROM pg_class WHERE relname LIKE 'ddl_dac%';
+ count 
+-------
+     0
+(1 row)
+

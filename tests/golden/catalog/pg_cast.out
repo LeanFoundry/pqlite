@@ -1,0 +1,28 @@
+-- system catalog pg_cast: rows below FirstUnpinnedObjectId (12000)
+SELECT count(*) FROM pg_cast WHERE oid < 12000;
+ count 
+-------
+   235
+(1 row)
+
+SELECT oid, castsource, casttarget, castfunc, castcontext, castmethod
+FROM pg_cast WHERE oid < 12000 AND oid::int8 % 16 = 0 ORDER BY oid;
+  oid  | castsource | casttarget | castfunc | castcontext | castmethod 
+-------+------------+------------+----------+-------------+------------
+ 10000 |         20 |         21 |      714 | a           | f
+ 10016 |        700 |         21 |      238 | a           | f
+ 10032 |         23 |        790 |     3811 | a           | f
+ 10048 |         24 |         23 |        0 | a           | b
+ 10064 |       2203 |         23 |        0 | a           | b
+ 10080 |       2205 |         23 |        0 | a           | b
+ 10096 |       3734 |         26 |        0 | i           | b
+ 10112 |       4096 |         26 |        0 | i           | b
+ 10128 |       1042 |       1043 |      401 | i           | f
+ 10144 |         23 |         17 |     6368 | e           | f
+ 10160 |       1083 |       1186 |     1370 | i           | f
+ 10176 |        603 |        604 |     1448 | a           | f
+ 10192 |         23 |       1560 |     1683 | e           | f
+ 10208 |        142 |       1042 |        0 | a           | b
+ 10224 |       3802 |         21 |     3450 | e           | f
+(15 rows)
+

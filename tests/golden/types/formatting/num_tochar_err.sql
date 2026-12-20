@@ -1,0 +1,19 @@
+-- number template errors with their texts and details (default verbosity)
+SELECT to_char(1, '9EEEE9');
+SELECT to_char(1, '9PR9');
+SELECT to_char(1, '9PR0');
+SELECT to_char(1, '9.9.9');
+SELECT to_char(1, '9V9.9');
+SELECT to_char(1, '9.9V9');
+SELECT to_char(1, 'S9S');
+SELECT to_char(1, 'PL9S');
+SELECT to_char(1, 'S9MI');
+SELECT to_char(1, 'S9PL');
+SELECT to_char(1, 'S9SG');
+SELECT to_char(1, 'S9PR');
+SELECT to_char(1, 'RNRN');
+SELECT to_char(1, '9RN');
+SELECT to_char(1, 'RN9');
+SELECT to_char(1, '9EEEEEEEE');
+SELECT to_char(1, 'S9EEEE');
+SELECT to_char(1, '9,9EEEE');

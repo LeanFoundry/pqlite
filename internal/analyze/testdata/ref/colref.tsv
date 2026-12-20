@@ -1,0 +1,61 @@
+# Recorded from PostgreSQL 18.7 (Debian 18.7-1.pgdg12+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+# by `go test -tags pgrecord -run TestRecord ./internal/analyze` (record_test.go) on 2026-11-26. Do not edit.
+# sql ok name typeoid typmod tree value | sql err sqlstate position message detail hint
+# tree is the shape dump of the first target expression, - if it has a node the typed tree lacks;
+# value is - (not run), \N (NULL), the text, or error(sqlstate)=message.
+"SELECT relname AS x FROM pg_class"	ok	"x"	19	-1	"Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0\n"	-
+"SELECT pg_class.relname AS x FROM pg_class"	ok	"x"	19	-1	"Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0\n"	-
+"SELECT pg_catalog.pg_class.relname AS x FROM pg_class"	ok	"x"	19	-1	"Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0\n"	-
+"SELECT c.relname AS x FROM pg_class"	err	42P01	8	"missing FROM-clause entry for table \"c\""	""	""
+"SELECT c.relname AS x FROM pg_class c"	ok	"x"	19	-1	"Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0\n"	-
+"SELECT pg_class.relname AS x FROM pg_class c"	err	42P01	8	"invalid reference to FROM-clause entry for table \"pg_class\""	""	"Perhaps you meant to reference the table alias \"c\"."
+"SELECT nosuch AS x FROM pg_class"	err	42703	8	"column \"nosuch\" does not exist"	""	""
+"SELECT pg_class.nosuch AS x FROM pg_class"	err	42703	8	"column pg_class.nosuch does not exist"	""	""
+"SELECT nosuch.relname AS x FROM pg_class"	err	42P01	8	"missing FROM-clause entry for table \"nosuch\""	""	""
+"SELECT x.y.z AS x FROM pg_class"	err	42P01	8	"missing FROM-clause entry for table \"y\""	""	""
+"SELECT a.b.c.d AS x FROM pg_class"	err	0A000	8	"cross-database references are not implemented: a.b.c.d"	""	""
+"SELECT pg_class AS x FROM pg_class"	ok	"x"	83	-1	"Var varno=1 varattno=0 vartype=83 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT c AS x FROM pg_class c"	ok	"x"	83	-1	"Var varno=1 varattno=0 vartype=83 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT relname.foo AS x FROM pg_class"	err	42P01	8	"missing FROM-clause entry for table \"relname\""	""	""
+"SELECT (relname).foo AS x FROM pg_class"	err	42809	9	"column notation .foo applied to type name, which is not a composite type"	""	""
+"SELECT relpages AS x FROM pg_class"	ok	"x"	23	-1	"Var varno=1 varattno=10 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT reltuples AS x FROM pg_class"	ok	"x"	700	-1	"Var varno=1 varattno=11 vartype=700 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT relkind AS x FROM pg_class"	ok	"x"	18	-1	"Var varno=1 varattno=18 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT relacl AS x FROM pg_class"	ok	"x"	1034	-1	"Var varno=1 varattno=32 vartype=1034 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT relfrozenxid AS x FROM pg_class"	ok	"x"	28	-1	"Var varno=1 varattno=30 vartype=28 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT oid AS x FROM pg_class"	ok	"x"	26	-1	"Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT tableoid AS x FROM pg_class"	ok	"x"	26	-1	"Var varno=1 varattno=-6 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT ctid AS x FROM pg_class"	ok	"x"	27	-1	"Var varno=1 varattno=-1 vartype=27 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT xmin AS x FROM pg_class"	ok	"x"	28	-1	"Var varno=1 varattno=-2 vartype=28 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT relname AS x FROM pg_class AS c(a)"	ok	"x"	19	-1	"Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0\n"	-
+"SELECT a AS x FROM pg_class AS c(a)"	ok	"x"	26	-1	"Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT c.a AS x FROM pg_class AS c(a)"	ok	"x"	26	-1	"Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT oid AS x FROM pg_class, pg_type"	err	42702	8	"column reference \"oid\" is ambiguous"	""	""
+"SELECT attrelid AS x FROM pg_class, pg_attribute"	ok	"x"	26	-1	"Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT pg_class.oid AS x FROM pg_class, pg_type"	ok	"x"	26	-1	"Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT pg_type.oid AS x FROM pg_class, pg_type"	ok	"x"	26	-1	"Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT relname AS x FROM pg_class, pg_class"	err	42712	0	"table name \"pg_class\" specified more than once"	""	""
+"SELECT relname AS x FROM pg_class a, pg_class b"	err	42702	8	"column reference \"relname\" is ambiguous"	""	""
+"SELECT a.relname AS x FROM pg_class a, pg_class b"	ok	"x"	19	-1	"Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0\n"	-
+"SELECT b.relname AS x FROM pg_class a, pg_class b"	ok	"x"	19	-1	"Var varno=2 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0\n"	-
+"SELECT relpages + 1 AS x FROM pg_class"	ok	"x"	23	-1	"OpExpr opno=551 opfuncid=177 opresulttype=23 opcollid=0 inputcollid=0\n  Var varno=1 varattno=10 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0\n  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false\n"	-
+"SELECT relname = 'a' AS x FROM pg_class"	ok	"x"	16	-1	"OpExpr opno=93 opfuncid=62 opresulttype=16 opcollid=0 inputcollid=950\n  Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0\n  Const consttype=19 consttypmod=-1 constcollid=950 constisnull=false\n"	-
+"SELECT proname AS x FROM pg_proc"	ok	"x"	19	-1	"Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0\n"	-
+"SELECT pronargs AS x FROM pg_proc"	ok	"x"	21	-1	"Var varno=1 varattno=17 vartype=21 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT proargtypes AS x FROM pg_proc"	ok	"x"	30	-1	"Var varno=1 varattno=20 vartype=30 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT attname AS x FROM pg_attribute"	ok	"x"	19	-1	"Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0\n"	-
+"SELECT attnum AS x FROM pg_attribute"	ok	"x"	21	-1	"Var varno=1 varattno=5 vartype=21 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT seqtypid AS x FROM pg_sequence"	ok	"x"	26	-1	"Var varno=1 varattno=2 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT typname AS x FROM pg_type"	ok	"x"	19	-1	"Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0\n"	-
+"SELECT pg_catalog.pg_type.typname AS x FROM pg_type"	ok	"x"	19	-1	"Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0\n"	-
+"SELECT pg_proc AS x FROM pg_proc"	ok	"x"	81	-1	"Var varno=1 varattno=0 vartype=81 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT relname AS x FROM nosuch"	err	42P01	26	"relation \"nosuch\" does not exist"	""	""
+"SELECT relname AS x FROM nosuch.pg_class"	err	42P01	26	"relation \"nosuch.pg_class\" does not exist"	""	""
+"SELECT relname AS x FROM pg_catalog.pg_class"	ok	"x"	19	-1	"Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0\n"	-
+"SELECT pg_class.relname AS x FROM pg_catalog.pg_class"	ok	"x"	19	-1	"Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0\n"	-
+"SELECT pg_catalog.pg_class.relname AS x FROM pg_catalog.pg_class"	ok	"x"	19	-1	"Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0\n"	-
+"SELECT typelem AS x FROM pg_type AS t"	ok	"x"	26	-1	"Var varno=1 varattno=14 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT t.typelem AS x FROM pg_type AS t"	ok	"x"	26	-1	"Var varno=1 varattno=14 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0\n"	-
+"SELECT relname AS x"	err	42703	8	"column \"relname\" does not exist"	""	""
+"SELECT nosuch AS x"	err	42703	8	"column \"nosuch\" does not exist"	""	""
+"SELECT pg_class.relname AS x"	err	42P01	8	"missing FROM-clause entry for table \"pg_class\""	""	""

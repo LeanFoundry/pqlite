@@ -1,0 +1,1 @@
+SELECT y FROM (SELECT x AS y FROM (VALUES (3),(1),(2)) v(x) LIMIT 2) s ORDER BY y

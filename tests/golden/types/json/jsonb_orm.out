@@ -1,0 +1,362 @@
+-- jsonb as applications use it: defaults, btree, expression and GIN indexes, filters, updates, upserts, reports.
+CREATE TABLE jb_users (id int PRIMARY KEY, email text NOT NULL UNIQUE, profile jsonb NOT NULL DEFAULT '{}'::jsonb, settings jsonb DEFAULT '{"theme": "light", "notify": true}', tags jsonb NOT NULL DEFAULT '[]');
+CREATE INDEX jb_users_profile_gin ON jb_users USING gin (profile);
+CREATE INDEX jb_users_tags_path ON jb_users USING gin (tags jsonb_path_ops);
+CREATE INDEX jb_users_city ON jb_users ((profile ->> 'city'));
+CREATE INDEX jb_users_settings ON jb_users (settings);
+SELECT c.relname, a.amname FROM pg_class c JOIN pg_am a ON a.oid = c.relam WHERE c.relname IN ('jb_users_profile_gin', 'jb_users_tags_path', 'jb_users_city', 'jb_users_settings') ORDER BY c.relname;
+       relname        | amname 
+----------------------+--------
+ jb_users_city        | btree
+ jb_users_profile_gin | gin
+ jb_users_settings    | btree
+ jb_users_tags_path   | gin
+(4 rows)
+
+INSERT INTO jb_users (id, email, profile, tags) VALUES (1, 'a@example.com', '{"name":"Ann","age":31,"city":"Oslo","address":{"zip":"0150","geo":[59.9,10.7]}}', '["admin","dev"]'), (2, 'b@example.com', '{"name":"Bob","age":25,"city":"Rome"}', '["dev"]'), (3, 'c@example.com', '{"name":"Cy","city":"Oslo","age":null}', '[]');
+INSERT INTO jb_users (id, email) VALUES (4, 'd@example.com') RETURNING id, profile, settings, tags;
+ id | profile |              settings              | tags 
+----+---------+------------------------------------+------
+  4 | {}      | {"theme": "light", "notify": true} | []
+(1 row)
+
+INSERT INTO jb_users (id, email, settings) VALUES (5, 'e@example.com', NULL) RETURNING id, settings;
+ id | settings 
+----+----------
+  5 | 
+(1 row)
+
+SELECT id, email, profile, settings, tags FROM jb_users ORDER BY id;
+ id |     email     |                                           profile                                           |              settings              |       tags       
+----+---------------+---------------------------------------------------------------------------------------------+------------------------------------+------------------
+  1 | a@example.com | {"age": 31, "city": "Oslo", "name": "Ann", "address": {"geo": [59.9, 10.7], "zip": "0150"}} | {"theme": "light", "notify": true} | ["admin", "dev"]
+  2 | b@example.com | {"age": 25, "city": "Rome", "name": "Bob"}                                                  | {"theme": "light", "notify": true} | ["dev"]
+  3 | c@example.com | {"age": null, "city": "Oslo", "name": "Cy"}                                                 | {"theme": "light", "notify": true} | []
+  4 | d@example.com | {}                                                                                          | {"theme": "light", "notify": true} | []
+  5 | e@example.com | {}                                                                                          |                                    | []
+(5 rows)
+
+SELECT id, profile ->> 'name' AS name, (profile ->> 'age')::int AS age FROM jb_users WHERE profile ->> 'city' = 'Oslo' ORDER BY id;
+ id | name | age 
+----+------+-----
+  1 | Ann  |  31
+  3 | Cy   |    
+(2 rows)
+
+SELECT id FROM jb_users WHERE profile @> '{"city":"Oslo"}' ORDER BY id;
+ id 
+----
+  1
+  3
+(2 rows)
+
+SELECT id FROM jb_users WHERE profile @> '{"address":{"zip":"0150"}}' ORDER BY id;
+ id 
+----
+  1
+(1 row)
+
+SELECT id FROM jb_users WHERE tags @> '["dev"]' ORDER BY id;
+ id 
+----
+  1
+  2
+(2 rows)
+
+SELECT id FROM jb_users WHERE tags ? 'admin' ORDER BY id;
+ id 
+----
+  1
+(1 row)
+
+SELECT id FROM jb_users WHERE profile ? 'age' AND profile -> 'age' <> 'null' ORDER BY id;
+ id 
+----
+  1
+  2
+(2 rows)
+
+SELECT id FROM jb_users WHERE profile ?| ARRAY['address','nickname'] ORDER BY id;
+ id 
+----
+  1
+(1 row)
+
+SELECT id FROM jb_users WHERE (profile ->> 'age')::int >= 30 ORDER BY id;
+ id 
+----
+  1
+(1 row)
+
+SELECT id FROM jb_users WHERE profile #>> '{address,geo,0}' IS NOT NULL ORDER BY id;
+ id 
+----
+  1
+(1 row)
+
+SELECT id FROM jb_users WHERE profile -> 'name' = '"Bob"' ORDER BY id;
+ id 
+----
+  2
+(1 row)
+
+SELECT id FROM jb_users WHERE profile ->> 'name' IN ('Ann','Cy') ORDER BY id;
+ id 
+----
+  1
+  3
+(2 rows)
+
+SELECT id FROM jb_users WHERE profile ->> 'age' IS NULL ORDER BY id;
+ id 
+----
+  3
+  4
+  5
+(3 rows)
+
+SELECT id FROM jb_users WHERE settings = '{"notify":true,"theme":"light"}' ORDER BY id;
+ id 
+----
+  1
+  2
+  3
+  4
+(4 rows)
+
+SELECT id FROM jb_users WHERE settings IS NULL OR settings @> '{"theme":"dark"}' ORDER BY id;
+ id 
+----
+  5
+(1 row)
+
+SELECT id FROM jb_users WHERE profile = '{}' ORDER BY id;
+ id 
+----
+  4
+  5
+(2 rows)
+
+SELECT id FROM jb_users WHERE jsonb_array_length(tags) > 0 ORDER BY id;
+ id 
+----
+  1
+  2
+(2 rows)
+
+SELECT id FROM jb_users WHERE NOT (profile @> '{"city":"Oslo"}') ORDER BY id;
+ id 
+----
+  2
+  4
+  5
+(3 rows)
+
+SELECT profile ->> 'city' AS city, count(*), jsonb_agg(profile -> 'name' ORDER BY id) FROM jb_users GROUP BY profile ->> 'city' ORDER BY city NULLS LAST;
+ city | count |   jsonb_agg   
+------+-------+---------------
+ Oslo |     2 | ["Ann", "Cy"]
+ Rome |     1 | ["Bob"]
+      |     2 | [null, null]
+(3 rows)
+
+SELECT id, profile ->> 'name' FROM jb_users ORDER BY profile ->> 'name' NULLS FIRST, id;
+ id | ?column? 
+----+----------
+  4 | 
+  5 | 
+  1 | Ann
+  2 | Bob
+  3 | Cy
+(5 rows)
+
+SELECT id FROM jb_users ORDER BY (profile ->> 'age')::int DESC NULLS LAST, id;
+ id 
+----
+  1
+  2
+  3
+  4
+  5
+(5 rows)
+
+SELECT settings, count(*) FROM jb_users WHERE settings IS NOT NULL GROUP BY settings ORDER BY settings;
+              settings              | count 
+------------------------------------+-------
+ {"theme": "light", "notify": true} |     4
+(1 row)
+
+UPDATE jb_users SET settings = settings || '{"theme":"dark"}'::jsonb WHERE email = 'a@example.com' RETURNING settings;
+             settings              
+-----------------------------------
+ {"theme": "dark", "notify": true}
+(1 row)
+
+UPDATE jb_users SET profile = jsonb_set(profile, '{address,zip}', '"0151"') WHERE id = 1 RETURNING profile -> 'address';
+               ?column?               
+--------------------------------------
+ {"geo": [59.9, 10.7], "zip": "0151"}
+(1 row)
+
+UPDATE jb_users SET profile = jsonb_set(profile, '{age}', to_jsonb((profile ->> 'age')::int + 1)) WHERE id = 2 RETURNING id, profile -> 'age';
+ id | ?column? 
+----+----------
+  2 | 26
+(1 row)
+
+UPDATE jb_users SET profile = profile - 'age' WHERE id = 3 RETURNING profile;
+            profile             
+--------------------------------
+ {"city": "Oslo", "name": "Cy"}
+(1 row)
+
+UPDATE jb_users SET profile = profile #- '{address,geo}' WHERE id = 1 RETURNING profile;
+                                profile                                 
+------------------------------------------------------------------------
+ {"age": 31, "city": "Oslo", "name": "Ann", "address": {"zip": "0151"}}
+(1 row)
+
+UPDATE jb_users SET tags = tags || '"new"'::jsonb WHERE NOT tags ? 'new' AND id <= 2;
+UPDATE jb_users SET tags = tags - 'dev' WHERE id = 2;
+UPDATE jb_users SET settings = COALESCE(settings, '{}'::jsonb) || jsonb_build_object('lang', 'en', 'updated', true) WHERE id = 5;
+UPDATE jb_users SET profile = jsonb_strip_nulls(profile || '{"nickname":null,"verified":true}'::jsonb) WHERE id = 4;
+SELECT id, profile, settings, tags FROM jb_users ORDER BY id;
+ id |                                profile                                 |              settings              |          tags           
+----+------------------------------------------------------------------------+------------------------------------+-------------------------
+  1 | {"age": 31, "city": "Oslo", "name": "Ann", "address": {"zip": "0151"}} | {"theme": "dark", "notify": true}  | ["admin", "dev", "new"]
+  2 | {"age": 26, "city": "Rome", "name": "Bob"}                             | {"theme": "light", "notify": true} | ["new"]
+  3 | {"city": "Oslo", "name": "Cy"}                                         | {"theme": "light", "notify": true} | []
+  4 | {"verified": true}                                                     | {"theme": "light", "notify": true} | []
+  5 | {}                                                                     | {"lang": "en", "updated": true}    | []
+(5 rows)
+
+INSERT INTO jb_users (id, email, profile) VALUES (6, 'a@example.com', '{"name":"Ann2"}') ON CONFLICT (email) DO UPDATE SET profile = jb_users.profile || EXCLUDED.profile RETURNING id, profile;
+ id |                                 profile                                 
+----+-------------------------------------------------------------------------
+  1 | {"age": 31, "city": "Oslo", "name": "Ann2", "address": {"zip": "0151"}}
+(1 row)
+
+INSERT INTO jb_users (id, email, profile) VALUES (6, 'f@example.com', '{"name":"Fay"}') ON CONFLICT (email) DO NOTHING RETURNING id;
+ id 
+----
+  6
+(1 row)
+
+CREATE TABLE jb_orders (id int PRIMARY KEY, user_id int NOT NULL REFERENCES jb_users (id), payload jsonb NOT NULL, CHECK (jsonb_typeof(payload) = 'object'));
+INSERT INTO jb_orders VALUES (1, 1, '{"status":"paid","total":30.50,"items":[{"sku":"A","qty":1,"price":10.50},{"sku":"B","qty":2,"price":10}]}'), (2, 1, '{"status":"new","total":5,"items":[{"sku":"C","qty":1,"price":5}]}'), (3, 2, '{"status":"paid","total":12.00,"items":[]}');
+INSERT INTO jb_orders VALUES (4, 2, '[1,2]');
+ERROR:  new row for relation "jb_orders" violates check constraint "jb_orders_payload_check"
+DETAIL:  Failing row contains (4, 2, [1, 2]).
+SELECT u.email, o.payload ->> 'status', (o.payload ->> 'total')::numeric FROM jb_orders o JOIN jb_users u ON u.id = o.user_id ORDER BY o.id;
+     email     | ?column? | numeric 
+---------------+----------+---------
+ a@example.com | paid     |   30.50
+ a@example.com | new      |       5
+ b@example.com | paid     |   12.00
+(3 rows)
+
+SELECT o.payload ->> 'status' AS status, sum((o.payload ->> 'total')::numeric), count(*) FROM jb_orders o GROUP BY 1 ORDER BY 1;
+ status |  sum  | count 
+--------+-------+-------
+ new    |     5 |     1
+ paid   | 42.50 |     2
+(2 rows)
+
+SELECT o.id, i ->> 'sku' AS sku, (i ->> 'qty')::int * (i ->> 'price')::numeric AS line FROM jb_orders o, jsonb_array_elements(o.payload -> 'items') AS i ORDER BY 1, 2;
+ id | sku | line  
+----+-----+-------
+  1 | A   | 10.50
+  1 | B   |    20
+  2 | C   |     5
+(3 rows)
+
+SELECT o.id FROM jb_orders o WHERE EXISTS (SELECT 1 FROM jsonb_array_elements(o.payload -> 'items') i WHERE i ->> 'sku' = 'B') ORDER BY 1;
+ id 
+----
+  1
+(1 row)
+
+SELECT o.id FROM jb_orders o WHERE o.payload @> '{"items":[{"sku":"C"}]}' ORDER BY 1;
+ id 
+----
+  2
+(1 row)
+
+SELECT u.id, jsonb_build_object('email', u.email, 'orders', COALESCE((SELECT jsonb_agg(jsonb_build_object('id', o.id, 'status', o.payload -> 'status') ORDER BY o.id) FROM jb_orders o WHERE o.user_id = u.id), '[]'::jsonb)) FROM jb_users u WHERE u.id <= 3 ORDER BY u.id;
+ id |                                       jsonb_build_object                                        
+----+-------------------------------------------------------------------------------------------------
+  1 | {"email": "a@example.com", "orders": [{"id": 1, "status": "paid"}, {"id": 2, "status": "new"}]}
+  2 | {"email": "b@example.com", "orders": [{"id": 3, "status": "paid"}]}
+  3 | {"email": "c@example.com", "orders": []}
+(3 rows)
+
+SELECT to_jsonb(o) FROM jb_orders o WHERE id = 2;
+                                                     to_jsonb                                                     
+------------------------------------------------------------------------------------------------------------------
+ {"id": 2, "payload": {"items": [{"qty": 1, "sku": "C", "price": 5}], "total": 5, "status": "new"}, "user_id": 1}
+(1 row)
+
+SELECT jsonb_object_agg(u.email, u.tags ORDER BY u.id) FROM jb_users u WHERE u.id <= 2;
+                           jsonb_object_agg                           
+----------------------------------------------------------------------
+ {"a@example.com": ["admin", "dev", "new"], "b@example.com": ["new"]}
+(1 row)
+
+SELECT k, count(*) FROM jb_users u, jsonb_object_keys(u.profile) AS k GROUP BY k ORDER BY k;
+    k     | count 
+----------+-------
+ address  |     1
+ age      |     2
+ city     |     3
+ name     |     4
+ verified |     1
+(5 rows)
+
+SELECT jsonb_pretty(payload) FROM jb_orders WHERE id = 2;
+      jsonb_pretty       
+-------------------------
+ {                      +
+     "items": [         +
+         {              +
+             "qty": 1,  +
+             "sku": "C",+
+             "price": 5 +
+         }              +
+     ],                 +
+     "total": 5,        +
+     "status": "new"    +
+ }
+(1 row)
+
+DELETE FROM jb_orders WHERE payload ->> 'status' = 'new' RETURNING id, payload -> 'total';
+ id | ?column? 
+----+----------
+  2 | 5
+(1 row)
+
+ALTER TABLE jb_users ADD COLUMN extra jsonb NOT NULL DEFAULT '{"v": 1}';
+SELECT id, extra FROM jb_users ORDER BY id;
+ id |  extra   
+----+----------
+  1 | {"v": 1}
+  2 | {"v": 1}
+  3 | {"v": 1}
+  4 | {"v": 1}
+  5 | {"v": 1}
+  6 | {"v": 1}
+(6 rows)
+
+CREATE VIEW jb_user_v AS SELECT id, profile ->> 'name' AS name, tags FROM jb_users WHERE profile ? 'name';
+SELECT * FROM jb_user_v ORDER BY id;
+ id | name |          tags           
+----+------+-------------------------
+  1 | Ann2 | ["admin", "dev", "new"]
+  2 | Bob  | ["new"]
+  3 | Cy   | []
+  6 | Fay  | []
+(4 rows)
+
+DROP VIEW jb_user_v;
+DROP INDEX jb_users_profile_gin;
+DROP TABLE jb_orders;
+DROP TABLE jb_users;

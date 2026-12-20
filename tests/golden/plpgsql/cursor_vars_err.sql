@@ -1,0 +1,16 @@
+CREATE TABLE cve_t (id int);
+INSERT INTO cve_t VALUES (1), (2);
+DO $$ DECLARE c refcursor; i int; BEGIN FETCH c INTO i; END $$;
+DO $$ DECLARE c refcursor; BEGIN CLOSE c; END $$;
+DO $$ DECLARE c refcursor := 'nonesuch'; i int; BEGIN FETCH c INTO i; END $$;
+DO $$ DECLARE c refcursor := 'nonesuch'; BEGIN CLOSE c; END $$;
+DO $$ DECLARE c refcursor := 'nonesuch'; BEGIN MOVE c; END $$;
+DO $$ DECLARE c refcursor; i int; BEGIN OPEN c FOR SELECT 1; FETCH ABSOLUTE NULL FROM c INTO i; END $$;
+DO $$ DECLARE c refcursor; i int; BEGIN OPEN c NO SCROLL FOR SELECT 1; FETCH BACKWARD FROM c INTO i; END $$;
+DO $$ DECLARE c refcursor := 'cve_dup'; BEGIN OPEN c FOR SELECT 1; OPEN c FOR SELECT 2; END $$;
+DO $$ DECLARE c refcursor; BEGIN OPEN c FOR INSERT INTO cve_t VALUES (3); END $$;
+DO $$ DECLARE c refcursor; BEGIN OPEN c FOR EXECUTE 'SELECT 1; SELECT 2'; END $$;
+DO $$ DECLARE c refcursor; BEGIN OPEN c FOR EXECUTE 'INSERT INTO cve_t VALUES (3)'; END $$;
+DO $$ DECLARE c refcursor; BEGIN OPEN c FOR EXECUTE NULL; END $$;
+DO $$ DECLARE c CURSOR FOR SELECT 1; BEGIN c := 'cve_b'; OPEN c; OPEN c; END $$;
+DO $$ DECLARE c CURSOR FOR SELECT 1; BEGIN c := 'cve_c'; OPEN c; CLOSE c; CLOSE c; END $$;

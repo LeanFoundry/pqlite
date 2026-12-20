@@ -1,0 +1,38 @@
+-- values that the input function rejects: CONTEXT names the parameter and the value
+SELECT $1::int AS r \bind abc \g
+ERROR:  invalid input syntax for type integer: "abc"
+CONTEXT:  unnamed portal parameter $1 = '...'
+SELECT $1::int AS r \bind '' \g
+ERROR:  invalid input syntax for type integer: ""
+CONTEXT:  unnamed portal parameter $1 = ''
+SELECT $1::bool AS a, $2::int AS b \bind t xx \g
+ERROR:  invalid input syntax for type integer: "xx"
+CONTEXT:  unnamed portal parameter $2 = '...'
+SELECT $1::bool AS r \bind 'it''s' \g
+ERROR:  invalid input syntax for type boolean: "it's"
+CONTEXT:  unnamed portal parameter $1 = '...'
+SELECT $1::bytea AS r \bind '\\xzz' \g
+ERROR:  invalid hexadecimal digit: "z"
+CONTEXT:  unnamed portal parameter $1 = '...'
+SELECT $1::int2 AS r \bind 32768 \g
+ERROR:  value "32768" is out of range for type smallint
+CONTEXT:  unnamed portal parameter $1 = '...'
+SELECT $1::regclass AS r \bind ext_bind_errors_nope \g
+ERROR:  relation "ext_bind_errors_nope" does not exist
+CONTEXT:  unnamed portal parameter $1 = '...'
+-- the number of values must match the statement
+SELECT $1::int AS a, $2::int AS b \bind 1 \g
+ERROR:  bind message supplies 1 parameters, but prepared statement "" requires 2
+SELECT $1::int AS a \bind 1 2 \g
+ERROR:  bind message supplies 2 parameters, but prepared statement "" requires 1
+SELECT 1 AS one \bind 1 \g
+ERROR:  bind message supplies 1 parameters, but prepared statement "" requires 0
+SELECT $1::int AS a \bind \g
+ERROR:  bind message supplies 0 parameters, but prepared statement "" requires 1
+-- the session still works
+SELECT $1::int + 1 AS r \bind 1 \g
+ r 
+---
+ 2
+(1 row)
+

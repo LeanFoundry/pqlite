@@ -1,0 +1,269 @@
+-- SELECT amtype, amname FROM pg_am GROUP BY amtype, amname
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=true hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry eref="*GROUP*" erefcols=["amtype" "amname"] rtekind=9 lateral=false infromcl=false
+      groupexprs:
+        Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+        Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=15
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="amtype" ressortgroupref=1 resorigtbl=2601 resorigcol=4 resjunk=false
+      Var varno=2 varattno=1 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+    TargetEntry resno=2 resname="amname" ressortgroupref=2 resorigtbl=2601 resorigcol=2 resjunk=false
+      Var varno=2 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=-1
+  groupclause:
+    SortGroupClause tlesortgroupref=1 eqop=92 sortop=631 reverse_sort=false nulls_first=false hashable=true
+    SortGroupClause tlesortgroupref=2 eqop=93 sortop=660 reverse_sort=false nulls_first=false hashable=true
+
+-- SELECT amname FROM pg_am GROUP BY 1
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=true hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry eref="*GROUP*" erefcols=["amname"] rtekind=9 lateral=false infromcl=false
+      groupexprs:
+        Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="amname" ressortgroupref=1 resorigtbl=2601 resorigcol=2 resjunk=false
+      Var varno=2 varattno=1 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=-1
+  groupclause:
+    SortGroupClause tlesortgroupref=1 eqop=93 sortop=660 reverse_sort=false nulls_first=false hashable=true
+
+-- SELECT amname FROM pg_am GROUP BY 2
+ERROR 42P10 pos=35: GROUP BY position 2 is not in select list
+
+-- SELECT amname AS n, oid AS n FROM pg_am GROUP BY n
+ERROR 42702 pos=50: GROUP BY "n" is ambiguous
+
+-- SELECT amname || 'x' FROM pg_am GROUP BY amname || 'x'
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=true hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry eref="*GROUP*" erefcols=["?column?"] rtekind=9 lateral=false infromcl=false
+      groupexprs:
+        OpExpr opno=654 opfuncid=1258 opresulttype=25 opcollid=950 inputcollid=950 | vol=i loc=14
+          FuncExpr funcid=406 funcresulttype=25 funcretset=false funcvariadic=false funcformat=2 funccollid=950 inputcollid=950 | vol=i loc=-1
+            Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+          Const consttype=25 consttypmod=-1 constcollid=100 constisnull=false | val="x" loc=17
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="?column?" ressortgroupref=1 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=2 varattno=1 vartype=25 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=-1
+  groupclause:
+    SortGroupClause tlesortgroupref=1 eqop=98 sortop=664 reverse_sort=false nulls_first=false hashable=true
+
+-- SELECT relpages + 1 FROM pg_class GROUP BY relpages
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=true hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry eref="pg_class" erefcols=["oid" "relname" "relnamespace" "reltype" "reloftype" "relowner" "relam" "relfilenode" "reltablespace" "relpages" "reltuples" "relallvisible" "relallfrozen" "reltoastrelid" "relhasindex" "relisshared" "relpersistence" "relkind" "relnatts" "relchecks" "relhasrules" "relhastriggers" "relhassubclass" "relrowsecurity" "relforcerowsecurity" "relispopulated" "relreplident" "relispartition" "relrewrite" "relfrozenxid" "relminmxid" "relacl" "reloptions" "relpartbound"] rtekind=0 relid=1259 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry eref="*GROUP*" erefcols=["?column?"] rtekind=9 lateral=false infromcl=false
+      groupexprs:
+        Var varno=1 varattno=10 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=43
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      OpExpr opno=551 opfuncid=177 opresulttype=23 opcollid=0 inputcollid=0 | vol=i loc=16
+        Var varno=2 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+        Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=18
+    TargetEntry resno=2 resname="" ressortgroupref=1 resorigtbl=0 resorigcol=0 resjunk=true
+      Var varno=2 varattno=1 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+  groupclause:
+    SortGroupClause tlesortgroupref=1 eqop=96 sortop=97 reverse_sort=false nulls_first=false hashable=true
+
+-- SELECT relpages FROM pg_class GROUP BY relpages + 1
+ERROR 42803 pos=8: column "pg_class.relpages" must appear in the GROUP BY clause or be used in an aggregate function
+
+-- SELECT amtype FROM pg_am GROUP BY (amname, amtype)
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=true hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry eref="*GROUP*" erefcols=["?column?" "amtype"] rtekind=9 lateral=false infromcl=false
+      groupexprs:
+        Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=35
+        Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="amtype" ressortgroupref=2 resorigtbl=2601 resorigcol=4 resjunk=false
+      Var varno=2 varattno=2 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+    TargetEntry resno=2 resname="" ressortgroupref=1 resorigtbl=0 resorigcol=0 resjunk=true
+      Var varno=2 varattno=1 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=-1
+  groupclause:
+    SortGroupClause tlesortgroupref=1 eqop=93 sortop=660 reverse_sort=false nulls_first=false hashable=true
+    SortGroupClause tlesortgroupref=2 eqop=92 sortop=631 reverse_sort=false nulls_first=false hashable=true
+
+-- SELECT amtype, amname FROM pg_am GROUP BY amtype, amname ORDER BY amname DESC, amtype
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=true hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry eref="*GROUP*" erefcols=["amtype" "amname"] rtekind=9 lateral=false infromcl=false
+      groupexprs:
+        Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+        Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=15
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="amtype" ressortgroupref=2 resorigtbl=2601 resorigcol=4 resjunk=false
+      Var varno=2 varattno=1 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+    TargetEntry resno=2 resname="amname" ressortgroupref=1 resorigtbl=2601 resorigcol=2 resjunk=false
+      Var varno=2 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=-1
+  groupclause:
+    SortGroupClause tlesortgroupref=2 eqop=92 sortop=631 reverse_sort=false nulls_first=false hashable=true
+    SortGroupClause tlesortgroupref=1 eqop=93 sortop=662 reverse_sort=true nulls_first=true hashable=true
+  sortclause:
+    SortGroupClause tlesortgroupref=1 eqop=93 sortop=662 reverse_sort=true nulls_first=true hashable=true
+    SortGroupClause tlesortgroupref=2 eqop=92 sortop=631 reverse_sort=false nulls_first=false hashable=true
+
+-- SELECT amname FROM pg_am GROUP BY amname HAVING amname > 'a'
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=true hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry eref="*GROUP*" erefcols=["amname"] rtekind=9 lateral=false infromcl=false
+      groupexprs:
+        Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="amname" ressortgroupref=1 resorigtbl=2601 resorigcol=2 resjunk=false
+      Var varno=2 varattno=1 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=-1
+  groupclause:
+    SortGroupClause tlesortgroupref=1 eqop=93 sortop=660 reverse_sort=false nulls_first=false hashable=true
+  havingqual:
+    OpExpr opno=662 opfuncid=657 opresulttype=16 opcollid=0 inputcollid=950 | vol=i loc=55
+      Var varno=2 varattno=1 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=-1
+      Const consttype=19 consttypmod=-1 constcollid=950 constisnull=false | val="a" loc=57
+
+-- SELECT amname FROM pg_am GROUP BY amname ORDER BY oid
+ERROR 42803 pos=51: column "pg_am.oid" must appear in the GROUP BY clause or be used in an aggregate function
+
+-- SELECT 1 FROM pg_am HAVING true
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=false hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry eref="pg_am" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="?column?" ressortgroupref=0 resorigtbl=0 resorigcol=0 resjunk=false
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=7
+  havingqual:
+    Const consttype=16 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=27
+
+-- SELECT * FROM pg_am GROUP BY amname
+ERROR 42803 pos=8: column "pg_am.oid" must appear in the GROUP BY clause or be used in an aggregate function
+
+-- SELECT * FROM (SELECT amtype, amname FROM pg_am GROUP BY amtype) s
+ERROR 42803 pos=31: column "pg_am.amname" must appear in the GROUP BY clause or be used in an aggregate function
+
+-- SELECT oid FROM pg_am a FULL JOIN pg_namespace n USING (oid) GROUP BY oid
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=true hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry alias="a" eref="a" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry alias="n" eref="n" erefcols=["oid" "nspname" "nspowner" "nspacl"] rtekind=0 relid=2615 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry eref="unnamed_join" erefcols=["oid" "amname" "amhandler" "amtype" "nspname" "nspowner" "nspacl"] rtekind=2 jointype=2 joinmergedcols=1 joinleftcols=[1 2 3 4] joinrightcols=[1 2 3 4] lateral=false infromcl=true
+      joinaliasvars:
+        CoalesceExpr coalescetype=26 coalescecollid=0 | loc=-1
+          Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 varnullingrels=[3] | loc=-1
+          Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 varnullingrels=[3] | loc=-1
+        Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 varnullingrels=[3] | loc=-1
+        Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 varnullingrels=[3] | loc=-1
+        Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 varnullingrels=[3] | loc=-1
+        Var varno=2 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 varnullingrels=[3] | loc=-1
+        Var varno=2 varattno=3 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 varnullingrels=[3] | loc=-1
+        Var varno=2 varattno=4 vartype=1034 vartypmod=-1 varcollid=0 varlevelsup=0 varnullingrels=[3] | loc=-1
+    RangeTblEntry eref="*GROUP*" erefcols=["oid"] rtekind=9 lateral=false infromcl=false
+      groupexprs:
+        Var varno=3 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+  jointree:
+    FromExpr
+      fromlist:
+        JoinExpr jointype=2 isnatural=false usingclause=["oid"] rtindex=3
+          larg:
+            RangeTblRef rtindex=1
+          rarg:
+            RangeTblRef rtindex=2
+          quals:
+            OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=-1
+              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+              Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+  targetlist:
+    TargetEntry resno=1 resname="oid" ressortgroupref=1 resorigtbl=0 resorigcol=0 resjunk=false
+      Var varno=4 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+  groupclause:
+    SortGroupClause tlesortgroupref=1 eqop=607 sortop=609 reverse_sort=false nulls_first=false hashable=true
+
+-- SELECT a.oid FROM pg_am a FULL JOIN pg_namespace n USING (oid) GROUP BY oid
+ERROR 42803 pos=8: column "a.oid" must appear in the GROUP BY clause or be used in an aggregate function
+
+-- SELECT n.nspname FROM pg_am a LEFT JOIN pg_namespace n ON a.oid = n.oid GROUP BY n.nspname
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=true hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry alias="a" eref="a" erefcols=["oid" "amname" "amhandler" "amtype"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry alias="n" eref="n" erefcols=["oid" "nspname" "nspowner" "nspacl"] rtekind=0 relid=2615 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry eref="unnamed_join" erefcols=["oid" "amname" "amhandler" "amtype" "oid" "nspname" "nspowner" "nspacl"] rtekind=2 jointype=1 joinmergedcols=0 joinleftcols=[1 2 3 4] joinrightcols=[1 2 3 4] lateral=false infromcl=true
+      joinaliasvars:
+        Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+        Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=-1
+        Var varno=1 varattno=3 vartype=24 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+        Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+        Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 varnullingrels=[3] | loc=-1
+        Var varno=2 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 varnullingrels=[3] | loc=-1
+        Var varno=2 varattno=3 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 varnullingrels=[3] | loc=-1
+        Var varno=2 varattno=4 vartype=1034 vartypmod=-1 varcollid=0 varlevelsup=0 varnullingrels=[3] | loc=-1
+    RangeTblEntry eref="*GROUP*" erefcols=["nspname"] rtekind=9 lateral=false infromcl=false
+      groupexprs:
+        Var varno=2 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 varnullingrels=[3] | loc=7
+  jointree:
+    FromExpr
+      fromlist:
+        JoinExpr jointype=1 isnatural=false usingclause=[] rtindex=3
+          larg:
+            RangeTblRef rtindex=1
+          rarg:
+            RangeTblRef rtindex=2
+          quals:
+            OpExpr opno=607 opfuncid=184 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=64
+              Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=58
+              Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=66
+  targetlist:
+    TargetEntry resno=1 resname="nspname" ressortgroupref=1 resorigtbl=2615 resorigcol=2 resjunk=false
+      Var varno=4 varattno=1 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=-1
+  groupclause:
+    SortGroupClause tlesortgroupref=1 eqop=93 sortop=660 reverse_sort=false nulls_first=false hashable=true
+
+-- SELECT w FROM pg_am a(x, y, z, w) GROUP BY w
+Query commandtype=1 hasaggs=false haswindowfuncs=false hassublinks=false hasdistincton=false hasgrouprte=true hasforupdate=false limitoption=0
+  rtable:
+    RangeTblEntry alias="a" aliascols=["x" "y" "z" "w"] eref="a" erefcols=["x" "y" "z" "w"] rtekind=0 relid=2601 inh=true relkind=r lateral=false infromcl=true
+    RangeTblEntry eref="*GROUP*" erefcols=["w"] rtekind=9 lateral=false infromcl=false
+      groupexprs:
+        Var varno=1 varattno=4 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+  jointree:
+    FromExpr
+      fromlist:
+        RangeTblRef rtindex=1
+  targetlist:
+    TargetEntry resno=1 resname="w" ressortgroupref=1 resorigtbl=2601 resorigcol=4 resjunk=false
+      Var varno=2 varattno=1 vartype=18 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=-1
+  groupclause:
+    SortGroupClause tlesortgroupref=1 eqop=92 sortop=631 reverse_sort=false nulls_first=false hashable=true

@@ -1,0 +1,301 @@
+-- jsonb input and canonical output: key order, duplicate keys, number text, whitespace, escapes, casts.
+SELECT '{"b":1,"a":2}'::jsonb;
+      jsonb       
+------------------
+ {"a": 2, "b": 1}
+(1 row)
+
+SELECT '{"a":1,"a":2,"a":3}'::jsonb;
+  jsonb   
+----------
+ {"a": 3}
+(1 row)
+
+SELECT '{"bb":1,"a":2,"c":3,"aa":4}'::jsonb;
+               jsonb                
+------------------------------------
+ {"a": 2, "c": 3, "aa": 4, "bb": 1}
+(1 row)
+
+SELECT '  { "a" : [ 1 , 2 ,  {"x":null} ] }  '::jsonb;
+           jsonb            
+----------------------------
+ {"a": [1, 2, {"x": null}]}
+(1 row)
+
+SELECT '[]'::jsonb, '{}'::jsonb, '[ ]'::jsonb, '{ }'::jsonb;
+ jsonb | jsonb | jsonb | jsonb 
+-------+-------+-------+-------
+ []    | {}    | []    | {}
+(1 row)
+
+SELECT 'null'::jsonb, 'true'::jsonb, 'false'::jsonb, '"s"'::jsonb, '12'::jsonb;
+ jsonb | jsonb | jsonb | jsonb | jsonb 
+-------+-------+-------+-------+-------
+ null  | true  | false | "s"   | 12
+(1 row)
+
+SELECT '1.0'::jsonb, '1.00'::jsonb, '1e3'::jsonb, '1E-2'::jsonb, '-0'::jsonb, '0.0'::jsonb;
+ jsonb | jsonb | jsonb | jsonb | jsonb | jsonb 
+-------+-------+-------+-------+-------+-------
+ 1.0   | 1.00  | 1000  | 0.01  | 0     | 0.0
+(1 row)
+
+SELECT '1.5e+2'::jsonb, '12345678901234567890123456789.123456789'::jsonb, '1e-10'::jsonb, '1e30'::jsonb;
+ jsonb |                  jsonb                  |    jsonb     |              jsonb              
+-------+-----------------------------------------+--------------+---------------------------------
+ 150   | 12345678901234567890123456789.123456789 | 0.0000000001 | 1000000000000000000000000000000
+(1 row)
+
+SELECT '9999999999999999999999999999999999999999'::jsonb, '0.000000000000000000000000001'::jsonb, '-1.50'::jsonb, '[0.10, -0.0, 1E+2, 10e-1]'::jsonb;
+                  jsonb                   |             jsonb             | jsonb |         jsonb         
+------------------------------------------+-------------------------------+-------+-----------------------
+ 9999999999999999999999999999999999999999 | 0.000000000000000000000000001 | -1.50 | [0.10, 0.0, 100, 1.0]
+(1 row)
+
+SELECT '[1,[2,[3,[4]]],{"a":{"b":{"c":[]}}}]'::jsonb;
+                    jsonb                    
+---------------------------------------------
+ [1, [2, [3, [4]]], {"a": {"b": {"c": []}}}]
+(1 row)
+
+SELECT '"a\tb\n\"q\"\\"'::jsonb;
+      jsonb      
+-----------------
+ "a\tb\n\"q\"\\"
+(1 row)
+
+SELECT '"é€"'::jsonb, '"😀"'::jsonb;
+ jsonb | jsonb 
+-------+-------
+ "é€"  | "😀"
+(1 row)
+
+SELECT '"\u0001\u001f"'::jsonb, '"\/"'::jsonb, '"\b\f\r"'::jsonb;
+     jsonb      | jsonb |  jsonb   
+----------------+-------+----------
+ "\u0001\u001f" | "/"   | "\b\f\r"
+(1 row)
+
+SELECT '{"":1," ":2,"A":3,"a":4,"B":5}'::jsonb;
+                  jsonb                  
+-----------------------------------------
+ {"": 1, " ": 2, "A": 3, "B": 5, "a": 4}
+(1 row)
+
+SELECT '{"é":1,"z":2,"zz":3,"aé":4}'::jsonb;
+               jsonb                
+------------------------------------
+ {"z": 2, "zz": 3, "é": 1, "aé": 4}
+(1 row)
+
+SELECT '{"a":{"z":1,"y":2,"y":3},"a":{"k":1}}'::jsonb;
+      jsonb      
+-----------------
+ {"a": {"k": 1}}
+(1 row)
+
+SELECT ' 1 '::jsonb, E'\n[\t1\n]\n'::jsonb;
+ jsonb | jsonb 
+-------+-------
+ 1     | [1]
+(1 row)
+
+SELECT pg_typeof('1'::jsonb), pg_typeof('{"a":1}'::jsonb::text), pg_typeof('{"a":1}'::jsonb::json);
+ pg_typeof | pg_typeof | pg_typeof 
+-----------+-----------+-----------
+ jsonb     | text      | json
+(1 row)
+
+SELECT '{"a":1}'::jsonb::text, '{"a":1}'::text::jsonb, '{"a": 1.50}'::json::jsonb, '{"b":1,"a":2}'::jsonb::json;
+   text   |  jsonb   |    jsonb    |       json       
+----------+----------+-------------+------------------
+ {"a": 1} | {"a": 1} | {"a": 1.50} | {"a": 2, "b": 1}
+(1 row)
+
+SELECT CAST('[1, 2]' AS jsonb), jsonb '{"k":"v"}';
+ jsonb  |   jsonb    
+--------+------------
+ [1, 2] | {"k": "v"}
+(1 row)
+
+SELECT length('{"a":   1}'::jsonb::text);
+ length 
+--------
+      8
+(1 row)
+
+SELECT '{"a":1,"a":2}'::json::jsonb, ('{"a":1,"a":2}'::json)::text;
+  jsonb   |     text      
+----------+---------------
+ {"a": 2} | {"a":1,"a":2}
+(1 row)
+
+SELECT '{"a":1}'::jsonb::varchar, 'x'::text || '{"a":1}'::jsonb::text, '[1,2]'::varchar::jsonb;
+ varchar  | ?column?  | jsonb  
+----------+-----------+--------
+ {"a": 1} | x{"a": 1} | [1, 2]
+(1 row)
+
+SELECT NULL::jsonb, NULL::jsonb IS NULL, 'null'::jsonb IS NULL;
+ jsonb | ?column? | ?column? 
+-------+----------+----------
+       | t        | f
+(1 row)
+
+CREATE TABLE jb_io (id int PRIMARY KEY, j jsonb, k jsonb NOT NULL DEFAULT '{}', s text);
+INSERT INTO jb_io VALUES (1, '{"b":1,"a":[1,2]}', DEFAULT, '{"x": 1}'), (2, '[1,  2]', '{"k":"v"}', '[3,2,1]'), (3, NULL, '[]', NULL), (4, '"str"', 'null', '7');
+INSERT INTO jb_io (id, j) VALUES (5, '{"n":1.000,"m":1e2}');
+SELECT * FROM jb_io ORDER BY id;
+ id |           j            |     k      |    s     
+----+------------------------+------------+----------
+  1 | {"a": [1, 2], "b": 1}  | {}         | {"x": 1}
+  2 | [1, 2]                 | {"k": "v"} | [3,2,1]
+  3 |                        | []         | 
+  4 | "str"                  | null       | 7
+  5 | {"m": 100, "n": 1.000} | {}         | 
+(5 rows)
+
+SELECT id, s::jsonb, j::text, k::json FROM jb_io ORDER BY id;
+ id |     s     |           j            |     k      
+----+-----------+------------------------+------------
+  1 | {"x": 1}  | {"a": [1, 2], "b": 1}  | {}
+  2 | [3, 2, 1] | [1, 2]                 | {"k": "v"}
+  3 |           |                        | []
+  4 | 7         | "str"                  | null
+  5 |           | {"m": 100, "n": 1.000} | {}
+(5 rows)
+
+UPDATE jb_io SET j = s::jsonb WHERE id = 2 RETURNING j;
+     j     
+-----------
+ [3, 2, 1]
+(1 row)
+
+UPDATE jb_io SET k = '{"z":1,"a":{"q":2,"p":3}}' WHERE id = 1 RETURNING k;
+                k                
+---------------------------------
+ {"a": {"p": 3, "q": 2}, "z": 1}
+(1 row)
+
+INSERT INTO jb_io SELECT id + 10, k, j FROM jb_io WHERE j IS NOT NULL;
+SELECT id, j, k FROM jb_io ORDER BY id;
+ id |                j                |                k                
+----+---------------------------------+---------------------------------
+  1 | {"a": [1, 2], "b": 1}           | {"a": {"p": 3, "q": 2}, "z": 1}
+  2 | [3, 2, 1]                       | {"k": "v"}
+  3 |                                 | []
+  4 | "str"                           | null
+  5 | {"m": 100, "n": 1.000}          | {}
+ 11 | {"a": {"p": 3, "q": 2}, "z": 1} | {"a": [1, 2], "b": 1}
+ 12 | {"k": "v"}                      | [3, 2, 1]
+ 14 | null                            | "str"
+ 15 | {}                              | {"m": 100, "n": 1.000}
+(9 rows)
+
+SELECT a.attname, t.typname FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_type t ON t.oid = a.atttypid WHERE c.relname = 'jb_io' AND a.attnum > 0 ORDER BY a.attnum;
+ attname | typname 
+---------+---------
+ id      | int4
+ j       | jsonb
+ k       | jsonb
+ s       | text
+(4 rows)
+
+-- Errors.
+SELECT ''::jsonb;
+ERROR:  invalid input syntax for type json
+LINE 1: SELECT ''::jsonb;
+               ^
+DETAIL:  The input string ended unexpectedly.
+CONTEXT:  JSON data, line 1: 
+SELECT '{'::jsonb;
+ERROR:  invalid input syntax for type json
+LINE 1: SELECT '{'::jsonb;
+               ^
+DETAIL:  The input string ended unexpectedly.
+CONTEXT:  JSON data, line 1: {
+SELECT '{"a":}'::jsonb;
+ERROR:  invalid input syntax for type json
+LINE 1: SELECT '{"a":}'::jsonb;
+               ^
+DETAIL:  Expected JSON value, but found "}".
+CONTEXT:  JSON data, line 1: {"a":}
+SELECT '[1,]'::jsonb;
+ERROR:  invalid input syntax for type json
+LINE 1: SELECT '[1,]'::jsonb;
+               ^
+DETAIL:  Expected JSON value, but found "]".
+CONTEXT:  JSON data, line 1: [1,]
+SELECT '{a:1}'::jsonb;
+ERROR:  invalid input syntax for type json
+LINE 1: SELECT '{a:1}'::jsonb;
+               ^
+DETAIL:  Token "a" is invalid.
+CONTEXT:  JSON data, line 1: {a...
+SELECT '''x'''::jsonb;
+ERROR:  invalid input syntax for type json
+LINE 1: SELECT '''x'''::jsonb;
+               ^
+DETAIL:  Token "'" is invalid.
+CONTEXT:  JSON data, line 1: '...
+SELECT '01'::jsonb;
+ERROR:  invalid input syntax for type json
+LINE 1: SELECT '01'::jsonb;
+               ^
+DETAIL:  Token "01" is invalid.
+CONTEXT:  JSON data, line 1: 01
+SELECT '1 2'::jsonb;
+ERROR:  invalid input syntax for type json
+LINE 1: SELECT '1 2'::jsonb;
+               ^
+DETAIL:  Expected end of input, but found "2".
+CONTEXT:  JSON data, line 1: 1 2
+SELECT 'NaN'::jsonb;
+ERROR:  invalid input syntax for type json
+LINE 1: SELECT 'NaN'::jsonb;
+               ^
+DETAIL:  Token "NaN" is invalid.
+CONTEXT:  JSON data, line 1: NaN
+SELECT '"\u0000"'::jsonb;
+ERROR:  unsupported Unicode escape sequence
+LINE 1: SELECT '"\u0000"'::jsonb;
+               ^
+DETAIL:  \u0000 cannot be converted to text.
+CONTEXT:  JSON data, line 1: "\u0000...
+SELECT '"\ud83d"'::jsonb;
+ERROR:  invalid input syntax for type json
+LINE 1: SELECT '"\ud83d"'::jsonb;
+               ^
+DETAIL:  Unicode low surrogate must follow a high surrogate.
+CONTEXT:  JSON data, line 1: "\ud83d"
+SELECT '"abc'::jsonb;
+ERROR:  invalid input syntax for type json
+LINE 1: SELECT '"abc'::jsonb;
+               ^
+DETAIL:  Token ""abc" is invalid.
+CONTEXT:  JSON data, line 1: "abc
+SELECT 'nul'::jsonb;
+ERROR:  invalid input syntax for type json
+LINE 1: SELECT 'nul'::jsonb;
+               ^
+DETAIL:  Token "nul" is invalid.
+CONTEXT:  JSON data, line 1: nul
+SELECT '[1e1000000]'::jsonb;
+ERROR:  value overflows numeric format
+LINE 1: SELECT '[1e1000000]'::jsonb;
+               ^
+INSERT INTO jb_io (id, j) VALUES (99, '{bad}');
+ERROR:  invalid input syntax for type json
+LINE 1: INSERT INTO jb_io (id, j) VALUES (99, '{bad}');
+                                              ^
+DETAIL:  Token "bad" is invalid.
+CONTEXT:  JSON data, line 1: {bad...
+INSERT INTO jb_io (id, k) VALUES (98, NULL);
+ERROR:  null value in column "k" of relation "jb_io" violates not-null constraint
+DETAIL:  Failing row contains (98, null, null, null).
+SELECT 1::jsonb;
+ERROR:  cannot cast type integer to jsonb
+LINE 1: SELECT 1::jsonb;
+                ^
+DROP TABLE jb_io;

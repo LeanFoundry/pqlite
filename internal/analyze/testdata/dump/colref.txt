@@ -1,0 +1,47 @@
+-- SELECT relname AS x FROM pg_class
+Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+
+-- SELECT c.relname AS x FROM pg_class c
+Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+
+-- SELECT pg_class.relname AS x FROM pg_class c
+ERROR 42P01 pos=8: invalid reference to FROM-clause entry for table "pg_class"
+HINT: Perhaps you meant to reference the table alias "c".
+
+-- SELECT nosuch AS x FROM pg_class
+ERROR 42703 pos=8: column "nosuch" does not exist
+
+-- SELECT oid AS x FROM pg_class
+Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+
+-- SELECT ctid AS x FROM pg_class
+Var varno=1 varattno=-1 vartype=27 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+
+-- SELECT a AS x FROM pg_class AS c(a)
+Var varno=1 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+
+-- SELECT oid AS x FROM pg_class, pg_type
+ERROR 42702 pos=8: column reference "oid" is ambiguous
+
+-- SELECT attrelid AS x FROM pg_class, pg_attribute
+Var varno=2 varattno=1 vartype=26 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+
+-- SELECT b.relname AS x FROM pg_class a, pg_class b
+Var varno=2 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+
+-- SELECT relpages + 1 AS x FROM pg_class
+OpExpr opno=551 opfuncid=177 opresulttype=23 opcollid=0 inputcollid=0 | vol=i loc=16
+  Var varno=1 varattno=10 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=18
+
+-- SELECT pg_catalog.pg_class.relname AS x FROM pg_class
+Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7
+
+-- SELECT a.b.c.d AS x FROM pg_class
+ERROR 0A000 pos=8: cross-database references are not implemented: a.b.c.d
+
+-- SELECT relname AS x
+ERROR 42703 pos=8: column "relname" does not exist
+
+-- SELECT pg_class.relname AS x
+ERROR 42P01 pos=8: missing FROM-clause entry for table "pg_class"

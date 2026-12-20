@@ -1,0 +1,189 @@
+## setup
+> Query "CREATE TABLE ext_tx_t (a integer PRIMARY KEY); INSERT INTO ext_tx_t VALUES (1)"
+< CommandComplete CREATE TABLE
+< CommandComplete INSERT 0 1
+< Ready I
+## prepare
+> Parse "ext_tx_s" "SELECT a FROM ext_tx_t ORDER BY a" []
+> Parse "ext_tx_ins" "INSERT INTO ext_tx_t VALUES ($1)" []
+> Sync
+< ParseComplete
+< ParseComplete
+< Ready I
+## begin
+> Query "BEGIN"
+< CommandComplete BEGIN
+< Ready T
+## Bind in a block
+> Bind "ext_tx_p" "ext_tx_s" pformats=[] params=[] rformats=[]
+> Sync
+< BindComplete
+< Ready T
+## commit
+> Query "COMMIT"
+< CommandComplete COMMIT
+< Ready I
+## the portal is gone after COMMIT
+> Execute "ext_tx_p" 0
+> Sync
+< Error ERROR 34000 portal "ext_tx_p" does not exist |  |  |  | 
+< Ready I
+## the statement survives COMMIT
+> Bind "" "ext_tx_s" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< DataRow "1"
+< CommandComplete SELECT 1
+< Ready I
+## begin a block that fails
+> Query "BEGIN"
+< CommandComplete BEGIN
+< Ready T
+## two portals in the block
+> Bind "ext_tx_p" "ext_tx_s" pformats=[] params=[] rformats=[]
+> Bind "ext_tx_p2" "ext_tx_s" pformats=[] params=[] rformats=[]
+> Sync
+< BindComplete
+< BindComplete
+< Ready T
+## error in the block
+> Query "SELECT 1/0"
+< Error ERROR 22012 division by zero |  |  |  | 
+< Ready E
+## Execute in a failed transaction
+> Execute "ext_tx_p" 0
+> Sync
+< Error ERROR 25P02 current transaction is aborted, commands ignored until end of transaction block |  |  |  | 
+< Ready E
+## Describe a portal in a failed transaction
+> Describe P "ext_tx_p"
+> Sync
+< Error ERROR 25P02 current transaction is aborted, commands ignored until end of transaction block |  |  |  | 
+< Ready E
+## Describe a statement with rows in a failed transaction
+> Describe S "ext_tx_s"
+> Sync
+< Error ERROR 25P02 current transaction is aborted, commands ignored until end of transaction block |  |  |  | 
+< Ready E
+## Describe a statement without rows in a failed transaction
+> Describe S "ext_tx_ins"
+> Sync
+< ParameterDescription 23
+< NoData
+< Ready E
+## Parse in a failed transaction
+> Parse "" "SELECT 2" []
+> Sync
+< Error ERROR 25P02 current transaction is aborted, commands ignored until end of transaction block |  |  |  | 
+< Ready E
+## Bind in a failed transaction
+> Bind "" "ext_tx_s" pformats=[] params=[] rformats=[]
+> Sync
+< Error ERROR 25P02 current transaction is aborted, commands ignored until end of transaction block |  |  |  | 
+< Ready E
+## Close in a failed transaction
+> Close P "ext_tx_p"
+> Sync
+< CloseComplete
+< Ready E
+## ROLLBACK through the extended protocol
+> Parse "" "ROLLBACK" []
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Sync
+< ParseComplete
+< BindComplete
+< CommandComplete ROLLBACK
+< Ready I
+## the other portal is gone after ROLLBACK
+> Execute "ext_tx_p2" 0
+> Sync
+< Error ERROR 34000 portal "ext_tx_p2" does not exist |  |  |  | 
+< Ready I
+## begin again
+> Query "BEGIN"
+< CommandComplete BEGIN
+< Ready T
+## error again
+> Query "SELECT 1/0"
+< Error ERROR 22012 division by zero |  |  |  | 
+< Ready E
+## COMMIT of a failed transaction through the extended protocol
+> Parse "" "COMMIT" []
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Sync
+< ParseComplete
+< BindComplete
+< CommandComplete ROLLBACK
+< Ready I
+## begin before COMMIT
+> Query "BEGIN"
+< CommandComplete BEGIN
+< Ready T
+## COMMIT through the extended protocol
+> Parse "" "COMMIT" []
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Sync
+< ParseComplete
+< BindComplete
+< CommandComplete COMMIT
+< Ready I
+## BEGIN through the extended protocol
+> Parse "" "BEGIN" []
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Sync
+< ParseComplete
+< BindComplete
+< CommandComplete BEGIN
+< Ready T
+## insert in the block
+> Bind "" "ext_tx_ins" pformats=[] params=["2"] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< CommandComplete INSERT 0 1
+< Ready T
+## COMMIT ends the block
+> Parse "" "COMMIT" []
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Sync
+< ParseComplete
+< BindComplete
+< CommandComplete COMMIT
+< Ready I
+## begin before ROLLBACK
+> Query "BEGIN"
+< CommandComplete BEGIN
+< Ready T
+## insert and error
+> Bind "" "ext_tx_ins" pformats=[] params=["3"] rformats=[]
+> Execute "" 0
+> Parse "" "SELECT 1/0" []
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Sync
+< BindComplete
+< CommandComplete INSERT 0 1
+< ParseComplete
+< Error ERROR 22012 division by zero |  |  |  | 
+< Ready E
+## rollback
+> Query "ROLLBACK"
+< CommandComplete ROLLBACK
+< Ready I
+## rows
+> Query "SELECT a FROM ext_tx_t ORDER BY a"
+< RowDescription a:23:-1:0:1
+< DataRow "1"
+< DataRow "2"
+< CommandComplete SELECT 2
+< Ready I
+## teardown
+> Query "DROP TABLE ext_tx_t"
+< CommandComplete DROP TABLE
+< Ready I

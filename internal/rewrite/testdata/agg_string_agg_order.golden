@@ -1,0 +1,1 @@
+SELECT c1 FROM (SELECT pga(3538, pgi(406, r1_1."relname"), ',' ORDER BY r1_1."relname" DESC NULLS FIRST) AS c1, count(*) AS cj FROM "pg_class" AS r1_1)

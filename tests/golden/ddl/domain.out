@@ -1,0 +1,208 @@
+-- CREATE DOMAIN, DROP DOMAIN and COMMENT ON DOMAIN: catalog rows and errors
+CREATE FUNCTION ddl_dom_seven() RETURNS integer LANGUAGE sql AS 'SELECT 7';
+CREATE DOMAIN ddl_dom_pos AS integer NOT NULL DEFAULT 5 CHECK (VALUE > 0) CONSTRAINT ddl_dom_small CHECK (VALUE < 100);
+CREATE DOMAIN ddl_dom_vc AS varchar(4);
+CREATE DOMAIN ddl_dom_top AS ddl_dom_pos CHECK (VALUE <> 50);
+CREATE DOMAIN ddl_dom_txt AS text COLLATE "C" CHECK (VALUE <> '');
+CREATE DOMAIN ddl_dom_fn AS integer DEFAULT ddl_dom_seven() + 1;
+CREATE DOMAIN ddl_dom_nn AS integer NULL;
+SELECT typname, typtype, typbasetype::regtype, typtypmod, typndims, typnotnull, typdefault, typlen, typbyval, typcategory, typarray::regtype, typinput, typoutput, typreceive, typsend FROM pg_type WHERE typname LIKE 'ddl\_dom%' ORDER BY typname;
+   typname   | typtype |    typbasetype    | typtypmod | typndims | typnotnull |      typdefault       | typlen | typbyval | typcategory |   typarray    | typinput  | typoutput  | typreceive  |   typsend   
+-------------+---------+-------------------+-----------+----------+------------+-----------------------+--------+----------+-------------+---------------+-----------+------------+-------------+-------------
+ ddl_dom_fn  | d       | integer           |        -1 |        0 | f          | (ddl_dom_seven() + 1) |      4 | t        | N           | ddl_dom_fn[]  | domain_in | int4out    | domain_recv | int4send
+ ddl_dom_nn  | d       | integer           |        -1 |        0 | f          |                       |      4 | t        | N           | ddl_dom_nn[]  | domain_in | int4out    | domain_recv | int4send
+ ddl_dom_pos | d       | integer           |        -1 |        0 | t          | 5                     |      4 | t        | N           | ddl_dom_pos[] | domain_in | int4out    | domain_recv | int4send
+ ddl_dom_top | d       | ddl_dom_pos       |        -1 |        0 | f          | 5                     |      4 | t        | N           | ddl_dom_top[] | domain_in | int4out    | domain_recv | int4send
+ ddl_dom_txt | d       | text              |        -1 |        0 | f          |                       |     -1 | f        | S           | ddl_dom_txt[] | domain_in | textout    | domain_recv | textsend
+ ddl_dom_vc  | d       | character varying |         8 |        0 | f          |                       |     -1 | f        | S           | ddl_dom_vc[]  | domain_in | varcharout | domain_recv | varcharsend
+(6 rows)
+
+SELECT typname, typtype, typcategory, typelem::regtype, typbasetype FROM pg_type WHERE typname LIKE '\_ddl\_dom%' ORDER BY typname;
+   typname    | typtype | typcategory |   typelem   | typbasetype 
+--------------+---------+-------------+-------------+-------------
+ _ddl_dom_fn  | b       | A           | ddl_dom_fn  |           0
+ _ddl_dom_nn  | b       | A           | ddl_dom_nn  |           0
+ _ddl_dom_pos | b       | A           | ddl_dom_pos |           0
+ _ddl_dom_top | b       | A           | ddl_dom_top |           0
+ _ddl_dom_txt | b       | A           | ddl_dom_txt |           0
+ _ddl_dom_vc  | b       | A           | ddl_dom_vc  |           0
+(6 rows)
+
+SELECT typname, typcollation <> 0 AS has_collation FROM pg_type WHERE typname IN ('ddl_dom_txt', 'ddl_dom_vc', 'ddl_dom_pos') ORDER BY typname;
+   typname   | has_collation 
+-------------+---------------
+ ddl_dom_pos | f
+ ddl_dom_txt | t
+ ddl_dom_vc  | t
+(3 rows)
+
+SELECT conname, contype, conrelid, contypid::regtype, convalidated, conbin IS NULL AS no_bin, pg_get_constraintdef(oid) FROM pg_constraint WHERE contypid <> 0 AND conname LIKE 'ddl\_dom%' ORDER BY conname;
+       conname        | contype | conrelid |  contypid   | convalidated | no_bin |       pg_get_constraintdef       
+----------------------+---------+----------+-------------+--------------+--------+----------------------------------
+ ddl_dom_pos_check    | c       |        0 | ddl_dom_pos | t            | f      | CHECK ((VALUE > 0))
+ ddl_dom_pos_not_null | n       |        0 | ddl_dom_pos | t            | t      | NOT NULL
+ ddl_dom_small        | c       |        0 | ddl_dom_pos | t            | f      | CHECK ((VALUE < 100))
+ ddl_dom_top_check    | c       |        0 | ddl_dom_top | t            | f      | CHECK (((VALUE)::integer <> 50))
+ ddl_dom_txt_check    | c       |        0 | ddl_dom_txt | t            | f      | CHECK ((VALUE <> ''::text))
+(5 rows)
+
+SELECT count(*) FROM pg_depend WHERE classid = 'pg_constraint'::regclass AND refobjid = 'ddl_dom_pos'::regtype AND deptype = 'a';
+ count 
+-------
+     3
+(1 row)
+
+SELECT d.deptype, r.typname FROM pg_depend d JOIN pg_type r ON r.oid = d.refobjid WHERE d.classid = 'pg_type'::regclass AND d.objid = 'ddl_dom_top'::regtype AND d.refclassid = 'pg_type'::regclass;
+ deptype |   typname   
+---------+-------------
+ n       | ddl_dom_pos
+(1 row)
+
+SELECT count(*) FROM pg_depend WHERE classid = 'pg_type'::regclass AND objid = 'ddl_dom_fn'::regtype AND refclassid = 'pg_proc'::regclass;
+ count 
+-------
+     1
+(1 row)
+
+-- errors of CREATE DOMAIN
+CREATE DOMAIN ddl_dom_pos AS integer;
+ERROR:  type "ddl_dom_pos" already exists
+CREATE DOMAIN ddl_dom_e1 AS ddl_dom_nosuch;
+ERROR:  type "ddl_dom_nosuch" does not exist
+LINE 1: CREATE DOMAIN ddl_dom_e1 AS ddl_dom_nosuch;
+                                    ^
+CREATE DOMAIN ddl_dom_e2 AS anyelement;
+ERROR:  "anyelement" is not a valid base type for a domain
+LINE 1: CREATE DOMAIN ddl_dom_e2 AS anyelement;
+                                    ^
+CREATE DOMAIN ddl_dom_e3 AS integer COLLATE "C";
+ERROR:  collations are not supported by type integer
+LINE 1: CREATE DOMAIN ddl_dom_e3 AS integer COLLATE "C";
+                                    ^
+CREATE DOMAIN ddl_dom_e4 AS integer DEFAULT 1 DEFAULT 2;
+ERROR:  multiple default expressions
+LINE 1: CREATE DOMAIN ddl_dom_e4 AS integer DEFAULT 1 DEFAULT 2;
+                                                      ^
+CREATE DOMAIN ddl_dom_e5 AS integer NOT NULL NULL;
+ERROR:  conflicting NULL/NOT NULL constraints
+LINE 1: CREATE DOMAIN ddl_dom_e5 AS integer NOT NULL NULL;
+                                                     ^
+CREATE DOMAIN ddl_dom_e6 AS integer NULL NOT NULL;
+ERROR:  conflicting NULL/NOT NULL constraints
+LINE 1: CREATE DOMAIN ddl_dom_e6 AS integer NULL NOT NULL;
+                                                 ^
+CREATE DOMAIN ddl_dom_e7 AS integer NOT NULL NOT NULL;
+ERROR:  redundant NOT NULL constraint definition
+LINE 1: CREATE DOMAIN ddl_dom_e7 AS integer NOT NULL NOT NULL;
+                                                     ^
+CREATE DOMAIN ddl_dom_e8 AS integer NOT NULL NO INHERIT;
+ERROR:  not-null constraints for domains cannot be marked NO INHERIT
+LINE 1: CREATE DOMAIN ddl_dom_e8 AS integer NOT NULL NO INHERIT;
+                                            ^
+CREATE DOMAIN ddl_dom_e9 AS integer CHECK (VALUE > 0) NO INHERIT;
+ERROR:  check constraints for domains cannot be marked NO INHERIT
+LINE 1: CREATE DOMAIN ddl_dom_e9 AS integer CHECK (VALUE > 0) NO INH...
+                                            ^
+CREATE DOMAIN ddl_dom_e10 AS integer UNIQUE;
+ERROR:  unique constraints not possible for domains
+LINE 1: CREATE DOMAIN ddl_dom_e10 AS integer UNIQUE;
+                                             ^
+CREATE DOMAIN ddl_dom_e11 AS integer PRIMARY KEY;
+ERROR:  primary key constraints not possible for domains
+LINE 1: CREATE DOMAIN ddl_dom_e11 AS integer PRIMARY KEY;
+                                             ^
+CREATE DOMAIN ddl_dom_e12 AS integer REFERENCES ddl_dom_pos;
+ERROR:  foreign key constraints not possible for domains
+LINE 1: CREATE DOMAIN ddl_dom_e12 AS integer REFERENCES ddl_dom_pos;
+                                             ^
+CREATE DOMAIN ddl_dom_e13 AS integer CHECK (VALUE > 0) DEFERRABLE;
+ERROR:  specifying constraint deferrability not supported for domains
+LINE 1: ...E DOMAIN ddl_dom_e13 AS integer CHECK (VALUE > 0) DEFERRABLE...
+                                                             ^
+CREATE DOMAIN ddl_dom_e14 AS integer CONSTRAINT c CHECK (VALUE > 0) CONSTRAINT c CHECK (VALUE < 9);
+ERROR:  constraint "c" for domain "ddl_dom_e14" already exists
+CREATE DOMAIN ddl_dom_e15 AS integer CHECK (other > 0);
+ERROR:  column "other" does not exist
+CREATE DOMAIN ddl_dom_e16 AS integer CHECK (VALUE);
+ERROR:  argument of CHECK must be type boolean, not type integer
+CREATE DOMAIN ddl_dom_e17 AS integer CHECK ((SELECT 1) > 0);
+ERROR:  cannot use subquery in check constraint
+CREATE DOMAIN ddl_dom_e18 AS integer DEFAULT 'x';
+ERROR:  invalid input syntax for type integer: "x"
+LINE 1: CREATE DOMAIN ddl_dom_e18 AS integer DEFAULT 'x';
+                                                     ^
+CREATE DOMAIN ddl_dom_e19 AS integer DEFAULT value;
+ERROR:  cannot use column reference in DEFAULT expression
+LINE 1: CREATE DOMAIN ddl_dom_e19 AS integer DEFAULT value;
+                                                     ^
+SELECT count(*) FROM pg_type WHERE typname LIKE 'ddl\_dom\_e%';
+ count 
+-------
+     0
+(1 row)
+
+-- COMMENT ON DOMAIN
+COMMENT ON DOMAIN ddl_dom_pos IS 'a positive number';
+COMMENT ON CONSTRAINT ddl_dom_small ON DOMAIN ddl_dom_pos IS 'below 100';
+SELECT obj_description('ddl_dom_pos'::regtype, 'pg_type');
+  obj_description  
+-------------------
+ a positive number
+(1 row)
+
+SELECT obj_description(oid, 'pg_constraint') FROM pg_constraint WHERE conname = 'ddl_dom_small';
+ obj_description 
+-----------------
+ below 100
+(1 row)
+
+COMMENT ON CONSTRAINT nosuch ON DOMAIN ddl_dom_pos IS 'x';
+ERROR:  constraint "nosuch" for domain ddl_dom_pos does not exist
+COMMENT ON DOMAIN integer IS 'x';
+ERROR:  "pg_catalog.int4" is not a domain
+COMMENT ON DOMAIN ddl_dom_nosuch IS 'x';
+ERROR:  type "ddl_dom_nosuch" does not exist
+-- DROP DOMAIN
+DROP DOMAIN ddl_dom_pos;
+ERROR:  cannot drop type ddl_dom_pos because other objects depend on it
+DETAIL:  type ddl_dom_top depends on type ddl_dom_pos
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DROP DOMAIN ddl_dom_pos CASCADE;
+NOTICE:  drop cascades to type ddl_dom_top
+SELECT typname FROM pg_type WHERE typname LIKE '%ddl\_dom\_pos%' OR typname LIKE '%ddl\_dom\_top%';
+ typname 
+---------
+(0 rows)
+
+SELECT count(*) FROM pg_constraint WHERE contypid <> 0 AND conname LIKE 'ddl\_dom\_%' AND conname NOT LIKE 'ddl\_dom\_txt%';
+ count 
+-------
+     0
+(1 row)
+
+SELECT count(*) FROM pg_description WHERE description IN ('a positive number', 'below 100');
+ count 
+-------
+     0
+(1 row)
+
+DROP DOMAIN IF EXISTS ddl_dom_pos;
+NOTICE:  type "ddl_dom_pos" does not exist, skipping
+DROP DOMAIN ddl_dom_pos;
+ERROR:  type "ddl_dom_pos" does not exist
+DROP DOMAIN integer;
+ERROR:  "pg_catalog.int4" is not a domain
+CREATE TABLE ddl_dom_t (a ddl_dom_vc);
+DROP DOMAIN ddl_dom_t;
+ERROR:  "ddl_dom_t" is not a domain
+DROP DOMAIN ddl_dom_vc;
+ERROR:  cannot drop type ddl_dom_vc because other objects depend on it
+DETAIL:  column a of table ddl_dom_t depends on type ddl_dom_vc
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DROP TABLE ddl_dom_t;
+DROP DOMAIN ddl_dom_vc, ddl_dom_txt, ddl_dom_fn, ddl_dom_nn;
+SELECT typname FROM pg_type WHERE typname LIKE '%ddl\_dom%';
+ typname 
+---------
+(0 rows)
+

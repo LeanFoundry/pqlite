@@ -1,0 +1,523 @@
+{"in": "$.a b", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a  b", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ a", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ \"a\"", "code": "42601", "msg": "syntax error at or near \"\"\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ $a", "code": "42601", "msg": "syntax error at or near \"$a\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ 1", "code": "42601", "msg": "syntax error at or near \"1\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ 1.5", "code": "42601", "msg": "syntax error at or near \"1.5\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ 0x1", "code": "42601", "msg": "syntax error at or near \"0x1\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ @", "code": "42601", "msg": "syntax error at or near \"@\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ )", "code": "42601", "msg": "syntax error at or near \")\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ .", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a.", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a..b", "code": "42601", "msg": "syntax error at or near \".\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a ?", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ ==", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ == 1", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ == 1)", "out": "$?(@ == 1)", "valid": "true"}
+{"in": "$ ? (@ == 1) )", "code": "42601", "msg": "syntax error at or near \")\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (1)", "code": "42601", "msg": "syntax error at or near \")\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ && @)", "code": "42601", "msg": "syntax error at or near \"&&\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (1 == 1 && 2)", "code": "42601", "msg": "syntax error at or near \")\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (1 == 1 + )", "code": "42601", "msg": "syntax error at or near \")\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ == 1 == 2)", "code": "42601", "msg": "syntax error at or near \"==\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? ((1 == 1) == 2)", "code": "42601", "msg": "syntax error at or near \"==\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? ((1 == 1) + 2 == 3)", "code": "42601", "msg": "syntax error at or near \"+\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "-(1 == 1)", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "-(1 == 1).type()", "out": "(-(1 == 1).type())", "valid": "true"}
+{"in": "(1==1) is unknown", "out": "(1 == 1) is unknown", "valid": "true"}
+{"in": "(1) is unknown", "code": "42601", "msg": "syntax error at or near \" \" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? ((@ == 1) is unknown)", "out": "$?((@ == 1) is unknown)", "valid": "true"}
+{"in": "$ ? (!@)", "code": "42601", "msg": "syntax error at or near \"@\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (!(@ == 1))", "out": "$?(!(@ == 1))", "valid": "true"}
+{"in": "$ ? (! (@ == 1) is unknown)", "code": "42601", "msg": "syntax error at or near \" \" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (exists @)", "code": "42601", "msg": "syntax error at or near \"@\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (exists (1 == 1))", "code": "42601", "msg": "syntax error at or near \"==\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (exists(@.a))", "out": "$?(exists (@.\"a\"))", "valid": "true"}
+{"in": "$ + exists(@)", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "exists($)", "out": "exists ($)", "valid": "true"}
+{"in": "$ ? (@ starts with 1)", "code": "42601", "msg": "syntax error at or near \"1\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ starts with)", "code": "42601", "msg": "syntax error at or near \")\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ starts with \"a\" \"b\")", "code": "42601", "msg": "syntax error at or near \"\"\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ starts \"a\")", "code": "42601", "msg": "syntax error at or near \"\"\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex 1)", "code": "42601", "msg": "syntax error at or near \"1\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"a\" flag)", "code": "42601", "msg": "syntax error at or near \")\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"a\" flag 1)", "code": "42601", "msg": "syntax error at or near \"1\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"a\" \"i\")", "code": "42601", "msg": "syntax error at or near \"\"\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ /* c */ .a", "out": "$.\"a\"", "valid": "true"}
+{"in": "$/**/", "out": "$", "valid": "true"}
+{"in": "$.a/* c */", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a /* c */", "out": "$.\"a\"", "valid": "true"}
+{"in": "$.a/* c */.b", "code": "42601", "msg": "syntax error at or near \".\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "/* c", "code": "42601", "msg": "unexpected end of comment at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ /* c *", "code": "42601", "msg": "unexpected end of comment at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "/* a * b */ $", "out": "$", "valid": "true"}
+{"in": "$ /* /* */ */", "code": "42601", "msg": "syntax error at or near \"/\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "/**/$", "out": "$", "valid": "true"}
+{"in": "$ /*/ x", "code": "42601", "msg": "unexpected end of comment at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a\\u0062c", "out": "$.\"abc\"", "valid": "true"}
+{"in": "$.\\u0061bs()", "out": "$.abs()", "valid": "true"}
+{"in": "$.abs ()", "out": "$.abs()", "valid": "true"}
+{"in": "$.abs ( )", "out": "$.abs()", "valid": "true"}
+{"in": "$.abs", "out": "$.\"abs\"", "valid": "true"}
+{"in": "$.size()", "out": "$.size()", "valid": "true"}
+{"in": "$.type()", "out": "$.type()", "valid": "true"}
+{"in": "$.type", "out": "$.\"type\"", "valid": "true"}
+{"in": "$.double()", "out": "$.double()", "valid": "true"}
+{"in": "$ . a", "out": "$.\"a\"", "valid": "true"}
+{"in": "$.  a  .b", "out": "$.\"a\".\"b\"", "valid": "true"}
+{"in": "$.a\\ b", "out": "$.\"a b\"", "valid": "true"}
+{"in": "$.a\\nb", "out": "$.\"a\\nb\"", "valid": "true"}
+{"in": "\"\\u\"", "code": "42601", "msg": "invalid Unicode escape sequence at or near \"\\u\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "\"\\u12\"", "code": "42601", "msg": "invalid Unicode escape sequence at or near \"\\u12\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "\"\\u123\"", "code": "42601", "msg": "invalid Unicode escape sequence at or near \"\\u123\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "\"\\u1234\"", "out": "\"ሴ\"", "valid": "true"}
+{"in": "\"\\u{\"", "code": "42601", "msg": "invalid Unicode escape sequence at or near \"\\u{\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "\"\\u{}\"", "code": "42601", "msg": "invalid Unicode escape sequence at or near \"\\u{\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "\"\\u{1}\"", "out": "\"\\u0001\"", "valid": "true"}
+{"in": "\"\\u{1234567}\"", "code": "42601", "msg": "invalid Unicode escape sequence at or near \"\\u{123456\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "\"\\u{110000}\"", "code": "42601", "msg": "invalid Unicode code point", "detail": "", "valid": "false"}
+{"in": "\"\\u{10FFFF}\"", "out": "\"􏿿\"", "valid": "true"}
+{"in": "\"\\u{D800}\"", "code": "22P02", "msg": "invalid input syntax for type jsonpath", "detail": "Unicode low surrogate must follow a high surrogate.", "valid": "false"}
+{"in": "\"\\ud800\\udc00\"", "out": "\"𐀀\"", "valid": "true"}
+{"in": "\"\\ud800 \"", "code": "22P02", "msg": "invalid input syntax for type jsonpath", "detail": "Unicode low surrogate must follow a high surrogate.", "valid": "false"}
+{"in": "\"\\udc00\"", "code": "22P02", "msg": "invalid input syntax for type jsonpath", "detail": "Unicode low surrogate must follow a high surrogate.", "valid": "false"}
+{"in": "\"\\ud800\\ud800\"", "code": "22P02", "msg": "invalid input syntax for type jsonpath", "detail": "Unicode high surrogate must not follow a high surrogate.", "valid": "false"}
+{"in": "\"\\u0041\\u0042\"", "out": "\"AB\"", "valid": "true"}
+{"in": "\"\\u0041\\\"", "code": "42601", "msg": "unterminated quoted string at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "\"\\u0041\\n\"", "out": "\"A\\n\"", "valid": "true"}
+{"in": "\"\\u0041\\\\\"", "out": "\"A\\\\\"", "valid": "true"}
+{"in": "\"\\u0041\\u\"", "code": "42601", "msg": "invalid Unicode escape sequence at or near \"\\u0041\\u\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "\"\\x\"", "code": "42601", "msg": "invalid hexadecimal character sequence at or near \"\\x\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "\"\\x4\"", "code": "42601", "msg": "invalid hexadecimal character sequence at or near \"\\x4\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "\"\\x41\"", "out": "\"A\"", "valid": "true"}
+{"in": "\"\\x4g\"", "code": "42601", "msg": "invalid hexadecimal character sequence at or near \"\\x4\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "\"\\xe9\"", "out": "\"é\"", "valid": "true"}
+{"in": "\"\\x00\"", "code": "22P05", "msg": "unsupported Unicode escape sequence", "detail": "\\u0000 cannot be converted to text.", "valid": "false"}
+{"in": "\"\\u0000\"", "code": "22P05", "msg": "unsupported Unicode escape sequence", "detail": "\\u0000 cannot be converted to text.", "valid": "false"}
+{"in": "\"abc", "code": "42601", "msg": "unterminated quoted string at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "\"abc\\", "code": "42601", "msg": "unexpected end after backslash at or near \"\\\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "\"\\", "code": "42601", "msg": "unexpected end after backslash at or near \"\\\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.\"abc", "code": "42601", "msg": "unterminated quoted string at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$\"abc", "code": "42601", "msg": "unterminated quoted string at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$\"a\\u0062\"", "out": "$\"ab\"", "valid": "true"}
+{"in": "$\"", "code": "42601", "msg": "unterminated quoted string at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$\"\"", "out": "$\"\"", "valid": "true"}
+{"in": "$a\\u0062", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "\\", "code": "42601", "msg": "unexpected end after backslash at or near \"\\\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "\\a", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "a\\", "code": "42601", "msg": "unexpected end after backslash at or near \"\\\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a\\", "code": "42601", "msg": "unexpected end after backslash at or near \"\\\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "\\\\", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a\\\"b", "out": "$.\"a\\\"b\"", "valid": "true"}
+{"in": "b", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "1.", "out": "1", "valid": "true"}
+{"in": ".", "code": "42601", "msg": "syntax error at or near \".\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "1.5.5", "code": "42601", "msg": "syntax error at or near \".5\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "1e5e", "code": "42601", "msg": "trailing junk after numeric literal at or near \"1e5e\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "1e+", "code": "42601", "msg": "invalid numeric literal at or near \"1e+\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "1e-", "code": "42601", "msg": "invalid numeric literal at or near \"1e-\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "1E5", "out": "100000", "valid": "true"}
+{"in": "0.e1", "out": "0", "valid": "true"}
+{"in": "01", "code": "42601", "msg": "trailing junk after numeric literal at or near \"01\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "0_1", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "1__0", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "1_", "code": "42601", "msg": "trailing junk after numeric literal at or near \"1_\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "1._", "code": "42601", "msg": "trailing junk after numeric literal at or near \"1._\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "1.0_", "code": "42601", "msg": "trailing junk after numeric literal at or near \"1.0_\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "1.0_0", "out": "1.00", "valid": "true"}
+{"in": "0x_", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "0xG", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "0x1_G", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "0b2", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "0o8", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "0B101", "out": "5", "valid": "true"}
+{"in": "0O17", "out": "15", "valid": "true"}
+{"in": "0XaF", "out": "175", "valid": "true"}
+{"in": "1e1_0", "out": "10000000000", "valid": "true"}
+{"in": "1e_1", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": ".5_", "code": "42601", "msg": "trailing junk after numeric literal at or near \".5_\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": ".5e", "code": "42601", "msg": "trailing junk after numeric literal at or near \".5e\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": ".e5", "code": "42601", "msg": "syntax error at or near \".\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "00.5", "code": "42601", "msg": "trailing junk after numeric literal at or near \"00\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "0.5", "out": "0.5", "valid": "true"}
+{"in": "1.e+5", "out": "100000", "valid": "true"}
+{"in": "1_0e1_0", "out": "100000000000", "valid": "true"}
+{"in": "99999999999999999999999999999999999999999", "out": "99999999999999999999999999999999999999999", "valid": "true"}
+{"in": "1e1000", "out": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "valid": "true"}
+{"in": "1e-1000", "out": "0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001", "valid": "true"}
+{"in": "1e1000000", "code": "22003", "msg": "value overflows numeric format", "detail": "", "valid": "error"}
+{"in": "0x7FFFFFFFFFFFFFFFFFFF", "out": "604462909807314587353087", "valid": "true"}
+{"in": "1.0", "out": "1.0", "valid": "true"}
+{"in": "1.50", "out": "1.50", "valid": "true"}
+{"in": "1e2", "out": "100", "valid": "true"}
+{"in": "1.0e-2", "out": "0.010", "valid": "true"}
+{"in": "$.**{1}", "out": "$.**{1}", "valid": "true"}
+{"in": "$.**{1 to 2}", "out": "$.**{1 to 2}", "valid": "true"}
+{"in": "$.**{last}", "out": "$.**{last}", "valid": "true"}
+{"in": "$.**{last to last}", "out": "$.**{last}", "valid": "true"}
+{"in": "$.**{2147483647}", "out": "$.**{2147483647}", "valid": "true"}
+{"in": "$.**{2147483648}", "code": "22003", "msg": "value \"2147483648\" is out of range for type integer", "detail": "", "valid": "error"}
+{"in": "$.**{0x10}", "out": "$.**{16}", "valid": "true"}
+{"in": "$.**{ 1_0 }", "out": "$.**{10}", "valid": "true"}
+{"in": "$.**{-1}", "code": "42601", "msg": "syntax error at or near \"-\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.**{1.5}", "code": "42601", "msg": "syntax error at or near \"1.5\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.**{}", "code": "42601", "msg": "syntax error at or near \"}\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.**{1 to}", "code": "42601", "msg": "syntax error at or near \"}\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.** {1}", "out": "$.**{1}", "valid": "true"}
+{"in": "$.**{4294967295}", "code": "22003", "msg": "value \"4294967295\" is out of range for type integer", "detail": "", "valid": "error"}
+{"in": "$[1 to 2]", "out": "$[1 to 2]", "valid": "true"}
+{"in": "$[1,2 to 3,last]", "out": "$[1,2 to 3,last]", "valid": "true"}
+{"in": "$[last - 1]", "out": "$[last - 1]", "valid": "true"}
+{"in": "$[last to last]", "out": "$[last to last]", "valid": "true"}
+{"in": "$[]", "code": "42601", "msg": "syntax error at or near \"]\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$[,]", "code": "42601", "msg": "syntax error at or near \",\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$[1,]", "code": "42601", "msg": "syntax error at or near \"]\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$[*,1]", "code": "42601", "msg": "syntax error at or near \",\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$[(1)]", "out": "$[1]", "valid": "true"}
+{"in": "$[-1]", "out": "$[-1]", "valid": "true"}
+{"in": "$[$.a]", "out": "$[$.\"a\"]", "valid": "true"}
+{"in": "$[@]", "code": "42601", "msg": "@ is not allowed in root expressions", "detail": "", "valid": "false"}
+{"in": "$ ? (@[0] == 1)", "out": "$?(@[0] == 1)", "valid": "true"}
+{"in": "$ ? (@[last] == 1)", "out": "$?(@[last] == 1)", "valid": "true"}
+{"in": "last + 1", "code": "42601", "msg": "LAST is allowed only in array subscripts", "detail": "", "valid": "false"}
+{"in": "$[1] ? (last == 1)", "code": "42601", "msg": "LAST is allowed only in array subscripts", "detail": "", "valid": "false"}
+{"in": "$.decimal(1)", "out": "$.decimal(1)", "valid": "true"}
+{"in": "$.decimal(1,2)", "out": "$.decimal(1,2)", "valid": "true"}
+{"in": "$.decimal(1,2,3)", "code": "42601", "msg": "invalid input syntax for type jsonpath", "detail": ".decimal() can only have an optional precision[,scale].", "valid": "false"}
+{"in": "$.decimal(+1,-2)", "out": "$.decimal(1,-2)", "valid": "true"}
+{"in": "$.decimal(1.5)", "code": "42601", "msg": "syntax error at or near \"1.5\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.decimal(a)", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.decimal(,)", "code": "42601", "msg": "syntax error at or near \",\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.decimal(1,)", "code": "42601", "msg": "syntax error at or near \")\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.decimal", "out": "$.\"decimal\"", "valid": "true"}
+{"in": "$.decimal ()", "out": "$.decimal()", "valid": "true"}
+{"in": "$.datetime(\"x\")", "out": "$.datetime(\"x\")", "valid": "true"}
+{"in": "$.datetime(1)", "code": "42601", "msg": "syntax error at or near \"1\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.datetime(x)", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.time(1)", "out": "$.time(1)", "valid": "true"}
+{"in": "$.time(\"x\")", "code": "42601", "msg": "syntax error at or near \"\"\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.time(-1)", "code": "42601", "msg": "syntax error at or near \"-\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.timestamp_tz(0x10)", "out": "$.timestamp_tz(16)", "valid": "true"}
+{"in": "$.keyvalue ().key", "out": "$.keyvalue().\"key\"", "valid": "true"}
+{"in": "$.number().string()", "out": "$.number().string()", "valid": "true"}
+{"in": "$.to", "out": "$.\"to\"", "valid": "true"}
+{"in": "$.null", "out": "$.\"null\"", "valid": "true"}
+{"in": "$.true", "out": "$.\"true\"", "valid": "true"}
+{"in": "$.TRUE", "out": "$.\"TRUE\"", "valid": "true"}
+{"in": "$.exists", "out": "$.\"exists\"", "valid": "true"}
+{"in": "$.strict", "out": "$.\"strict\"", "valid": "true"}
+{"in": "$.lax", "out": "$.\"lax\"", "valid": "true"}
+{"in": "$.like_regex", "out": "$.\"like_regex\"", "valid": "true"}
+{"in": "$.flag", "out": "$.\"flag\"", "valid": "true"}
+{"in": "$.last", "out": "$.\"last\"", "valid": "true"}
+{"in": "$.starts", "out": "$.\"starts\"", "valid": "true"}
+{"in": "$.with", "out": "$.\"with\"", "valid": "true"}
+{"in": "$.unknown", "out": "$.\"unknown\"", "valid": "true"}
+{"in": "$.is", "out": "$.\"is\"", "valid": "true"}
+{"in": "$.is unknown", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.bigint", "out": "$.\"bigint\"", "valid": "true"}
+{"in": "$.\"null\"", "out": "$.\"null\"", "valid": "true"}
+{"in": "$.*", "out": "$.*", "valid": "true"}
+{"in": "$.* .a", "out": "$.*.\"a\"", "valid": "true"}
+{"in": "$. *", "out": "$.*", "valid": "true"}
+{"in": "$.**", "out": "$.**", "valid": "true"}
+{"in": "$.a.**.b", "out": "$.\"a\".**.\"b\"", "valid": "true"}
+{"in": "$.NULL", "out": "$.\"NULL\"", "valid": "true"}
+{"in": "null", "out": "null", "valid": "true"}
+{"in": "NULL", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "True", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "FALSE", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.True", "out": "$.\"True\"", "valid": "true"}
+{"in": "Strict $", "out": "strict $", "valid": "true"}
+{"in": "LAX $", "out": "$", "valid": "true"}
+{"in": "strict", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "lax", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "strict lax $", "code": "42601", "msg": "syntax error at or near \" \" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "lax strict $", "code": "42601", "msg": "syntax error at or near \" \" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "strict.a", "code": "42601", "msg": "syntax error at or near \".\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$a", "out": "$\"a\"", "valid": "true"}
+{"in": "$\"a b\"", "out": "$\"a b\"", "valid": "true"}
+{"in": "$\"a\".\"b\"", "out": "$\"a\".\"b\"", "valid": "true"}
+{"in": "$1", "out": "$\"1\"", "valid": "true"}
+{"in": "$_", "out": "$\"_\"", "valid": "true"}
+{"in": "$a.b", "out": "$\"a\".\"b\"", "valid": "true"}
+{"in": "$a$", "code": "42601", "msg": "syntax error at or near \"$\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$$", "code": "42601", "msg": "syntax error at or near \"$\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.$a", "code": "42601", "msg": "syntax error at or near \"$a\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ $", "code": "42601", "msg": "syntax error at or near \"$\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "\"a\\\"b\"", "out": "\"a\\\"b\"", "valid": "true"}
+{"in": "\"a'b\"", "out": "\"a'b\"", "valid": "true"}
+{"in": "'a'", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "\"é\"", "out": "\"é\"", "valid": "true"}
+{"in": "\"😀\"", "out": "\"😀\"", "valid": "true"}
+{"in": "$.\"é\"", "out": "$.\"é\"", "valid": "true"}
+{"in": "$.é", "out": "$.\"é\"", "valid": "true"}
+{"in": "é", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.日本", "out": "$.\"日本\"", "valid": "true"}
+{"in": "$\t.a", "out": "$.\"a\"", "valid": "true"}
+{"in": "$", "out": "$", "valid": "true"}
+{"in": ".a", "code": "42601", "msg": "syntax error at or near \".\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a", "out": "$.\"a\"", "valid": "true"}
+{"in": "$ == 1", "out": "($ == 1)", "valid": "true"}
+{"in": "$ <> 1", "out": "($ != 1)", "valid": "true"}
+{"in": "$ = 1", "code": "42601", "msg": "syntax error at or near \"=\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ & 1", "code": "42601", "msg": "syntax error at or near \"&\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ | 1", "code": "42601", "msg": "syntax error at or near \"|\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ && 1", "code": "42601", "msg": "syntax error at or near \"&&\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ & @)", "code": "42601", "msg": "syntax error at or near \"&\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ | @)", "code": "42601", "msg": "syntax error at or near \"|\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ == 1 | 2)", "code": "42601", "msg": "syntax error at or near \"|\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "1 % 2", "out": "(1 % 2)", "valid": "true"}
+{"in": "1 % % 2", "code": "42601", "msg": "syntax error at or near \"%\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ ** 1)", "code": "42601", "msg": "syntax error at or near \"**\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "1 ** 2", "code": "42601", "msg": "syntax error at or near \"**\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "1 ? 2", "code": "42601", "msg": "syntax error at or near \"2\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "# 1", "code": "42601", "msg": "syntax error at or near \"#\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": ": 1", "code": "42601", "msg": "syntax error at or near \":\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "1 : 2", "code": "42601", "msg": "syntax error at or near \":\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ = 1)", "code": "42601", "msg": "syntax error at or near \"=\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ === 1)", "code": "42601", "msg": "syntax error at or near \"=\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ <= 1)", "out": "$?(@ <= 1)", "valid": "true"}
+{"in": "$ ? (@ >= 1)", "out": "$?(@ >= 1)", "valid": "true"}
+{"in": "$ ? (@ => 1)", "code": "42601", "msg": "syntax error at or near \"=\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ =< 1)", "code": "42601", "msg": "syntax error at or near \"=\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "(1).a", "out": "(1).\"a\"", "valid": "true"}
+{"in": "(1.5).type()", "out": "(1.5).type()", "valid": "true"}
+{"in": "(-1).type()", "out": "(-1).type()", "valid": "true"}
+{"in": "-(1).type()", "out": "(-(1).type())", "valid": "true"}
+{"in": "+(1).type()", "out": "(+(1).type())", "valid": "true"}
+{"in": "-1.5", "out": "-1.5", "valid": "true"}
+{"in": "+1.5", "out": "1.5", "valid": "true"}
+{"in": "- 1", "out": "-1", "valid": "true"}
+{"in": "-(1)", "out": "-1", "valid": "true"}
+{"in": "+(1)", "out": "1", "valid": "true"}
+{"in": "-(-1)", "out": "1", "valid": "true"}
+{"in": "-(-(1))", "out": "1", "valid": "true"}
+{"in": "-0", "out": "0", "valid": "true"}
+{"in": "-0.0", "out": "0.0", "valid": "true"}
+{"in": "+0", "out": "0", "valid": "true"}
+{"in": "(1 + 2) * 3", "out": "((1 + 2) * 3)", "valid": "true"}
+{"in": "1 + 2 * 3", "out": "(1 + 2 * 3)", "valid": "true"}
+{"in": "(1 + 2) + 3", "out": "((1 + 2) + 3)", "valid": "true"}
+{"in": "1 + (2 + 3)", "out": "(1 + (2 + 3))", "valid": "true"}
+{"in": "1 - (2 - 3)", "out": "(1 - (2 - 3))", "valid": "true"}
+{"in": "1 - 2 - 3", "out": "((1 - 2) - 3)", "valid": "true"}
+{"in": "-(1 + 2)", "out": "(-(1 + 2))", "valid": "true"}
+{"in": "-($ + 1)", "out": "(-($ + 1))", "valid": "true"}
+{"in": "-(-$)", "out": "(-(-$))", "valid": "true"}
+{"in": "-(+$)", "out": "(-(+$))", "valid": "true"}
+{"in": "+(-$)", "out": "(+(-$))", "valid": "true"}
+{"in": "$ ? (@ == (1 + 2))", "out": "$?(@ == 1 + 2)", "valid": "true"}
+{"in": "$ ? ((@ == 1) == (2 == 2))", "code": "42601", "msg": "syntax error at or near \"==\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ + 1 > 2 || @ - 1 < 3 && @ * 2 == 4)", "out": "$?(@ + 1 > 2 || @ - 1 < 3 && @ * 2 == 4)", "valid": "true"}
+{"in": "($ + 1).a", "out": "($ + 1).\"a\"", "valid": "true"}
+{"in": "(1 + 2) % 3 == 0", "out": "((1 + 2) % 3 == 0)", "valid": "true"}
+{"in": "1 + 2 == 3", "out": "(1 + 2 == 3)", "valid": "true"}
+{"in": "$ ? (@ starts with \"a\" && @ != \"b\")", "out": "$?(@ starts with \"a\" && @ != \"b\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"a\" && @ != \"b\")", "out": "$?(@ like_regex \"a\" && @ != \"b\")", "valid": "true"}
+{"in": "$ ? ((@ like_regex \"a\") is unknown)", "out": "$?((@ like_regex \"a\") is unknown)", "valid": "true"}
+{"in": "$ ? (!(@ like_regex \"a\"))", "out": "$?(!(@ like_regex \"a\"))", "valid": "true"}
+{"in": "$ ? ((@ == 1) is unknown && (@ == 2) is unknown)", "out": "$?((@ == 1) is unknown && (@ == 2) is unknown)", "valid": "true"}
+{"in": "$ ? (!((@ == 1) is unknown))", "out": "$?(!((@ == 1) is unknown))", "valid": "true"}
+{"in": "$ ? (exists(@.a) && !exists(@.b))", "out": "$?(exists (@.\"a\") && !(exists (@.\"b\")))", "valid": "true"}
+{"in": "$ ? (@ like_regex \"a\" flag \"ii\")", "out": "$?(@ like_regex \"a\" flag \"i\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"a\" flag \"iqx\")", "out": "$?(@ like_regex \"a\" flag \"ixq\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"a\" flag \"é\")", "code": "42601", "msg": "invalid input syntax for type jsonpath", "detail": "Unrecognized flag character \"é\" in LIKE_REGEX predicate.", "valid": "false"}
+{"in": "$ ? (@ like_regex \"a\" flag \"ix\")", "code": "0A000", "msg": "XQuery \"x\" flag (expanded regular expressions) is not implemented", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"a\" flag \"x\")", "code": "0A000", "msg": "XQuery \"x\" flag (expanded regular expressions) is not implemented", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"a\" flag \"sx\")", "code": "0A000", "msg": "XQuery \"x\" flag (expanded regular expressions) is not implemented", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"\\\\\")", "code": "2201B", "msg": "invalid regular expression: invalid escape \\ sequence", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"a{1\")", "code": "2201B", "msg": "invalid regular expression: braces {} not balanced", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"[[:alpha:]]\")", "out": "$?(@ like_regex \"[[:alpha:]]\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"[[:foo:]]\")", "code": "2201B", "msg": "invalid regular expression: invalid character class", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"(?i)a\")", "out": "$?(@ like_regex \"(?i)a\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"a(?=b)\")", "out": "$?(@ like_regex \"a(?=b)\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"\\\\d+\")", "out": "$?(@ like_regex \"\\\\d+\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"\\\\y\")", "out": "$?(@ like_regex \"\\\\y\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"[a-\")", "code": "2201B", "msg": "invalid regular expression: brackets [] not balanced", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"a{,2}\")", "out": "$?(@ like_regex \"a{,2}\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"a{2,}\")", "out": "$?(@ like_regex \"a{2,}\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"a{1,300}\")", "code": "2201B", "msg": "invalid regular expression: invalid repetition count(s)", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"\\\\xZ\")", "code": "2201B", "msg": "invalid regular expression: invalid escape \\ sequence", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"\\\\x41\")", "out": "$?(@ like_regex \"\\\\x41\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"\\\\u0041\")", "out": "$?(@ like_regex \"\\\\u0041\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"\\\\U00000041\")", "out": "$?(@ like_regex \"\\\\U00000041\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"\\\\101\")", "out": "$?(@ like_regex \"\\\\101\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"\\\\0\")", "out": "$?(@ like_regex \"\\\\0\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"\\\\9\")", "code": "2201B", "msg": "invalid regular expression: invalid backreference number", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"(a)\\\\1\")", "out": "$?(@ like_regex \"(a)\\\\1\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"\\\\cA\")", "out": "$?(@ like_regex \"\\\\cA\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"\\\\c\")", "code": "2201B", "msg": "invalid regular expression: invalid escape \\ sequence", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"a**\")", "code": "2201B", "msg": "invalid regular expression: quantifier operand invalid", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"a+?\")", "out": "$?(@ like_regex \"a+?\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"(?:a)\")", "out": "$?(@ like_regex \"(?:a)\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"(?<n>a)\")", "code": "2201B", "msg": "invalid regular expression: quantifier operand invalid", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"(?P<n>a)\")", "code": "2201B", "msg": "invalid regular expression: invalid embedded option", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"\\\\p{L}\")", "code": "2201B", "msg": "invalid regular expression: invalid escape \\ sequence", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"\\\\Q\")", "code": "2201B", "msg": "invalid regular expression: invalid escape \\ sequence", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"[\\\\d-z]\")", "code": "2201B", "msg": "invalid regular expression: invalid character range", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"[b-a]\")", "code": "2201B", "msg": "invalid regular expression: invalid character range", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"[[=a=]]\")", "out": "$?(@ like_regex \"[[=a=]]\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"[[.a.]]\")", "out": "$?(@ like_regex \"[[.a.]]\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"[[.hyphen.]]\")", "out": "$?(@ like_regex \"[[.hyphen.]]\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"[[.space.]]\")", "out": "$?(@ like_regex \"[[.space.]]\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"^$\")", "out": "$?(@ like_regex \"^$\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"a|b|\")", "out": "$?(@ like_regex \"a|b|\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"()\")", "out": "$?(@ like_regex \"()\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"(|a)\")", "out": "$?(@ like_regex \"(|a)\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"[]a]\")", "out": "$?(@ like_regex \"[]a]\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"[^]a]\")", "out": "$?(@ like_regex \"[^]a]\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"[a-z&&[^b]]\")", "out": "$?(@ like_regex \"[a-z&&[^b]]\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"\\\\B\")", "out": "$?(@ like_regex \"\\\\B\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"a\" flag \"q\")", "out": "$?(@ like_regex \"a\" flag \"q\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"(\" flag \"q\")", "out": "$?(@ like_regex \"(\" flag \"q\")", "valid": "true"}
+{"in": "$ ? (@ like_regex \"(\" flag \"x\")", "code": "0A000", "msg": "XQuery \"x\" flag (expanded regular expressions) is not implemented", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"(\" flag \"a\")", "code": "42601", "msg": "invalid input syntax for type jsonpath", "detail": "Unrecognized flag character \"a\" in LIKE_REGEX predicate.", "valid": "false"}
+{"in": "$ ? (@ like_regex \"(\" flag \"i\")", "code": "2201B", "msg": "invalid regular expression: parentheses () not balanced", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"a\" flag \"i\" flag \"s\")", "code": "42601", "msg": "syntax error at or near \" \" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ like_regex \"a\" flag \"i\" || @ == 1)", "out": "$?(@ like_regex \"a\" flag \"i\" || @ == 1)", "valid": "true"}
+{"in": "$ ? (@ like_regex \"a\" starts with \"b\")", "code": "42601", "msg": "syntax error at or near \" \" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@.a like_regex \"a\" flag \"i\")", "out": "$?(@.\"a\" like_regex \"a\" flag \"i\")", "valid": "true"}
+{"in": "$ ? ($.a like_regex \"a\")", "out": "$?($.\"a\" like_regex \"a\")", "valid": "true"}
+{"in": "$ ? ((@) like_regex \"a\")", "out": "$?(@ like_regex \"a\")", "valid": "true"}
+{"in": "$ ? (-@ like_regex \"a\")", "out": "$?((-@) like_regex \"a\")", "valid": "true"}
+{"in": "$ ? (@ + 1 like_regex \"a\")", "out": "$?((@ + 1) like_regex \"a\")", "valid": "true"}
+{"in": "$ ? (1 + @ starts with \"a\")", "out": "$?(1 + @ starts with \"a\")", "valid": "true"}
+{"in": "$ ? (@ starts with \"a\" + \"b\")", "code": "42601", "msg": "syntax error at or near \"+\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ starts with $a)", "out": "$?(@ starts with $\"a\")", "valid": "true"}
+{"in": "$ ? (@ starts with $\"a b\")", "out": "$?(@ starts with $\"a b\")", "valid": "true"}
+{"in": "$ ? (@ starts with @)", "code": "42601", "msg": "syntax error at or near \"@\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ == null)", "out": "$?(@ == null)", "valid": "true"}
+{"in": "$ ? (@ == true && @ != false)", "out": "$?(@ == true && @ != false)", "valid": "true"}
+{"in": "$ ? (@ == NULL)", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (null == null)", "out": "$?(null == null)", "valid": "true"}
+{"in": "@", "code": "42601", "msg": "@ is not allowed in root expressions", "detail": "", "valid": "false"}
+{"in": "@.a", "code": "42601", "msg": "@ is not allowed in root expressions", "detail": "", "valid": "false"}
+{"in": "$ ? (@ ? (@ == 1))", "code": "42601", "msg": "syntax error at or near \")\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@.a ? (@.b ? (@ == 1)) == 1)", "code": "42601", "msg": "syntax error at or near \")\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ == $.a ? (@ == 1))", "out": "$?(@ == $.\"a\"?(@ == 1))", "valid": "true"}
+{"in": "($ ? (@ == 1)).a", "out": "$?(@ == 1).\"a\"", "valid": "true"}
+{"in": "($ ? (@ == 1) ? (@ == 2))", "out": "$?(@ == 1)?(@ == 2)", "valid": "true"}
+{"in": "$.a ? (@ == 1) ? (@ == 2)", "out": "$.\"a\"?(@ == 1)?(@ == 2)", "valid": "true"}
+{"in": "$ ? (@ == 1).a", "out": "$?(@ == 1).\"a\"", "valid": "true"}
+{"in": "$ ?(@ == 1)", "out": "$?(@ == 1)", "valid": "true"}
+{"in": "$?(@==1)", "out": "$?(@ == 1)", "valid": "true"}
+{"in": "$ ? (@==1&&@==2||@==3)", "out": "$?(@ == 1 && @ == 2 || @ == 3)", "valid": "true"}
+{"in": "$ ? (@==1||@==2&&@==3)", "out": "$?(@ == 1 || @ == 2 && @ == 3)", "valid": "true"}
+{"in": "$ ? ((@==1||@==2)&&@==3)", "out": "$?((@ == 1 || @ == 2) && @ == 3)", "valid": "true"}
+{"in": "$ ? (!(@==1||@==2)&&@==3)", "out": "$?(!(@ == 1 || @ == 2) && @ == 3)", "valid": "true"}
+{"in": "$ ? (!(@==1)||!(@==2))", "out": "$?(!(@ == 1) || !(@ == 2))", "valid": "true"}
+{"in": "$.a[1].b[*].**.c.*.d", "out": "$.\"a\"[1].\"b\"[*].**.\"c\".*.\"d\"", "valid": "true"}
+{"in": "$.a[$.b ? (@ == 1)]", "out": "$.\"a\"[$.\"b\"?(@ == 1)]", "valid": "true"}
+{"in": "$[(@)]", "code": "42601", "msg": "@ is not allowed in root expressions", "detail": "", "valid": "false"}
+{"in": "$[1 to $.a]", "out": "$[1 to $.\"a\"]", "valid": "true"}
+{"in": "$[1 to 2 to 3]", "code": "42601", "msg": "syntax error at or near \" \" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$[1,2,3,4,5,6,7,8,9,10]", "out": "$[1,2,3,4,5,6,7,8,9,10]", "valid": "true"}
+{"in": "$.a.type() == \"string\"", "out": "($.\"a\".type() == \"string\")", "valid": "true"}
+{"in": "$.a.size() + 1", "out": "($.\"a\".size() + 1)", "valid": "true"}
+{"in": "$.a.abs().floor().ceiling().double().bigint().integer().number().boolean().string().date()", "out": "$.\"a\".abs().floor().ceiling().double().bigint().integer().number().boolean().string().date()", "valid": "true"}
+{"in": "$.keyvalue().key", "out": "$.keyvalue().\"key\"", "valid": "true"}
+{"in": "$.datetime(\"YYYY-MM-DD\").type()", "out": "$.datetime(\"YYYY-MM-DD\").type()", "valid": "true"}
+{"in": "$.time(3).time_tz(3).timestamp(3).timestamp_tz(3)", "out": "$.time(3).time_tz(3).timestamp(3).timestamp_tz(3)", "valid": "true"}
+{"in": "$.datetime(1 + 1)", "code": "42601", "msg": "syntax error at or near \"1\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.datetime(\"a\" \"b\")", "code": "42601", "msg": "syntax error at or near \"\"\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.TIME_TZ()", "out": "$.time_tz()", "valid": "true"}
+{"in": "$.Datetime()", "out": "$.datetime()", "valid": "true"}
+{"in": "$.Abs()", "out": "$.abs()", "valid": "true"}
+{"in": "$.LIKE_REGEX", "out": "$.\"LIKE_REGEX\"", "valid": "true"}
+{"in": "$ ? (@ LIKE_REGEX \"a\")", "out": "$?(@ like_regex \"a\")", "valid": "true"}
+{"in": "$ ? (@ Starts With \"a\")", "out": "$?(@ starts with \"a\")", "valid": "true"}
+{"in": "$ ? ((@ == 1) IS UNKNOWN)", "out": "$?((@ == 1) is unknown)", "valid": "true"}
+{"in": "$ ? (EXISTS(@))", "out": "$?(exists (@))", "valid": "true"}
+{"in": "$ ? (@ is unknown)", "code": "42601", "msg": "syntax error at or near \" \" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@ is)", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": " $ ", "out": "$", "valid": "true"}
+{"in": "\t$", "out": "$", "valid": "true"}
+{"in": "$.a ", "out": "$.\"a\"", "valid": "true"}
+{"in": "$.a\t", "out": "$.\"a\"", "valid": "true"}
+{"in": "$.a$", "code": "42601", "msg": "syntax error at or near \"$\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a$.b", "code": "42601", "msg": "syntax error at or near \"$\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a-1", "out": "($.\"a\" - 1)", "valid": "true"}
+{"in": "$.a- 1", "out": "($.\"a\" - 1)", "valid": "true"}
+{"in": "$.a -1", "out": "($.\"a\" - 1)", "valid": "true"}
+{"in": "$.a+1", "out": "($.\"a\" + 1)", "valid": "true"}
+{"in": "$.a*1", "out": "($.\"a\" * 1)", "valid": "true"}
+{"in": "$.a/1", "out": "($.\"a\" / 1)", "valid": "true"}
+{"in": "$.a%1", "out": "($.\"a\" % 1)", "valid": "true"}
+{"in": "$.a<1", "out": "($.\"a\" < 1)", "valid": "true"}
+{"in": "$ ? (@.a<1)", "out": "$?(@.\"a\" < 1)", "valid": "true"}
+{"in": "$ ? (@.a<=1)", "out": "$?(@.\"a\" <= 1)", "valid": "true"}
+{"in": "$ ? (@.a<>1)", "out": "$?(@.\"a\" != 1)", "valid": "true"}
+{"in": "$ ? (@.a!=1)", "out": "$?(@.\"a\" != 1)", "valid": "true"}
+{"in": "$ ? (@.a!1)", "code": "42601", "msg": "syntax error at or near \"!\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$ ? (@.a!= 1)", "out": "$?(@.\"a\" != 1)", "valid": "true"}
+{"in": "$ ? (@.a == -1)", "out": "$?(@.\"a\" == -1)", "valid": "true"}
+{"in": "$ ? (@.a == - 1)", "out": "$?(@.\"a\" == -1)", "valid": "true"}
+{"in": "$ ? (@.a == +-1)", "out": "$?(@.\"a\" == -1)", "valid": "true"}
+{"in": "$ ? (@.a == -+1)", "out": "$?(@.\"a\" == -1)", "valid": "true"}
+{"in": "$ ? (@.a == -(1))", "out": "$?(@.\"a\" == -1)", "valid": "true"}
+{"in": "$ ? (@.a == --1)", "out": "$?(@.\"a\" == 1)", "valid": "true"}
+{"in": "$ ? (@.a ==-1)", "out": "$?(@.\"a\" == -1)", "valid": "true"}
+{"in": "$.a.b.c.d.e.f.g.h", "out": "$.\"a\".\"b\".\"c\".\"d\".\"e\".\"f\".\"g\".\"h\"", "valid": "true"}
+{"in": "$.\"a b\".\"c d\"", "out": "$.\"a b\".\"c d\"", "valid": "true"}
+{"in": "$.\"a\\\"b\"", "out": "$.\"a\\\"b\"", "valid": "true"}
+{"in": "$.\"a\\\\b\"", "out": "$.\"a\\\\b\"", "valid": "true"}
+{"in": "$.\"a\\nb\"", "out": "$.\"a\\nb\"", "valid": "true"}
+{"in": "$.\"a\\x00b\"", "code": "22P05", "msg": "unsupported Unicode escape sequence", "detail": "\\u0000 cannot be converted to text.", "valid": "false"}
+{"in": "$.\"\\u00e9\"", "out": "$.\"é\"", "valid": "true"}
+{"in": "$.a#b", "code": "42601", "msg": "syntax error at or near \"#\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a@b", "code": "42601", "msg": "syntax error at or near \"@\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a,b", "code": "42601", "msg": "syntax error at or near \",\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a:b", "code": "42601", "msg": "syntax error at or near \":\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a=b", "code": "42601", "msg": "syntax error at or near \"=\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a!b", "code": "42601", "msg": "syntax error at or near \"!\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a>b", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a<b", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a&b", "code": "42601", "msg": "syntax error at or near \"&\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a|b", "code": "42601", "msg": "syntax error at or near \"|\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a%b", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a'b", "out": "$.\"a'b\"", "valid": "true"}
+{"in": "$.a`b", "out": "$.\"a`b\"", "valid": "true"}
+{"in": "$.a~b", "out": "$.\"a~b\"", "valid": "true"}
+{"in": "$.a^b", "out": "$.\"a^b\"", "valid": "true"}
+{"in": "$.a;b", "out": "$.\"a;b\"", "valid": "true"}
+{"in": "$.a_b", "out": "$.\"a_b\"", "valid": "true"}
+{"in": "$.a-b", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a1", "out": "$.\"a1\"", "valid": "true"}
+{"in": "$.1", "code": "42601", "msg": "syntax error at or near \".1\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.1a", "code": "42601", "msg": "trailing junk after numeric literal at or near \".1a\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.1ab", "code": "42601", "msg": "trailing junk after numeric literal at or near \".1a\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.0x1", "code": "42601", "msg": "trailing junk after numeric literal at or near \".0x\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.0x1g", "code": "42601", "msg": "trailing junk after numeric literal at or near \".0x\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.1.5", "code": "42601", "msg": "syntax error at or near \".1\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.1e5", "code": "42601", "msg": "syntax error at or near \".1e5\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.1e5x", "code": "42601", "msg": "trailing junk after numeric literal at or near \".1e5x\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.1_0", "code": "42601", "msg": "syntax error at or near \".1_0\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.1e", "code": "42601", "msg": "trailing junk after numeric literal at or near \".1e\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.1ex", "code": "42601", "msg": "trailing junk after numeric literal at or near \".1e\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.1_", "code": "42601", "msg": "trailing junk after numeric literal at or near \".1_\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.1__", "code": "42601", "msg": "trailing junk after numeric literal at or near \".1_\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$\n.a", "out": "$.\"a\"", "valid": "true"}
+{"in": "$\f.a", "out": "$.\"a\"", "valid": "true"}
+{"in": "$\r.a", "out": "$.\"a\"", "valid": "true"}
+{"in": "$\u000b.a", "out": "$\"\\u000b\".\"a\"", "valid": "true"}
+{"in": "$.a\u000b", "out": "$.\"a\\u000b\"", "valid": "true"}
+{"in": "$.a\n", "out": "$.\"a\"", "valid": "true"}
+{"in": "  ", "code": "22P02", "msg": "invalid input syntax for type jsonpath: \"  \"", "detail": "", "valid": "false"}
+{"in": "\n", "code": "22P02", "msg": "invalid input syntax for type jsonpath: \"\n\"", "detail": "", "valid": "false"}
+{"in": "", "code": "22P02", "msg": "invalid input syntax for type jsonpath: \"\"", "detail": "", "valid": "false"}
+{"in": " lax", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "lax ", "code": "42601", "msg": "syntax error at end of jsonpath input", "detail": "", "valid": "false"}
+{"in": "lax\n$", "out": "$", "valid": "true"}
+{"in": "$\\\n", "code": "42601", "msg": "unexpected end after backslash at or near \"\\\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "\\\n", "code": "42601", "msg": "unexpected end after backslash at or near \"\\\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "a\\\nb", "code": "42601", "msg": "unexpected end after backslash at or near \"\\\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "$.a\\\nb", "code": "42601", "msg": "unexpected end after backslash at or near \"\\\" of jsonpath input", "detail": "", "valid": "false"}
+{"in": "\"a\nb\"", "out": "\"a\\nb\"", "valid": "true"}
+{"in": "$.\"a\tb\"", "out": "$.\"a\\tb\"", "valid": "true"}
+{"in": "/*\n*/$", "out": "$", "valid": "true"}
+{"in": "$ /*\n", "code": "42601", "msg": "unexpected end of comment at end of jsonpath input", "detail": "", "valid": "false"}

@@ -1,0 +1,391 @@
+-- jsonb accessors, containment and existence: -> ->> #> #>> @> <@ ? ?| ?&, jsonb_typeof, jsonb_array_length.
+CREATE TABLE jb_ops (id int PRIMARY KEY, j jsonb);
+INSERT INTO jb_ops VALUES (1, '{"a":1,"b":"two","c":[1,2,{"d":"e"}],"n":null,"o":{"p":{"q":[10,20]}},"t":true}'), (2, '[1,"a",null,[2,3],{"k":"v"},false]'), (3, '"scalar"'), (4, '42'), (5, 'null'), (6, '{}'), (7, '[]'), (8, NULL), (9, '{"a":{"a":{"a":1}},"1":"one","":"empty"}');
+SELECT id, j -> 'a', j ->> 'a', j -> 'zz', j ->> 'n', j -> 'n' FROM jb_ops ORDER BY id;
+ id |    ?column?     |    ?column?     | ?column? | ?column? | ?column? 
+----+-----------------+-----------------+----------+----------+----------
+  1 | 1               | 1               |          |          | null
+  2 |                 |                 |          |          | 
+  3 |                 |                 |          |          | 
+  4 |                 |                 |          |          | 
+  5 |                 |                 |          |          | 
+  6 |                 |                 |          |          | 
+  7 |                 |                 |          |          | 
+  8 |                 |                 |          |          | 
+  9 | {"a": {"a": 1}} | {"a": {"a": 1}} |          |          | 
+(9 rows)
+
+SELECT id, j -> 0, j ->> 1, j -> -1, j ->> -2, j -> 10, j -> -10 FROM jb_ops ORDER BY id;
+ id | ?column? | ?column? | ?column? |  ?column?  | ?column? | ?column? 
+----+----------+----------+----------+------------+----------+----------
+  1 |          |          |          |            |          | 
+  2 | 1        | a        | false    | {"k": "v"} |          | 
+  3 | "scalar" |          | "scalar" |            |          | 
+  4 | 42       |          | 42       |            |          | 
+  5 | null     |          | null     |            |          | 
+  6 |          |          |          |            |          | 
+  7 |          |          |          |            |          | 
+  8 |          |          |          |            |          | 
+  9 |          |          |          |            |          | 
+(9 rows)
+
+SELECT id, j -> 'c' -> 2 ->> 'd', j -> 'o' -> 'p' -> 'q' -> 1, j -> '1', j -> '' FROM jb_ops ORDER BY id;
+ id | ?column? | ?column? | ?column? | ?column? 
+----+----------+----------+----------+----------
+  1 | e        | 20       |          | 
+  2 |          |          |          | 
+  3 |          |          |          | 
+  4 |          |          |          | 
+  5 |          |          |          | 
+  6 |          |          |          | 
+  7 |          |          |          | 
+  8 |          |          |          | 
+  9 |          |          | "one"    | "empty"
+(9 rows)
+
+SELECT id, j #> '{c,2,d}', j #>> '{c,2,d}', j #> '{o,p,q,-1}', j #>> '{o,p}' FROM jb_ops ORDER BY id;
+ id | ?column? | ?column? | ?column? |    ?column?     
+----+----------+----------+----------+-----------------
+  1 | "e"      | e        | 20       | {"q": [10, 20]}
+  2 |          |          |          | 
+  3 |          |          |          | 
+  4 |          |          |          | 
+  5 |          |          |          | 
+  6 |          |          |          | 
+  7 |          |          |          | 
+  8 |          |          |          | 
+  9 |          |          |          | 
+(9 rows)
+
+SELECT id, j #> '{}', j #>> '{}' FROM jb_ops ORDER BY id;
+ id |                                             ?column?                                             |                                             ?column?                                             
+----+--------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------
+  1 | {"a": 1, "b": "two", "c": [1, 2, {"d": "e"}], "n": null, "o": {"p": {"q": [10, 20]}}, "t": true} | {"a": 1, "b": "two", "c": [1, 2, {"d": "e"}], "n": null, "o": {"p": {"q": [10, 20]}}, "t": true}
+  2 | [1, "a", null, [2, 3], {"k": "v"}, false]                                                        | [1, "a", null, [2, 3], {"k": "v"}, false]
+  3 | "scalar"                                                                                         | scalar
+  4 | 42                                                                                               | 42
+  5 | null                                                                                             | 
+  6 | {}                                                                                               | {}
+  7 | []                                                                                               | []
+  8 |                                                                                                  | 
+  9 | {"": "empty", "1": "one", "a": {"a": {"a": 1}}}                                                  | {"": "empty", "1": "one", "a": {"a": {"a": 1}}}
+(9 rows)
+
+SELECT id, j #> '{3,0}', j #>> '{4,k}', j #> '{0}', j #> '{-1}', j #> '{x}' FROM jb_ops ORDER BY id;
+ id | ?column? | ?column? | ?column? | ?column? | ?column? 
+----+----------+----------+----------+----------+----------
+  1 |          |          |          |          | 
+  2 | 2        | v        | 1        | false    | 
+  3 |          |          |          |          | 
+  4 |          |          |          |          | 
+  5 |          |          |          |          | 
+  6 |          |          |          |          | 
+  7 |          |          |          |          | 
+  8 |          |          |          |          | 
+  9 |          |          |          |          | 
+(9 rows)
+
+SELECT '{"a":[1,2]}'::jsonb #> '{a,one}', '{"a":[1,2]}'::jsonb #> '{a," 1"}', '{"a":[1,2]}'::jsonb #> '{a,1,x}', '{"a":[1,2]}'::jsonb #> '{a,-2147483648}';
+ ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------
+          | 2        |          | 
+(1 row)
+
+SELECT '{"a":{"b":1}}'::jsonb #> ARRAY['a', NULL], '{"a":{"b":1}}'::jsonb #>> ARRAY['a','b'], '{"a":null}'::jsonb #>> '{a}', '{"a":null}'::jsonb #> '{a}';
+ ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------
+          | 1        |          | null
+(1 row)
+
+SELECT '"x"'::jsonb -> 0, '"x"'::jsonb -> -1, '"x"'::jsonb -> 1, '"x"'::jsonb ->> 0, '5'::jsonb -> 'a', 'null'::jsonb ->> 0;
+ ?column? | ?column? | ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------+----------+----------
+ "x"      | "x"      |          | x        |          | 
+(1 row)
+
+SELECT '{"a":"x\ty\"z"}'::jsonb ->> 'a', '{"a":"x\ty"}'::jsonb -> 'a', '{"a":1.50}'::jsonb ->> 'a', '{"a":[1, 2]}'::jsonb ->> 'a', '{"a":{"b":1}}'::jsonb ->> 'a';
+  ?column?   | ?column? | ?column? | ?column? | ?column? 
+-------------+----------+----------+----------+----------
+ x       y"z | "x\ty"   | 1.50     | [1, 2]   | {"b": 1}
+(1 row)
+
+SELECT '{"a":true}'::jsonb ->> 'a', '[false]'::jsonb ->> 0, '{"a":"é"}'::jsonb ->> 'a', '[1e2]'::jsonb ->> 0;
+ ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------
+ true     | false    | é        | 100
+(1 row)
+
+SELECT '{"a":1}'::jsonb -> NULL::text, '[1]'::jsonb -> NULL::int, NULL::jsonb -> 'a', '{"a":1}'::jsonb #> NULL;
+ ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------
+          |          |          | 
+(1 row)
+
+SELECT jsonb_extract_path('{"a":{"b":[5,6]}}', VARIADIC '{a,b,1}'::text[]), jsonb_extract_path_text('{"a":{"b":"s"}}', VARIADIC ARRAY['a','b']);
+ jsonb_extract_path | jsonb_extract_path_text 
+--------------------+-------------------------
+ 6                  | s
+(1 row)
+
+SELECT id, jsonb_typeof(j), jsonb_typeof(j -> 'c'), jsonb_typeof(j -> 0) FROM jb_ops ORDER BY id;
+ id | jsonb_typeof | jsonb_typeof | jsonb_typeof 
+----+--------------+--------------+--------------
+  1 | object       | array        | 
+  2 | array        |              | number
+  3 | string       |              | string
+  4 | number       |              | number
+  5 | null         |              | null
+  6 | object       |              | 
+  7 | array        |              | 
+  8 |              |              | 
+  9 | object       |              | 
+(9 rows)
+
+SELECT jsonb_typeof('1.5'), jsonb_typeof('"s"'), jsonb_typeof('true'), jsonb_typeof('null'), jsonb_typeof('[]'), jsonb_typeof('{}'), jsonb_typeof(NULL);
+ jsonb_typeof | jsonb_typeof | jsonb_typeof | jsonb_typeof | jsonb_typeof | jsonb_typeof | jsonb_typeof 
+--------------+--------------+--------------+--------------+--------------+--------------+--------------
+ number       | string       | boolean      | null         | array        | object       | 
+(1 row)
+
+SELECT jsonb_array_length('[]'), jsonb_array_length('[1,[2,3],{"a":[4]}]'), jsonb_array_length(NULL);
+ jsonb_array_length | jsonb_array_length | jsonb_array_length 
+--------------------+--------------------+--------------------
+                  0 |                  3 |                   
+(1 row)
+
+SELECT id, jsonb_array_length(j) FROM jb_ops WHERE jsonb_typeof(j) = 'array' ORDER BY id;
+ id | jsonb_array_length 
+----+--------------------
+  2 |                  6
+  7 |                  0
+(2 rows)
+
+SELECT id FROM jb_ops WHERE j -> 'a' = '1' ORDER BY id;
+ id 
+----
+  1
+(1 row)
+
+SELECT id FROM jb_ops WHERE j ->> 'b' = 'two' OR j ->> 0 = '1' ORDER BY id;
+ id 
+----
+  1
+  2
+(2 rows)
+
+SELECT id FROM jb_ops WHERE (j #>> '{o,p,q,0}')::int = 10 ORDER BY id;
+ id 
+----
+  1
+(1 row)
+
+-- Containment.
+SELECT '{"a":1,"b":2}'::jsonb @> '{"a":1}', '{"a":1}'::jsonb @> '{"a":1,"b":2}', '{"a":1}'::jsonb @> '{}', '{}'::jsonb @> '{}', '{"a":1}'::jsonb @> '{"a":1.0}';
+ ?column? | ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------+----------
+ t        | f        | t        | t        | t
+(1 row)
+
+SELECT '{"a":{"b":1,"c":2}}'::jsonb @> '{"a":{"b":1}}', '{"a":{"b":1}}'::jsonb @> '{"a":{}}', '{"a":{"b":1}}'::jsonb @> '{"b":1}', '{"a":1}'::jsonb @> '{"a":null}', '{"a":null}'::jsonb @> '{"a":null}';
+ ?column? | ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------+----------
+ t        | t        | f        | f        | t
+(1 row)
+
+SELECT '[1,2,3]'::jsonb @> '[3,1]', '[1,2,3]'::jsonb @> '[1,1,1]', '[1,2,3]'::jsonb @> '[4]', '[1,2,3]'::jsonb @> '[]', '[]'::jsonb @> '[]', '[1,2,3]'::jsonb @> '2';
+ ?column? | ?column? | ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------+----------+----------
+ t        | t        | f        | t        | t        | t
+(1 row)
+
+SELECT '2'::jsonb @> '[2]', '2'::jsonb @> '2', '"a"'::jsonb @> '"a"', '"a"'::jsonb @> '"b"', 'null'::jsonb @> 'null', '1'::jsonb @> '"1"';
+ ?column? | ?column? | ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------+----------+----------
+ f        | t        | t        | f        | t        | f
+(1 row)
+
+SELECT '[[1,2],[3]]'::jsonb @> '[[1]]', '[[1,2],[3]]'::jsonb @> '[[1,3]]', '[[1,2],[3]]'::jsonb @> '[1]', '[1,[2]]'::jsonb @> '[[2]]', '[[1,2]]'::jsonb @> '[[]]', '[1]'::jsonb @> '[[]]';
+ ?column? | ?column? | ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------+----------+----------
+ t        | f        | f        | t        | t        | f
+(1 row)
+
+SELECT '[{"a":1,"b":2},{"c":3}]'::jsonb @> '[{"a":1}]', '[{"a":1,"b":2},{"c":3}]'::jsonb @> '[{"a":1,"c":3}]', '[{"a":1}]'::jsonb @> '{"a":1}', '{"a":[1]}'::jsonb @> '[1]', '{"a":[1,2]}'::jsonb @> '{"a":[2]}', '{"a":[1,2]}'::jsonb @> '{"a":2}';
+ ?column? | ?column? | ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------+----------+----------
+ t        | f        | f        | f        | t        | f
+(1 row)
+
+SELECT '{"a":1}'::jsonb <@ '{"a":1,"b":2}', '[1]'::jsonb <@ '[1,2]', '1'::jsonb <@ '[1,2]', '[1,2]'::jsonb <@ '1', '{}'::jsonb <@ '[]', '[]'::jsonb <@ '{}';
+ ?column? | ?column? | ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------+----------+----------
+ t        | t        | t        | f        | f        | f
+(1 row)
+
+SELECT '{"a":"x"}'::jsonb @> '{"a":"x"}', '{"a":"x"}'::jsonb @> '{"a":"X"}', '{"a":true}'::jsonb @> '{"a":true}', '{"a":true}'::jsonb @> '{"a":"true"}', '{"a":[]}'::jsonb @> '{"a":{}}';
+ ?column? | ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------+----------
+ t        | f        | t        | f        | f
+(1 row)
+
+SELECT id FROM jb_ops WHERE j @> '{"a":1}' ORDER BY id;
+ id 
+----
+  1
+(1 row)
+
+SELECT id FROM jb_ops WHERE j @> '[1]' ORDER BY id;
+ id 
+----
+  2
+(1 row)
+
+SELECT id FROM jb_ops WHERE j @> '{"o":{"p":{"q":[20]}}}' OR j @> '[{"k":"v"}]' ORDER BY id;
+ id 
+----
+  1
+  2
+(2 rows)
+
+SELECT id FROM jb_ops WHERE j <@ '{"a":1,"x":2}' ORDER BY id;
+ id 
+----
+  6
+(1 row)
+
+SELECT id FROM jb_ops WHERE j -> 'c' @> '[{"d":"e"}]' ORDER BY id;
+ id 
+----
+  1
+(1 row)
+
+SELECT id FROM jb_ops WHERE j @> '{}' ORDER BY id;
+ id 
+----
+  1
+  6
+  9
+(3 rows)
+
+SELECT NULL::jsonb @> '{}', '{}'::jsonb @> NULL, '{}'::jsonb <@ NULL;
+ ?column? | ?column? | ?column? 
+----------+----------+----------
+          |          | 
+(1 row)
+
+-- Existence.
+SELECT '{"a":1,"b":null}'::jsonb ? 'a', '{"a":1,"b":null}'::jsonb ? 'b', '{"a":1}'::jsonb ? 'c', '{"a":{"c":1}}'::jsonb ? 'c', '{"1":0}'::jsonb ? '1';
+ ?column? | ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------+----------
+ t        | t        | f        | f        | t
+(1 row)
+
+SELECT '["a","b"]'::jsonb ? 'a', '["a",1]'::jsonb ? '1', '[["a"]]'::jsonb ? 'a', '"a"'::jsonb ? 'a', '1'::jsonb ? '1', '[null]'::jsonb ? 'null';
+ ?column? | ?column? | ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------+----------+----------
+ t        | f        | f        | t        | f        | f
+(1 row)
+
+SELECT '{"a":1,"b":2}'::jsonb ?| ARRAY['x','b'], '{"a":1,"b":2}'::jsonb ?| ARRAY['x','y'], '{"a":1}'::jsonb ?| '{}', '["a","b"]'::jsonb ?| '{b,c}', '{"a":1}'::jsonb ?| ARRAY[NULL, 'a'];
+ ?column? | ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------+----------
+ t        | f        | f        | t        | t
+(1 row)
+
+SELECT '{"a":1,"b":2}'::jsonb ?& ARRAY['a','b'], '{"a":1,"b":2}'::jsonb ?& ARRAY['a','c'], '{"a":1}'::jsonb ?& '{}', '["a","b"]'::jsonb ?& '{a,b}', '{"a":1}'::jsonb ?& ARRAY['a', NULL];
+ ?column? | ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------+----------
+ t        | f        | t        | t        | t
+(1 row)
+
+SELECT id FROM jb_ops WHERE j ? 'a' ORDER BY id;
+ id 
+----
+  1
+  2
+  9
+(3 rows)
+
+SELECT id FROM jb_ops WHERE j ?| ARRAY['k','t','scalar'] ORDER BY id;
+ id 
+----
+  1
+  3
+(2 rows)
+
+SELECT id FROM jb_ops WHERE j ?& ARRAY['a','1',''] ORDER BY id;
+ id 
+----
+  9
+(1 row)
+
+SELECT id, j ? 'a' AS has_a, j -> 'o' ? 'p' AS o_has_p FROM jb_ops ORDER BY id;
+ id | has_a | o_has_p 
+----+-------+---------
+  1 | t     | t
+  2 | t     | 
+  3 | f     | 
+  4 | f     | 
+  5 | f     | 
+  6 | f     | 
+  7 | f     | 
+  8 |       | 
+  9 | t     | 
+(9 rows)
+
+SELECT NULL::jsonb ? 'a', '{}'::jsonb ? NULL, '{}'::jsonb ?| NULL;
+ ?column? | ?column? | ?column? 
+----------+----------+----------
+          |          | 
+(1 row)
+
+SELECT jsonb_exists('{"a":1}', 'a'), jsonb_contains('{"a":1}', '{}'), jsonb_contained('{}', '{"a":1}'), jsonb_exists_any('["x"]', '{x}'), jsonb_exists_all('["x"]', '{x,y}');
+ jsonb_exists | jsonb_contains | jsonb_contained | jsonb_exists_any | jsonb_exists_all 
+--------------+----------------+-----------------+------------------+------------------
+ t            | t              | t               | t                | f
+(1 row)
+
+-- Errors.
+SELECT jsonb_array_length('{"a":1}');
+ERROR:  cannot get array length of a non-array
+SELECT jsonb_array_length('1');
+ERROR:  cannot get array length of a scalar
+SELECT '{"a":1}'::jsonb -> 1.5;
+ERROR:  operator does not exist: jsonb -> numeric
+LINE 1: SELECT '{"a":1}'::jsonb -> 1.5;
+                                ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+SELECT '{"a":1}'::jsonb @> 1;
+ERROR:  operator does not exist: jsonb @> integer
+LINE 1: SELECT '{"a":1}'::jsonb @> 1;
+                                ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+SELECT '{"a":1}'::jsonb ? 1;
+ERROR:  operator does not exist: jsonb ? integer
+LINE 1: SELECT '{"a":1}'::jsonb ? 1;
+                                ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+SELECT '{"a":1}'::jsonb @> '{bad}';
+ERROR:  invalid input syntax for type json
+LINE 1: SELECT '{"a":1}'::jsonb @> '{bad}';
+                                   ^
+DETAIL:  Token "bad" is invalid.
+CONTEXT:  JSON data, line 1: {bad...
+SELECT '{"a":1}'::jsonb #> '{a';
+ERROR:  malformed array literal: "{a"
+LINE 1: SELECT '{"a":1}'::jsonb #> '{a';
+                                   ^
+DETAIL:  Unexpected end of input.
+SELECT '{"a":1}'::jsonb #> '{{a},{b}}';
+ ?column? 
+----------
+ 
+(1 row)
+
+SELECT '{"a":1}'::jsonb ?| '{{a},{b}}';
+ ?column? 
+----------
+ t
+(1 row)
+
+DROP TABLE jb_ops;

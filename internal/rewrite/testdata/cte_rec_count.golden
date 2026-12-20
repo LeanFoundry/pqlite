@@ -1,0 +1,1 @@
+WITH RECURSIVE pqlite_c1(c1) AS (SELECT * FROM (SELECT 1 AS c1) UNION ALL SELECT pgi(-1, r3_1.c1 + 1) AS c1 FROM pqlite_c1 AS r3_1 WHERE (r3_1.c1 < 5)) SELECT r1_1.c1 AS c1 FROM pqlite_c1 AS r1_1

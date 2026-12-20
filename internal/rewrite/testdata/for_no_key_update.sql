@@ -1,0 +1,1 @@
+SELECT amname FROM pg_am FOR NO KEY UPDATE OF pg_am NOWAIT

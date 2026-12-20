@@ -1,0 +1,1 @@
+SELECT 1, -2, 'it''s', true, NULL::int4, '\x00ff'::bytea, 'Infinity'::float8, '-Infinity'::float8, 'NaN'::float8, '-0'::float8, 0.1::float8, '9223372036854775807'::int8, '-9223372036854775808'::int8, 'a'::char(3)

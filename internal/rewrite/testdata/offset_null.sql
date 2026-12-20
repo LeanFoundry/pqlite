@@ -1,0 +1,1 @@
+SELECT amname FROM pg_am LIMIT 3 OFFSET NULL

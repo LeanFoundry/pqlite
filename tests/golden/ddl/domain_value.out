@@ -1,0 +1,101 @@
+-- the value of a domain in an aggregate, a window function and a table expression, the type of a column of CREATE TABLE AS
+CREATE DOMAIN dv_pos AS integer CHECK (VALUE > 0);
+CREATE DOMAIN dv_nn AS integer NOT NULL;
+CREATE TABLE dv_t (a integer);
+INSERT INTO dv_t VALUES (1), (2), (3);
+SELECT count(*)::dv_pos FROM dv_t;
+ count 
+-------
+     3
+(1 row)
+
+SELECT sum(a)::dv_pos, count(*)::dv_nn FROM dv_t;
+ sum | count 
+-----+-------
+   6 |     3
+(1 row)
+
+SELECT (row_number() OVER ())::dv_pos FROM dv_t;
+ row_number 
+------------
+          1
+          2
+          3
+(3 rows)
+
+SELECT (sum(a) - 10)::dv_pos FROM dv_t;
+ERROR:  value for domain dv_pos violates check constraint "dv_pos_check"
+SELECT (sum(a) FILTER (WHERE a > 5))::dv_nn FROM dv_t;
+ERROR:  domain dv_nn does not allow null values
+-- table expressions
+CREATE TABLE dv_c (a integer, CHECK (a::dv_pos > 0));
+INSERT INTO dv_c VALUES (1);
+INSERT INTO dv_c VALUES (-1);
+ERROR:  value for domain dv_pos violates check constraint "dv_pos_check"
+CREATE TABLE dv_g (a integer, b integer GENERATED ALWAYS AS (a::dv_pos) STORED);
+INSERT INTO dv_g (a) VALUES (2);
+INSERT INTO dv_g (a) VALUES (0);
+ERROR:  value for domain dv_pos violates check constraint "dv_pos_check"
+SELECT * FROM dv_g;
+ a | b 
+---+---
+ 2 | 2
+(1 row)
+
+CREATE INDEX dv_i ON dv_g ((a::dv_pos));
+INSERT INTO dv_g (a) VALUES (-3);
+ERROR:  value for domain dv_pos violates check constraint "dv_pos_check"
+-- the columns of a query keep the domain
+CREATE TABLE dv_ctas AS SELECT a::dv_pos AS a FROM dv_t;
+SELECT attname, atttypid::regtype FROM pg_attribute WHERE attrelid = 'dv_ctas'::regclass AND attnum > 0;
+ attname | atttypid 
+---------+----------
+ a       | dv_pos
+(1 row)
+
+INSERT INTO dv_ctas VALUES (-1);
+ERROR:  value for domain dv_pos violates check constraint "dv_pos_check"
+SELECT a::dv_nn AS a INTO dv_into FROM dv_t;
+SELECT attname, atttypid::regtype FROM pg_attribute WHERE attrelid = 'dv_into'::regclass AND attnum > 0;
+ attname | atttypid 
+---------+----------
+ a       | dv_nn
+(1 row)
+
+INSERT INTO dv_into VALUES (NULL);
+ERROR:  domain dv_nn does not allow null values
+-- a variable of a NOT NULL domain keeps the NULL of a column of that domain, and refuses that of an integer
+CREATE TABLE dv_n (b dv_nn);
+DO $$
+DECLARE v dv_nn := 1;
+BEGIN
+  v := (SELECT b FROM dv_n WHERE false);
+  RAISE NOTICE 'v=%', v;
+END $$;
+NOTICE:  v=<NULL>
+DO $$
+DECLARE v dv_nn := 1;
+BEGIN
+  v := (SELECT a FROM dv_t WHERE false);
+END $$;
+ERROR:  domain dv_nn does not allow null values
+CONTEXT:  PL/pgSQL assignment "v := (SELECT a FROM dv_t WHERE false)"
+PL/pgSQL function inline_code_block line 4 at assignment
+-- the CONTEXT of the error of a domain in an assignment
+DO $$
+DECLARE v dv_pos := 1;
+BEGIN
+  v := -1;
+END $$;
+ERROR:  value for domain dv_pos violates check constraint "dv_pos_check"
+CONTEXT:  PL/pgSQL function inline_code_block line 4 at assignment
+DO $$
+DECLARE v dv_pos := 1;
+BEGIN
+  v := (SELECT -1);
+END $$;
+ERROR:  value for domain dv_pos violates check constraint "dv_pos_check"
+CONTEXT:  PL/pgSQL assignment "v := (SELECT -1)"
+PL/pgSQL function inline_code_block line 4 at assignment
+DROP TABLE dv_t, dv_c, dv_g, dv_ctas, dv_into, dv_n;
+DROP DOMAIN dv_pos, dv_nn;

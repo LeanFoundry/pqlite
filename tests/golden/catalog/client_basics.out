@@ -1,0 +1,272 @@
+-- server and session information
+SELECT current_schema(), current_schema, current_schemas(true);
+ current_schema | current_schema |   current_schemas   
+----------------+----------------+---------------------
+ public         | public         | {pg_catalog,public}
+(1 row)
+
+SET search_path = nosuch, public;
+SELECT current_schema();
+ current_schema 
+----------------
+ public
+(1 row)
+
+SET search_path = nosuch;
+SELECT current_schema() IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+RESET search_path;
+SELECT version() LIKE 'PostgreSQL 18.7%', split_part(version(), ' ', 1);
+ ?column? | split_part 
+----------+------------
+ t        | PostgreSQL
+(1 row)
+
+SELECT current_setting('server_version_num'), current_setting('server_version_num')::integer >= 180000;
+ current_setting | ?column? 
+-----------------+----------
+ 180007          | t
+(1 row)
+
+SHOW server_version_num;
+ server_version_num 
+--------------------
+ 180007
+(1 row)
+
+SHOW max_identifier_length;
+ max_identifier_length 
+-----------------------
+ 63
+(1 row)
+
+SHOW default_table_access_method;
+ default_table_access_method 
+-----------------------------
+ heap
+(1 row)
+
+SHOW block_size;
+ block_size 
+------------
+ 8192
+(1 row)
+
+SHOW integer_datetimes;
+ integer_datetimes 
+-------------------
+ on
+(1 row)
+
+SHOW server_encoding;
+ server_encoding 
+-----------------
+ UTF8
+(1 row)
+
+SHOW lc_collate;
+ERROR:  unrecognized configuration parameter "lc_collate"
+SELECT pg_is_in_recovery();
+ pg_is_in_recovery 
+-------------------
+ f
+(1 row)
+
+-- SET CONSTRAINTS
+CREATE TABLE sc_p (id int PRIMARY KEY);
+CREATE TABLE sc_c (pid int REFERENCES sc_p DEFERRABLE INITIALLY IMMEDIATE, CONSTRAINT sc_c_named FOREIGN KEY (pid) REFERENCES sc_p DEFERRABLE INITIALLY DEFERRED);
+CREATE TABLE sc_n (pid int REFERENCES sc_p);
+BEGIN;
+SET CONSTRAINTS ALL DEFERRED;
+INSERT INTO sc_c VALUES (1);
+INSERT INTO sc_p VALUES (1);
+COMMIT;
+BEGIN;
+SET CONSTRAINTS ALL DEFERRED;
+INSERT INTO sc_c VALUES (2);
+SET CONSTRAINTS ALL IMMEDIATE;
+ERROR:  insert or update on table "sc_c" violates foreign key constraint "sc_c_pid_fkey"
+DETAIL:  Key (pid)=(2) is not present in table "sc_p".
+ROLLBACK;
+BEGIN;
+SET CONSTRAINTS sc_c_pid_fkey DEFERRED;
+INSERT INTO sc_c VALUES (3);
+COMMIT;
+ERROR:  insert or update on table "sc_c" violates foreign key constraint "sc_c_pid_fkey"
+DETAIL:  Key (pid)=(3) is not present in table "sc_p".
+BEGIN;
+SET CONSTRAINTS sc_c_pid_fkey, public.sc_c_named IMMEDIATE;
+INSERT INTO sc_c VALUES (4);
+ERROR:  insert or update on table "sc_c" violates foreign key constraint "sc_c_pid_fkey"
+DETAIL:  Key (pid)=(4) is not present in table "sc_p".
+ROLLBACK;
+SET CONSTRAINTS ALL IMMEDIATE;
+WARNING:  SET CONSTRAINTS can only be used in transaction blocks
+SET CONSTRAINTS sc_n_pid_fkey DEFERRED;
+WARNING:  SET CONSTRAINTS can only be used in transaction blocks
+ERROR:  constraint "sc_n_pid_fkey" is not deferrable
+SET CONSTRAINTS nosuch DEFERRED;
+WARNING:  SET CONSTRAINTS can only be used in transaction blocks
+ERROR:  constraint "nosuch" does not exist
+BEGIN;
+SET CONSTRAINTS ALL DEFERRED;
+INSERT INTO sc_n VALUES (5);
+ERROR:  insert or update on table "sc_n" violates foreign key constraint "sc_n_pid_fkey"
+DETAIL:  Key (pid)=(5) is not present in table "sc_p".
+ROLLBACK;
+DROP TABLE sc_c, sc_n, sc_p;
+-- DISCARD and DEALLOCATE
+PREPARE p1 AS SELECT 1;
+PREPARE p2 AS SELECT 2;
+DEALLOCATE p1;
+DEALLOCATE PREPARE p2;
+DEALLOCATE p1;
+ERROR:  prepared statement "p1" does not exist
+PREPARE p3 AS SELECT 3;
+DEALLOCATE ALL;
+EXECUTE p3;
+ERROR:  prepared statement "p3" does not exist
+SET application_name = 'discard_test';
+CREATE TEMP TABLE dt (x int);
+PREPARE p4 AS SELECT 4;
+DISCARD ALL;
+SHOW application_name;
+ application_name 
+------------------
+ pg_regress
+(1 row)
+
+SELECT count(*) FROM pg_class WHERE relname = 'dt';
+ count 
+-------
+     0
+(1 row)
+
+EXECUTE p4;
+ERROR:  prepared statement "p4" does not exist
+CREATE TEMP TABLE dt2 (x int);
+DISCARD TEMP;
+SELECT count(*) FROM pg_class WHERE relname = 'dt2';
+ count 
+-------
+     0
+(1 row)
+
+DISCARD PLANS;
+DISCARD SEQUENCES;
+CREATE SEQUENCE ds;
+SELECT nextval('ds');
+ nextval 
+---------
+       1
+(1 row)
+
+DISCARD SEQUENCES;
+SELECT currval('ds');
+ERROR:  currval of sequence "ds" is not yet defined in this session
+DROP SEQUENCE ds;
+BEGIN;
+DISCARD ALL;
+ERROR:  DISCARD ALL cannot run inside a transaction block
+ROLLBACK;
+-- comments
+CREATE TABLE cm (id int, v text);
+COMMENT ON TABLE cm IS 'a table';
+COMMENT ON COLUMN cm.v IS 'a column';
+SELECT obj_description('cm'::regclass, 'pg_class'), obj_description('cm'::regclass), col_description('cm'::regclass, 2), col_description('cm'::regclass, 1), obj_description('cm'::regclass, 'pg_type');
+ obj_description | obj_description | col_description | col_description | obj_description 
+-----------------+-----------------+-----------------+-----------------+-----------------
+ a table         | a table         | a column        |                 | 
+(1 row)
+
+SELECT obj_description('pg_catalog'::regnamespace, 'pg_namespace'), shobj_description(1, 'pg_database') IS NULL;
+    obj_description    | ?column? 
+-----------------------+----------
+ system catalog schema | f
+(1 row)
+
+SELECT obj_description(NULL, 'pg_class'), col_description(NULL, 1);
+ obj_description | col_description 
+-----------------+-----------------
+                 | 
+(1 row)
+
+-- pg_get_serial_sequence
+CREATE TABLE ss (id serial, b bigserial, n int);
+CREATE SCHEMA "Odd";
+CREATE TABLE "Odd"."T" ("Id" serial);
+SELECT pg_get_serial_sequence('ss', 'id'), pg_get_serial_sequence('ss', 'b'), pg_get_serial_sequence('ss', 'n'), pg_get_serial_sequence('public.ss', 'id');
+ pg_get_serial_sequence | pg_get_serial_sequence | pg_get_serial_sequence | pg_get_serial_sequence 
+------------------------+------------------------+------------------------+------------------------
+ public.ss_id_seq       | public.ss_b_seq        |                        | public.ss_id_seq
+(1 row)
+
+SELECT pg_get_serial_sequence('"Odd"."T"', 'Id');
+ pg_get_serial_sequence 
+------------------------
+ "Odd"."T_Id_seq"
+(1 row)
+
+SELECT pg_get_serial_sequence('"Odd"."T"', '"Id"');
+ERROR:  column ""Id"" of relation "T" does not exist
+SELECT pg_get_serial_sequence('ss', 'nosuch');
+ERROR:  column "nosuch" of relation "ss" does not exist
+SELECT pg_get_serial_sequence('nosuch', 'id');
+ERROR:  relation "nosuch" does not exist
+SELECT setval(pg_get_serial_sequence('ss', 'id'), 1, false);
+ setval 
+--------
+      1
+(1 row)
+
+DROP TABLE ss, "Odd"."T";
+DROP SCHEMA "Odd";
+-- regtype and regproc by name
+SELECT to_regtype('int4'), to_regtype('integer'), to_regtype('nosuch'), to_regtype('pg_catalog.text'), to_regtype('varchar(10)'), to_regtype('int4[]');
+ to_regtype | to_regtype | to_regtype | to_regtype |    to_regtype     | to_regtype 
+------------+------------+------------+------------+-------------------+------------
+ integer    | integer    |            | text       | character varying | integer[]
+(1 row)
+
+SELECT to_regclass('pg_class'), to_regclass('nosuch'), to_regproc('now'), to_regproc('nosuch'), to_regprocedure('abs(int4)'), to_regnamespace('public'), to_regrole('postgres');
+ to_regclass | to_regclass | to_regproc | to_regproc | to_regprocedure | to_regnamespace | to_regrole 
+-------------+-------------+------------+------------+-----------------+-----------------+------------
+ pg_class    |             | now        |            | abs(integer)    | public          | postgres
+(1 row)
+
+SELECT 'array_in'::regproc, 'pg_catalog.array_in'::regproc::oid, 'abs(integer)'::regprocedure, 'now'::regproc::text;
+ regproc  | oid | regprocedure | text 
+----------+-----+--------------+------
+ array_in | 750 | abs(integer) | now
+(1 row)
+
+SELECT typinput = 'array_in'::regproc AS is_array, typname FROM pg_type WHERE typname IN ('_int4', 'int4') ORDER BY 2;
+ is_array | typname 
+----------+---------
+ t        | _int4
+ f        | int4
+(2 rows)
+
+SELECT typinput OPERATOR(pg_catalog.=) 'pg_catalog.array_in'::regproc as is_array, typtype, typname FROM pg_catalog.pg_type WHERE typname = 'int4';
+ is_array | typtype | typname 
+----------+---------+---------
+ f        | b       | int4
+(1 row)
+
+SELECT 'abs'::regproc;
+ERROR:  more than one function named "abs"
+LINE 1: SELECT 'abs'::regproc;
+               ^
+SELECT 'nosuch'::regproc;
+ERROR:  function "nosuch" does not exist
+LINE 1: SELECT 'nosuch'::regproc;
+               ^
+SELECT 'nosuch'::regtype;
+ERROR:  type "nosuch" does not exist
+LINE 1: SELECT 'nosuch'::regtype;
+               ^
+DROP TABLE cm;

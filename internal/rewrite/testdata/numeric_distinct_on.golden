@@ -1,0 +1,1 @@
+SELECT c1, c2 FROM (SELECT r1_1.c1 AS c1, r1_1.c2 AS c2, row_number() OVER (PARTITION BY pgi(-20, r1_1.c1) ORDER BY pgi(-20, r1_1.c1) NULLS LAST, r1_1.c2 NULLS LAST) AS rn FROM (SELECT r2_1.c1 AS c1, r2_1.c2 AS c2 FROM (SELECT column1 AS c1, column2 AS c2 FROM (VALUES ('1.0', 2))) AS r2_1) AS r1_1) WHERE rn = 1 ORDER BY pgi(-20, c1) NULLS LAST, c2 NULLS LAST

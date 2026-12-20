@@ -1,0 +1,1 @@
+SELECT NULL FROM (SELECT *, row_number() OVER () AS rn FROM (SELECT NULL) EXCEPT SELECT *, row_number() OVER () AS rn FROM (SELECT NULL))

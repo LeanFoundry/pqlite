@@ -1,0 +1,2 @@
+/third_party/postgres/** linguist-vendored -diff
+/tests/regress/pg18/** linguist-vendored -diff

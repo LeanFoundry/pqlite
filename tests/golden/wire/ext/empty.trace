@@ -1,0 +1,49 @@
+## empty string
+> Parse "" "" []
+> Describe S ""
+> Bind "" "" pformats=[] params=[] rformats=[]
+> Describe P ""
+> Execute "" 0
+> Sync
+< ParseComplete
+< ParameterDescription
+< NoData
+< BindComplete
+< NoData
+< EmptyQueryResponse
+< Ready I
+## blank, comment and semicolon
+> Parse "ext_empty_blank" "  " []
+> Parse "ext_empty_comment" "-- nothing" []
+> Parse "ext_empty_semi" ";" []
+> Describe S "ext_empty_blank"
+> Describe S "ext_empty_comment"
+> Describe S "ext_empty_semi"
+> Sync
+< ParseComplete
+< ParseComplete
+< ParseComplete
+< ParameterDescription
+< NoData
+< ParameterDescription
+< NoData
+< ParameterDescription
+< NoData
+< Ready I
+## execute them
+> Bind "" "ext_empty_blank" pformats=[] params=[] rformats=[]
+> Execute "" 0
+> Bind "" "ext_empty_comment" pformats=[] params=[] rformats=[]
+> Execute "" 1
+> Bind "ext_empty_p" "ext_empty_semi" pformats=[] params=[] rformats=[]
+> Execute "ext_empty_p" 0
+> Execute "ext_empty_p" 0
+> Sync
+< BindComplete
+< EmptyQueryResponse
+< BindComplete
+< EmptyQueryResponse
+< BindComplete
+< EmptyQueryResponse
+< EmptyQueryResponse
+< Ready I

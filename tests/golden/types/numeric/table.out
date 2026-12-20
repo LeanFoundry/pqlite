@@ -1,0 +1,761 @@
+-- numeric columns: DEFAULT, CHECK, DML, comparisons and ordering
+CREATE TABLE num_t (id int PRIMARY KEY, v numeric, w numeric(8,2) DEFAULT 1.5 CHECK (w >= 0));
+INSERT INTO num_t(id, v) VALUES (1, '-Infinity'), (2, -1.5), (3, -1.50), (4, -0.0001), (5, 0), (6, 0.00), (7, 0.00000000000000000001), (8, 1), (9, 1.0), (10, 1.00), (11, 1.5), (12, 9999), (13, 10000), (14, 'Infinity'), (15, 'NaN'), (16, NULL);
+SELECT id, v, w FROM num_t ORDER BY id;
+ id |           v            |  w   
+----+------------------------+------
+  1 |              -Infinity | 1.50
+  2 |                   -1.5 | 1.50
+  3 |                  -1.50 | 1.50
+  4 |                -0.0001 | 1.50
+  5 |                      0 | 1.50
+  6 |                   0.00 | 1.50
+  7 | 0.00000000000000000001 | 1.50
+  8 |                      1 | 1.50
+  9 |                    1.0 | 1.50
+ 10 |                   1.00 | 1.50
+ 11 |                    1.5 | 1.50
+ 12 |                   9999 | 1.50
+ 13 |                  10000 | 1.50
+ 14 |               Infinity | 1.50
+ 15 |                    NaN | 1.50
+ 16 |                        | 1.50
+(16 rows)
+
+INSERT INTO num_t(id, v, w) VALUES (17, 7.250, 2) RETURNING id, v, w;
+ id |   v   |  w   
+----+-------+------
+ 17 | 7.250 | 2.00
+(1 row)
+
+INSERT INTO num_t(id, v, w) VALUES (18, 7.25, 1234.567);
+INSERT INTO num_t(id, v, w) VALUES (19, 7.25, 1000000);
+ERROR:  numeric field overflow
+DETAIL:  A field with precision 8, scale 2 must round to an absolute value less than 10^6.
+INSERT INTO num_t(id, v, w) VALUES (20, 7.25, -1);
+ERROR:  new row for relation "num_t" violates check constraint "num_t_w_check"
+DETAIL:  Failing row contains (20, 7.25, -1.00).
+UPDATE num_t SET w = -1 WHERE id = 1;
+ERROR:  new row for relation "num_t" violates check constraint "num_t_w_check"
+DETAIL:  Failing row contains (1, -Infinity, -1.00).
+UPDATE num_t SET v = v + 1, w = w * 2 WHERE id = 17 RETURNING id, v, w;
+ id |   v   |  w   
+----+-------+------
+ 17 | 8.250 | 4.00
+(1 row)
+
+UPDATE num_t SET w = DEFAULT WHERE id = 17;
+DELETE FROM num_t WHERE id = 17;
+-- WHERE with each comparison
+SELECT id, v FROM num_t WHERE v = 1 ORDER BY id;
+ id |  v   
+----+------
+  8 |    1
+  9 |  1.0
+ 10 | 1.00
+(3 rows)
+
+SELECT id, v FROM num_t WHERE v <> 1 ORDER BY id;
+ id |           v            
+----+------------------------
+  1 |              -Infinity
+  2 |                   -1.5
+  3 |                  -1.50
+  4 |                -0.0001
+  5 |                      0
+  6 |                   0.00
+  7 | 0.00000000000000000001
+ 11 |                    1.5
+ 12 |                   9999
+ 13 |                  10000
+ 14 |               Infinity
+ 15 |                    NaN
+ 18 |                   7.25
+(13 rows)
+
+SELECT id, v FROM num_t WHERE v < 1 ORDER BY id;
+ id |           v            
+----+------------------------
+  1 |              -Infinity
+  2 |                   -1.5
+  3 |                  -1.50
+  4 |                -0.0001
+  5 |                      0
+  6 |                   0.00
+  7 | 0.00000000000000000001
+(7 rows)
+
+SELECT id, v FROM num_t WHERE v <= 1 ORDER BY id;
+ id |           v            
+----+------------------------
+  1 |              -Infinity
+  2 |                   -1.5
+  3 |                  -1.50
+  4 |                -0.0001
+  5 |                      0
+  6 |                   0.00
+  7 | 0.00000000000000000001
+  8 |                      1
+  9 |                    1.0
+ 10 |                   1.00
+(10 rows)
+
+SELECT id, v FROM num_t WHERE v > 1 ORDER BY id;
+ id |    v     
+----+----------
+ 11 |      1.5
+ 12 |     9999
+ 13 |    10000
+ 14 | Infinity
+ 15 |      NaN
+ 18 |     7.25
+(6 rows)
+
+SELECT id, v FROM num_t WHERE v >= 1 ORDER BY id;
+ id |    v     
+----+----------
+  8 |        1
+  9 |      1.0
+ 10 |     1.00
+ 11 |      1.5
+ 12 |     9999
+ 13 |    10000
+ 14 | Infinity
+ 15 |      NaN
+ 18 |     7.25
+(9 rows)
+
+SELECT id, v FROM num_t WHERE v = 1.500 ORDER BY id;
+ id |  v  
+----+-----
+ 11 | 1.5
+(1 row)
+
+SELECT id, v FROM num_t WHERE v = -1.5 ORDER BY id;
+ id |   v   
+----+-------
+  2 |  -1.5
+  3 | -1.50
+(2 rows)
+
+SELECT id, v FROM num_t WHERE v = 'NaN' ORDER BY id;
+ id |  v  
+----+-----
+ 15 | NaN
+(1 row)
+
+SELECT id, v FROM num_t WHERE v > 'NaN' ORDER BY id;
+ id | v 
+----+---
+(0 rows)
+
+SELECT id, v FROM num_t WHERE v < 'Infinity' ORDER BY id;
+ id |           v            
+----+------------------------
+  1 |              -Infinity
+  2 |                   -1.5
+  3 |                  -1.50
+  4 |                -0.0001
+  5 |                      0
+  6 |                   0.00
+  7 | 0.00000000000000000001
+  8 |                      1
+  9 |                    1.0
+ 10 |                   1.00
+ 11 |                    1.5
+ 12 |                   9999
+ 13 |                  10000
+ 18 |                   7.25
+(14 rows)
+
+SELECT id, v FROM num_t WHERE v >= 'Infinity' ORDER BY id;
+ id |    v     
+----+----------
+ 14 | Infinity
+ 15 |      NaN
+(2 rows)
+
+SELECT id, v FROM num_t WHERE v < 0.0001 AND v > -0.0001 ORDER BY id;
+ id |           v            
+----+------------------------
+  5 |                      0
+  6 |                   0.00
+  7 | 0.00000000000000000001
+(3 rows)
+
+SELECT id, v FROM num_t WHERE v > 9999 ORDER BY id;
+ id |    v     
+----+----------
+ 13 |    10000
+ 14 | Infinity
+ 15 |      NaN
+(3 rows)
+
+SELECT id, v FROM num_t WHERE v < 10000 AND v >= 9999 ORDER BY id;
+ id |  v   
+----+------
+ 12 | 9999
+(1 row)
+
+SELECT id, v FROM num_t WHERE v = 10000.0000 ORDER BY id;
+ id |   v   
+----+-------
+ 13 | 10000
+(1 row)
+
+SELECT id, v FROM num_t WHERE v = 0.00000000000000000001 ORDER BY id;
+ id |           v            
+----+------------------------
+  7 | 0.00000000000000000001
+(1 row)
+
+SELECT id, v FROM num_t WHERE 1 < v ORDER BY id;
+ id |    v     
+----+----------
+ 11 |      1.5
+ 12 |     9999
+ 13 |    10000
+ 14 | Infinity
+ 15 |      NaN
+ 18 |     7.25
+(6 rows)
+
+SELECT id, v FROM num_t WHERE v = id - 15 ORDER BY id;
+ id | v 
+----+---
+(0 rows)
+
+SELECT id, v FROM num_t WHERE v = NULL ORDER BY id;
+ id | v 
+----+---
+(0 rows)
+
+SELECT id, v FROM num_t WHERE v IS NULL ORDER BY id;
+ id | v 
+----+---
+ 16 |  
+(1 row)
+
+SELECT id, v FROM num_t WHERE v IS NOT NULL AND v > 'NaN' ORDER BY id;
+ id | v 
+----+---
+(0 rows)
+
+SELECT id, v, v = 1.0 AS eq, v < 1.0 AS lt, v > 1.0 AS gt FROM num_t WHERE id IN (2, 8, 11, 14, 15, 16) ORDER BY id;
+ id |    v     | eq | lt | gt 
+----+----------+----+----+----
+  2 |     -1.5 | f  | t  | f
+  8 |        1 | t  | f  | f
+ 11 |      1.5 | f  | f  | t
+ 14 | Infinity | f  | f  | t
+ 15 |      NaN | f  | f  | t
+ 16 |          |    |    | 
+(6 rows)
+
+-- IN lists, IN sub-selects, IS DISTINCT FROM, BETWEEN
+SELECT id, v FROM num_t WHERE v IN (1, 1.5, 'NaN', -1.50) ORDER BY id;
+ id |   v   
+----+-------
+  2 |  -1.5
+  3 | -1.50
+  8 |     1
+  9 |   1.0
+ 10 |  1.00
+ 11 |   1.5
+ 15 |   NaN
+(7 rows)
+
+SELECT id, v FROM num_t WHERE v NOT IN (1, 1.5, 'NaN', -1.50) ORDER BY id;
+ id |           v            
+----+------------------------
+  1 |              -Infinity
+  4 |                -0.0001
+  5 |                      0
+  6 |                   0.00
+  7 | 0.00000000000000000001
+ 12 |                   9999
+ 13 |                  10000
+ 14 |               Infinity
+ 18 |                   7.25
+(9 rows)
+
+SELECT id, v FROM num_t WHERE v IN (1.00) ORDER BY id;
+ id |  v   
+----+------
+  8 |    1
+  9 |  1.0
+ 10 | 1.00
+(3 rows)
+
+SELECT id, v FROM num_t WHERE v IN ('Infinity', '-Infinity') ORDER BY id;
+ id |     v     
+----+-----------
+  1 | -Infinity
+ 14 |  Infinity
+(2 rows)
+
+SELECT id, v FROM num_t WHERE v IN (SELECT v FROM num_t WHERE id IN (3, 7, 13, 15)) ORDER BY id;
+ id |           v            
+----+------------------------
+  2 |                   -1.5
+  3 |                  -1.50
+  7 | 0.00000000000000000001
+ 13 |                  10000
+ 15 |                    NaN
+(5 rows)
+
+SELECT id, v FROM num_t WHERE v NOT IN (SELECT v FROM num_t WHERE id IN (3, 7, 13, 15)) ORDER BY id;
+ id |     v     
+----+-----------
+  1 | -Infinity
+  4 |   -0.0001
+  5 |         0
+  6 |      0.00
+  8 |         1
+  9 |       1.0
+ 10 |      1.00
+ 11 |       1.5
+ 12 |      9999
+ 14 |  Infinity
+ 18 |      7.25
+(11 rows)
+
+SELECT id, v FROM num_t WHERE v IS DISTINCT FROM 1.00 ORDER BY id;
+ id |           v            
+----+------------------------
+  1 |              -Infinity
+  2 |                   -1.5
+  3 |                  -1.50
+  4 |                -0.0001
+  5 |                      0
+  6 |                   0.00
+  7 | 0.00000000000000000001
+ 11 |                    1.5
+ 12 |                   9999
+ 13 |                  10000
+ 14 |               Infinity
+ 15 |                    NaN
+ 16 |                       
+ 18 |                   7.25
+(14 rows)
+
+SELECT id, v FROM num_t WHERE v IS NOT DISTINCT FROM 1.00 ORDER BY id;
+ id |  v   
+----+------
+  8 |    1
+  9 |  1.0
+ 10 | 1.00
+(3 rows)
+
+SELECT id, v FROM num_t WHERE v IS NOT DISTINCT FROM 'NaN' ORDER BY id;
+ id |  v  
+----+-----
+ 15 | NaN
+(1 row)
+
+SELECT id, v FROM num_t WHERE v IS NOT DISTINCT FROM NULL ORDER BY id;
+ id | v 
+----+---
+ 16 |  
+(1 row)
+
+SELECT id, v FROM num_t WHERE v BETWEEN -1 AND 1 ORDER BY id;
+ id |           v            
+----+------------------------
+  4 |                -0.0001
+  5 |                      0
+  6 |                   0.00
+  7 | 0.00000000000000000001
+  8 |                      1
+  9 |                    1.0
+ 10 |                   1.00
+(7 rows)
+
+SELECT id, v FROM num_t WHERE v NOT BETWEEN -1 AND 1 ORDER BY id;
+ id |     v     
+----+-----------
+  1 | -Infinity
+  2 |      -1.5
+  3 |     -1.50
+ 11 |       1.5
+ 12 |      9999
+ 13 |     10000
+ 14 |  Infinity
+ 15 |       NaN
+ 18 |      7.25
+(9 rows)
+
+SELECT id, v FROM num_t WHERE v BETWEEN 1 AND 'Infinity' ORDER BY id;
+ id |    v     
+----+----------
+  8 |        1
+  9 |      1.0
+ 10 |     1.00
+ 11 |      1.5
+ 12 |     9999
+ 13 |    10000
+ 14 | Infinity
+ 18 |     7.25
+(8 rows)
+
+SELECT id, v FROM num_t WHERE v BETWEEN SYMMETRIC 1 AND -1 ORDER BY id;
+ id |           v            
+----+------------------------
+  4 |                -0.0001
+  5 |                      0
+  6 |                   0.00
+  7 | 0.00000000000000000001
+  8 |                      1
+  9 |                    1.0
+ 10 |                   1.00
+(7 rows)
+
+-- ORDER BY: NaN above infinity, equal values of different scale tie
+SELECT id, v FROM num_t ORDER BY v, id;
+ id |           v            
+----+------------------------
+  1 |              -Infinity
+  2 |                   -1.5
+  3 |                  -1.50
+  4 |                -0.0001
+  5 |                      0
+  6 |                   0.00
+  7 | 0.00000000000000000001
+  8 |                      1
+  9 |                    1.0
+ 10 |                   1.00
+ 11 |                    1.5
+ 18 |                   7.25
+ 12 |                   9999
+ 13 |                  10000
+ 14 |               Infinity
+ 15 |                    NaN
+ 16 |                       
+(17 rows)
+
+SELECT id, v FROM num_t ORDER BY v DESC, id;
+ id |           v            
+----+------------------------
+ 16 |                       
+ 15 |                    NaN
+ 14 |               Infinity
+ 13 |                  10000
+ 12 |                   9999
+ 18 |                   7.25
+ 11 |                    1.5
+  8 |                      1
+  9 |                    1.0
+ 10 |                   1.00
+  7 | 0.00000000000000000001
+  5 |                      0
+  6 |                   0.00
+  4 |                -0.0001
+  2 |                   -1.5
+  3 |                  -1.50
+  1 |              -Infinity
+(17 rows)
+
+SELECT id, v FROM num_t ORDER BY v NULLS FIRST, id;
+ id |           v            
+----+------------------------
+ 16 |                       
+  1 |              -Infinity
+  2 |                   -1.5
+  3 |                  -1.50
+  4 |                -0.0001
+  5 |                      0
+  6 |                   0.00
+  7 | 0.00000000000000000001
+  8 |                      1
+  9 |                    1.0
+ 10 |                   1.00
+ 11 |                    1.5
+ 18 |                   7.25
+ 12 |                   9999
+ 13 |                  10000
+ 14 |               Infinity
+ 15 |                    NaN
+(17 rows)
+
+SELECT id, v FROM num_t ORDER BY v DESC NULLS LAST, id;
+ id |           v            
+----+------------------------
+ 15 |                    NaN
+ 14 |               Infinity
+ 13 |                  10000
+ 12 |                   9999
+ 18 |                   7.25
+ 11 |                    1.5
+  8 |                      1
+  9 |                    1.0
+ 10 |                   1.00
+  7 | 0.00000000000000000001
+  5 |                      0
+  6 |                   0.00
+  4 |                -0.0001
+  2 |                   -1.5
+  3 |                  -1.50
+  1 |              -Infinity
+ 16 |                       
+(17 rows)
+
+SELECT id, v FROM num_t WHERE v IS NOT NULL ORDER BY v, id DESC;
+ id |           v            
+----+------------------------
+  1 |              -Infinity
+  3 |                  -1.50
+  2 |                   -1.5
+  4 |                -0.0001
+  6 |                   0.00
+  5 |                      0
+  7 | 0.00000000000000000001
+ 10 |                   1.00
+  9 |                    1.0
+  8 |                      1
+ 11 |                    1.5
+ 18 |                   7.25
+ 12 |                   9999
+ 13 |                  10000
+ 14 |               Infinity
+ 15 |                    NaN
+(16 rows)
+
+SELECT id, v FROM num_t ORDER BY v, id LIMIT 3;
+ id |     v     
+----+-----------
+  1 | -Infinity
+  2 |      -1.5
+  3 |     -1.50
+(3 rows)
+
+SELECT id, v FROM num_t ORDER BY v DESC, id LIMIT 3 OFFSET 1;
+ id |    v     
+----+----------
+ 15 |      NaN
+ 14 | Infinity
+ 13 |    10000
+(3 rows)
+
+SELECT id, v FROM num_t ORDER BY v, id LIMIT 5 OFFSET 7;
+ id |  v   
+----+------
+  8 |    1
+  9 |  1.0
+ 10 | 1.00
+ 11 |  1.5
+ 18 | 7.25
+(5 rows)
+
+SELECT id, v FROM num_t ORDER BY v * -1, id;
+ id |           v            
+----+------------------------
+ 14 |               Infinity
+ 13 |                  10000
+ 12 |                   9999
+ 18 |                   7.25
+ 11 |                    1.5
+  8 |                      1
+  9 |                    1.0
+ 10 |                   1.00
+  7 | 0.00000000000000000001
+  5 |                      0
+  6 |                   0.00
+  4 |                -0.0001
+  2 |                   -1.5
+  3 |                  -1.50
+  1 |              -Infinity
+ 15 |                    NaN
+ 16 |                       
+(17 rows)
+
+SELECT id, v FROM num_t ORDER BY 2, 1;
+ id |           v            
+----+------------------------
+  1 |              -Infinity
+  2 |                   -1.5
+  3 |                  -1.50
+  4 |                -0.0001
+  5 |                      0
+  6 |                   0.00
+  7 | 0.00000000000000000001
+  8 |                      1
+  9 |                    1.0
+ 10 |                   1.00
+ 11 |                    1.5
+ 18 |                   7.25
+ 12 |                   9999
+ 13 |                  10000
+ 14 |               Infinity
+ 15 |                    NaN
+ 16 |                       
+(17 rows)
+
+-- GREATEST and LEAST
+SELECT id, v, GREATEST(v, 1), LEAST(v, 1.0), GREATEST(v, 1.00, 0.5), LEAST(v, 'NaN') FROM num_t ORDER BY id;
+ id |           v            | greatest |         least          | greatest |         least          
+----+------------------------+----------+------------------------+----------+------------------------
+  1 |              -Infinity |        1 |              -Infinity |     1.00 |              -Infinity
+  2 |                   -1.5 |        1 |                   -1.5 |     1.00 |                   -1.5
+  3 |                  -1.50 |        1 |                  -1.50 |     1.00 |                  -1.50
+  4 |                -0.0001 |        1 |                -0.0001 |     1.00 |                -0.0001
+  5 |                      0 |        1 |                      0 |     1.00 |                      0
+  6 |                   0.00 |        1 |                   0.00 |     1.00 |                   0.00
+  7 | 0.00000000000000000001 |        1 | 0.00000000000000000001 |     1.00 | 0.00000000000000000001
+  8 |                      1 |        1 |                      1 |        1 |                      1
+  9 |                    1.0 |      1.0 |                    1.0 |      1.0 |                    1.0
+ 10 |                   1.00 |     1.00 |                   1.00 |     1.00 |                   1.00
+ 11 |                    1.5 |      1.5 |                    1.0 |      1.5 |                    1.5
+ 12 |                   9999 |     9999 |                    1.0 |     9999 |                   9999
+ 13 |                  10000 |    10000 |                    1.0 |    10000 |                  10000
+ 14 |               Infinity | Infinity |                    1.0 | Infinity |               Infinity
+ 15 |                    NaN |      NaN |                    1.0 |      NaN |                    NaN
+ 16 |                        |        1 |                    1.0 |     1.00 |                    NaN
+ 18 |                   7.25 |     7.25 |                    1.0 |     7.25 |                   7.25
+(17 rows)
+
+SELECT GREATEST(1.0, 1.00, 1), LEAST(1.0, 1.00, 1), GREATEST(1, 1.0), LEAST(1, 1.0);
+ greatest | least | greatest | least 
+----------+-------+----------+-------
+      1.0 |   1.0 |        1 |     1
+(1 row)
+
+-- join on numeric = int
+CREATE TABLE num_i (n int);
+INSERT INTO num_i VALUES (0), (1), (2), (10000), (-1);
+SELECT t.id, t.v, i.n FROM num_t t JOIN num_i i ON t.v = i.n ORDER BY t.id, i.n;
+ id |   v   |   n   
+----+-------+-------
+  5 |     0 |     0
+  6 |  0.00 |     0
+  8 |     1 |     1
+  9 |   1.0 |     1
+ 10 |  1.00 |     1
+ 13 | 10000 | 10000
+(6 rows)
+
+SELECT t.id, t.v, i.n FROM num_t t JOIN num_i i ON t.v < i.n AND t.v > i.n - 1 ORDER BY t.id, i.n;
+ id |           v            | n  
+----+------------------------+----
+  2 |                   -1.5 | -1
+  3 |                  -1.50 | -1
+  4 |                -0.0001 |  0
+  7 | 0.00000000000000000001 |  1
+ 11 |                    1.5 |  2
+(5 rows)
+
+SELECT i.n, t.id FROM num_i i LEFT JOIN num_t t ON t.v = i.n ORDER BY i.n, t.id;
+   n   | id 
+-------+----
+    -1 |   
+     0 |  5
+     0 |  6
+     1 |  8
+     1 |  9
+     1 | 10
+     2 |   
+ 10000 | 13
+(8 rows)
+
+-- count(DISTINCT), min and max, GROUP BY
+SELECT count(*), count(v), count(DISTINCT v) FROM num_t;
+ count | count | count 
+-------+-------+-------
+    17 |    16 |    12
+(1 row)
+
+SELECT count(DISTINCT v) FROM num_t WHERE v > 0 AND v < 'Infinity';
+ count 
+-------
+     6
+(1 row)
+
+SELECT min(v), max(v) FROM num_t;
+    min    | max 
+-----------+-----
+ -Infinity | NaN
+(1 row)
+
+SELECT min(v), max(v) FROM num_t WHERE v < 'Infinity';
+    min    |  max  
+-----------+-------
+ -Infinity | 10000
+(1 row)
+
+SELECT min(v), max(v) FROM num_t WHERE id IN (8, 9, 10);
+ min  | max  
+------+------
+ 1.00 | 1.00
+(1 row)
+
+-- values of one scale
+CREATE TABLE num_s (id int, v numeric);
+INSERT INTO num_s VALUES (1, 1.0), (2, 2.5), (3, 1.0), (4, 'NaN'), (5, 'NaN'), (6, NULL), (7, 'Infinity'), (8, '-Infinity'), (9, 2.5), (10, NULL);
+SELECT v, count(*) FROM num_s GROUP BY v ORDER BY v;
+     v     | count 
+-----------+-------
+ -Infinity |     1
+       1.0 |     2
+       2.5 |     2
+  Infinity |     1
+       NaN |     2
+           |     2
+(6 rows)
+
+SELECT v, count(*), min(id), max(id) FROM num_s GROUP BY v ORDER BY v DESC;
+     v     | count | min | max 
+-----------+-------+-----+-----
+           |     2 |   6 |  10
+       NaN |     2 |   4 |   5
+  Infinity |     1 |   7 |   7
+       2.5 |     2 |   2 |   9
+       1.0 |     2 |   1 |   3
+ -Infinity |     1 |   8 |   8
+(6 rows)
+
+SELECT v, count(*) FROM num_s GROUP BY v HAVING count(*) > 1 ORDER BY v;
+  v  | count 
+-----+-------
+ 1.0 |     2
+ 2.5 |     2
+ NaN |     2
+     |     2
+(4 rows)
+
+SELECT v * 2 AS d, count(*) FROM num_s WHERE v IS NOT NULL GROUP BY v * 2 ORDER BY d;
+     d     | count 
+-----------+-------
+ -Infinity |     1
+       2.0 |     2
+       5.0 |     2
+  Infinity |     1
+       NaN |     2
+(5 rows)
+
+SELECT count(DISTINCT v) FROM num_s;
+ count 
+-------
+     5
+(1 row)
+
+-- a group mixing display scales shows the first value of the group
+CREATE TABLE num_g (v numeric);
+INSERT INTO num_g VALUES (1.0), (1.00), (2.50), (2.5), ('NaN'), (NULL);
+SELECT v, count(*) FROM num_g GROUP BY v ORDER BY v;
+  v   | count 
+------+-------
+  1.0 |     2
+ 2.50 |     2
+  NaN |     1
+      |     1
+(4 rows)
+
+SELECT count(*), count(DISTINCT v) FROM num_g;
+ count | count 
+-------+-------
+     6 |     3
+(1 row)
+
+DROP TABLE num_g;
+DROP TABLE num_s;
+DROP TABLE num_i;
+DROP TABLE num_t;

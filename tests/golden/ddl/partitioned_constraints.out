@@ -1,0 +1,522 @@
+-- ADD CHECK recurses to the partitions, which are given it as an inherited constraint; the rows of each partition are scanned, and an error names the partition; NOT VALID and VALIDATE
+CREATE TABLE pcn (id int, k text, r int, v int) PARTITION BY LIST (k);
+CREATE TABLE pcn_a PARTITION OF pcn FOR VALUES IN ('a') PARTITION BY RANGE (r);
+CREATE TABLE pcn_a1 PARTITION OF pcn_a FOR VALUES FROM (0) TO (10);
+CREATE TABLE pcn_a2 PARTITION OF pcn_a DEFAULT;
+CREATE TABLE pcn_b PARTITION OF pcn FOR VALUES IN ('b');
+INSERT INTO pcn VALUES (1, 'a', 1, 10), (2, 'a', 20, 20), (3, 'b', 3, 30);
+ALTER TABLE pcn ADD CONSTRAINT pcn_v_pos CHECK (v > 0);
+SELECT c.relname, conname, contype, conislocal, coninhcount, connoinherit, convalidated FROM pg_constraint o JOIN pg_class c ON c.oid = conrelid WHERE c.relname ~ '^pcn' ORDER BY 1, 2;
+ relname |  conname  | contype | conislocal | coninhcount | connoinherit | convalidated 
+---------+-----------+---------+------------+-------------+--------------+--------------
+ pcn     | pcn_v_pos | c       | t          |           0 | f            | t
+ pcn_a   | pcn_v_pos | c       | f          |           1 | f            | t
+ pcn_a1  | pcn_v_pos | c       | f          |           1 | f            | t
+ pcn_a2  | pcn_v_pos | c       | f          |           1 | f            | t
+ pcn_b   | pcn_v_pos | c       | f          |           1 | f            | t
+(5 rows)
+
+ALTER TABLE pcn ADD CONSTRAINT pcn_bad CHECK (v < 25);
+ERROR:  check constraint "pcn_bad" of relation "pcn_b" is violated by some row
+ALTER TABLE pcn ADD CONSTRAINT pcn_bad CHECK (v < 15);
+ERROR:  check constraint "pcn_bad" of relation "pcn_a2" is violated by some row
+ALTER TABLE pcn_a ADD CONSTRAINT pcn_bad CHECK (v < 15);
+ERROR:  check constraint "pcn_bad" of relation "pcn_a2" is violated by some row
+ALTER TABLE ONLY pcn ADD CONSTRAINT pcn_only CHECK (v > -1);
+ERROR:  constraint must be added to child tables too
+ALTER TABLE pcn ADD CONSTRAINT pcn_ni CHECK (v > -1) NO INHERIT;
+ERROR:  cannot add NO INHERIT constraint to partitioned table "pcn"
+ALTER TABLE pcn_b ADD CONSTRAINT pcn_ni CHECK (v > -1) NO INHERIT;
+ALTER TABLE ONLY pcn_a ADD CONSTRAINT pcn_only CHECK (v > -1);
+ERROR:  constraint must be added to child tables too
+ALTER TABLE pcn ADD CONSTRAINT pcn_nv CHECK (v < 25) NOT VALID;
+SELECT c.relname, conname, conislocal, coninhcount, convalidated FROM pg_constraint o JOIN pg_class c ON c.oid = conrelid WHERE c.relname ~ '^pcn' AND conname = 'pcn_nv' ORDER BY 1, 2;
+ relname | conname | conislocal | coninhcount | convalidated 
+---------+---------+------------+-------------+--------------
+ pcn     | pcn_nv  | t          |           0 | f
+ pcn_a   | pcn_nv  | f          |           1 | f
+ pcn_a1  | pcn_nv  | f          |           1 | f
+ pcn_a2  | pcn_nv  | f          |           1 | f
+ pcn_b   | pcn_nv  | f          |           1 | f
+(5 rows)
+
+ALTER TABLE pcn VALIDATE CONSTRAINT pcn_nv;
+ERROR:  check constraint "pcn_nv" of relation "pcn_b" is violated by some row
+ALTER TABLE pcn_a VALIDATE CONSTRAINT pcn_nv;
+ALTER TABLE ONLY pcn VALIDATE CONSTRAINT pcn_nv;
+ERROR:  constraint must be validated on child tables too
+UPDATE pcn SET v = 5 WHERE id = 3;
+ALTER TABLE ONLY pcn_a VALIDATE CONSTRAINT pcn_nv;
+ALTER TABLE pcn VALIDATE CONSTRAINT pcn_nv;
+SELECT c.relname, conname, conislocal, coninhcount, convalidated FROM pg_constraint o JOIN pg_class c ON c.oid = conrelid WHERE c.relname ~ '^pcn' AND conname = 'pcn_nv' ORDER BY 1, 2;
+ relname | conname | conislocal | coninhcount | convalidated 
+---------+---------+------------+-------------+--------------
+ pcn     | pcn_nv  | t          |           0 | t
+ pcn_a   | pcn_nv  | f          |           1 | t
+ pcn_a1  | pcn_nv  | f          |           1 | t
+ pcn_a2  | pcn_nv  | f          |           1 | t
+ pcn_b   | pcn_nv  | f          |           1 | t
+(5 rows)
+
+INSERT INTO pcn VALUES (4, 'b', 5, -1);
+ERROR:  new row for relation "pcn_b" violates check constraint "pcn_ni"
+DETAIL:  Failing row contains (4, b, 5, -1).
+INSERT INTO pcn VALUES (4, 'a', 5, 50);
+ERROR:  new row for relation "pcn_a1" violates check constraint "pcn_nv"
+DETAIL:  Failing row contains (4, a, 5, 50).
+UPDATE pcn SET v = 30 WHERE id = 1;
+ERROR:  new row for relation "pcn_a1" violates check constraint "pcn_nv"
+DETAIL:  Failing row contains (1, a, 1, 30).
+DROP TABLE pcn;
+-- CHECK of a partition alone, and what adding one by a name that a partition has does
+CREATE TABLE pcn (id int, k text, r int, v int) PARTITION BY LIST (k);
+CREATE TABLE pcn_a PARTITION OF pcn FOR VALUES IN ('a') PARTITION BY RANGE (r);
+CREATE TABLE pcn_a1 PARTITION OF pcn_a FOR VALUES FROM (0) TO (10);
+CREATE TABLE pcn_a2 PARTITION OF pcn_a DEFAULT;
+CREATE TABLE pcn_b PARTITION OF pcn FOR VALUES IN ('b');
+INSERT INTO pcn VALUES (1, 'a', 1, 10), (2, 'a', 20, 20), (3, 'b', 3, 30);
+-- local constraints on partitions
+ALTER TABLE pcn_b ADD CONSTRAINT pcn_b_v CHECK (v < 100);
+ALTER TABLE pcn_a ADD CONSTRAINT pcn_a_v CHECK (v < 50);
+ALTER TABLE pcn_b ADD CONSTRAINT pcn_b_low CHECK (v < 5);
+ERROR:  check constraint "pcn_b_low" of relation "pcn_b" is violated by some row
+ALTER TABLE pcn_a1 ADD CONSTRAINT pcn_a1_low CHECK (v < 5);
+ERROR:  check constraint "pcn_a1_low" of relation "pcn_a1" is violated by some row
+ALTER TABLE pcn_a1 ADD CONSTRAINT pcn_a1_ok CHECK (v < 15);
+SELECT c.relname, conname, conislocal, coninhcount FROM pg_constraint o JOIN pg_class c ON c.oid = conrelid WHERE c.relname ~ '^pcn' ORDER BY 1, 2;
+ relname |  conname  | conislocal | coninhcount 
+---------+-----------+------------+-------------
+ pcn_a   | pcn_a_v   | t          |           0
+ pcn_a1  | pcn_a1_ok | t          |           0
+ pcn_a1  | pcn_a_v   | f          |           1
+ pcn_a2  | pcn_a_v   | f          |           1
+ pcn_b   | pcn_b_v   | t          |           0
+(5 rows)
+
+INSERT INTO pcn VALUES (4, 'b', 5, 150);
+ERROR:  new row for relation "pcn_b" violates check constraint "pcn_b_v"
+DETAIL:  Failing row contains (4, b, 5, 150).
+INSERT INTO pcn VALUES (4, 'a', 50, 150);
+ERROR:  new row for relation "pcn_a2" violates check constraint "pcn_a_v"
+DETAIL:  Failing row contains (4, a, 50, 150).
+INSERT INTO pcn VALUES (4, 'a', 5, 20);
+ERROR:  new row for relation "pcn_a1" violates check constraint "pcn_a1_ok"
+DETAIL:  Failing row contains (4, a, 5, 20).
+INSERT INTO pcn VALUES (4, 'a', 50, 20);
+INSERT INTO pcn VALUES (5, 'z', 5, 20);
+ERROR:  no partition of relation "pcn" found for row
+DETAIL:  Partition key of the failing row contains (k) = (z).
+UPDATE pcn SET v = 70 WHERE id = 3;
+-- merge: the partition has the constraint
+ALTER TABLE pcn_b ADD CONSTRAINT pcn_m CHECK (v > -10);
+ALTER TABLE pcn ADD CONSTRAINT pcn_m CHECK (v > -10);
+NOTICE:  merging constraint "pcn_m" with inherited definition
+SELECT c.relname, conname, conislocal, coninhcount FROM pg_constraint o JOIN pg_class c ON c.oid = conrelid WHERE c.relname ~ '^pcn' AND conname = 'pcn_m' ORDER BY 1, 2;
+ relname | conname | conislocal | coninhcount 
+---------+---------+------------+-------------
+ pcn     | pcn_m   | t          |           0
+ pcn_a   | pcn_m   | f          |           1
+ pcn_a1  | pcn_m   | f          |           1
+ pcn_a2  | pcn_m   | f          |           1
+ pcn_b   | pcn_m   | f          |           1
+(5 rows)
+
+ALTER TABLE pcn_b ADD CONSTRAINT pcn_m CHECK (v > -10);
+ERROR:  constraint "pcn_m" for relation "pcn_b" already exists
+ALTER TABLE pcn_a ADD CONSTRAINT pcn_m CHECK (v > -10);
+ERROR:  constraint "pcn_m" for relation "pcn_a" already exists
+ALTER TABLE pcn_b ADD CONSTRAINT pcn_m CHECK (v > -11);
+ERROR:  constraint "pcn_m" for relation "pcn_b" already exists
+ALTER TABLE pcn_b ADD CONSTRAINT pcn_dup CHECK (v > -10), ADD CONSTRAINT pcn_dup CHECK (v > -11);
+ERROR:  constraint "pcn_dup" for relation "pcn_b" already exists
+ALTER TABLE pcn ADD CONSTRAINT pcn_w CHECK (v > -20);
+ALTER TABLE pcn ADD CONSTRAINT pcn_w CHECK (v > -20);
+ERROR:  constraint "pcn_w" for relation "pcn" already exists
+ALTER TABLE pcn_a1 ADD CHECK (v < 90);
+ALTER TABLE pcn ADD CHECK (v < 90);
+ALTER TABLE pcn ADD CHECK (v < 90);
+SELECT c.relname, conname FROM pg_constraint o JOIN pg_class c ON c.oid = conrelid WHERE c.relname ~ '^pcn' AND conname ~ 'check' ORDER BY 1, 2;
+ relname |    conname     
+---------+----------------
+ pcn     | pcn_v_check
+ pcn     | pcn_v_check1
+ pcn_a   | pcn_v_check
+ pcn_a   | pcn_v_check1
+ pcn_a1  | pcn_a1_v_check
+ pcn_a1  | pcn_v_check
+ pcn_a1  | pcn_v_check1
+ pcn_a2  | pcn_v_check
+ pcn_a2  | pcn_v_check1
+ pcn_b   | pcn_v_check
+ pcn_b   | pcn_v_check1
+(11 rows)
+
+-- merge into a partition that has a NO INHERIT or NOT VALID constraint of the name
+ALTER TABLE pcn_b ADD CONSTRAINT pcn_x CHECK (v > -10) NO INHERIT;
+ALTER TABLE pcn ADD CONSTRAINT pcn_x CHECK (v > -10);
+ERROR:  constraint "pcn_x" conflicts with non-inherited constraint on relation "pcn_b"
+ALTER TABLE pcn_b ADD CONSTRAINT pcn_y CHECK (v > -10) NOT VALID;
+ALTER TABLE pcn ADD CONSTRAINT pcn_y CHECK (v > -10);
+ERROR:  constraint "pcn_y" conflicts with NOT VALID constraint on relation "pcn_b"
+ALTER TABLE pcn ADD CONSTRAINT pcn_y CHECK (v > -10) NOT VALID;
+NOTICE:  merging constraint "pcn_y" with inherited definition
+ALTER TABLE pcn_a1 ADD CONSTRAINT pcn_z CHECK (v > -10) NOT VALID;
+ALTER TABLE pcn ADD CONSTRAINT pcn_z CHECK (v > -10) NOT VALID;
+NOTICE:  merging constraint "pcn_z" with inherited definition
+SELECT c.relname, conname, conislocal, coninhcount, convalidated FROM pg_constraint o JOIN pg_class c ON c.oid = conrelid WHERE c.relname ~ '^pcn' AND conname IN ('pcn_y', 'pcn_z') ORDER BY 1, 2;
+ relname | conname | conislocal | coninhcount | convalidated 
+---------+---------+------------+-------------+--------------
+ pcn     | pcn_y   | t          |           0 | f
+ pcn     | pcn_z   | t          |           0 | f
+ pcn_a   | pcn_y   | f          |           1 | f
+ pcn_a   | pcn_z   | f          |           1 | f
+ pcn_a1  | pcn_y   | f          |           1 | f
+ pcn_a1  | pcn_z   | f          |           1 | f
+ pcn_a2  | pcn_y   | f          |           1 | f
+ pcn_a2  | pcn_z   | f          |           1 | f
+ pcn_b   | pcn_y   | f          |           1 | f
+ pcn_b   | pcn_z   | f          |           1 | f
+(10 rows)
+
+DROP TABLE pcn;
+-- SET NOT NULL, ADD CONSTRAINT NOT NULL and DROP NOT NULL
+CREATE TABLE pcn (id int, k text, r int, v int) PARTITION BY LIST (k);
+CREATE TABLE pcn_a PARTITION OF pcn FOR VALUES IN ('a') PARTITION BY RANGE (r);
+CREATE TABLE pcn_a1 PARTITION OF pcn_a FOR VALUES FROM (0) TO (10);
+CREATE TABLE pcn_a2 PARTITION OF pcn_a DEFAULT;
+CREATE TABLE pcn_b PARTITION OF pcn FOR VALUES IN ('b');
+INSERT INTO pcn VALUES (1, 'a', 1, 10), (2, 'a', 20, NULL), (3, 'b', 3, 30), (4, 'b', 4, 40);
+ALTER TABLE pcn ALTER COLUMN v SET NOT NULL;
+ERROR:  column "v" of relation "pcn_a2" contains null values
+ALTER TABLE pcn_b ALTER COLUMN v SET NOT NULL;
+SELECT c.relname, conname, conislocal, coninhcount, connoinherit, convalidated, attnotnull FROM pg_constraint o JOIN pg_class c ON c.oid = conrelid JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = o.conkey[1] WHERE c.relname ~ '^pcn' AND contype = 'n' ORDER BY 1, 2;
+ relname |     conname      | conislocal | coninhcount | connoinherit | convalidated | attnotnull 
+---------+------------------+------------+-------------+--------------+--------------+------------
+ pcn_b   | pcn_b_v_not_null | t          |           0 | f            | t            | t
+(1 row)
+
+ALTER TABLE pcn_b ALTER COLUMN id SET NOT NULL;
+ALTER TABLE ONLY pcn ALTER COLUMN id SET NOT NULL;
+ERROR:  constraint must be added to child tables too
+HINT:  Do not specify the ONLY keyword.
+ALTER TABLE ONLY pcn_a ALTER COLUMN id SET NOT NULL;
+ERROR:  constraint must be added to child tables too
+HINT:  Do not specify the ONLY keyword.
+ALTER TABLE pcn_a ALTER COLUMN id SET NOT NULL;
+SELECT c.relname, conname, conislocal, coninhcount, connoinherit, convalidated, attnotnull FROM pg_constraint o JOIN pg_class c ON c.oid = conrelid JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = o.conkey[1] WHERE c.relname ~ '^pcn' AND contype = 'n' ORDER BY 1, 2;
+ relname |      conname      | conislocal | coninhcount | connoinherit | convalidated | attnotnull 
+---------+-------------------+------------+-------------+--------------+--------------+------------
+ pcn_a   | pcn_a_id_not_null | t          |           0 | f            | t            | t
+ pcn_a1  | pcn_a_id_not_null | f          |           1 | f            | t            | t
+ pcn_a2  | pcn_a_id_not_null | f          |           1 | f            | t            | t
+ pcn_b   | pcn_b_id_not_null | t          |           0 | f            | t            | t
+ pcn_b   | pcn_b_v_not_null  | t          |           0 | f            | t            | t
+(5 rows)
+
+SELECT attrelid::regclass, attname, attnotnull FROM pg_attribute WHERE attrelid IN (SELECT oid FROM pg_class WHERE relname ~ '^pcn') AND attname = 'id' ORDER BY 1;
+ attrelid | attname | attnotnull 
+----------+---------+------------
+ pcn      | id      | f
+ pcn_a    | id      | t
+ pcn_a1   | id      | t
+ pcn_a2   | id      | t
+ pcn_b    | id      | t
+(5 rows)
+
+INSERT INTO pcn VALUES (NULL, 'b', 5, 1);
+ERROR:  null value in column "id" of relation "pcn_b" violates not-null constraint
+DETAIL:  Failing row contains (null, b, 5, 1).
+INSERT INTO pcn VALUES (5, 'a', 5, NULL);
+UPDATE pcn SET id = NULL WHERE id = 3;
+ERROR:  null value in column "id" of relation "pcn_b" violates not-null constraint
+DETAIL:  Failing row contains (null, b, 3, 30).
+ALTER TABLE pcn_a2 ALTER COLUMN id DROP NOT NULL;
+ERROR:  column "id" is marked NOT NULL in parent table
+ALTER TABLE pcn ALTER COLUMN id DROP NOT NULL;
+ALTER TABLE pcn_a ALTER COLUMN id DROP NOT NULL;
+ALTER TABLE ONLY pcn ALTER COLUMN id DROP NOT NULL;
+SELECT c.relname, conname, conislocal, coninhcount, connoinherit, convalidated, attnotnull FROM pg_constraint o JOIN pg_class c ON c.oid = conrelid JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = o.conkey[1] WHERE c.relname ~ '^pcn' AND contype = 'n' ORDER BY 1, 2;
+ relname |      conname      | conislocal | coninhcount | connoinherit | convalidated | attnotnull 
+---------+-------------------+------------+-------------+--------------+--------------+------------
+ pcn_b   | pcn_b_id_not_null | t          |           0 | f            | t            | t
+ pcn_b   | pcn_b_v_not_null  | t          |           0 | f            | t            | t
+(2 rows)
+
+ALTER TABLE pcn_a1 ALTER COLUMN v DROP NOT NULL;
+ALTER TABLE pcn_b ALTER COLUMN v DROP NOT NULL;
+ALTER TABLE ONLY pcn ALTER COLUMN v DROP NOT NULL;
+ALTER TABLE pcn ALTER COLUMN v DROP NOT NULL;
+SELECT c.relname, conname, conislocal, coninhcount, connoinherit, convalidated, attnotnull FROM pg_constraint o JOIN pg_class c ON c.oid = conrelid JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = o.conkey[1] WHERE c.relname ~ '^pcn' AND contype = 'n' ORDER BY 1, 2;
+ relname |      conname      | conislocal | coninhcount | connoinherit | convalidated | attnotnull 
+---------+-------------------+------------+-------------+--------------+--------------+------------
+ pcn_b   | pcn_b_id_not_null | t          |           0 | f            | t            | t
+(1 row)
+
+-- pcn_b kept its own not null on id
+INSERT INTO pcn VALUES (NULL, 'b', 5, 1);
+ERROR:  null value in column "id" of relation "pcn_b" violates not-null constraint
+DETAIL:  Failing row contains (null, b, 5, 1).
+INSERT INTO pcn VALUES (NULL, 'a', 5, 1);
+ALTER TABLE pcn ALTER COLUMN v SET NOT NULL;
+ERROR:  column "v" of relation "pcn_a1" contains null values
+UPDATE pcn SET v = 0 WHERE v IS NULL;
+ALTER TABLE pcn ALTER COLUMN v SET NOT NULL;
+ALTER TABLE pcn_b ALTER COLUMN id DROP NOT NULL;
+SELECT c.relname, conname, conislocal, coninhcount, connoinherit, convalidated, attnotnull FROM pg_constraint o JOIN pg_class c ON c.oid = conrelid JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = o.conkey[1] WHERE c.relname ~ '^pcn' AND contype = 'n' ORDER BY 1, 2;
+ relname |    conname     | conislocal | coninhcount | connoinherit | convalidated | attnotnull 
+---------+----------------+------------+-------------+--------------+--------------+------------
+ pcn     | pcn_v_not_null | t          |           0 | f            | t            | t
+ pcn_a   | pcn_v_not_null | f          |           1 | f            | t            | t
+ pcn_a1  | pcn_v_not_null | f          |           1 | f            | t            | t
+ pcn_a2  | pcn_v_not_null | f          |           1 | f            | t            | t
+ pcn_b   | pcn_v_not_null | f          |           1 | f            | t            | t
+(5 rows)
+
+ALTER TABLE pcn ALTER COLUMN id SET NOT NULL;
+ERROR:  column "id" of relation "pcn_a1" contains null values
+UPDATE pcn SET id = 0 WHERE id IS NULL;
+ALTER TABLE pcn_a1 ALTER COLUMN id SET NOT NULL;
+ALTER TABLE pcn ALTER COLUMN id SET NOT NULL;
+SELECT c.relname, conname, conislocal, coninhcount, connoinherit, convalidated, attnotnull FROM pg_constraint o JOIN pg_class c ON c.oid = conrelid JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = o.conkey[1] WHERE c.relname ~ '^pcn' AND contype = 'n' ORDER BY 1, 2;
+ relname |      conname       | conislocal | coninhcount | connoinherit | convalidated | attnotnull 
+---------+--------------------+------------+-------------+--------------+--------------+------------
+ pcn     | pcn_id_not_null    | t          |           0 | f            | t            | t
+ pcn     | pcn_v_not_null     | t          |           0 | f            | t            | t
+ pcn_a   | pcn_id_not_null    | f          |           1 | f            | t            | t
+ pcn_a   | pcn_v_not_null     | f          |           1 | f            | t            | t
+ pcn_a1  | pcn_a1_id_not_null | t          |           1 | f            | t            | t
+ pcn_a1  | pcn_v_not_null     | f          |           1 | f            | t            | t
+ pcn_a2  | pcn_id_not_null    | f          |           1 | f            | t            | t
+ pcn_a2  | pcn_v_not_null     | f          |           1 | f            | t            | t
+ pcn_b   | pcn_id_not_null    | f          |           1 | f            | t            | t
+ pcn_b   | pcn_v_not_null     | f          |           1 | f            | t            | t
+(10 rows)
+
+ALTER TABLE pcn ADD CONSTRAINT pcn_k_nn NOT NULL k;
+ALTER TABLE pcn_b ADD CONSTRAINT pcn_r_b NOT NULL r;
+ALTER TABLE pcn ADD CONSTRAINT pcn_r_nn NOT NULL r;
+ALTER TABLE pcn_a1 ADD CONSTRAINT pcn_r_nn NOT NULL r;
+SELECT c.relname, conname, conislocal, coninhcount, connoinherit, convalidated, attnotnull FROM pg_constraint o JOIN pg_class c ON c.oid = conrelid JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = o.conkey[1] WHERE c.relname ~ '^pcn' AND contype = 'n' ORDER BY 1, 2;
+ relname |      conname       | conislocal | coninhcount | connoinherit | convalidated | attnotnull 
+---------+--------------------+------------+-------------+--------------+--------------+------------
+ pcn     | pcn_id_not_null    | t          |           0 | f            | t            | t
+ pcn     | pcn_k_nn           | t          |           0 | f            | t            | t
+ pcn     | pcn_r_nn           | t          |           0 | f            | t            | t
+ pcn     | pcn_v_not_null     | t          |           0 | f            | t            | t
+ pcn_a   | pcn_id_not_null    | f          |           1 | f            | t            | t
+ pcn_a   | pcn_k_nn           | f          |           1 | f            | t            | t
+ pcn_a   | pcn_r_nn           | f          |           1 | f            | t            | t
+ pcn_a   | pcn_v_not_null     | f          |           1 | f            | t            | t
+ pcn_a1  | pcn_a1_id_not_null | t          |           1 | f            | t            | t
+ pcn_a1  | pcn_k_nn           | f          |           1 | f            | t            | t
+ pcn_a1  | pcn_r_nn           | t          |           1 | f            | t            | t
+ pcn_a1  | pcn_v_not_null     | f          |           1 | f            | t            | t
+ pcn_a2  | pcn_id_not_null    | f          |           1 | f            | t            | t
+ pcn_a2  | pcn_k_nn           | f          |           1 | f            | t            | t
+ pcn_a2  | pcn_r_nn           | f          |           1 | f            | t            | t
+ pcn_a2  | pcn_v_not_null     | f          |           1 | f            | t            | t
+ pcn_b   | pcn_id_not_null    | f          |           1 | f            | t            | t
+ pcn_b   | pcn_k_nn           | f          |           1 | f            | t            | t
+ pcn_b   | pcn_r_b            | t          |           1 | f            | t            | t
+ pcn_b   | pcn_v_not_null     | f          |           1 | f            | t            | t
+(20 rows)
+
+ALTER TABLE ONLY pcn ADD CONSTRAINT pcn_x_nn NOT NULL k;
+ERROR:  cannot create not-null constraint "pcn_x_nn" on column "k" of table "pcn"
+DETAIL:  A not-null constraint named "pcn_k_nn" already exists for this column.
+ALTER TABLE pcn ADD CONSTRAINT pcn_x_nn NOT NULL k NO INHERIT;
+ERROR:  not-null constraints on partitioned tables cannot be NO INHERIT
+ALTER TABLE pcn_b ADD CONSTRAINT pcn_x_nn NOT NULL k NO INHERIT;
+ERROR:  cannot change NO INHERIT status of NOT NULL constraint "pcn_k_nn" on relation "pcn_b"
+HINT:  You might need to make the existing constraint inheritable using ALTER TABLE ... ALTER CONSTRAINT ... INHERIT.
+DROP TABLE pcn;
+-- DROP CONSTRAINT, RENAME CONSTRAINT, and PRIMARY KEY and UNIQUE through the root
+CREATE TABLE pcn (id int, k text, r int, v int) PARTITION BY LIST (k);
+CREATE TABLE pcn_a PARTITION OF pcn FOR VALUES IN ('a') PARTITION BY RANGE (r);
+CREATE TABLE pcn_a1 PARTITION OF pcn_a FOR VALUES FROM (0) TO (10);
+CREATE TABLE pcn_a2 PARTITION OF pcn_a DEFAULT;
+CREATE TABLE pcn_b PARTITION OF pcn FOR VALUES IN ('b');
+INSERT INTO pcn VALUES (1, 'a', 1, 10), (2, 'a', 20, 20), (3, 'b', 3, 30);
+ALTER TABLE pcn ADD CONSTRAINT pcn_v_pos CHECK (v > 0);
+ALTER TABLE pcn ADD CONSTRAINT pcn_id_nn NOT NULL id;
+ALTER TABLE pcn_a1 ADD CONSTRAINT pcn_a1_c CHECK (v < 100);
+SELECT c.relname, conname, contype, conislocal, coninhcount FROM pg_constraint o JOIN pg_class c ON c.oid = conrelid WHERE c.relname ~ '^pcn' ORDER BY 1, 2;
+ relname |  conname  | contype | conislocal | coninhcount 
+---------+-----------+---------+------------+-------------
+ pcn     | pcn_id_nn | n       | t          |           0
+ pcn     | pcn_v_pos | c       | t          |           0
+ pcn_a   | pcn_id_nn | n       | f          |           1
+ pcn_a   | pcn_v_pos | c       | f          |           1
+ pcn_a1  | pcn_a1_c  | c       | t          |           0
+ pcn_a1  | pcn_id_nn | n       | f          |           1
+ pcn_a1  | pcn_v_pos | c       | f          |           1
+ pcn_a2  | pcn_id_nn | n       | f          |           1
+ pcn_a2  | pcn_v_pos | c       | f          |           1
+ pcn_b   | pcn_id_nn | n       | f          |           1
+ pcn_b   | pcn_v_pos | c       | f          |           1
+(11 rows)
+
+-- DROP CONSTRAINT
+ALTER TABLE pcn_b DROP CONSTRAINT pcn_v_pos;
+ERROR:  cannot drop inherited constraint "pcn_v_pos" of relation "pcn_b"
+ALTER TABLE pcn_a DROP CONSTRAINT pcn_v_pos;
+ERROR:  cannot drop inherited constraint "pcn_v_pos" of relation "pcn_a"
+ALTER TABLE pcn_b DROP CONSTRAINT pcn_id_nn;
+ERROR:  cannot drop inherited constraint "pcn_id_nn" of relation "pcn_b"
+ALTER TABLE pcn DROP CONSTRAINT nope;
+ERROR:  constraint "nope" of relation "pcn" does not exist
+ALTER TABLE pcn DROP CONSTRAINT IF EXISTS nope;
+NOTICE:  constraint "nope" of relation "pcn" does not exist, skipping
+ALTER TABLE pcn_a1 DROP CONSTRAINT pcn_a1_c;
+ALTER TABLE ONLY pcn DROP CONSTRAINT pcn_v_pos;
+SELECT c.relname, conname, contype, conislocal, coninhcount FROM pg_constraint o JOIN pg_class c ON c.oid = conrelid WHERE c.relname ~ '^pcn' ORDER BY 1, 2;
+ relname |  conname  | contype | conislocal | coninhcount 
+---------+-----------+---------+------------+-------------
+ pcn     | pcn_id_nn | n       | t          |           0
+ pcn_a   | pcn_id_nn | n       | f          |           1
+ pcn_a   | pcn_v_pos | c       | t          |           0
+ pcn_a1  | pcn_id_nn | n       | f          |           1
+ pcn_a1  | pcn_v_pos | c       | f          |           1
+ pcn_a2  | pcn_id_nn | n       | f          |           1
+ pcn_a2  | pcn_v_pos | c       | f          |           1
+ pcn_b   | pcn_id_nn | n       | f          |           1
+ pcn_b   | pcn_v_pos | c       | t          |           0
+(9 rows)
+
+ALTER TABLE pcn_a DROP CONSTRAINT pcn_v_pos;
+ALTER TABLE pcn_b DROP CONSTRAINT pcn_v_pos;
+ALTER TABLE pcn_a1 DROP CONSTRAINT pcn_v_pos;
+ERROR:  constraint "pcn_v_pos" of relation "pcn_a1" does not exist
+ALTER TABLE pcn_a1 DROP CONSTRAINT pcn_v_pos;
+ERROR:  constraint "pcn_v_pos" of relation "pcn_a1" does not exist
+SELECT c.relname, conname, contype, conislocal, coninhcount FROM pg_constraint o JOIN pg_class c ON c.oid = conrelid WHERE c.relname ~ '^pcn' ORDER BY 1, 2;
+ relname |  conname  | contype | conislocal | coninhcount 
+---------+-----------+---------+------------+-------------
+ pcn     | pcn_id_nn | n       | t          |           0
+ pcn_a   | pcn_id_nn | n       | f          |           1
+ pcn_a1  | pcn_id_nn | n       | f          |           1
+ pcn_a2  | pcn_id_nn | n       | f          |           1
+ pcn_b   | pcn_id_nn | n       | f          |           1
+(5 rows)
+
+INSERT INTO pcn VALUES (4, 'b', 4, -4);
+ALTER TABLE pcn DROP CONSTRAINT pcn_id_nn;
+INSERT INTO pcn VALUES (NULL, 'b', 4, -4);
+-- RENAME CONSTRAINT
+ALTER TABLE pcn ADD CONSTRAINT pcn_w CHECK (v > -10);
+ALTER TABLE pcn ADD CONSTRAINT pcn_n NOT NULL r;
+ALTER TABLE pcn_a RENAME CONSTRAINT pcn_w TO pcn_w2;
+ERROR:  cannot rename inherited constraint "pcn_w"
+ALTER TABLE ONLY pcn RENAME CONSTRAINT pcn_w TO pcn_w2;
+ERROR:  inherited constraint "pcn_w" must be renamed in child tables too
+ALTER TABLE pcn RENAME CONSTRAINT pcn_w TO pcn_w2;
+ALTER TABLE pcn RENAME CONSTRAINT pcn_n TO pcn_n2;
+ALTER TABLE pcn_b RENAME CONSTRAINT pcn_n2 TO pcn_n3;
+ERROR:  cannot rename inherited constraint "pcn_n2"
+ALTER TABLE pcn RENAME CONSTRAINT pcn_w2 TO pcn_n2;
+ERROR:  constraint "pcn_n2" for relation "pcn_a" already exists
+ALTER TABLE pcn RENAME CONSTRAINT nope TO pcn_x;
+ERROR:  constraint "nope" for table "pcn" does not exist
+ALTER TABLE pcn_a1 RENAME CONSTRAINT pcn_a1_c TO pcn_a1_d;
+ERROR:  constraint "pcn_a1_c" for table "pcn_a1" does not exist
+ALTER TABLE pcn_a1 ADD CONSTRAINT pcn_a1_e CHECK (v < 100);
+ALTER TABLE pcn_a1 RENAME CONSTRAINT pcn_a1_e TO pcn_a1_f;
+ALTER TABLE ONLY pcn_a1 RENAME CONSTRAINT pcn_a1_f TO pcn_a1_g;
+SELECT c.relname, conname, contype, conislocal, coninhcount FROM pg_constraint o JOIN pg_class c ON c.oid = conrelid WHERE c.relname ~ '^pcn' ORDER BY 1, 2;
+ relname | conname  | contype | conislocal | coninhcount 
+---------+----------+---------+------------+-------------
+ pcn     | pcn_n2   | n       | t          |           0
+ pcn     | pcn_w2   | c       | t          |           0
+ pcn_a   | pcn_n2   | n       | f          |           1
+ pcn_a   | pcn_w2   | c       | f          |           1
+ pcn_a1  | pcn_a1_g | c       | t          |           0
+ pcn_a1  | pcn_n2   | n       | f          |           1
+ pcn_a1  | pcn_w2   | c       | f          |           1
+ pcn_a2  | pcn_n2   | n       | f          |           1
+ pcn_a2  | pcn_w2   | c       | f          |           1
+ pcn_b   | pcn_n2   | n       | f          |           1
+ pcn_b   | pcn_w2   | c       | f          |           1
+(11 rows)
+
+INSERT INTO pcn VALUES (4, 'a', 4, -40);
+ERROR:  new row for relation "pcn_a1" violates check constraint "pcn_w2"
+DETAIL:  Failing row contains (4, a, 4, -40).
+INSERT INTO pcn VALUES (4, 'a', NULL, 4);
+ERROR:  null value in column "r" of relation "pcn_a2" violates not-null constraint
+DETAIL:  Failing row contains (4, a, null, 4).
+-- PRIMARY KEY and UNIQUE must include the partition keys of every level
+DELETE FROM pcn WHERE id IS NULL;
+ALTER TABLE pcn ADD PRIMARY KEY (id, k);
+ERROR:  unique constraint on partitioned table must include all partitioning columns
+DETAIL:  PRIMARY KEY constraint on table "pcn_a" lacks column "r" which is part of the partition key.
+ALTER TABLE pcn ADD CONSTRAINT pcn_u UNIQUE (id, k);
+ERROR:  unique constraint on partitioned table must include all partitioning columns
+DETAIL:  UNIQUE constraint on table "pcn_a" lacks column "r" which is part of the partition key.
+ALTER TABLE pcn ADD PRIMARY KEY (id, k, r);
+SELECT conname, contype, conislocal, coninhcount FROM pg_constraint WHERE conrelid = 'pcn'::regclass AND contype IN ('p', 'u') ORDER BY 1;
+ conname  | contype | conislocal | coninhcount 
+----------+---------+------------+-------------
+ pcn_pkey | p       | t          |           0
+(1 row)
+
+ALTER TABLE pcn ALTER COLUMN id DROP NOT NULL;
+ERROR:  column "id" is in a primary key
+ALTER TABLE pcn_a ALTER COLUMN id DROP NOT NULL;
+ERROR:  column "id" is marked NOT NULL in parent table
+ALTER TABLE pcn DROP CONSTRAINT pcn_pkey;
+ALTER TABLE pcn ALTER COLUMN id DROP NOT NULL;
+INSERT INTO pcn VALUES (1, 'a', 1, 5);
+SELECT tableoid::regclass, * FROM pcn ORDER BY id, v;
+ tableoid | id | k | r  | v  
+----------+----+---+----+----
+ pcn_a1   |  1 | a |  1 |  5
+ pcn_a1   |  1 | a |  1 | 10
+ pcn_a2   |  2 | a | 20 | 20
+ pcn_b    |  3 | b |  3 | 30
+ pcn_b    |  4 | b |  4 | -4
+(5 rows)
+
+DROP TABLE pcn;
+-- a CHECK that a partition has of its own and merges with a NOT ENFORCED one above stays enforced, at two levels
+CREATE TABLE pcn2 (k text, r int, v int) PARTITION BY LIST (k);
+CREATE TABLE pcn2_b PARTITION OF pcn2 FOR VALUES IN ('b');
+CREATE TABLE pcn2_a PARTITION OF pcn2 FOR VALUES IN ('a') PARTITION BY RANGE (r);
+CREATE TABLE pcn2_a1 PARTITION OF pcn2_a FOR VALUES FROM (0) TO (10);
+ALTER TABLE pcn2_b ADD CONSTRAINT m CHECK (v > 1);
+ALTER TABLE pcn2_a1 ADD CONSTRAINT d CHECK (v > 1);
+ALTER TABLE pcn2_a ADD CONSTRAINT d CHECK (v > 1) NOT ENFORCED;
+NOTICE:  merging constraint "d" with inherited definition
+ALTER TABLE pcn2 ADD CONSTRAINT m CHECK (v > 1) NOT ENFORCED;
+NOTICE:  merging constraint "m" with inherited definition
+SELECT c.relname, conname, conislocal, coninhcount, conenforced FROM pg_constraint o JOIN pg_class c ON c.oid = conrelid WHERE c.relname ~ '^pcn2' ORDER BY 1, 2;
+ relname | conname | conislocal | coninhcount | conenforced 
+---------+---------+------------+-------------+-------------
+ pcn2    | m       | t          |           0 | f
+ pcn2_a  | d       | t          |           0 | f
+ pcn2_a  | m       | f          |           1 | f
+ pcn2_a1 | d       | f          |           1 | t
+ pcn2_a1 | m       | f          |           1 | f
+ pcn2_b  | m       | f          |           1 | t
+(6 rows)
+
+INSERT INTO pcn2 VALUES ('b', 1, 0);
+ERROR:  new row for relation "pcn2_b" violates check constraint "m"
+DETAIL:  Failing row contains (b, 1, 0).
+INSERT INTO pcn2 VALUES ('b', 1, 1);
+ERROR:  new row for relation "pcn2_b" violates check constraint "m"
+DETAIL:  Failing row contains (b, 1, 1).
+INSERT INTO pcn2 VALUES ('a', 1, 0);
+ERROR:  new row for relation "pcn2_a1" violates check constraint "d"
+DETAIL:  Failing row contains (a, 1, 0).
+INSERT INTO pcn2 VALUES ('a', 1, 1);
+ERROR:  new row for relation "pcn2_a1" violates check constraint "d"
+DETAIL:  Failing row contains (a, 1, 1).
+INSERT INTO pcn2 VALUES ('b', 1, 2), ('a', 1, 2);
+SELECT tableoid::regclass, * FROM pcn2 ORDER BY k;
+ tableoid | k | r | v 
+----------+---+---+---
+ pcn2_a1  | a | 1 | 2
+ pcn2_b   | b | 1 | 2
+(2 rows)
+
+DROP TABLE pcn2;

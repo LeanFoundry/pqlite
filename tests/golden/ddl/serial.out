@@ -1,0 +1,139 @@
+-- serial, bigserial, smallserial columns: sequence, default, dependencies
+CREATE TABLE ddl_serial_t (a serial, b bigserial PRIMARY KEY, c smallserial, d integer);
+SELECT c.relname, c.relkind FROM pg_class c WHERE c.relname LIKE 'ddl_serial_t%' ORDER BY 1;
+      relname       | relkind 
+--------------------+---------
+ ddl_serial_t       | r
+ ddl_serial_t_a_seq | S
+ ddl_serial_t_b_seq | S
+ ddl_serial_t_c_seq | S
+ ddl_serial_t_pkey  | i
+(5 rows)
+
+SELECT c.relname, t.typname, s.seqstart, s.seqmax, s.seqmin FROM pg_sequence s JOIN pg_class c ON c.oid = s.seqrelid JOIN pg_type t ON t.oid = s.seqtypid WHERE c.relname LIKE 'ddl_serial_t%' ORDER BY 1;
+      relname       | typname | seqstart |       seqmax        | seqmin 
+--------------------+---------+----------+---------------------+--------
+ ddl_serial_t_a_seq | int4    |        1 |          2147483647 |      1
+ ddl_serial_t_b_seq | int8    |        1 | 9223372036854775807 |      1
+ ddl_serial_t_c_seq | int2    |        1 |               32767 |      1
+(3 rows)
+
+SELECT a.attname, t.typname, a.attnotnull, a.atthasdef FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_type t ON t.oid = a.atttypid WHERE c.relname = 'ddl_serial_t' AND a.attnum > 0 ORDER BY a.attnum;
+ attname | typname | attnotnull | atthasdef 
+---------+---------+------------+-----------
+ a       | int4    | t          | t
+ b       | int8    | t          | t
+ c       | int2    | t          | t
+ d       | int4    | f          | f
+(4 rows)
+
+SELECT s.relname, d.deptype, a.attname FROM pg_depend d JOIN pg_class s ON d.classid = 1259 AND d.objid = s.oid JOIN pg_class t ON d.refclassid = 1259 AND t.oid = d.refobjid JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = d.refobjsubid WHERE t.relname = 'ddl_serial_t' AND s.relkind = 'S' ORDER BY 1, 2, 3;
+      relname       | deptype | attname 
+--------------------+---------+---------
+ ddl_serial_t_a_seq | a       | a
+ ddl_serial_t_b_seq | a       | b
+ ddl_serial_t_c_seq | a       | c
+(3 rows)
+
+SELECT a.attname, s.relname, d.deptype FROM pg_depend d JOIN pg_attrdef ad ON d.classid = 2604 AND d.objid = ad.oid JOIN pg_class t ON t.oid = ad.adrelid JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = ad.adnum JOIN pg_class s ON d.refclassid = 1259 AND s.oid = d.refobjid AND s.relkind = 'S' WHERE t.relname = 'ddl_serial_t' ORDER BY 1, 2, 3;
+ attname |      relname       | deptype 
+---------+--------------------+---------
+ a       | ddl_serial_t_a_seq | n
+ b       | ddl_serial_t_b_seq | n
+ c       | ddl_serial_t_c_seq | n
+(3 rows)
+
+SELECT con.conname, con.contype FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid WHERE c.relname = 'ddl_serial_t' ORDER BY 1;
+         conname         | contype 
+-------------------------+---------
+ ddl_serial_t_a_not_null | n
+ ddl_serial_t_b_not_null | n
+ ddl_serial_t_c_not_null | n
+ ddl_serial_t_pkey       | p
+(4 rows)
+
+-- the sequence name avoids a taken name
+CREATE SEQUENCE ddl_serial_u_a_seq;
+CREATE TABLE ddl_serial_u (a serial);
+SELECT c.relname FROM pg_class c WHERE c.relname LIKE 'ddl_serial_u%' ORDER BY 1;
+       relname       
+---------------------
+ ddl_serial_u
+ ddl_serial_u_a_seq
+ ddl_serial_u_a_seq1
+(3 rows)
+
+-- in another schema
+CREATE SCHEMA ddl_serial_s CREATE TABLE t (id serial);
+SELECT c.relname, n.nspname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'ddl_serial_s' ORDER BY 1;
+ relname  |   nspname    
+----------+--------------
+ t        | ddl_serial_s
+ t_id_seq | ddl_serial_s
+(2 rows)
+
+-- errors
+CREATE TABLE ddl_serial_e (a serial[]);
+ERROR:  array of serial is not implemented
+LINE 1: CREATE TABLE ddl_serial_e (a serial[]);
+                                     ^
+CREATE TABLE ddl_serial_e (a serial DEFAULT 1);
+ERROR:  multiple default values specified for column "a" of table "ddl_serial_e"
+CREATE TABLE ddl_serial_e (a serial NULL);
+ERROR:  conflicting NULL/NOT NULL declarations for column "a" of table "ddl_serial_e"
+LINE 1: CREATE TABLE ddl_serial_e (a serial NULL);
+                                            ^
+SELECT count(*) FROM pg_class WHERE relname LIKE 'ddl_serial_e%';
+ count 
+-------
+     0
+(1 row)
+
+-- dropping
+DROP SEQUENCE ddl_serial_t_a_seq;
+ERROR:  cannot drop sequence ddl_serial_t_a_seq because other objects depend on it
+DETAIL:  default value for column a of table ddl_serial_t depends on sequence ddl_serial_t_a_seq
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DROP SEQUENCE ddl_serial_t_a_seq CASCADE;
+NOTICE:  drop cascades to default value for column a of table ddl_serial_t
+SELECT a.attname, a.atthasdef FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid WHERE c.relname = 'ddl_serial_t' AND a.attnum > 0 ORDER BY a.attnum;
+ attname | atthasdef 
+---------+-----------
+ a       | f
+ b       | t
+ c       | t
+ d       | f
+(4 rows)
+
+BEGIN;
+CREATE TABLE ddl_serial_tx (a serial);
+ROLLBACK;
+SELECT count(*) FROM pg_class WHERE relname LIKE 'ddl_serial_tx%';
+ count 
+-------
+     0
+(1 row)
+
+DROP TABLE ddl_serial_t;
+SELECT count(*) FROM pg_class WHERE relname LIKE 'ddl_serial_t%';
+ count 
+-------
+     0
+(1 row)
+
+DROP TABLE ddl_serial_u;
+DROP SEQUENCE ddl_serial_u_a_seq;
+DROP SCHEMA ddl_serial_s CASCADE;
+NOTICE:  drop cascades to table ddl_serial_s.t
+SELECT count(*) FROM pg_class WHERE relname LIKE 'ddl_serial%';
+ count 
+-------
+     0
+(1 row)
+
+SELECT count(*) FROM pg_sequence s LEFT JOIN pg_class c ON c.oid = s.seqrelid WHERE c.oid IS NULL;
+ count 
+-------
+     0
+(1 row)
+

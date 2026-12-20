@@ -1,0 +1,225 @@
+-- special forms and constant folding: what is evaluated at planning time and what is not
+SET search_path = pg_catalog;
+SELECT CASE WHEN true THEN 1 ELSE 1/0 END;
+ case 
+------
+    1
+(1 row)
+
+SELECT CASE WHEN false THEN 1/0 ELSE 2 END;
+ case 
+------
+    2
+(1 row)
+
+SELECT CASE WHEN 1/0 = 1 THEN 1 END;
+ERROR:  division by zero
+SELECT CASE 0 WHEN 0 THEN 1 ELSE 1/0 END;
+ case 
+------
+    1
+(1 row)
+
+SELECT CASE 1 WHEN 1 THEN 'a' ELSE 'b' END;
+ case 
+------
+ a
+(1 row)
+
+SELECT CASE WHEN relpages > 0 THEN 1/0 END FROM pg_class WHERE false;
+ERROR:  division by zero
+SELECT 1/0 = 1 OR true;
+ERROR:  division by zero
+SELECT true OR 1/0 = 1;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT false AND 1/0 = 1;
+ ?column? 
+----------
+ f
+(1 row)
+
+SELECT true AND 1/0 = 1;
+ERROR:  division by zero
+SELECT true AND NULL;
+ ?column? 
+----------
+ 
+(1 row)
+
+SELECT false AND NULL;
+ ?column? 
+----------
+ f
+(1 row)
+
+SELECT true OR NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT false OR NULL;
+ ?column? 
+----------
+ 
+(1 row)
+
+SELECT NOT NULL::bool;
+ ?column? 
+----------
+ 
+(1 row)
+
+SELECT NOT true;
+ ?column? 
+----------
+ f
+(1 row)
+
+SELECT NULL IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT 1 IS NULL;
+ ?column? 
+----------
+ f
+(1 row)
+
+SELECT 1 IS DISTINCT FROM NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT NULL::int4 IS NOT DISTINCT FROM NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT COALESCE(1, 1/0);
+ coalesce 
+----------
+        1
+(1 row)
+
+SELECT COALESCE(NULL, 2);
+ coalesce 
+----------
+        2
+(1 row)
+
+SELECT NULLIF(1, 1);
+ nullif 
+--------
+       
+(1 row)
+
+SELECT NULLIF(1, 2);
+ nullif 
+--------
+      1
+(1 row)
+
+SELECT NULLIF(1, NULL);
+ nullif 
+--------
+      1
+(1 row)
+
+SELECT GREATEST(1, 2);
+ greatest 
+----------
+        2
+(1 row)
+
+SELECT LEAST(1, NULL);
+ least 
+-------
+     1
+(1 row)
+
+SELECT 1 / 0;
+ERROR:  division by zero
+SELECT 10 % 0;
+ERROR:  division by zero
+SELECT 1::int8 / 0;
+ERROR:  division by zero
+SELECT 2147483647 + 1;
+ERROR:  integer out of range
+SELECT 2147483648 + 1;
+  ?column?  
+------------
+ 2147483649
+(1 row)
+
+SELECT 32767::int2 + 1::int2;
+ERROR:  smallint out of range
+SELECT 1 + 2 * 3;
+ ?column? 
+----------
+        7
+(1 row)
+
+SELECT '12'::text::int4;
+ int4 
+------
+   12
+(1 row)
+
+SELECT 'abc'::text::int4;
+ERROR:  invalid input syntax for type integer: "abc"
+SELECT 1 BETWEEN 0 AND 2;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT 1 NOT BETWEEN 0 AND 2;
+ ?column? 
+----------
+ f
+(1 row)
+
+SELECT 1 BETWEEN SYMMETRIC 2 AND 0;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT 1 IN (2, 3);
+ ?column? 
+----------
+ f
+(1 row)
+
+SELECT 1 NOT IN (2, 3);
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT 'abc' COLLATE "C" < 'abd';
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT relname || 'x' FROM pg_class WHERE false;
+ ?column? 
+----------
+(0 rows)
+
+SELECT CURRENT_USER IS NOT NULL;
+ ?column? 
+----------
+ t
+(1 row)
+

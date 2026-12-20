@@ -1,0 +1,193 @@
+system_functions.sql	33	0A000	CREATE OR REPLACE FUNCTION lpad(text, integer) RETURNS text
+system_functions.sql	39	0A000	CREATE OR REPLACE FUNCTION rpad(text, integer) RETURNS text
+system_functions.sql	45	0A000	CREATE OR REPLACE FUNCTION "substring"(text, text, text) RET
+system_functions.sql	51	0A000	CREATE OR REPLACE FUNCTION bit_length(bit) RETURNS integer L
+system_functions.sql	57	0A000	CREATE OR REPLACE FUNCTION bit_length(bytea) RETURNS integer
+system_functions.sql	63	0A000	CREATE OR REPLACE FUNCTION bit_length(text) RETURNS integer
+system_functions.sql	69	0A000	CREATE OR REPLACE FUNCTION random_normal(mean float8 DEFAULT
+system_functions.sql	76	0A000	CREATE OR REPLACE FUNCTION log(numeric) RETURNS numeric LANG
+system_functions.sql	82	0A000	CREATE OR REPLACE FUNCTION log10(numeric) RETURNS numeric LA
+system_functions.sql	88	0A000	CREATE OR REPLACE FUNCTION round(numeric) RETURNS numeric LA
+system_functions.sql	94	0A000	CREATE OR REPLACE FUNCTION trunc(numeric) RETURNS numeric LA
+system_functions.sql	100	0A000	CREATE OR REPLACE FUNCTION numeric_pl_pg_lsn(numeric, pg_lsn
+system_functions.sql	106	0A000	CREATE OR REPLACE FUNCTION path_contain_pt(path, point) RETU
+system_functions.sql	112	0A000	CREATE OR REPLACE FUNCTION polygon(circle) RETURNS polygon L
+system_functions.sql	118	0A000	CREATE OR REPLACE FUNCTION age(timestamptz) RETURNS interval
+system_functions.sql	124	0A000	CREATE OR REPLACE FUNCTION age(timestamp) RETURNS interval L
+system_functions.sql	130	0A000	CREATE OR REPLACE FUNCTION date_part(text, date) RETURNS dou
+system_functions.sql	136	0A000	CREATE OR REPLACE FUNCTION timestamptz(date, time) RETURNS t
+system_functions.sql	142	0A000	CREATE OR REPLACE FUNCTION timedate_pl(time, date) RETURNS t
+system_functions.sql	148	0A000	CREATE OR REPLACE FUNCTION timetzdate_pl(timetz, date) RETUR
+system_functions.sql	154	0A000	CREATE OR REPLACE FUNCTION interval_pl_time(interval, time)
+system_functions.sql	160	0A000	CREATE OR REPLACE FUNCTION interval_pl_date(interval, date)
+system_functions.sql	166	0A000	CREATE OR REPLACE FUNCTION interval_pl_timetz(interval, time
+system_functions.sql	172	0A000	CREATE OR REPLACE FUNCTION interval_pl_timestamp(interval, t
+system_functions.sql	178	0A000	CREATE OR REPLACE FUNCTION interval_pl_timestamptz(interval,
+system_functions.sql	184	0A000	CREATE OR REPLACE FUNCTION integer_pl_date(integer, date) RE
+system_functions.sql	190	0A000	CREATE OR REPLACE FUNCTION "overlaps"(timestamptz, timestamp
+system_functions.sql	197	0A000	CREATE OR REPLACE FUNCTION "overlaps"(timestamptz, interval,
+system_functions.sql	204	0A000	CREATE OR REPLACE FUNCTION "overlaps"(timestamptz, interval,
+system_functions.sql	211	0A000	CREATE OR REPLACE FUNCTION "overlaps"(timestamp, timestamp,
+system_functions.sql	218	0A000	CREATE OR REPLACE FUNCTION "overlaps"(timestamp, interval, t
+system_functions.sql	225	0A000	CREATE OR REPLACE FUNCTION "overlaps"(timestamp, interval, t
+system_functions.sql	232	0A000	CREATE OR REPLACE FUNCTION "overlaps"(time, interval, time,
+system_functions.sql	239	0A000	CREATE OR REPLACE FUNCTION "overlaps"(time, time, time, inte
+system_functions.sql	246	0A000	CREATE OR REPLACE FUNCTION "overlaps"(time, interval, time,
+system_functions.sql	253	0A000	CREATE OR REPLACE FUNCTION int8pl_inet(bigint, inet) RETURNS
+system_functions.sql	259	0A000	CREATE OR REPLACE FUNCTION xpath(text, xml) RETURNS xml[] LA
+system_functions.sql	265	0A000	CREATE OR REPLACE FUNCTION xpath_exists(text, xml) RETURNS b
+system_functions.sql	271	0A000	CREATE OR REPLACE FUNCTION pg_sleep_for(interval) RETURNS vo
+system_functions.sql	278	0A000	CREATE OR REPLACE FUNCTION pg_sleep_until(timestamptz) RETUR
+system_functions.sql	285	0A000	CREATE OR REPLACE FUNCTION pg_relation_size(regclass) RETURN
+system_functions.sql	291	0A000	CREATE OR REPLACE FUNCTION obj_description(oid, name) RETURN
+system_functions.sql	303	0A000	CREATE OR REPLACE FUNCTION shobj_description(oid, name) RETU
+system_functions.sql	314	0A000	CREATE OR REPLACE FUNCTION obj_description(oid) RETURNS text
+system_functions.sql	322	0A000	CREATE OR REPLACE FUNCTION col_description(oid, integer) RET
+system_functions.sql	331	0A000	CREATE OR REPLACE FUNCTION ts_debug(config regconfig, docume
+system_functions.sql	372	0A000	CREATE OR REPLACE FUNCTION ts_debug(document text, OUT alias
+system_functions.sql	386	0A000	CREATE OR REPLACE FUNCTION pg_backup_start(label text, fast
+system_functions.sql	391	0A000	CREATE OR REPLACE FUNCTION pg_backup_stop ( wait_for_archive
+system_functions.sql	397	0A000	CREATE OR REPLACE FUNCTION pg_promote(wait boolean DEFAULT t
+system_functions.sql	402	0A000	CREATE OR REPLACE FUNCTION pg_terminate_backend(pid integer,
+system_functions.sql	408	0A000	CREATE OR REPLACE FUNCTION json_populate_record(base anyelem
+system_functions.sql	413	0A000	CREATE OR REPLACE FUNCTION json_populate_recordset(base anye
+system_functions.sql	417	0A000	CREATE OR REPLACE FUNCTION pg_logical_slot_get_changes( IN s
+system_functions.sql	425	0A000	CREATE OR REPLACE FUNCTION pg_logical_slot_peek_changes( IN
+system_functions.sql	433	0A000	CREATE OR REPLACE FUNCTION pg_logical_slot_get_binary_change
+system_functions.sql	441	0A000	CREATE OR REPLACE FUNCTION pg_logical_slot_peek_binary_chang
+system_functions.sql	449	0A000	CREATE OR REPLACE FUNCTION pg_logical_emit_message( transact
+system_functions.sql	459	0A000	CREATE OR REPLACE FUNCTION pg_logical_emit_message( transact
+system_functions.sql	469	0A000	CREATE OR REPLACE FUNCTION pg_create_physical_replication_sl
+system_functions.sql	478	0A000	CREATE OR REPLACE FUNCTION pg_create_logical_replication_slo
+system_functions.sql	489	0A000	CREATE OR REPLACE FUNCTION make_interval(years int4 DEFAULT
+system_functions.sql	498	0A000	CREATE OR REPLACE FUNCTION jsonb_set(jsonb_in jsonb, path te
+system_functions.sql	506	0A000	CREATE OR REPLACE FUNCTION jsonb_set_lax(jsonb_in jsonb, pat
+system_functions.sql	515	0A000	CREATE OR REPLACE FUNCTION parse_ident(str text, strict bool
+system_functions.sql	522	0A000	CREATE OR REPLACE FUNCTION jsonb_insert(jsonb_in jsonb, path
+system_functions.sql	530	0A000	CREATE OR REPLACE FUNCTION jsonb_path_exists(target jsonb, p
+system_functions.sql	538	0A000	CREATE OR REPLACE FUNCTION jsonb_path_match(target jsonb, pa
+system_functions.sql	546	0A000	CREATE OR REPLACE FUNCTION jsonb_path_query(target jsonb, pa
+system_functions.sql	554	0A000	CREATE OR REPLACE FUNCTION jsonb_path_query_array(target jso
+system_functions.sql	562	0A000	CREATE OR REPLACE FUNCTION jsonb_path_query_first(target jso
+system_functions.sql	570	0A000	CREATE OR REPLACE FUNCTION jsonb_path_exists_tz(target jsonb
+system_functions.sql	578	0A000	CREATE OR REPLACE FUNCTION jsonb_path_match_tz(target jsonb,
+system_functions.sql	586	0A000	CREATE OR REPLACE FUNCTION jsonb_path_query_tz(target jsonb,
+system_functions.sql	594	0A000	CREATE OR REPLACE FUNCTION jsonb_path_query_array_tz(target
+system_functions.sql	602	0A000	CREATE OR REPLACE FUNCTION jsonb_path_query_first_tz(target
+system_functions.sql	610	0A000	CREATE OR REPLACE FUNCTION jsonb_strip_nulls(target jsonb, s
+system_functions.sql	617	0A000	CREATE OR REPLACE FUNCTION json_strip_nulls(target json, str
+system_functions.sql	625	0A000	CREATE OR REPLACE FUNCTION "normalize"(text, text DEFAULT 'N
+system_functions.sql	632	0A000	CREATE OR REPLACE FUNCTION is_normalized(text, text DEFAULT
+system_functions.sql	639	0A000	CREATE OR REPLACE FUNCTION pg_stat_reset_shared(target text
+system_functions.sql	646	0A000	CREATE OR REPLACE FUNCTION pg_stat_reset_slru(target text DE
+system_views.sql	185	0A000	CREATE VIEW pg_stats WITH (security_barrier) AS SELECT nspna
+system_views.sql	273	0A000	CREATE VIEW pg_stats_ext WITH (security_barrier) AS SELECT c
+system_views.sql	307	0A000	CREATE VIEW pg_stats_ext_exprs WITH (security_barrier) AS SE
+system_views.sql	381	0A000	CREATE VIEW pg_publication_tables AS SELECT P.pubname AS pub
+system_views.sql	397	0A000	CREATE VIEW pg_locks AS SELECT * FROM pg_lock_status() AS L;
+system_views.sql	400	0A000	CREATE VIEW pg_cursors AS SELECT * FROM pg_cursor() AS C;
+system_views.sql	403	0A000	CREATE VIEW pg_available_extensions AS SELECT E.name, E.defa
+system_views.sql	409	0A000	CREATE VIEW pg_available_extension_versions AS SELECT E.name
+system_views.sql	417	0A000	CREATE VIEW pg_prepared_xacts AS SELECT P.transaction, P.gid
+system_views.sql	424	0A000	CREATE VIEW pg_prepared_statements AS SELECT * FROM pg_prepa
+system_views.sql	604	0A000	CREATE VIEW pg_settings AS SELECT * FROM pg_show_all_setting
+system_views.sql	607	0A000	CREATE RULE pg_settings_u AS ON UPDATE TO pg_settings WHERE
+system_views.sql	612	0A000	CREATE RULE pg_settings_n AS ON UPDATE TO pg_settings DO INS
+system_views.sql	616	42P01	GRANT SELECT, UPDATE ON pg_settings TO PUBLIC;
+system_views.sql	618	0A000	CREATE VIEW pg_file_settings AS SELECT * FROM pg_show_all_fi
+system_views.sql	621	42P01	REVOKE ALL ON pg_file_settings FROM PUBLIC; REVOKE EXECUTE O
+system_views.sql	624	0A000	CREATE VIEW pg_hba_file_rules AS SELECT * FROM pg_hba_file_r
+system_views.sql	627	42P01	REVOKE ALL ON pg_hba_file_rules FROM PUBLIC; REVOKE EXECUTE
+system_views.sql	630	0A000	CREATE VIEW pg_ident_file_mappings AS SELECT * FROM pg_ident
+system_views.sql	633	42P01	REVOKE ALL ON pg_ident_file_mappings FROM PUBLIC; REVOKE EXE
+system_views.sql	636	0A000	CREATE VIEW pg_timezone_abbrevs AS SELECT * FROM pg_timezone
+system_views.sql	644	0A000	CREATE VIEW pg_timezone_names AS SELECT * FROM pg_timezone_n
+system_views.sql	647	0A000	CREATE VIEW pg_config AS SELECT * FROM pg_config();
+system_views.sql	650	42P01	REVOKE ALL ON pg_config FROM PUBLIC; REVOKE EXECUTE ON FUNCT
+system_views.sql	653	0A000	CREATE VIEW pg_shmem_allocations AS SELECT * FROM pg_get_shm
+system_views.sql	656	42P01	REVOKE ALL ON pg_shmem_allocations FROM PUBLIC; GRANT SELECT
+system_views.sql	661	0A000	CREATE VIEW pg_shmem_allocations_numa AS SELECT * FROM pg_ge
+system_views.sql	664	42P01	REVOKE ALL ON pg_shmem_allocations_numa FROM PUBLIC; GRANT S
+system_views.sql	669	0A000	CREATE VIEW pg_backend_memory_contexts AS SELECT * FROM pg_g
+system_views.sql	672	42P01	REVOKE ALL ON pg_backend_memory_contexts FROM PUBLIC; GRANT
+system_views.sql	878	0A000	CREATE VIEW pg_stat_activity AS SELECT S.datid AS datid, D.d
+system_views.sql	906	0A000	CREATE VIEW pg_stat_replication AS SELECT S.pid, S.usesysid,
+system_views.sql	932	0A000	CREATE VIEW pg_stat_slru AS SELECT s.name, s.blks_zeroed, s.
+system_views.sql	965	0A000	CREATE VIEW pg_stat_recovery_prefetch AS SELECT s.stats_rese
+system_views.sql	979	0A000	CREATE VIEW pg_stat_subscription AS SELECT su.oid AS subid,
+system_views.sql	996	0A000	CREATE VIEW pg_stat_ssl AS SELECT S.pid, S.ssl, S.sslversion
+system_views.sql	1009	0A000	CREATE VIEW pg_stat_gssapi AS SELECT S.pid, S.gss_auth AS gs
+system_views.sql	1019	0A000	CREATE VIEW pg_replication_slots AS SELECT L.slot_name, L.pl
+system_views.sql	1045	42P01	CREATE VIEW pg_stat_replication_slots AS SELECT s.slot_name,
+system_views.sql	1171	0A000	CREATE VIEW pg_stat_io AS SELECT b.backend_type, b.object, b
+system_views.sql	1204	0A000	CREATE VIEW pg_stat_progress_analyze AS SELECT S.pid AS pid,
+system_views.sql	1226	0A000	CREATE VIEW pg_stat_progress_vacuum AS SELECT S.pid AS pid,
+system_views.sql	1247	0A000	CREATE VIEW pg_stat_progress_cluster AS SELECT S.pid AS pid,
+system_views.sql	1274	0A000	CREATE VIEW pg_stat_progress_create_index AS SELECT S.pid AS
+system_views.sql	1309	0A000	CREATE VIEW pg_stat_progress_basebackup AS SELECT S.pid AS p
+system_views.sql	1326	0A000	CREATE VIEW pg_stat_progress_copy AS SELECT S.pid AS pid, S.
+system_views.sql	1370	0A000	CREATE VIEW pg_replication_origin_status AS SELECT * FROM pg
+system_views.sql	1374	42P01	REVOKE ALL ON pg_replication_origin_status FROM public;
+system_views.sql	1401	0A000	CREATE VIEW pg_wait_events AS SELECT * FROM pg_get_wait_even
+system_views.sql	1404	0A000	CREATE VIEW pg_aios AS SELECT * FROM pg_get_aios(); REVOKE A
+information_schema.sql	43	0A000	CREATE FUNCTION _pg_expandarray(IN anyarray, OUT x anyelemen
+information_schema.sql	51	0A000	CREATE FUNCTION _pg_index_position(oid, smallint) RETURNS in
+information_schema.sql	60	0A000	CREATE FUNCTION _pg_truetypid(pg_attribute, pg_type) RETURNS
+information_schema.sql	67	0A000	CREATE FUNCTION _pg_truetypmod(pg_attribute, pg_type) RETURN
+information_schema.sql	76	0A000	CREATE FUNCTION _pg_char_max_length(typid oid, typmod int4)
+information_schema.sql	91	0A000	CREATE FUNCTION _pg_char_octet_length(typid oid, typmod int4
+information_schema.sql	106	0A000	CREATE FUNCTION _pg_numeric_precision(typid oid, typmod int4
+information_schema.sql	126	0A000	CREATE FUNCTION _pg_numeric_precision_radix(typid oid, typmo
+information_schema.sql	137	0A000	CREATE FUNCTION _pg_numeric_scale(typid oid, typmod int4) RE
+information_schema.sql	152	0A000	CREATE FUNCTION _pg_datetime_precision(typid oid, typmod int
+information_schema.sql	167	0A000	CREATE FUNCTION _pg_interval_type(typid oid, mod int4) RETUR
+information_schema.sql	288	42883	CREATE VIEW attributes AS SELECT CAST(current_database() AS
+information_schema.sql	373	42P01	GRANT SELECT ON attributes TO PUBLIC;
+information_schema.sql	564	0A000	CREATE VIEW column_privileges AS SELECT CAST(u_grantor.rolna
+information_schema.sql	630	42P01	GRANT SELECT ON column_privileges TO PUBLIC;
+information_schema.sql	667	42883	CREATE VIEW columns AS SELECT CAST(current_database() AS sql
+information_schema.sql	789	42P01	GRANT SELECT ON columns TO PUBLIC;
+information_schema.sql	966	42883	CREATE VIEW domains AS SELECT CAST(current_database() AS sql
+information_schema.sql	1044	42P01	GRANT SELECT ON domains TO PUBLIC;
+information_schema.sql	1076	42883	CREATE VIEW key_column_usage AS SELECT CAST(current_database
+information_schema.sql	1111	42P01	GRANT SELECT ON key_column_usage TO PUBLIC;
+information_schema.sql	1143	42883	CREATE VIEW parameters AS SELECT CAST(current_database() AS
+information_schema.sql	1202	42P01	GRANT SELECT ON parameters TO PUBLIC;
+information_schema.sql	1296	42P01	CREATE VIEW role_column_grants AS SELECT grantor, grantee, t
+information_schema.sql	1309	42P01	GRANT SELECT ON role_column_grants TO PUBLIC;
+information_schema.sql	1381	0A000	CREATE VIEW routine_privileges AS SELECT CAST(u_grantor.roln
+information_schema.sql	1417	42P01	GRANT SELECT ON routine_privileges TO PUBLIC;
+information_schema.sql	1425	42P01	CREATE VIEW role_routine_grants AS SELECT grantor, grantee,
+information_schema.sql	1440	42P01	GRANT SELECT ON role_routine_grants TO PUBLIC;
+information_schema.sql	1680	42883	CREATE VIEW sequences AS SELECT CAST(current_database() AS s
+information_schema.sql	1702	42P01	GRANT SELECT ON sequences TO PUBLIC;
+information_schema.sql	1738	0A000	INSERT INTO sql_implementation_info VALUES ('10003', 'CATALO
+information_schema.sql	1884	0A000	CREATE VIEW table_privileges AS SELECT CAST(u_grantor.rolnam
+information_schema.sql	1919	42P01	GRANT SELECT ON table_privileges TO PUBLIC;
+information_schema.sql	1927	42P01	CREATE VIEW role_table_grants AS SELECT grantor, grantee, ta
+information_schema.sql	1940	42P01	GRANT SELECT ON role_table_grants TO PUBLIC;
+information_schema.sql	2042	42883	CREATE VIEW triggered_update_columns AS SELECT CAST(current_
+information_schema.sql	2066	42P01	GRANT SELECT ON triggered_update_columns TO PUBLIC;
+information_schema.sql	2183	0A000	CREATE VIEW udt_privileges AS SELECT CAST(u_grantor.rolname
+information_schema.sql	2217	42P01	GRANT SELECT ON udt_privileges TO PUBLIC;
+information_schema.sql	2225	42P01	CREATE VIEW role_udt_grants AS SELECT grantor, grantee, udt_
+information_schema.sql	2237	42P01	GRANT SELECT ON role_udt_grants TO PUBLIC;
+information_schema.sql	2245	0A000	CREATE VIEW usage_privileges AS /* collations */ -- Collatio
+information_schema.sql	2408	42P01	GRANT SELECT ON usage_privileges TO PUBLIC;
+information_schema.sql	2416	42P01	CREATE VIEW role_usage_grants AS SELECT grantor, grantee, ob
+information_schema.sql	2429	42P01	GRANT SELECT ON role_usage_grants TO PUBLIC;
+information_schema.sql	2667	42P01	CREATE VIEW data_type_privileges AS SELECT CAST(current_data
+information_schema.sql	2687	42P01	GRANT SELECT ON data_type_privileges TO PUBLIC;
+information_schema.sql	2695	42883	CREATE VIEW element_types AS SELECT CAST(current_database()
+information_schema.sql	2782	42P01	GRANT SELECT ON element_types TO PUBLIC;
+information_schema.sql	2808	0A000	CREATE VIEW column_options AS SELECT CAST(current_database()
+information_schema.sql	2817	42P01	GRANT SELECT ON column_options TO PUBLIC;
+information_schema.sql	2839	0A000	CREATE VIEW foreign_data_wrapper_options AS SELECT foreign_d
+information_schema.sql	2846	42P01	GRANT SELECT ON foreign_data_wrapper_options TO PUBLIC;
+information_schema.sql	2886	0A000	CREATE VIEW foreign_server_options AS SELECT foreign_server_
+information_schema.sql	2893	42P01	GRANT SELECT ON TABLE foreign_server_options TO PUBLIC;
+information_schema.sql	2940	0A000	CREATE VIEW foreign_table_options AS SELECT foreign_table_ca
+information_schema.sql	2948	42P01	GRANT SELECT ON TABLE foreign_table_options TO PUBLIC;
+information_schema.sql	2985	0A000	CREATE VIEW user_mapping_options AS SELECT authorization_ide
+information_schema.sql	2998	42P01	GRANT SELECT ON user_mapping_options TO PUBLIC;
+setup_schema	5	58P01	COPY information_schema.sql_features (feature_id, feature_na

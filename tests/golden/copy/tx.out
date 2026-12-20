@@ -1,0 +1,294 @@
+-- COPY inside transactions: commit, rollback, savepoints, failed blocks, read-only mode
+CREATE TABLE cpt_t (id int PRIMARY KEY, note text);
+-- loaded rows are visible inside the block and vanish with ROLLBACK
+BEGIN;
+COPY cpt_t FROM STDIN;
+SELECT id, note FROM cpt_t ORDER BY id;
+ id | note 
+----+------
+  1 | one
+  2 | two
+(2 rows)
+
+COPY (SELECT id, note FROM cpt_t ORDER BY id) TO STDOUT;
+1	one
+2	two
+ROLLBACK;
+SELECT count(*) FROM cpt_t;
+ count 
+-------
+     0
+(1 row)
+
+BEGIN;
+COPY cpt_t FROM STDIN;
+COMMIT;
+SELECT id, note FROM cpt_t ORDER BY id;
+ id | note 
+----+------
+  1 | one
+  2 | two
+(2 rows)
+
+-- tags inside a block
+\set QUIET off
+BEGIN;
+BEGIN
+COPY cpt_t FROM STDIN;
+COPY 1
+COPY cpt_t TO STDOUT;
+1	one
+2	two
+3	three
+COPY (UPDATE cpt_t SET note = note || '!' WHERE id > 1 RETURNING id) TO STDOUT;
+2
+3
+COMMIT;
+COMMIT
+\set QUIET on
+-- ROLLBACK TO undoes the rows loaded after the savepoint and keeps the earlier ones
+BEGIN;
+COPY cpt_t FROM STDIN;
+SAVEPOINT a;
+COPY cpt_t FROM STDIN;
+SAVEPOINT b;
+COPY cpt_t FROM STDIN;
+SELECT id FROM cpt_t WHERE id >= 10 ORDER BY id;
+ id 
+----
+ 10
+ 11
+ 12
+ 13
+(4 rows)
+
+ROLLBACK TO a;
+SELECT id FROM cpt_t WHERE id >= 10 ORDER BY id;
+ id 
+----
+ 10
+ 11
+(2 rows)
+
+COPY cpt_t FROM STDIN;
+RELEASE a;
+SELECT id FROM cpt_t WHERE id >= 10 ORDER BY id;
+ id 
+----
+ 10
+ 11
+ 14
+(3 rows)
+
+COMMIT;
+SELECT id FROM cpt_t WHERE id >= 10 ORDER BY id;
+ id 
+----
+ 10
+ 11
+ 14
+(3 rows)
+
+-- a savepoint released after a COPY keeps its rows; ROLLBACK TO the outer one drops them
+BEGIN;
+SAVEPOINT outer_sp;
+SAVEPOINT inner_sp;
+COPY cpt_t FROM STDIN;
+RELEASE inner_sp;
+SELECT id FROM cpt_t WHERE id >= 20 ORDER BY id;
+ id 
+----
+ 20
+(1 row)
+
+ROLLBACK TO outer_sp;
+SELECT id FROM cpt_t WHERE id >= 20 ORDER BY id;
+ id 
+----
+(0 rows)
+
+COMMIT;
+-- a data error in COPY aborts the block: every later statement gives 25P02 until ROLLBACK
+BEGIN;
+COPY cpt_t FROM STDIN;
+COPY cpt_t FROM STDIN;
+ERROR:  invalid input syntax for type integer: "x"
+CONTEXT:  COPY cpt_t, line 2, column id: "x"
+SELECT 1 AS one;
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+COPY cpt_t FROM STDIN;
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+COPY cpt_t TO STDOUT;
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+COPY (SELECT 1) TO STDOUT;
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+COPY (INSERT INTO cpt_t VALUES (33, 'x') RETURNING id) TO STDOUT;
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK;
+SELECT count(*) FROM cpt_t WHERE id >= 30;
+ count 
+-------
+     0
+(1 row)
+
+-- ROLLBACK TO a savepoint recovers from a failed COPY; rows loaded before the savepoint stay
+BEGIN;
+COPY cpt_t FROM STDIN;
+SAVEPOINT s;
+COPY cpt_t FROM STDIN;
+ERROR:  duplicate key value violates unique constraint "cpt_t_pkey"
+DETAIL:  Key (id)=(40) already exists.
+CONTEXT:  COPY cpt_t, line 2
+COPY cpt_t FROM STDIN;
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK TO s;
+SELECT id FROM cpt_t WHERE id >= 40 ORDER BY id;
+ id 
+----
+ 40
+(1 row)
+
+COPY cpt_t FROM STDIN;
+COMMIT;
+SELECT id FROM cpt_t WHERE id >= 40 ORDER BY id;
+ id 
+----
+ 40
+ 42
+(2 rows)
+
+-- COMMIT of a failed block rolls back
+BEGIN;
+COPY cpt_t FROM STDIN;
+COPY cpt_t FROM STDIN;
+ERROR:  duplicate key value violates unique constraint "cpt_t_pkey"
+DETAIL:  Key (id)=(50) already exists.
+CONTEXT:  COPY cpt_t, line 1
+COMMIT;
+SELECT count(*) FROM cpt_t WHERE id >= 50;
+ count 
+-------
+     0
+(1 row)
+
+-- a failed COPY outside a block leaves nothing, and the next statement runs
+COPY cpt_t FROM STDIN;
+ERROR:  duplicate key value violates unique constraint "cpt_t_pkey"
+DETAIL:  Key (id)=(1) already exists.
+CONTEXT:  COPY cpt_t, line 2
+SELECT count(*) FROM cpt_t WHERE id >= 60;
+ count 
+-------
+     0
+(1 row)
+
+-- ROLLBACK TO a savepoint taken before the failed COPY recovers the block
+BEGIN;
+SAVEPOINT s1;
+COPY cpt_t FROM STDIN;
+ERROR:  invalid input syntax for type integer: "oops"
+CONTEXT:  COPY cpt_t, line 2, column id: "oops"
+ROLLBACK TO s1;
+COPY cpt_t FROM STDIN;
+COMMIT;
+SELECT id FROM cpt_t WHERE id >= 70 ORDER BY id;
+ id 
+----
+ 71
+(1 row)
+
+-- a table created and loaded in a block goes with ROLLBACK
+BEGIN;
+CREATE TABLE cpt_new (a int, b text);
+COPY cpt_new FROM STDIN;
+SELECT a, b FROM cpt_new;
+ a |  b  
+---+-----
+ 1 | one
+(1 row)
+
+ROLLBACK;
+SELECT count(*) AS left_over FROM pg_class WHERE relname = 'cpt_new';
+ left_over 
+-----------
+         0
+(1 row)
+
+-- COPY after DML in the same block sees it, and DML sees the COPY rows
+BEGIN;
+INSERT INTO cpt_t VALUES (80, 'inserted');
+COPY cpt_t FROM STDIN;
+UPDATE cpt_t SET note = upper(note) WHERE id IN (80, 81);
+DELETE FROM cpt_t WHERE id = 80;
+SELECT id, note FROM cpt_t WHERE id >= 80 ORDER BY id;
+ id |  note  
+----+--------
+ 81 | COPIED
+(1 row)
+
+COMMIT;
+-- COPY (... RETURNING) in a block that is rolled back
+BEGIN;
+COPY (INSERT INTO cpt_t VALUES (90, 'ninety') RETURNING id, note) TO STDOUT;
+90	ninety
+SELECT count(*) FROM cpt_t WHERE id = 90;
+ count 
+-------
+     1
+(1 row)
+
+ROLLBACK;
+SELECT count(*) FROM cpt_t WHERE id = 90;
+ count 
+-------
+     0
+(1 row)
+
+-- read-only transactions: COPY FROM is refused (25006), COPY TO is allowed
+BEGIN READ ONLY;
+COPY cpt_t FROM STDIN;
+ERROR:  cannot execute COPY FROM in a read-only transaction
+ROLLBACK;
+BEGIN READ ONLY;
+COPY (SELECT id FROM cpt_t WHERE id < 3 ORDER BY id) TO STDOUT;
+1
+2
+COPY (SELECT count(*) FROM cpt_t) TO STDOUT;
+10
+COMMIT;
+BEGIN READ ONLY;
+COPY (INSERT INTO cpt_t VALUES (100, 'x') RETURNING id) TO STDOUT;
+ERROR:  cannot execute INSERT in a read-only transaction
+ROLLBACK;
+BEGIN READ ONLY;
+COPY (UPDATE cpt_t SET note = 'x' RETURNING id) TO STDOUT;
+ERROR:  cannot execute UPDATE in a read-only transaction
+ROLLBACK;
+BEGIN READ ONLY;
+COPY (DELETE FROM cpt_t RETURNING id) TO STDOUT;
+ERROR:  cannot execute DELETE in a read-only transaction
+ROLLBACK;
+BEGIN;
+SET TRANSACTION READ ONLY;
+COPY cpt_t FROM STDIN;
+ERROR:  cannot execute COPY FROM in a read-only transaction
+ROLLBACK;
+SET default_transaction_read_only = on;
+COPY cpt_t FROM STDIN;
+ERROR:  cannot execute COPY FROM in a read-only transaction
+COPY (SELECT count(*) FROM cpt_t) TO STDOUT;
+10
+SET default_transaction_read_only = off;
+COPY cpt_t FROM STDIN;
+SELECT id, note FROM cpt_t WHERE id >= 100 ORDER BY id;
+ id  |        note        
+-----+--------------------
+ 101 | back to read write
+(1 row)
+
+SELECT count(*) FROM cpt_t;
+ count 
+-------
+    11
+(1 row)
+

@@ -1,0 +1,53 @@
+-- SELECT 1 + 2 * 3
+Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=7 loc=-1
+
+-- SELECT 1 / 0
+ERROR 22012 pos=0: division by zero
+
+-- SELECT CASE WHEN 1=1 THEN 1 ELSE 1/0 END
+Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=26
+
+-- SELECT CASE WHEN relpages > 0 THEN 1/0 END FROM pg_class
+ERROR 22012 pos=0: division by zero
+
+-- SELECT 1/0 = 1 OR true
+ERROR 22012 pos=0: division by zero
+
+-- SELECT '12'::text::int4
+Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=12 loc=-1
+
+-- SELECT relpages > 0 AND true FROM pg_class
+OpExpr opno=521 opfuncid=147 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=16
+  Var varno=1 varattno=10 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=7
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=0 loc=18
+
+-- SELECT NOT (relpages = 1) FROM pg_class
+OpExpr opno=518 opfuncid=144 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=21
+  Var varno=1 varattno=10 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=12
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=23
+
+-- SELECT relpages + NULL::int4 FROM pg_class
+Const consttype=23 consttypmod=-1 constcollid=0 constisnull=true | val=null loc=-1
+
+-- SELECT COALESCE(NULL, relpages, 2) FROM pg_class
+CoalesceExpr coalescetype=23 coalescecollid=0 | loc=7
+  Var varno=1 varattno=10 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=22
+  Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=32
+
+-- SELECT CASE WHEN relpages > 0 THEN 1 WHEN true THEN 2 ELSE 3 END FROM pg_class
+CaseExpr casetype=23 casecollid=0 | loc=7
+  when:
+    OpExpr opno=521 opfuncid=147 opresulttype=16 opcollid=0 inputcollid=0 | vol=i loc=26
+      Var varno=1 varattno=10 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=17
+      Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=0 loc=28
+  then:
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=1 loc=35
+  else:
+    Const consttype=23 consttypmod=-1 constcollid=0 constisnull=false | val=2 loc=52
+
+-- SELECT NULLIF(relpages, NULL) FROM pg_class
+Var varno=1 varattno=10 vartype=23 vartypmod=-1 varcollid=0 varlevelsup=0 | loc=14
+
+-- SELECT relname COLLATE "POSIX" FROM pg_class
+RelabelType resulttype=19 resulttypmod=-1 resultcollid=951 relabelformat=2 | loc=15
+  Var varno=1 varattno=2 vartype=19 vartypmod=-1 varcollid=950 varlevelsup=0 | loc=7

@@ -1,0 +1,79 @@
+-- casts to and from bytea
+SELECT 'abc'::bytea::text, '\x616263'::bytea::text, '\x00'::bytea::text, '\xff'::bytea::varchar;
+   text   |   text   | text | varchar 
+----------+----------+------+---------
+ \x616263 | \x616263 | \x00 | \xff
+(1 row)
+
+SELECT '\x616263'::bytea::bpchar || '|', '\x'::bytea::text = '';
+ ?column?  | ?column? 
+-----------+----------
+ \x616263| | f
+(1 row)
+
+SELECT 'abc'::text::bytea, 'é'::varchar::bytea, 'ab'::bpchar::bytea, 'x'::name::bytea;
+  bytea   | bytea  | bytea  | bytea 
+----------+--------+--------+-------
+ \x616263 | \xc3a9 | \x6162 | \x78
+(1 row)
+
+SELECT '\x6162'::bytea::name, '\x0a'::bytea::text;
+  name  | text 
+--------+------
+ \x6162 | \x0a
+(1 row)
+
+SELECT '\x00'::bytea::int4;
+ int4 
+------
+    0
+(1 row)
+
+SELECT 1::int4::bytea;
+   bytea    
+------------
+ \x00000001
+(1 row)
+
+SELECT '\x01'::bytea::bool;
+ERROR:  cannot cast type bytea to boolean
+LINE 1: SELECT '\x01'::bytea::bool;
+                            ^
+SELECT '\x01'::bytea::float8;
+ERROR:  cannot cast type bytea to double precision
+LINE 1: SELECT '\x01'::bytea::float8;
+                            ^
+SELECT '\x00'::bytea::oid;
+ERROR:  cannot cast type bytea to oid
+LINE 1: SELECT '\x00'::bytea::oid;
+                            ^
+SELECT '\xc3'::bytea::text;
+ text 
+------
+ \xc3
+(1 row)
+
+SELECT '\xc328'::bytea::varchar;
+ varchar 
+---------
+ \xc328
+(1 row)
+
+SELECT '\x6100'::bytea::text;
+  text  
+--------
+ \x6100
+(1 row)
+
+SELECT '\xe282'::bytea::text;
+  text  
+--------
+ \xe282
+(1 row)
+
+SELECT '\x00'::bytea::name;
+ name 
+------
+ \x00
+(1 row)
+

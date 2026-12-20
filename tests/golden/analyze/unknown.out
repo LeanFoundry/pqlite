@@ -1,0 +1,169 @@
+-- resolution of unknown-type literals and NULL
+SET search_path = pg_catalog;
+SELECT pg_typeof('a');
+ pg_typeof 
+-----------
+ unknown
+(1 row)
+
+SELECT pg_typeof(NULL);
+ pg_typeof 
+-----------
+ unknown
+(1 row)
+
+SELECT pg_typeof('a' || 'b');
+ pg_typeof 
+-----------
+ text
+(1 row)
+
+SELECT 'a' || 'b';
+ ?column? 
+----------
+ ab
+(1 row)
+
+SELECT pg_typeof(1 + '2');
+ pg_typeof 
+-----------
+ integer
+(1 row)
+
+SELECT 1 + '2';
+ ?column? 
+----------
+        3
+(1 row)
+
+SELECT 'a'::text = 'a';
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT NULL = NULL;
+ ?column? 
+----------
+ 
+(1 row)
+
+SELECT NULL + 1;
+ ?column? 
+----------
+         
+(1 row)
+
+SELECT NULL || NULL;
+ ?column? 
+----------
+ 
+(1 row)
+
+SELECT pg_typeof(NULL || NULL);
+ pg_typeof 
+-----------
+ text
+(1 row)
+
+SELECT CASE WHEN true THEN 'a' ELSE 'b' END;
+ case 
+------
+ a
+(1 row)
+
+SELECT pg_typeof(CASE WHEN true THEN 'a' ELSE 'b' END);
+ pg_typeof 
+-----------
+ text
+(1 row)
+
+SELECT pg_typeof(CASE WHEN true THEN NULL ELSE NULL END);
+ pg_typeof 
+-----------
+ text
+(1 row)
+
+SELECT CASE WHEN true THEN 1 ELSE 'a' END;
+ERROR:  invalid input syntax for type integer: "a"
+LINE 1: SELECT CASE WHEN true THEN 1 ELSE 'a' END;
+                                          ^
+SELECT COALESCE('a', 'b');
+ coalesce 
+----------
+ a
+(1 row)
+
+SELECT pg_typeof(COALESCE(NULL, NULL));
+ pg_typeof 
+-----------
+ text
+(1 row)
+
+SELECT COALESCE(1, 'a');
+ERROR:  invalid input syntax for type integer: "a"
+LINE 1: SELECT COALESCE(1, 'a');
+                           ^
+SELECT GREATEST('a', 'b');
+ greatest 
+----------
+ b
+(1 row)
+
+SELECT pg_typeof(GREATEST(1, NULL));
+ pg_typeof 
+-----------
+ integer
+(1 row)
+
+SELECT length('abc');
+ length 
+--------
+      3
+(1 row)
+
+SELECT length(NULL);
+ length 
+--------
+       
+(1 row)
+
+SELECT '1' + '2';
+ERROR:  operator is not unique: unknown + unknown
+LINE 1: SELECT '1' + '2';
+                   ^
+HINT:  Could not choose a best candidate operator. You might need to add explicit type casts.
+SELECT - '1';
+ERROR:  operator is not unique: - unknown
+LINE 1: SELECT - '1';
+               ^
+HINT:  Could not choose a best candidate operator. You might need to add explicit type casts.
+SELECT - NULL;
+ERROR:  operator is not unique: - unknown
+LINE 1: SELECT - NULL;
+               ^
+HINT:  Could not choose a best candidate operator. You might need to add explicit type casts.
+SELECT '1' ~ '1';
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT 1 = ANY ('{1,2}');
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT '1'::unknown;
+ unknown 
+---------
+ 1
+(1 row)
+
+SELECT pg_typeof('1'::unknown);
+ pg_typeof 
+-----------
+ unknown
+(1 row)
+

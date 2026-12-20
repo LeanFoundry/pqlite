@@ -1,0 +1,110 @@
+-- pg_get_partkeydef and pg_get_expr of relpartbound
+CREATE TABLE pkd (cache_name varchar NOT NULL, "Id" int NOT NULL, n numeric, PRIMARY KEY (cache_name, "Id")) PARTITION BY LIST (cache_name);
+CREATE TABLE pkd_a PARTITION OF pkd FOR VALUES IN ('a', 'b''c');
+CREATE TABLE pkd_d PARTITION OF pkd DEFAULT;
+SELECT pg_get_partkeydef('pkd'::regclass);
+ pg_get_partkeydef 
+-------------------
+ LIST (cache_name)
+(1 row)
+
+SELECT pg_get_partkeydef('pkd_a'::regclass);
+ pg_get_partkeydef 
+-------------------
+ 
+(1 row)
+
+SELECT pg_get_partkeydef(0);
+ pg_get_partkeydef 
+-------------------
+ 
+(1 row)
+
+SELECT pg_get_partkeydef('pkd_pkey'::regclass);
+ pg_get_partkeydef 
+-------------------
+ 
+(1 row)
+
+SELECT relname, pg_get_expr(relpartbound, oid) FROM pg_class WHERE relname LIKE 'pkd%' AND relkind IN ('r', 'p') ORDER BY 1;
+ relname |         pg_get_expr         
+---------+-----------------------------
+ pkd     | 
+ pkd_a   | FOR VALUES IN ('a', 'b''c')
+ pkd_d   | DEFAULT
+(3 rows)
+
+SELECT relname, pg_get_expr(relpartbound, oid, true) FROM pg_class WHERE relname LIKE 'pkd%' AND relkind IN ('r', 'p') ORDER BY 1;
+ relname |         pg_get_expr         
+---------+-----------------------------
+ pkd     | 
+ pkd_a   | FOR VALUES IN ('a', 'b''c')
+ pkd_d   | DEFAULT
+(3 rows)
+
+CREATE TABLE pkdi (k int, v int) PARTITION BY LIST (k);
+CREATE TABLE pkdi_a PARTITION OF pkdi FOR VALUES IN (1, -2, 30);
+CREATE TABLE pkdi_n PARTITION OF pkdi FOR VALUES IN (NULL, 5);
+SELECT pg_get_partkeydef('pkdi'::regclass);
+ pg_get_partkeydef 
+-------------------
+ LIST (k)
+(1 row)
+
+SELECT relname, pg_get_expr(relpartbound, oid) FROM pg_class WHERE relname LIKE 'pkdi%' AND relkind IN ('r', 'p') ORDER BY 1;
+ relname |         pg_get_expr         
+---------+-----------------------------
+ pkdi    | 
+ pkdi_a  | FOR VALUES IN (1, '-2', 30)
+ pkdi_n  | FOR VALUES IN (NULL, 5)
+(3 rows)
+
+CREATE TABLE pkdt (k timestamptz, v int) PARTITION BY LIST (k);
+CREATE TABLE pkdt_a PARTITION OF pkdt FOR VALUES IN ('2024-01-02 03:04:05+00');
+CREATE TABLE pkdb (k boolean) PARTITION BY LIST (k);
+CREATE TABLE pkdb_a PARTITION OF pkdb FOR VALUES IN (true);
+CREATE TABLE pkdu (k uuid) PARTITION BY LIST (k);
+CREATE TABLE pkdu_a PARTITION OF pkdu FOR VALUES IN ('11111111-1111-1111-1111-111111111111');
+SELECT relname, pg_get_expr(relpartbound, oid) FROM pg_class WHERE relname IN ('pkdt_a', 'pkdb_a', 'pkdu_a') ORDER BY 1;
+ relname |                      pg_get_expr                       
+---------+--------------------------------------------------------
+ pkdb_a  | FOR VALUES IN (true)
+ pkdt_a  | FOR VALUES IN ('Mon Jan 01 19:04:05 2024 PST')
+ pkdu_a  | FOR VALUES IN ('11111111-1111-1111-1111-111111111111')
+(3 rows)
+
+SELECT pg_get_expr(relpartbound, 0) FROM pg_class WHERE relname = 'pkd_a';
+         pg_get_expr         
+-----------------------------
+ FOR VALUES IN ('a', 'b''c')
+(1 row)
+
+SELECT pg_get_expr(relpartbound, 99999) FROM pg_class WHERE relname = 'pkd_a';
+ pg_get_expr 
+-------------
+ 
+(1 row)
+
+SELECT c.relname, pg_get_expr(c.relpartbound, c.oid) FROM pg_class c WHERE c.relispartition AND c.relkind = 'r' AND c.relname LIKE 'pkd_%' ORDER BY 1;
+ relname |                      pg_get_expr                       
+---------+--------------------------------------------------------
+ pkd_a   | FOR VALUES IN ('a', 'b''c')
+ pkd_d   | DEFAULT
+ pkdb_a  | FOR VALUES IN (true)
+ pkdi_a  | FOR VALUES IN (1, '-2', 30)
+ pkdi_n  | FOR VALUES IN (NULL, 5)
+ pkdt_a  | FOR VALUES IN ('Mon Jan 01 19:04:05 2024 PST')
+ pkdu_a  | FOR VALUES IN ('11111111-1111-1111-1111-111111111111')
+(7 rows)
+
+SELECT c.oid::regclass, pg_get_partkeydef(c.oid) FROM pg_class c WHERE c.relname LIKE 'pkd%' AND c.relkind = 'p' ORDER BY 1;
+ oid  | pg_get_partkeydef 
+------+-------------------
+ pkd  | LIST (cache_name)
+ pkdi | LIST (k)
+ pkdt | LIST (k)
+ pkdb | LIST (k)
+ pkdu | LIST (k)
+(5 rows)
+
+DROP TABLE pkd, pkdi, pkdt, pkdb, pkdu;

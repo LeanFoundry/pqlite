@@ -1,0 +1,1 @@
+SELECT r1_1."amname" AS c1, r1_2."lanname" AS c2 FROM "pg_am" AS r1_1 CROSS JOIN "pg_language" AS r1_2 WHERE 1 ORDER BY c1 NULLS LAST, c2 NULLS LAST LIMIT 2

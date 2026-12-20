@@ -1,0 +1,57 @@
+-- pg_get_userbyid: a role's name, "unknown (OID=n)" for an OID that no role has; the pg_tables probe that Zitadel makes before it creates a table.
+SELECT pg_get_userbyid(10), pg_typeof(pg_get_userbyid(10));
+ pg_get_userbyid | pg_typeof 
+-----------------+-----------
+ postgres        | name
+(1 row)
+
+SELECT pg_get_userbyid(3373), pg_get_userbyid(99999), pg_get_userbyid(0), pg_get_userbyid(-1), pg_get_userbyid(4294967295::oid);
+ pg_get_userbyid |   pg_get_userbyid   | pg_get_userbyid |     pg_get_userbyid      |     pg_get_userbyid      
+-----------------+---------------------+-----------------+--------------------------+--------------------------
+ pg_monitor      | unknown (OID=99999) | unknown (OID=0) | unknown (OID=4294967295) | unknown (OID=4294967295)
+(1 row)
+
+SELECT pg_get_userbyid(NULL) IS NULL;
+ ?column? 
+----------
+ t
+(1 row)
+
+SELECT pg_get_userbyid(r.oid) FROM pg_authid r WHERE r.rolname = 'postgres';
+ pg_get_userbyid 
+-----------------
+ postgres
+(1 row)
+
+SELECT pg_get_userbyid(relowner) FROM pg_class WHERE relname = 'pg_class';
+ pg_get_userbyid 
+-----------------
+ postgres
+(1 row)
+
+CREATE SCHEMA ub_projections;
+SELECT EXISTS(SELECT FROM pg_catalog.pg_tables WHERE schemaname = 'ub_projections' and tablename = 'x');
+ exists 
+--------
+ f
+(1 row)
+
+CREATE TABLE ub_projections.x (a int);
+SELECT EXISTS(SELECT FROM pg_catalog.pg_tables WHERE schemaname = 'ub_projections' and tablename = 'x');
+ exists 
+--------
+ t
+(1 row)
+
+SELECT schemaname, tablename, tableowner FROM pg_tables WHERE schemaname = 'ub_projections';
+   schemaname   | tablename | tableowner 
+----------------+-----------+------------
+ ub_projections | x         | postgres
+(1 row)
+
+SELECT pg_get_userbyid(c.relowner) FROM pg_class c WHERE c.relname = 'x' AND c.relnamespace = 'ub_projections'::regnamespace;
+ pg_get_userbyid 
+-----------------
+ postgres
+(1 row)
+

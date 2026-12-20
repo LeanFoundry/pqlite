@@ -1,0 +1,153 @@
+CREATE SCHEMA cs;
+CREATE TYPE cs.cmd AS (instance_id text, aggregate_type text, revision int2, payload jsonb, enforce_owner boolean);
+CREATE TYPE cs.cmd AS (a int);
+ERROR:  type "cmd" already exists
+CREATE TABLE cs.tbl (id int);
+CREATE TYPE cs.tbl AS (a int);
+ERROR:  type "tbl" already exists
+CREATE INDEX tbl_id_idx ON cs.tbl (id);
+CREATE TYPE cs.tbl_id_idx AS (a int);
+ERROR:  relation "tbl_id_idx" already exists
+CREATE TYPE cs.empty AS ();
+CREATE TYPE cs.nested AS (c cs.cmd, n numeric(10,2), v varchar(5), arr int[]);
+CREATE TYPE cs.collated AS (t text COLLATE "C");
+SELECT t.typname, t.typtype, t.typcategory, t.typlen, t.typbyval, t.typalign, t.typstorage, t.typdelim,
+       t.typinput::text, t.typoutput::text, t.typreceive::text, t.typsend::text, t.typtypmod, t.typcollation,
+       c.relname, c.relkind, c.relnatts, c.relpersistence, c.relreplident, c.relam, c.relfilenode <> 0 AS has_file, c.relhasindex,
+       a.typname AS array_name, a.typelem = t.oid AS elem_ok, a.typcategory AS array_cat
+  FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace
+  JOIN pg_class c ON c.oid = t.typrelid JOIN pg_type a ON a.oid = t.typarray
+ WHERE n.nspname = 'cs' AND t.typtype = 'c' ORDER BY t.typname;
+ typname  | typtype | typcategory | typlen | typbyval | typalign | typstorage | typdelim | typinput  | typoutput  | typreceive  |   typsend   | typtypmod | typcollation | relname  | relkind | relnatts | relpersistence | relreplident | relam | has_file | relhasindex | array_name | elem_ok | array_cat 
+----------+---------+-------------+--------+----------+----------+------------+----------+-----------+------------+-------------+-------------+-----------+--------------+----------+---------+----------+----------------+--------------+-------+----------+-------------+------------+---------+-----------
+ cmd      | c       | C           |     -1 | f        | d        | x          | ,        | record_in | record_out | record_recv | record_send |        -1 |            0 | cmd      | c       |        5 | p              | n            |     0 | f        | f           | _cmd       | t       | A
+ collated | c       | C           |     -1 | f        | d        | x          | ,        | record_in | record_out | record_recv | record_send |        -1 |            0 | collated | c       |        1 | p              | n            |     0 | f        | f           | _collated  | t       | A
+ empty    | c       | C           |     -1 | f        | d        | x          | ,        | record_in | record_out | record_recv | record_send |        -1 |            0 | empty    | c       |        0 | p              | n            |     0 | f        | f           | _empty     | t       | A
+ nested   | c       | C           |     -1 | f        | d        | x          | ,        | record_in | record_out | record_recv | record_send |        -1 |            0 | nested   | c       |        4 | p              | n            |     0 | f        | f           | _nested    | t       | A
+ tbl      | c       | C           |     -1 | f        | d        | x          | ,        | record_in | record_out | record_recv | record_send |        -1 |            0 | tbl      | r       |        1 | p              | d            |     2 | t        | t           | _tbl       | t       | A
+(5 rows)
+
+SELECT c.relname, a.attnum, a.attname, a.atttypid::regtype, a.atttypmod, a.attndims, a.attnotnull, a.attislocal, a.attcollation <> 0 AS has_coll
+  FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+ WHERE n.nspname = 'cs' AND c.relkind = 'c' ORDER BY 1, 2;
+ relname  | attnum |    attname     |     atttypid      | atttypmod | attndims | attnotnull | attislocal | has_coll 
+----------+--------+----------------+-------------------+-----------+----------+------------+------------+----------
+ cmd      |      1 | instance_id    | text              |        -1 |        0 | f          | t          | t
+ cmd      |      2 | aggregate_type | text              |        -1 |        0 | f          | t          | t
+ cmd      |      3 | revision       | smallint          |        -1 |        0 | f          | t          | f
+ cmd      |      4 | payload        | jsonb             |        -1 |        0 | f          | t          | f
+ cmd      |      5 | enforce_owner  | boolean           |        -1 |        0 | f          | t          | f
+ collated |      1 | t              | text              |        -1 |        0 | f          | t          | t
+ nested   |      1 | c              | cs.cmd            |        -1 |        0 | f          | t          | f
+ nested   |      2 | n              | numeric           |    655366 |        0 | f          | t          | f
+ nested   |      3 | v              | character varying |         9 |        0 | f          | t          | t
+ nested   |      4 | arr            | integer[]         |        -1 |        1 | f          | t          | f
+(10 rows)
+
+SELECT d.classid::regclass, d.objsubid, d.refclassid::regclass, d.refobjsubid, d.deptype
+  FROM pg_depend d JOIN pg_type t ON d.objid = t.oid OR d.refobjid = t.oid
+ WHERE t.typname = 'cmd' ORDER BY 1, 2, 3, 5;
+ classid  | objsubid |  refclassid  | refobjsubid | deptype 
+----------+----------+--------------+-------------+---------
+ pg_type  |        0 | pg_type      |           0 | i
+ pg_type  |        0 | pg_namespace |           0 | n
+ pg_class |        0 | pg_type      |           0 | i
+ pg_class |        1 | pg_type      |           0 | n
+(4 rows)
+
+SELECT typname, typarray <> 0 FROM pg_type WHERE typname = 'cmd'
+   AND typnamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'cs');
+ typname | ?column? 
+---------+----------
+ cmd     | t
+(1 row)
+
+SELECT * FROM cs.cmd;
+ERROR:  cannot open relation "cmd"
+LINE 1: SELECT * FROM cs.cmd;
+                      ^
+DETAIL:  This operation is not supported for composite types.
+CREATE TABLE cs.uses (id int, c cs.cmd);
+CREATE FUNCTION cs.f(x cs.cmd) RETURNS int LANGUAGE sql AS 'select 1';
+DROP TYPE cs.cmd;
+ERROR:  cannot drop type cs.cmd because other objects depend on it
+DETAIL:  column c of composite type cs.nested depends on type cs.cmd
+column c of table cs.uses depends on type cs.cmd
+function cs.f(cs.cmd) depends on type cs.cmd
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DROP TYPE cs.cmd CASCADE;
+NOTICE:  drop cascades to 3 other objects
+DETAIL:  drop cascades to column c of composite type cs.nested
+drop cascades to column c of table cs.uses
+drop cascades to function cs.f(cs.cmd)
+SELECT attname, attisdropped FROM pg_attribute WHERE attrelid = 'cs.uses'::regclass AND attnum > 0 ORDER BY attnum;
+           attname            | attisdropped 
+------------------------------+--------------
+ id                           | f
+ ........pg.dropped.2........ | t
+(2 rows)
+
+SELECT count(*) FROM pg_class WHERE relname = 'cmd';
+ count 
+-------
+     0
+(1 row)
+
+SELECT count(*) FROM pg_type WHERE typname IN ('cmd', '_cmd');
+ count 
+-------
+     0
+(1 row)
+
+DROP TYPE cs.tbl;
+ERROR:  cannot drop type cs.tbl because table cs.tbl requires it
+HINT:  You can drop table cs.tbl instead.
+DROP TABLE cs.empty;
+ERROR:  "empty" is not a table
+HINT:  Use DROP TYPE to remove a type.
+DROP TYPE IF EXISTS cs.nope;
+NOTICE:  type "cs.nope" does not exist, skipping
+DROP TYPE cs.nope;
+ERROR:  type "cs.nope" does not exist
+DROP TYPE cs.empty, cs.collated;
+ALTER TYPE cs.nested RENAME TO nested2;
+SELECT relname FROM pg_class WHERE relname IN ('nested', 'nested2');
+ relname 
+---------
+ nested2
+(1 row)
+
+SELECT typname FROM pg_type WHERE typname IN ('nested', 'nested2', '_nested', '_nested2') ORDER BY 1;
+ typname  
+----------
+ _nested2
+ nested2
+(2 rows)
+
+CREATE TEMP TABLE keep (x int);
+CREATE TYPE pg_temp.tt AS (a int);
+SELECT c.relpersistence FROM pg_class c WHERE c.relname = 'tt';
+ relpersistence 
+----------------
+ t
+(1 row)
+
+DROP SCHEMA cs CASCADE;
+NOTICE:  drop cascades to 3 other objects
+DETAIL:  drop cascades to table cs.tbl
+drop cascades to type cs.nested2
+drop cascades to table cs.uses
+CREATE TYPE ks AS (a serial);
+ERROR:  type "serial" does not exist
+CREATE TYPE ks AS (a bigserial);
+ERROR:  type "bigserial" does not exist
+CREATE TYPE ks_q AS (a int);
+ALTER TABLE ks_q RENAME TO ks_r;
+ERROR:  "ks_q" is a composite type
+HINT:  Use ALTER TYPE instead.
+ALTER INDEX ks_q RENAME TO ks_r;
+ERROR:  "ks_q" is a composite type
+HINT:  Use ALTER TYPE instead.
+ALTER TABLE ks_q SET SCHEMA public;
+ERROR:  "ks_q" is a composite type
+HINT:  Use ALTER TYPE instead.

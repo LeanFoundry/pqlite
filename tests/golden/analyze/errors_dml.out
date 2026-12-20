@@ -1,0 +1,140 @@
+-- errors of INSERT, UPDATE and DELETE analysis on catalog tables; each statement is rolled back
+SET search_path = pg_catalog;
+BEGIN;
+INSERT INTO pg_description (objoid, nosuch) VALUES (1, 2);
+ERROR:  column "nosuch" of relation "pg_description" does not exist
+LINE 1: INSERT INTO pg_description (objoid, nosuch) VALUES (1, 2);
+                                            ^
+ROLLBACK;
+BEGIN;
+INSERT INTO pg_description (objoid, objoid) VALUES (1, 2);
+ERROR:  column "objoid" specified more than once
+LINE 1: INSERT INTO pg_description (objoid, objoid) VALUES (1, 2);
+                                            ^
+ROLLBACK;
+BEGIN;
+INSERT INTO pg_description (objoid, classoid) VALUES (1, 2, 3);
+ERROR:  INSERT has more expressions than target columns
+LINE 1: ...ERT INTO pg_description (objoid, classoid) VALUES (1, 2, 3);
+                                                                    ^
+ROLLBACK;
+BEGIN;
+INSERT INTO pg_description (objoid, classoid, objsubid) VALUES (1, 2);
+ERROR:  INSERT has more target columns than expressions
+LINE 1: INSERT INTO pg_description (objoid, classoid, objsubid) VALU...
+                                                      ^
+ROLLBACK;
+BEGIN;
+INSERT INTO pg_description VALUES (1, 2, 'x', 'y');
+ERROR:  invalid input syntax for type integer: "x"
+LINE 1: INSERT INTO pg_description VALUES (1, 2, 'x', 'y');
+                                                 ^
+ROLLBACK;
+BEGIN;
+INSERT INTO pg_description (objsubid) VALUES (true);
+ERROR:  column "objsubid" is of type integer but expression is of type boolean
+LINE 1: INSERT INTO pg_description (objsubid) VALUES (true);
+                                                      ^
+HINT:  You will need to rewrite or cast the expression.
+ROLLBACK;
+BEGIN;
+INSERT INTO pg_description VALUES (1, 2, 3, 'a'), (4, 5);
+ERROR:  VALUES lists must all be the same length
+LINE 1: INSERT INTO pg_description VALUES (1, 2, 3, 'a'), (4, 5);
+                                                           ^
+ROLLBACK;
+BEGIN;
+INSERT INTO pg_description (objoid) VALUES (count(*));
+ERROR:  aggregate functions are not allowed in VALUES
+LINE 1: INSERT INTO pg_description (objoid) VALUES (count(*));
+                                                    ^
+ROLLBACK;
+BEGIN;
+INSERT INTO nosuch VALUES (1);
+ERROR:  relation "nosuch" does not exist
+LINE 1: INSERT INTO nosuch VALUES (1);
+                    ^
+ROLLBACK;
+BEGIN;
+INSERT INTO pg_description SELECT pg_description.objoid, 1, 0, 'x' FROM pg_am;
+ERROR:  invalid reference to FROM-clause entry for table "pg_description"
+LINE 1: INSERT INTO pg_description SELECT pg_description.objoid, 1, ...
+                                          ^
+DETAIL:  There is an entry for table "pg_description", but it cannot be referenced from this part of the query.
+ROLLBACK;
+BEGIN;
+UPDATE pg_description SET nosuch = 1;
+ERROR:  column "nosuch" of relation "pg_description" does not exist
+LINE 1: UPDATE pg_description SET nosuch = 1;
+                                  ^
+ROLLBACK;
+BEGIN;
+UPDATE pg_description d SET d.description = 'a';
+ERROR:  column "d" of relation "pg_description" does not exist
+LINE 1: UPDATE pg_description d SET d.description = 'a';
+                                    ^
+HINT:  SET target columns cannot be qualified with the relation name.
+ROLLBACK;
+BEGIN;
+UPDATE pg_description SET objsubid = 'abc';
+ERROR:  invalid input syntax for type integer: "abc"
+LINE 1: UPDATE pg_description SET objsubid = 'abc';
+                                             ^
+ROLLBACK;
+BEGIN;
+UPDATE pg_description SET objsubid = true;
+ERROR:  column "objsubid" is of type integer but expression is of type boolean
+LINE 1: UPDATE pg_description SET objsubid = true;
+                                             ^
+HINT:  You will need to rewrite or cast the expression.
+ROLLBACK;
+BEGIN;
+UPDATE pg_description SET (objoid, classoid) = (1, 2, 3);
+ERROR:  number of columns does not match number of values
+LINE 1: UPDATE pg_description SET (objoid, classoid) = (1, 2, 3);
+                                                       ^
+ROLLBACK;
+BEGIN;
+UPDATE pg_description SET description = 'a', description = 'b';
+ERROR:  multiple assignments to same column "description"
+ROLLBACK;
+BEGIN;
+UPDATE pg_description SET objsubid = max(objsubid);
+ERROR:  aggregate functions are not allowed in UPDATE
+LINE 1: UPDATE pg_description SET objsubid = max(objsubid);
+                                             ^
+ROLLBACK;
+BEGIN;
+UPDATE pg_am SET amname = 'x' FROM pg_am;
+ERROR:  table name "pg_am" specified more than once
+ROLLBACK;
+BEGIN;
+DELETE FROM nonesuch;
+ERROR:  relation "nonesuch" does not exist
+LINE 1: DELETE FROM nonesuch;
+                    ^
+ROLLBACK;
+BEGIN;
+DELETE FROM pg_description WHERE count(*) > 0;
+ERROR:  aggregate functions are not allowed in WHERE
+LINE 1: DELETE FROM pg_description WHERE count(*) > 0;
+                                         ^
+ROLLBACK;
+BEGIN;
+DELETE FROM pg_description RETURNING count(*);
+ERROR:  aggregate functions are not allowed in RETURNING
+LINE 1: DELETE FROM pg_description RETURNING count(*);
+                                             ^
+ROLLBACK;
+BEGIN;
+DELETE FROM pg_description RETURNING nosuch;
+ERROR:  column "nosuch" does not exist
+LINE 1: DELETE FROM pg_description RETURNING nosuch;
+                                             ^
+ROLLBACK;
+BEGIN;
+DELETE FROM pg_description RETURNING WITH (OLD AS o, OLD AS p) o.objoid;
+ERROR:  OLD cannot be specified multiple times
+LINE 1: ...ETE FROM pg_description RETURNING WITH (OLD AS o, OLD AS p) ...
+                                                             ^
+ROLLBACK;

@@ -1,0 +1,1 @@
+SELECT DISTINCT amtype FROM pg_am

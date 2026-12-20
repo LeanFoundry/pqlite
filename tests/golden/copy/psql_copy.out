@@ -1,0 +1,175 @@
+-- psql \copy with the data inline in the script (the client-side forms; no client files)
+CREATE TABLE cpp_t (id int, name text, note text);
+\copy cpp_t from stdin
+SELECT id, name, note FROM cpp_t ORDER BY id;
+ id |    name    | note  
+----+------------+-------
+  1 | one        | first
+  2 | two        | 
+  3 | t       ab | a\b
+(3 rows)
+
+-- a column list, options in parentheses, pstdin
+\copy cpp_t (note, id, name) FROM STDIN WITH (NULL 'NA')
+\copy cpp_t from pstdin with (delimiter '|')
+-- legacy option syntax
+\copy cpp_t from stdin with delimiter ';' null as '-'
+\copy cpp_t from stdin delimiter ':'
+\copy cpp_t (id, name) from stdin
+SELECT id, name, note FROM cpp_t ORDER BY id;
+ id |    name    | note  
+----+------------+-------
+  1 | one        | first
+  2 | two        | 
+  3 | t       ab | a\b
+  4 | four       | n4
+  5 | five       | 
+  6 | six        | n6
+  7 | seven      | 
+  8 | eight      | n8
+  9 | nine       | 
+(9 rows)
+
+-- no rows
+\copy cpp_t from stdin
+-- \copy to stdout and pstdout, a table, a column list and a query
+\copy cpp_t to stdout
+1	one	first
+2	two	\N
+3	t\tab	a\\b
+4	four	n4
+5	five	\N
+6	six	n6
+7	seven	\N
+8	eight	n8
+9	nine	\N
+\copy cpp_t (name, id) to stdout
+one	1
+two	2
+t\tab	3
+four	4
+five	5
+six	6
+seven	7
+eight	8
+nine	9
+\copy cpp_t to pstdout with (header, delimiter ',')
+id,name,note
+1,one,first
+2,two,\N
+3,t\tab,a\\b
+4,four,n4
+5,five,\N
+6,six,n6
+7,seven,\N
+8,eight,n8
+9,nine,\N
+\copy (select id, upper(name) from cpp_t where id < 4 order by id) to stdout
+1	ONE
+2	TWO
+3	T\tAB
+\copy (select 1 where false) to stdout
+\copy (insert into cpp_t values (10, 'ten', null) returning id, name) to stdout
+10	ten
+-- the COPY n tag
+\set QUIET off
+\copy cpp_t from stdin
+COPY 1
+\copy cpp_t from stdin
+COPY 0
+\copy (select id from cpp_t where id > 9 order by id) to stdout
+10
+11
+\set QUIET on
+-- data lines that look like SQL or psql commands are data
+CREATE TABLE cpp_sql (id int, v text);
+\copy cpp_sql from stdin
+ERROR:  end-of-copy marker is not alone on its line
+CONTEXT:  COPY cpp_sql, line 4
+SELECT id, v FROM cpp_sql ORDER BY id;
+ id | v 
+----+---
+(0 rows)
+
+-- a blank line and spaces are data
+CREATE TABLE cpp_blank (v text);
+\copy cpp_blank from stdin
+SELECT v, length(v) AS len FROM cpp_blank ORDER BY length(v);
+   v   | len 
+-------+-----
+       |   0
+       |   1
+ ab    |   2
+   b   |   5
+(4 rows)
+
+-- errors while the data is read: psql prefixes the message with \copy:
+\copy cpp_t from stdin
+ERROR:  invalid input syntax for type integer: "x"
+CONTEXT:  COPY cpp_t, line 2, column id: "x"
+\copy cpp_t from stdin
+ERROR:  missing data for column "note"
+CONTEXT:  COPY cpp_t, line 1: "13	thirteen"
+\copy cpp_t from stdin
+SELECT count(*) FROM cpp_t WHERE id >= 12;
+ count 
+-------
+     0
+(1 row)
+
+-- errors before the data is read: no data lines follow
+\copy cpp_nosuch from stdin
+ERROR:  relation "cpp_nosuch" does not exist
+\copy cpp_t (nope) from stdin
+ERROR:  column "nope" of relation "cpp_t" does not exist
+\copy cpp_t from stdin with (foo)
+ERROR:  option "foo" not recognized
+LINE 1: COPY  cpp_t FROM STDIN with (foo)
+                                     ^
+\copy cpp_t from stdin with (format foo)
+ERROR:  COPY format "foo" not recognized
+LINE 1: COPY  cpp_t FROM STDIN with (format foo)
+                                     ^
+\copy cpp_t from stdin with (delimiter 'ab')
+ERROR:  COPY delimiter must be a single one-byte character
+CREATE VIEW cpp_view AS SELECT id FROM cpp_t;
+\copy cpp_view from stdin
+ERROR:  cannot copy to view "cpp_view"
+HINT:  To enable copying to a view, provide an INSTEAD OF INSERT trigger.
+\copy cpp_view to stdout
+ERROR:  cannot copy from view "cpp_view"
+HINT:  Try the COPY (SELECT ...) TO variant.
+-- inside a transaction
+BEGIN;
+\copy cpp_t from stdin
+SELECT count(*) FROM cpp_t WHERE id = 20;
+ count 
+-------
+     1
+(1 row)
+
+ROLLBACK;
+SELECT count(*) FROM cpp_t WHERE id = 20;
+ count 
+-------
+     0
+(1 row)
+
+BEGIN;
+\copy cpp_t from stdin
+SAVEPOINT s;
+\copy cpp_t from stdin
+ROLLBACK TO s;
+COMMIT;
+SELECT id FROM cpp_t WHERE id >= 20 ORDER BY id;
+ id 
+----
+ 21
+(1 row)
+
+BEGIN READ ONLY;
+\copy cpp_t from stdin
+ERROR:  cannot execute COPY FROM in a read-only transaction
+ROLLBACK;
+\copy (select count(*) from cpp_t) to stdout
+13

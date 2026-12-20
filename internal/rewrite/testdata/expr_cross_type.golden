@@ -1,0 +1,1 @@
+SELECT r1_1."relname" AS c1 FROM "pg_class" AS r1_1 WHERE ((r1_1."relnatts" IN (1, 2)) AND (r1_1."relname" = 'pg_am') AND (r1_1."reltuples" >= 0e+00) AND (r1_1."relpages" <= 5))

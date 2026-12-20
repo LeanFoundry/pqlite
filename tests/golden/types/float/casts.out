@@ -1,0 +1,61 @@
+-- casts between the float types and to and from other types
+SELECT 1.5::float4::float8, 1.5::float8::float4, 'NaN'::float8::float4, '-Infinity'::float4::float8;
+ float8 | float4 | float4 |  float8   
+--------+--------+--------+-----------
+    1.5 |    1.5 |    NaN | -Infinity
+(1 row)
+
+SELECT 1e39::float8::float4;
+ERROR:  value out of range: overflow
+SELECT 1e-50::float8::float4;
+ERROR:  value out of range: underflow
+SELECT (-1e39)::float8::float4;
+ERROR:  value out of range: overflow
+SELECT 1.5::float8::text, 'NaN'::float4::text, '-0'::float8::varchar, 1e100::float8::bpchar;
+ text | text | varchar | bpchar 
+------+------+---------+--------
+ 1.5  | NaN  | -0      | 1e+100
+(1 row)
+
+SELECT '1.5'::text::float8, ' 2e3 '::varchar::float4, 'Infinity'::text::float8;
+ float8 | float4 |  float8  
+--------+--------+----------
+    1.5 |   2000 | Infinity
+(1 row)
+
+SELECT 'one'::text::float8;
+ERROR:  invalid input syntax for type double precision: "one"
+SELECT '1e400'::text::float8;
+ERROR:  "1e400" is out of range for type double precision
+SELECT 7::int4::float8, 7::int2::float4, 9007199254740993::int8::float8, 16777217::int4::float4;
+ float8 | float4 |        float8         |    float4     
+--------+--------+-----------------------+---------------
+      7 |      7 | 9.007199254740992e+15 | 1.6777216e+07
+(1 row)
+
+SELECT 1.5::float8::int2, 2.5::float8::int8, 'Infinity'::float8::int8;
+ERROR:  bigint out of range
+SELECT 1e19::float8::int8;
+ERROR:  bigint out of range
+SELECT 'NaN'::float4::int4;
+ERROR:  integer out of range
+SELECT 1.5::float8::bool;
+ERROR:  cannot cast type double precision to boolean
+LINE 1: SELECT 1.5::float8::bool;
+                          ^
+SELECT 1.5::float8::bytea;
+ERROR:  cannot cast type double precision to bytea
+LINE 1: SELECT 1.5::float8::bytea;
+                          ^
+SELECT '-0'::float8 = 0::float8, 'NaN'::float8 = 'NaN'::float8, 'NaN'::float8 > 'Infinity'::float8, '-0'::float8 < 0::float8;
+ ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------
+ t        | t        | t        | f
+(1 row)
+
+SELECT 1.1::float4 = 1.1::float8, 1.5::float4 = 1.5::float8, 1::float8 = 1::int4;
+ ?column? | ?column? | ?column? 
+----------+----------+----------
+ f        | t        | t
+(1 row)
+

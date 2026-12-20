@@ -1,0 +1,1 @@
+SELECT pgi(-10, 23, 25, r1_1."relpages") AS c1, pgi(2971, r1_1."relhasindex") AS c2, pgi(-10, 20, 25, pgi(481, r1_1."relpages")) AS c3 FROM "pg_class" AS r1_1 WHERE (r1_1."relname" = 'pg_class')

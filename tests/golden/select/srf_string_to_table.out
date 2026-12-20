@@ -1,0 +1,111 @@
+-- string_to_table in FROM and in the select list: the elements of string_to_array, with the NULL string, an empty
+-- delimiter, a NULL delimiter and a NULL or empty input.
+select * from string_to_table('a,b,c', ',');
+ string_to_table 
+-----------------
+ a
+ b
+ c
+(3 rows)
+
+select * from string_to_table('a,b,c', NULL);
+ string_to_table 
+-----------------
+ a
+ ,
+ b
+ ,
+ c
+(5 rows)
+
+select * from string_to_table('a,,c', ',', '');
+ string_to_table 
+-----------------
+ a
+ 
+ c
+(3 rows)
+
+select * from string_to_table('a,b,c', ',', 'b');
+ string_to_table 
+-----------------
+ a
+ 
+ c
+(3 rows)
+
+select * from string_to_table('', ',');
+ string_to_table 
+-----------------
+(0 rows)
+
+select * from string_to_table(NULL, ',');
+ string_to_table 
+-----------------
+(0 rows)
+
+select * from string_to_table('a,b', '');
+ string_to_table 
+-----------------
+ a,b
+(1 row)
+
+select * from string_to_table('abc', NULL, 'b');
+ string_to_table 
+-----------------
+ a
+ 
+ c
+(3 rows)
+
+select s, n, pg_typeof(s) from string_to_table('x;y', ';') with ordinality as t(s, n);
+ s | n | pg_typeof 
+---+---+-----------
+ x | 1 | text
+ y | 2 | text
+(2 rows)
+
+select * from rows from (string_to_table('a b c', ' '), generate_series(1, 2)) as r(s, n);
+ s | n 
+---+---
+ a | 1
+ b | 2
+ c |  
+(3 rows)
+
+select string_to_table('a,b', ','), generate_series(1, 3);
+ string_to_table | generate_series 
+-----------------+-----------------
+ a               |               1
+ b               |               2
+                 |               3
+(3 rows)
+
+select string_to_table('a,b', ',') limit 1;
+ string_to_table 
+-----------------
+ a
+(1 row)
+
+select v, t from (values ('a b'), ('c'), (null), ('')) x(v), string_to_table(v, ' ') t order by 1, 2;
+  v  | t 
+-----+---
+ a b | a
+ a b | b
+ c   | c
+(3 rows)
+
+select v, w, o from (values ('a b'), ('c')) x(v), lateral string_to_table(v, ' ') with ordinality t(w, o) order by 1, 3;
+  v  | w | o 
+-----+---+---
+ a b | a | 1
+ a b | b | 2
+ c   | c | 1
+(3 rows)
+
+select count(*) from string_to_table(repeat('x,', 1000), ',');
+ count 
+-------
+  1001
+(1 row)
+

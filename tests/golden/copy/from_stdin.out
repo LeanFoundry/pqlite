@@ -1,0 +1,205 @@
+-- COPY FROM STDIN, text format: tab-separated fields, \N is NULL
+CREATE TABLE cpi_basic (id int, name text, price float8, ok bool, note text);
+COPY cpi_basic FROM STDIN;
+SELECT id, name, price, ok, note FROM cpi_basic ORDER BY id;
+ id | name  | price | ok | note  
+----+-------+-------+----+-------
+  1 | apple |   1.5 | t  | fresh
+  2 | pear  |  2.25 | f  | 
+  3 |       |       |    | 
+(3 rows)
+
+-- the COPY n tag, which psql -q hides: n rows, 0 rows
+\set QUIET off
+COPY cpi_basic FROM STDIN;
+COPY 2
+COPY cpi_basic FROM STDIN;
+COPY 0
+\set QUIET on
+SELECT count(*) FROM cpi_basic;
+ count 
+-------
+     5
+(1 row)
+
+-- backslash escapes in the data: \t \n \r \b \f \v, \\, octal, hex, other characters
+CREATE TABLE cpi_esc (id int, v text);
+COPY cpi_esc FROM STDIN;
+SELECT id, v IS NULL AS is_null, length(v) AS len FROM cpi_esc ORDER BY id;
+ id | is_null | len 
+----+---------+-----
+  1 | f       |   3
+  2 | f       |  11
+  3 | f       |  10
+  4 | f       |   3
+  5 | f       |   3
+  6 | f       |   7
+  7 | f       |   3
+  8 | t       |    
+  9 | f       |   2
+ 10 | f       |   0
+ 11 | f       |   8
+ 13 | f       |   5
+(12 rows)
+
+-- the same rows written back show the escapes of COPY TO
+COPY (SELECT id, v FROM cpi_esc ORDER BY id) TO STDOUT;
+1	a\tb
+2	line1\nline2
+3	back\\slash
+4	ABC
+5	qzq
+6	cr\rhere
+7	\b\f\v
+8	\N
+9	\\N
+10	
+11	  padded
+13	\nSS4
+-- NULL option: only the exact string is NULL, before the escapes are processed
+CREATE TABLE cpi_null (id int, v text);
+COPY cpi_null FROM STDIN (NULL 'NA');
+SELECT id, v, v IS NULL AS is_null FROM cpi_null ORDER BY id;
+ id |  v  | is_null 
+----+-----+---------
+  1 |     | t
+  2 | N   | f
+  3 |     | f
+  4 | NAN | f
+  5 | NA  | f
+  6 | na  | f
+(6 rows)
+
+CREATE TABLE cpi_null2 (id int, v text);
+COPY cpi_null2 FROM STDIN (NULL '');
+SELECT id, v, v IS NULL AS is_null FROM cpi_null2 ORDER BY id;
+ id | v | is_null 
+----+---+---------
+  1 |   | t
+  2 | x | f
+  3 | N | f
+(3 rows)
+
+-- other types: the text input function of each column type runs on the field
+CREATE TABLE cpi_types (i int, bi bigint, f float8, b bool, by bytea, ia int[], tx varchar(10), ch char(5));
+COPY cpi_types FROM STDIN;
+SELECT i, bi, f, b, by, ia, tx, ch, length(ch) AS chlen FROM cpi_types ORDER BY i NULLS LAST;
+ i  |     bi     |     f     | b |     by     |     ia     |     tx     |  ch   | chlen 
+----+------------+-----------+---+------------+------------+------------+-------+-------
+ -5 | 9000000000 |      1500 | t | \x4142ff   | {1,2,NULL} | short      | ab    |     2
+  0 |         -1 | -Infinity | f | \x         | {}         |            |       |     0
+  7 |          8 |       0.1 | t | \x615c6263 | {3}        | ten chars! | 12345 |     5
+    |            |       NaN |   |            |            |            |       |      
+(4 rows)
+
+-- multibyte text
+CREATE TABLE cpi_utf8 (id int, v text);
+COPY cpi_utf8 FROM STDIN;
+SELECT id, v, length(v) AS chars, octet_length(v) AS bytes FROM cpi_utf8 ORDER BY id;
+ id |     v      | chars | bytes 
+----+------------+-------+-------
+  1 | café       |     4 |     5
+  2 | snow ☃ man |    10 |    12
+  3 | 😀         |     1 |     4
+(3 rows)
+
+-- data lines that look like SQL or psql commands are data
+CREATE TABLE cpi_sql (id int, v text);
+\set name zzz
+COPY cpi_sql FROM STDIN;
+SELECT id, v FROM cpi_sql ORDER BY id;
+ id |      v       
+----+--------------
+  1 | select 1;
+  2 | -- a comment
+  3 | :name
+  4 | \q
+  5 | a;b
+(5 rows)
+
+-- column lists: a subset, another order, defaults for the columns left out
+CREATE TABLE cpi_cols (a int, b text DEFAULT 'dflt', c int DEFAULT 7, d text);
+COPY cpi_cols (a) FROM STDIN;
+COPY cpi_cols (c, a) FROM STDIN;
+COPY cpi_cols (b, d, a) FROM STDIN;
+COPY cpi_cols FROM STDIN;
+SELECT a, b, c, d FROM cpi_cols ORDER BY a;
+ a |  b   | c  |  d  
+---+------+----+-----
+ 1 | dflt |  7 | 
+ 2 | dflt |  7 | 
+ 3 | dflt | 30 | 
+ 4 | dflt |    | 
+ 5 |      |  7 | dd
+ 6 | bb   |  7 | 
+ 7 | bee  | 70 | dee
+(7 rows)
+
+-- a dropped column is skipped by the default column list
+CREATE TABLE cpi_drop (a int, gone int, b text);
+ALTER TABLE cpi_drop DROP COLUMN gone;
+COPY cpi_drop FROM STDIN;
+SELECT a, b FROM cpi_drop ORDER BY a;
+ a |  b  
+---+-----
+ 1 | one
+ 2 | two
+(2 rows)
+
+-- a serial column: the default fills it unless the column is listed
+CREATE TABLE cpi_serial (id serial, v text);
+COPY cpi_serial (v) FROM STDIN;
+SELECT id, v FROM cpi_serial ORDER BY id;
+ id | v 
+----+---
+  1 | a
+  2 | b
+(2 rows)
+
+-- quoted identifiers and a schema-qualified table
+CREATE SCHEMA cpi_s;
+CREATE TABLE cpi_s."Mixed Case" ("Col A" int, "select" text);
+COPY cpi_s."Mixed Case" ("select", "Col A") FROM STDIN;
+SELECT "Col A", "select" FROM cpi_s."Mixed Case" ORDER BY 1;
+ Col A | select 
+-------+--------
+     1 | x
+     2 | y
+(2 rows)
+
+-- rows are added to the rows already there
+COPY cpi_s."Mixed Case" FROM STDIN;
+SELECT count(*) FROM cpi_s."Mixed Case";
+ count 
+-------
+     3
+(1 row)
+
+-- varchar(n) and char(n) are applied to the field
+CREATE TABLE cpi_typmod (v varchar(5), c char(3));
+COPY cpi_typmod FROM STDIN;
+SELECT v, c, length(c) AS clen FROM cpi_typmod ORDER BY length(c) NULLS LAST;
+   v   |  c  | clen 
+-------+-----+------
+ abcde | ab  |    2
+ é     | x y |    3
+       |     |     
+(3 rows)
+
+-- a primary key and an index are maintained by the load
+CREATE TABLE cpi_pk (id int PRIMARY KEY, grp int, UNIQUE (grp, id));
+COPY cpi_pk FROM STDIN;
+SELECT id, grp FROM cpi_pk ORDER BY id;
+ id | grp 
+----+-----
+  1 |   1
+  2 |   2
+  3 |   1
+(3 rows)
+
+SELECT count(*) FROM cpi_pk WHERE grp = 1;
+ count 
+-------
+     2
+(1 row)
+

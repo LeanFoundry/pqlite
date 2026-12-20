@@ -1,0 +1,1 @@
+ERROR 0A000: an aggregate of an outer query is not supported in pqlite yet

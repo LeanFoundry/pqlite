@@ -1,0 +1,304 @@
+-- to_char(date/time): FM, TH, th, SP, TM, FX, text, intervals, settings
+SET TimeZone = 'America/New_York';
+-- FM
+SELECT to_char('2024-08-05 03:04:05.012345'::timestamp, 'FMHH|FMHH12|FMHH24|FMMI|FMSS|FMMS|FMUS|FMSSSS|');
+           to_char           
+-----------------------------
+ 3|3|3|4|5|012|012345|11045|
+(1 row)
+
+SELECT to_char('0044-03-05 03:04:05'::timestamp, 'FMYYYY|FMYYY|FMYY|FMY|FMY,YYY|FMIYYY|FMIYY|FMIY|FMI|');
+           to_char            
+------------------------------
+ 44|44|44|4|0,044|44|44|44|4|
+(1 row)
+
+SELECT to_char('2024-02-05 03:04:05'::timestamp, 'FMMM|FMDD|FMDDD|FMD|FMWW|FMW|FMCC|FMJ|FMQ|FMIW|FMIDDD|FMID|');
+              to_char              
+-----------------------------------
+ 2|5|36|2|6|1|21|2460346|1|6|36|1|
+(1 row)
+
+SELECT to_char('2024-05-05 03:04:05'::timestamp, 'FMMonth|FMMONTH|FMmonth|FMDay|FMDAY|FMday|FMMon|FMDy|FMRM|FMrm|');
+                    to_char                    
+-----------------------------------------------
+ May|MAY|may|Sunday|SUNDAY|sunday|May|Sun|V|v|
+(1 row)
+
+SELECT to_char('2024-05-05 03:04:05'::timestamp, 'Month|MONTH|month|Day|DAY|day|RM|rm|');
+                                to_char                                 
+------------------------------------------------------------------------
+ May      |MAY      |may      |Sunday   |SUNDAY   |sunday   |V   |v   |
+(1 row)
+
+SELECT to_char('2024-08-05 03:04:05'::timestamp, 'FMDD FMMM DD MM'), to_char('2024-08-05 03:04:05'::timestamp, 'FMDD MM DD'), to_char('2024-08-05 03:04:05'::timestamp, 'FMFMDD');
+  to_char  | to_char | to_char 
+-----------+---------+---------
+ 5 8 05 08 | 5 08 05 | FM05
+(1 row)
+
+SELECT to_char('2024-08-05 03:04:05.5'::timestamp, 'FMFF1|FMFF3|FMFF6|');
+    to_char    
+---------------
+ 5|500|500000|
+(1 row)
+
+-- TH and th
+SELECT to_char('2024-01-01'::timestamp, 'DDTH DDth'), to_char('2024-01-02'::timestamp, 'DDTH DDth'), to_char('2024-01-03'::timestamp, 'DDTH DDth'), to_char('2024-01-04'::timestamp, 'DDTH DDth'), to_char('2024-01-11'::timestamp, 'DDTH DDth'), to_char('2024-01-12'::timestamp, 'DDTH DDth'), to_char('2024-01-13'::timestamp, 'DDTH DDth');
+  to_char  |  to_char  |  to_char  |  to_char  |  to_char  |  to_char  |  to_char  
+-----------+-----------+-----------+-----------+-----------+-----------+-----------
+ 01ST 01st | 02ND 02nd | 03RD 03rd | 04TH 04th | 11TH 11th | 12TH 12th | 13TH 13th
+(1 row)
+
+SELECT to_char('2024-01-21'::timestamp, 'FMDDTH FMDDth'), to_char('2024-01-22'::timestamp, 'FMDDTH FMDDth'), to_char('2024-01-23'::timestamp, 'FMDDTH FMDDth'), to_char('2024-01-30'::timestamp, 'FMDDTH FMDDth'), to_char('2024-01-31'::timestamp, 'FMDDTH FMDDth');
+  to_char  |  to_char  |  to_char  |  to_char  |  to_char  
+-----------+-----------+-----------+-----------+-----------
+ 21ST 21st | 22ND 22nd | 23RD 23rd | 30TH 30th | 31ST 31st
+(1 row)
+
+SELECT to_char('2024-04-20'::timestamp, 'DDDTH DDDth'), to_char('2024-04-21'::timestamp, 'DDDTH DDDth'), to_char('2024-04-22'::timestamp, 'DDDTH DDDth'), to_char('2024-04-23'::timestamp, 'DDDTH DDDth');
+   to_char   |   to_char   |   to_char   |   to_char   
+-------------+-------------+-------------+-------------
+ 111TH 111th | 112TH 112th | 113TH 113th | 114TH 114th
+(1 row)
+
+SELECT to_char('2024-08-05 13:02:03.011012'::timestamp, 'HHTH HH12th HH24TH MIth SSTH MSth USTH SSSSth');
+                     to_char                     
+-------------------------------------------------
+ 01ST 01st 13TH 02nd 03RD 011th 011012TH 46923rd
+(1 row)
+
+SELECT to_char('2024-08-05 13:02:03.011012'::timestamp, 'YYYYTH YYYth YYTH Yth Y,YYYTH CCth JTH Qth');
+                     to_char                      
+--------------------------------------------------
+ 2024TH 024th 24TH 4th 2,024TH 21st 2460528TH 3rd
+(1 row)
+
+SELECT to_char('2024-08-05 13:02:03.011012'::timestamp, 'MMTH WWth WTH IWth IDTH IDDDth Dth IYYYTH IYYth IYTH Ith');
+                        to_char                         
+--------------------------------------------------------
+ 08TH 32nd 1ST 32nd 1ST 218th 2nd 2024TH 024th 24TH 4th
+(1 row)
+
+SELECT to_char('2024-08-05 13:02:03.011012'::timestamp, 'FF1TH FF2th FF3TH FF4th FF5TH FF6th');
+                to_char                 
+----------------------------------------
+ 0TH 01st 011TH 0110th 01101ST 011012th
+(1 row)
+
+SELECT to_char('2024-08-05 13:02:03'::timestamp, 'MonthTH DayTH MonTH AMTH TZTH RMth');
+             to_char              
+----------------------------------
+ August    Monday    Aug PM  VIII
+(1 row)
+
+-- SP is accepted and ignored
+SELECT to_char('2024-08-05 13:02:03'::timestamp, 'DDSP|DDSPTH|FMDDSP|HH24SP|YYYYSPth|');
+       to_char        
+----------------------
+ 05|05TH|5|13|2024th|
+(1 row)
+
+-- TM
+SELECT to_char('2024-05-05 03:04:05'::timestamp, 'TMMonth|TMMONTH|TMmonth|TMMon|TMMON|TMmon|TMDay|TMDAY|TMday|TMDy|TMDY|TMdy|');
+                          to_char                          
+-----------------------------------------------------------
+ May|MAY|may|May|MAY|may|Sunday|SUNDAY|sunday|Sun|SUN|sun|
+(1 row)
+
+SELECT to_char('2024-09-04 03:04:05'::timestamp, 'TMMonth TMDay TMDD TMYYYY FMTMMonth TMFMDay');
+                     to_char                     
+-------------------------------------------------
+ September Wednesday 04 2024 T09onth FMWednesday
+(1 row)
+
+-- FX has no effect on output
+SELECT to_char('2024-08-05 13:02:03'::timestamp, 'FXYYYY  MM  DD'), to_char('2024-08-05 13:02:03'::timestamp, 'FX FMDD');
+   to_char    | to_char 
+--------------+---------
+ 2024  08  05 |  5
+(1 row)
+
+-- text in the template
+SELECT to_char('2024-08-05 13:02:03'::timestamp, '"Year:" YYYY "Month:" MM "HH24 DD Day"');
+             to_char              
+----------------------------------
+ Year: 2024 Month: 08 HH24 DD Day
+(1 row)
+
+SELECT to_char('2024-08-05 13:02:03'::timestamp, 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
+       to_char        
+----------------------
+ 2024-08-05T13:02:03Z
+(1 row)
+
+SELECT to_char('2024-08-05 13:02:03'::timestamp, '\"YYYY\" "a \"quoted\" word" \\ MM');
+           to_char            
+------------------------------
+ "2024" a "quoted" word \\ 08
+(1 row)
+
+SELECT to_char('2024-08-05 13:02:03'::timestamp, '"unterminated YYYY');
+      to_char      
+-------------------
+ unterminated YYYY
+(1 row)
+
+SELECT to_char('2024-08-05 13:02:03'::timestamp, 'YYYY年MM月DD日 "時刻" HH24時');
+         to_char          
+--------------------------
+ 2024年08月05日 時刻 13時
+(1 row)
+
+SELECT to_char('2024-08-05 13:02:03'::timestamp, 'xyz efg kln 123 !@#$%^&*()_+ YYYY');
+              to_char              
+-----------------------------------
+ x4z efg kln 123 !@#$%^&*()_+ 2024
+(1 row)
+
+SELECT to_char('2024-08-05 13:02:03'::timestamp, 'YYYYMMDDHH24MISS'), to_char('2024-08-05 13:02:03'::timestamp, 'yyyymmdd'), to_char('2024-08-05 13:02:03'::timestamp, 'YyYy mM Dd'), to_char('2024-08-05 13:02:03'::timestamp, 'DAy MOnth');
+    to_char     | to_char  |  to_char   |  to_char  
+----------------+----------+------------+-----------
+ 20240805130203 | 20240805 | 4444 mM 22 | 2A4 MOnth
+(1 row)
+
+SELECT to_char('2024-08-05 13:02:03'::timestamp, 'YYYY  MM' || E'\t' || 'DD' || E'\n' || 'HH24');
+      to_char       
+--------------------
+ 2024  08        05+
+ 13
+(1 row)
+
+SELECT to_char('2024-08-05 13:02:03'::timestamp, 'YYYY MM DD HH24 MI SS YYYY MM DD HH24 MI SS YYYY MM DD HH24 MI SS YYYY MM DD HH24 MI SS YYYY MM DD HH24 MI SS YYYY MM DD HH24 MI SS YYYY MM DD HH24 MI SS YYYY MM DD HH24 MI SS');
+                                                                             to_char                                                                             
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 2024 08 05 13 02 03 2024 08 05 13 02 03 2024 08 05 13 02 03 2024 08 05 13 02 03 2024 08 05 13 02 03 2024 08 05 13 02 03 2024 08 05 13 02 03 2024 08 05 13 02 03
+(1 row)
+
+-- NULL, empty template, infinity
+SELECT to_char('2024-08-05'::timestamp, '') IS NULL, to_char('2024-08-05'::timestamptz, '') IS NULL, to_char('1 day'::interval, '') IS NULL, to_char(NULL::timestamp, 'YYYY') IS NULL, to_char('2024-08-05'::timestamp, NULL) IS NULL;
+ ?column? | ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------+----------
+ t        | t        | t        | t        | t
+(1 row)
+
+SELECT to_char('infinity'::timestamp, 'YYYY') IS NULL, to_char('-infinity'::timestamptz, 'YYYY') IS NULL, to_char('infinity'::interval, 'HH24') IS NULL, to_char('-infinity'::interval, 'HH24') IS NULL;
+ ?column? | ?column? | ?column? | ?column? 
+----------+----------+----------+----------
+ t        | t        | t        | t
+(1 row)
+
+-- intervals
+SELECT to_char('1 year 2 mons 3 days 04:05:06.789012'::interval, 'YYYY MM DD HH HH12 HH24 MI SS MS US SSSS');
+                  to_char                   
+--------------------------------------------
+ 0001 02 03 04 04 04 05 06 789 789012 14706
+(1 row)
+
+SELECT to_char('1 year 2 mons 3 days 04:05:06.789012'::interval, 'Y,YYY YYY YY Y DDD FF1 FF3 FF6 AM PM');
+                to_char                
+---------------------------------------
+ 0,001 001 01 1 423 7 789 789012 AM AM
+(1 row)
+
+SELECT to_char('-1 year -2 mons -3 days -04:05:06.789012'::interval, 'YYYY MM DD HH HH12 HH24 MI SS MS US SSSS DDD');
+                          to_char                          
+-----------------------------------------------------------
+ -0001 -02 -3 -04 -04 -04 -05 -06 -789 -789012 -14706 -423
+(1 row)
+
+SELECT to_char('100000 hours 59 minutes'::interval, 'HH HH12 HH24:MI:SS'), to_char('0'::interval, 'HH HH12 HH24:MI:SS'), to_char('12:00'::interval, 'HH HH12 HH24 AM'), to_char('15 days'::interval, 'DD DDD HH24');
+      to_char       |    to_char     |   to_char   |  to_char  
+--------------------+----------------+-------------+-----------
+ 04 04 100000:59:00 | 12 12 00:00:00 | 12 12 12 PM | 15 015 00
+(1 row)
+
+SELECT to_char('3 days 04:05:06'::interval, 'FMDD FMHH24 FMMI FMSS DDth HH24TH'), to_char('30 hours'::interval, '"hours:" HH24 "text"');
+      to_char      |    to_char     
+-------------------+----------------
+ 3 4 5 6 03rd 04TH | hours: 30 text
+(1 row)
+
+SELECT to_char('1 year 2 mons'::interval, 'Q'), to_char('1 year'::interval, 'Q|'), to_char('14 mons'::interval, 'YYYY MM');
+ to_char | to_char | to_char 
+---------+---------+---------
+ 1       | |       | 0001 02
+(1 row)
+
+SELECT to_char('13:45:10.5'::time, 'HH12:MI:SS.MS AM'), to_char('00:00:00'::time, 'HH HH12 HH24 a.m.');
+     to_char     |    to_char    
+-----------------+---------------
+ 01:45:10.500 PM | 12 12 00 a.m.
+(1 row)
+
+SELECT to_char('1 day'::interval, 'Month');
+ERROR:  invalid format specification for an interval value
+HINT:  Intervals are not tied to specific calendar dates.
+SELECT to_char('1 day'::interval, 'Mon');
+ERROR:  invalid format specification for an interval value
+HINT:  Intervals are not tied to specific calendar dates.
+SELECT to_char('1 day'::interval, 'Day');
+ERROR:  invalid format specification for an interval value
+HINT:  Intervals are not tied to specific calendar dates.
+SELECT to_char('1 day'::interval, 'Dy');
+ERROR:  invalid format specification for an interval value
+HINT:  Intervals are not tied to specific calendar dates.
+SELECT to_char('1 day'::interval, 'D');
+ERROR:  invalid format specification for an interval value
+HINT:  Intervals are not tied to specific calendar dates.
+SELECT to_char('1 day'::interval, 'TZ');
+ERROR:  invalid format specification for an interval value
+HINT:  Intervals are not tied to specific calendar dates.
+SELECT to_char('1 day'::interval, 'OF');
+ERROR:  invalid format specification for an interval value
+HINT:  Intervals are not tied to specific calendar dates.
+SELECT to_char('1 day'::interval, 'BC');
+ERROR:  invalid format specification for an interval value
+HINT:  Intervals are not tied to specific calendar dates.
+SELECT to_char('1 day'::interval, 'WW'), to_char('40 days'::interval, 'W');
+ to_char | to_char 
+---------+---------
+ 01      | 6
+(1 row)
+
+SELECT to_char('1 day'::interval, 'IW');
+ to_char 
+---------
+ 48
+(1 row)
+
+SELECT to_char('1 day'::interval, 'J');
+ to_char 
+---------
+ 1721029
+(1 row)
+
+SELECT to_char('1 day'::interval, 'CC');
+ to_char 
+---------
+ 00
+(1 row)
+
+SELECT to_char('1 day'::interval, 'RM');
+ to_char 
+---------
+ 
+(1 row)
+
+SELECT to_char('1 day'::interval, 'IYYY');
+ to_char 
+---------
+ -001
+(1 row)
+
+-- DateStyle and IntervalStyle do not change the result
+SET DateStyle = 'German, DMY';
+SET IntervalStyle = 'iso_8601';
+SELECT to_char('2024-08-05 13:02:03'::timestamp, 'YYYY-MM-DD HH24:MI:SS Mon Dy'), to_char('2024-08-05 13:02:03-04'::timestamptz, 'DD.MM.YYYY HH24:MI:SS TZ'), to_char('1 year 2 mons 3 days 04:05:06'::interval, 'YYYY MM DD HH24:MI:SS');
+           to_char           |         to_char         |       to_char       
+-----------------------------+-------------------------+---------------------
+ 2024-08-05 13:02:03 Aug Mon | 05.08.2024 13:02:03 EDT | 0001 02 03 04:05:06
+(1 row)
+
+RESET DateStyle;
+RESET IntervalStyle;

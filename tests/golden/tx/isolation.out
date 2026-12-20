@@ -1,0 +1,505 @@
+-- isolation level, read-only and deferrable modes of a transaction
+CREATE TABLE tx_iso (id int, note text);
+INSERT INTO tx_iso VALUES (1, 'one');
+-- the defaults
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ read committed
+(1 row)
+
+SHOW default_transaction_isolation;
+ default_transaction_isolation 
+-------------------------------
+ read committed
+(1 row)
+
+SHOW transaction_deferrable;
+ transaction_deferrable 
+------------------------
+ off
+(1 row)
+
+SHOW default_transaction_deferrable;
+ default_transaction_deferrable 
+--------------------------------
+ off
+(1 row)
+
+-- BEGIN with each level
+BEGIN ISOLATION LEVEL READ UNCOMMITTED;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ read uncommitted
+(1 row)
+
+COMMIT;
+BEGIN ISOLATION LEVEL READ COMMITTED;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ read committed
+(1 row)
+
+COMMIT;
+BEGIN ISOLATION LEVEL REPEATABLE READ;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ repeatable read
+(1 row)
+
+COMMIT;
+BEGIN ISOLATION LEVEL SERIALIZABLE;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ serializable
+(1 row)
+
+COMMIT;
+START TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ serializable
+(1 row)
+
+ROLLBACK;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ read committed
+(1 row)
+
+-- SET TRANSACTION ISOLATION LEVEL before a query
+BEGIN;
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ serializable
+(1 row)
+
+COMMIT;
+BEGIN;
+SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ read uncommitted
+(1 row)
+
+COMMIT;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ read committed
+(1 row)
+
+-- after a query: 25001
+BEGIN;
+SELECT count(*) FROM tx_iso;
+ count 
+-------
+     1
+(1 row)
+
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+ERROR:  SET TRANSACTION ISOLATION LEVEL must be called before any query
+ROLLBACK;
+BEGIN;
+SELECT count(*) FROM tx_iso;
+ count 
+-------
+     1
+(1 row)
+
+SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+ERROR:  SET TRANSACTION ISOLATION LEVEL must be called before any query
+SHOW transaction_isolation;
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK;
+-- the same value again after a query is accepted
+BEGIN;
+SELECT count(*) FROM tx_iso;
+ count 
+-------
+     1
+(1 row)
+
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ read committed
+(1 row)
+
+COMMIT;
+BEGIN ISOLATION LEVEL SERIALIZABLE;
+SELECT count(*) FROM tx_iso;
+ count 
+-------
+     1
+(1 row)
+
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ serializable
+(1 row)
+
+COMMIT;
+-- inside a savepoint: 25001
+BEGIN;
+SAVEPOINT a;
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+ERROR:  SET TRANSACTION ISOLATION LEVEL must not be called in a subtransaction
+ROLLBACK TO a;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ read committed
+(1 row)
+
+COMMIT;
+BEGIN;
+SAVEPOINT a;
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ read committed
+(1 row)
+
+COMMIT;
+-- outside a block: WARNING, the level is not kept
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+WARNING:  SET TRANSACTION can only be used in transaction blocks
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ read committed
+(1 row)
+
+SET TRANSACTION READ ONLY;
+WARNING:  SET TRANSACTION can only be used in transaction blocks
+SHOW transaction_read_only;
+ transaction_read_only 
+-----------------------
+ off
+(1 row)
+
+-- SET SESSION CHARACTERISTICS sets the default for later transactions
+SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+SHOW default_transaction_isolation;
+ default_transaction_isolation 
+-------------------------------
+ serializable
+(1 row)
+
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ serializable
+(1 row)
+
+BEGIN;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ serializable
+(1 row)
+
+COMMIT;
+BEGIN ISOLATION LEVEL READ COMMITTED;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ read committed
+(1 row)
+
+COMMIT;
+BEGIN;
+SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ repeatable read
+(1 row)
+
+COMMIT;
+BEGIN;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ serializable
+(1 row)
+
+COMMIT;
+SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+SHOW default_transaction_isolation;
+ default_transaction_isolation 
+-------------------------------
+ read uncommitted
+(1 row)
+
+BEGIN;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ read uncommitted
+(1 row)
+
+COMMIT;
+-- SET default_transaction_isolation: values and a bogus one
+SET default_transaction_isolation = 'bogus';
+ERROR:  invalid value for parameter "default_transaction_isolation": "bogus"
+HINT:  Available values: serializable, repeatable read, read committed, read uncommitted.
+SET default_transaction_isolation = 'repeatable read';
+SHOW default_transaction_isolation;
+ default_transaction_isolation 
+-------------------------------
+ repeatable read
+(1 row)
+
+BEGIN;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ repeatable read
+(1 row)
+
+COMMIT;
+SET default_transaction_isolation = 'serializable';
+SHOW default_transaction_isolation;
+ default_transaction_isolation 
+-------------------------------
+ serializable
+(1 row)
+
+RESET default_transaction_isolation;
+SHOW default_transaction_isolation;
+ default_transaction_isolation 
+-------------------------------
+ read committed
+(1 row)
+
+BEGIN;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ read committed
+(1 row)
+
+COMMIT;
+-- plain SET and RESET of transaction_isolation outside a block
+SET transaction_isolation = 'serializable';
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ read committed
+(1 row)
+
+BEGIN;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ read committed
+(1 row)
+
+COMMIT;
+RESET transaction_isolation;
+ERROR:  parameter "transaction_isolation" cannot be reset
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ read committed
+(1 row)
+
+-- DEFERRABLE and NOT DEFERRABLE
+BEGIN DEFERRABLE;
+SHOW transaction_deferrable;
+ transaction_deferrable 
+------------------------
+ on
+(1 row)
+
+COMMIT;
+BEGIN NOT DEFERRABLE;
+SHOW transaction_deferrable;
+ transaction_deferrable 
+------------------------
+ off
+(1 row)
+
+COMMIT;
+SHOW transaction_deferrable;
+ transaction_deferrable 
+------------------------
+ off
+(1 row)
+
+BEGIN;
+SET TRANSACTION DEFERRABLE;
+SHOW transaction_deferrable;
+ transaction_deferrable 
+------------------------
+ on
+(1 row)
+
+COMMIT;
+BEGIN;
+SELECT count(*) FROM tx_iso;
+ count 
+-------
+     1
+(1 row)
+
+SET TRANSACTION DEFERRABLE;
+ERROR:  SET TRANSACTION [NOT] DEFERRABLE must be called before any query
+ROLLBACK;
+BEGIN;
+SAVEPOINT a;
+SET TRANSACTION DEFERRABLE;
+ERROR:  SET TRANSACTION [NOT] DEFERRABLE cannot be called within a subtransaction
+ROLLBACK;
+SET SESSION CHARACTERISTICS AS TRANSACTION DEFERRABLE;
+SHOW default_transaction_deferrable;
+ default_transaction_deferrable 
+--------------------------------
+ on
+(1 row)
+
+BEGIN;
+SHOW transaction_deferrable;
+ transaction_deferrable 
+------------------------
+ on
+(1 row)
+
+COMMIT;
+SET SESSION CHARACTERISTICS AS TRANSACTION NOT DEFERRABLE;
+SHOW default_transaction_deferrable;
+ default_transaction_deferrable 
+--------------------------------
+ off
+(1 row)
+
+-- all modes together
+BEGIN ISOLATION LEVEL SERIALIZABLE, READ ONLY, DEFERRABLE;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ serializable
+(1 row)
+
+SHOW transaction_read_only;
+ transaction_read_only 
+-----------------------
+ on
+(1 row)
+
+SHOW transaction_deferrable;
+ transaction_deferrable 
+------------------------
+ on
+(1 row)
+
+SELECT id, note FROM tx_iso ORDER BY id;
+ id | note 
+----+------
+  1 | one
+(1 row)
+
+COMMIT;
+BEGIN ISOLATION LEVEL REPEATABLE READ READ WRITE NOT DEFERRABLE;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ repeatable read
+(1 row)
+
+SHOW transaction_read_only;
+ transaction_read_only 
+-----------------------
+ off
+(1 row)
+
+SHOW transaction_deferrable;
+ transaction_deferrable 
+------------------------
+ off
+(1 row)
+
+COMMIT;
+SHOW transaction_isolation;
+ transaction_isolation 
+-----------------------
+ read committed
+(1 row)
+
+SHOW transaction_read_only;
+ transaction_read_only 
+-----------------------
+ off
+(1 row)
+
+SHOW transaction_deferrable;
+ transaction_deferrable 
+------------------------
+ off
+(1 row)
+
+-- a REPEATABLE READ block with writes and a SELECT
+BEGIN ISOLATION LEVEL REPEATABLE READ;
+SELECT id, note FROM tx_iso ORDER BY id;
+ id | note 
+----+------
+  1 | one
+(1 row)
+
+INSERT INTO tx_iso VALUES (2, 'two');
+SELECT id, note FROM tx_iso ORDER BY id;
+ id | note 
+----+------
+  1 | one
+  2 | two
+(2 rows)
+
+UPDATE tx_iso SET note = 'changed' WHERE id = 1;
+SELECT id, note FROM tx_iso ORDER BY id;
+ id |  note   
+----+---------
+  1 | changed
+  2 | two
+(2 rows)
+
+COMMIT;
+SELECT id, note FROM tx_iso ORDER BY id;
+ id |  note   
+----+---------
+  1 | changed
+  2 | two
+(2 rows)
+
+BEGIN ISOLATION LEVEL SERIALIZABLE;
+DELETE FROM tx_iso WHERE id = 2;
+SELECT id, note FROM tx_iso ORDER BY id;
+ id |  note   
+----+---------
+  1 | changed
+(1 row)
+
+ROLLBACK;
+SELECT id, note FROM tx_iso ORDER BY id;
+ id |  note   
+----+---------
+  1 | changed
+  2 | two
+(2 rows)
+
+DROP TABLE tx_iso;

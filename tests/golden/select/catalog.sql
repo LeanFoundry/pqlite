@@ -1,0 +1,24 @@
+-- SELECT over catalog tables whose rows pqlite and PostgreSQL share
+SET search_path = pg_catalog;
+SELECT amname, amtype FROM pg_am ORDER BY amname;
+SELECT oid, amname FROM pg_am WHERE amtype = 'i' ORDER BY oid;
+SELECT lanname, lanispl, lanpltrusted FROM pg_language WHERE lanname IN ('internal', 'c', 'sql') ORDER BY lanname;
+SELECT nspname FROM pg_namespace WHERE nspname IN ('pg_catalog', 'public') ORDER BY nspname;
+SELECT oid, relname, relkind FROM pg_class WHERE oid IN (1247, 1249, 1255, 1259) ORDER BY oid;
+SELECT relname, relnatts FROM pg_class WHERE oid IN (1247, 1259) ORDER BY relname;
+SELECT amtype, count(*) FROM pg_am GROUP BY amtype ORDER BY amtype;
+SELECT amtype, string_agg(amname, ',' ORDER BY amname) FROM pg_am GROUP BY amtype ORDER BY amtype;
+SELECT a.amname, l.lanname FROM pg_am a JOIN pg_language l ON l.lanname = 'sql' WHERE a.amname IN ('btree', 'hash') ORDER BY 1;
+SELECT a.amname, l.lanname FROM pg_am a LEFT JOIN pg_language l ON l.lanname = a.amname WHERE a.amname < 'c' ORDER BY 1;
+SELECT c.relname, n.nspname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.oid IN (1247, 1259) ORDER BY 1;
+SELECT amname FROM pg_am WHERE amname IN (SELECT lanname FROM pg_language) OR amname = 'gin' ORDER BY 1;
+SELECT (SELECT max(lanname) FROM pg_language WHERE lanname IN ('c', 'sql')) AS top;
+SELECT amname FROM pg_am WHERE amtype = 't' UNION SELECT lanname FROM pg_language WHERE lanname IN ('c', 'sql') ORDER BY 1;
+SELECT amname FROM pg_am WHERE EXISTS (SELECT 1 FROM pg_language WHERE lanname = 'sql') ORDER BY 1 LIMIT 2;
+SELECT DISTINCT amtype FROM pg_am ORDER BY 1;
+SELECT DISTINCT ON (amtype) amtype, amname FROM pg_am ORDER BY amtype, amname DESC;
+SELECT amname, length(amname) AS len FROM pg_am ORDER BY len, amname FETCH FIRST 2 ROWS WITH TIES;
+SELECT upper(amname) AS name FROM pg_am WHERE amname LIKE 'b%' ORDER BY 1;
+SELECT amname FROM pg_am WHERE amname = 'nosuch';
+SELECT (SELECT amname FROM pg_am);
+SELECT nosuch FROM pg_am;

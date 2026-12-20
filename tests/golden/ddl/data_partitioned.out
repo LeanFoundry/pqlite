@@ -1,0 +1,447 @@
+-- rows of partitioned tables: routing, partition scans, UPDATE and DELETE on a partition, ON CONFLICT, COPY and a foreign key between roots
+CREATE TABLE dpa (k text NOT NULL, id int NOT NULL, v int CHECK (v >= 0), PRIMARY KEY (k, id)) PARTITION BY LIST (k);
+CREATE TABLE dpa_a PARTITION OF dpa FOR VALUES IN ('a');
+CREATE TABLE dpa_b PARTITION OF dpa FOR VALUES IN ('b', 'c');
+INSERT INTO dpa VALUES ('a', 1, 10), ('b', 2, 20), ('c', 3, 30);
+INSERT INTO dpa VALUES ('z', 4, 40);
+ERROR:  no partition of relation "dpa" found for row
+DETAIL:  Partition key of the failing row contains (k) = (z).
+INSERT INTO dpa VALUES ('a', 5, 50), ('q', 6, 60);
+ERROR:  no partition of relation "dpa" found for row
+DETAIL:  Partition key of the failing row contains (k) = (q).
+INSERT INTO dpa VALUES (NULL, 6, 60);
+ERROR:  no partition of relation "dpa" found for row
+DETAIL:  Partition key of the failing row contains (k) = (null).
+INSERT INTO dpa VALUES ('a', 7, -1);
+ERROR:  new row for relation "dpa_a" violates check constraint "dpa_v_check"
+DETAIL:  Failing row contains (a, 7, -1).
+INSERT INTO dpa VALUES ('b', 8, -1);
+ERROR:  new row for relation "dpa_b" violates check constraint "dpa_v_check"
+DETAIL:  Failing row contains (b, 8, -1).
+SELECT * FROM dpa ORDER BY id, k;
+ k | id | v  
+---+----+----
+ a |  1 | 10
+ b |  2 | 20
+ c |  3 | 30
+(3 rows)
+
+SELECT * FROM ONLY dpa;
+ k | id | v 
+---+----+---
+(0 rows)
+
+SELECT * FROM dpa_a;
+ k | id | v  
+---+----+----
+ a |  1 | 10
+(1 row)
+
+SELECT * FROM dpa_b ORDER BY id, k;
+ k | id | v  
+---+----+----
+ b |  2 | 20
+ c |  3 | 30
+(2 rows)
+
+SELECT count(*) FROM dpa WHERE k = 'a';
+ count 
+-------
+     1
+(1 row)
+
+SELECT dpa_b.id, dpa.id FROM dpa_b JOIN dpa ON dpa.id = dpa_b.id ORDER BY 1, 2;
+ id | id 
+----+----
+  2 |  2
+  3 |  3
+(2 rows)
+
+SELECT x.id FROM dpa x WHERE x.id IN (SELECT id FROM dpa_b) ORDER BY 1;
+ id 
+----
+  2
+  3
+(2 rows)
+
+UPDATE dpa_a SET v = v + 1 RETURNING *;
+ k | id | v  
+---+----+----
+ a |  1 | 11
+(1 row)
+
+UPDATE dpa_b SET v = v + 1 WHERE id = 2 RETURNING k, id, v;
+ k | id | v  
+---+----+----
+ b |  2 | 21
+(1 row)
+
+UPDATE dpa_b SET v = 0 WHERE id = 1 RETURNING *;
+ k | id | v 
+---+----+---
+(0 rows)
+
+UPDATE dpa SET k = 'b' WHERE id = 1 RETURNING *;
+ k | id | v  
+---+----+----
+ b |  1 | 11
+(1 row)
+
+SELECT * FROM dpa_a;
+ k | id | v 
+---+----+---
+(0 rows)
+
+SELECT * FROM dpa_b ORDER BY id, k;
+ k | id | v  
+---+----+----
+ b |  1 | 11
+ b |  2 | 21
+ c |  3 | 30
+(3 rows)
+
+UPDATE dpa SET k = 'zz' WHERE id = 1;
+ERROR:  no partition of relation "dpa" found for row
+DETAIL:  Partition key of the failing row contains (k) = (zz).
+UPDATE dpa_b SET v = -5 WHERE id = 3;
+ERROR:  new row for relation "dpa_b" violates check constraint "dpa_v_check"
+DETAIL:  Failing row contains (c, 3, -5).
+DELETE FROM dpa_b WHERE id = 3 RETURNING *;
+ k | id | v  
+---+----+----
+ c |  3 | 30
+(1 row)
+
+DELETE FROM dpa_a;
+SELECT * FROM dpa ORDER BY id, k;
+ k | id | v  
+---+----+----
+ b |  1 | 11
+ b |  2 | 21
+(2 rows)
+
+CREATE TABLE dpa_d PARTITION OF dpa DEFAULT;
+INSERT INTO dpa VALUES ('zz', 9, 1) RETURNING *;
+ k  | id | v 
+----+----+---
+ zz |  9 | 1
+(1 row)
+
+INSERT INTO dpa VALUES ('zz', 10, -1);
+ERROR:  new row for relation "dpa_d" violates check constraint "dpa_v_check"
+DETAIL:  Failing row contains (zz, 10, -1).
+SELECT * FROM dpa_d;
+ k  | id | v 
+----+----+---
+ zz |  9 | 1
+(1 row)
+
+SELECT * FROM dpa ORDER BY id, k;
+ k  | id | v  
+----+----+----
+ b  |  1 | 11
+ b  |  2 | 21
+ zz |  9 |  1
+(3 rows)
+
+UPDATE dpa SET k = 'a' WHERE k = 'zz';
+SELECT * FROM dpa_d;
+ k | id | v 
+---+----+---
+(0 rows)
+
+SELECT * FROM dpa_a;
+ k | id | v 
+---+----+---
+ a |  9 | 1
+(1 row)
+
+INSERT INTO dpa VALUES ('a', 2, 1) ON CONFLICT (k, id) DO UPDATE SET v = excluded.v RETURNING *;
+ k | id | v 
+---+----+---
+ a |  2 | 1
+(1 row)
+
+INSERT INTO dpa VALUES ('a', 2, 5) ON CONFLICT (k, id) DO UPDATE SET v = excluded.v + 100 RETURNING *;
+ k | id |  v  
+---+----+-----
+ a |  2 | 105
+(1 row)
+
+INSERT INTO dpa VALUES ('a', 3, 1), ('a', 3, 2) ON CONFLICT (k, id) DO UPDATE SET v = excluded.v;
+ERROR:  ON CONFLICT DO UPDATE command cannot affect row a second time
+HINT:  Ensure that no rows proposed for insertion within the same command have duplicate constrained values.
+INSERT INTO dpa VALUES ('b', 2, 77) ON CONFLICT DO NOTHING;
+SELECT * FROM dpa ORDER BY id, k;
+ k | id |  v  
+---+----+-----
+ b |  1 |  11
+ a |  2 | 105
+ b |  2 |  21
+ a |  9 |   1
+(4 rows)
+
+WITH u AS (UPDATE dpa_a SET v = 1 RETURNING id) SELECT * FROM u ORDER BY id;
+ id 
+----
+  2
+  9
+(2 rows)
+
+COPY dpa TO STDOUT;
+ERROR:  cannot copy from partitioned table "dpa"
+HINT:  Try the COPY (SELECT ...) TO variant.
+COPY (SELECT * FROM dpa_a ORDER BY id) TO STDOUT;
+a	2	1
+a	9	1
+COPY dpa FROM STDIN;
+SELECT count(*) FROM dpa;
+ count 
+-------
+     6
+(1 row)
+
+-- a foreign key between roots cascades from either partition
+CREATE TABLE dpa_c (k text NOT NULL, id int NOT NULL, pid int, PRIMARY KEY (k, id), FOREIGN KEY (k, pid) REFERENCES dpa (k, id) ON DELETE CASCADE) PARTITION BY LIST (k);
+CREATE TABLE dpa_c_a PARTITION OF dpa_c FOR VALUES IN ('a');
+CREATE TABLE dpa_c_b PARTITION OF dpa_c FOR VALUES IN ('b');
+INSERT INTO dpa_c VALUES ('a', 1, 20), ('b', 2, 21);
+SELECT * FROM dpa_c ORDER BY id;
+ k | id | pid 
+---+----+-----
+ a |  1 |  20
+ b |  2 |  21
+(2 rows)
+
+DELETE FROM dpa_b WHERE id = 21;
+SELECT * FROM dpa_c ORDER BY id;
+ k | id | pid 
+---+----+-----
+ a |  1 |  20
+(1 row)
+
+DELETE FROM dpa_a WHERE id = 20;
+SELECT * FROM dpa_c ORDER BY id;
+ k | id | pid 
+---+----+-----
+(0 rows)
+
+-- unlogged partitions with a default one
+CREATE TABLE dpa_u (k text NOT NULL, n int) PARTITION BY LIST (k);
+CREATE UNLOGGED TABLE dpa_u_d PARTITION OF dpa_u DEFAULT;
+CREATE UNLOGGED TABLE dpa_u_x PARTITION OF dpa_u FOR VALUES IN ('x');
+INSERT INTO dpa_u VALUES ('x', 1), ('y', 2), ('w', 3);
+SELECT * FROM dpa_u_x;
+ k | n 
+---+---
+ x | 1
+(1 row)
+
+SELECT * FROM dpa_u_d ORDER BY n;
+ k | n 
+---+---
+ y | 2
+ w | 3
+(2 rows)
+
+DELETE FROM dpa_u_d WHERE n = 2 RETURNING *;
+ k | n 
+---+---
+ y | 2
+(1 row)
+
+SELECT count(*) FROM dpa_u;
+ count 
+-------
+     2
+(1 row)
+
+-- tableoid is the partition that holds the row, at any depth, and the table itself for one that is not partitioned
+CREATE TABLE dpt_plain (n int);
+INSERT INTO dpt_plain VALUES (1);
+SELECT tableoid::regclass, n FROM dpt_plain;
+ tableoid  | n 
+-----------+---
+ dpt_plain | 1
+(1 row)
+
+CREATE TABLE dpt (k text NOT NULL, n int) PARTITION BY LIST (k);
+CREATE TABLE dpt_a PARTITION OF dpt FOR VALUES IN ('a');
+CREATE TABLE dpt_bc PARTITION OF dpt FOR VALUES IN ('b', 'c');
+CREATE TABLE dpt_d PARTITION OF dpt DEFAULT;
+INSERT INTO dpt VALUES ('a', 1), ('b', 2), ('c', 3), ('z', 4);
+SELECT tableoid::regclass, * FROM dpt ORDER BY n;
+ tableoid | k | n 
+----------+---+---
+ dpt_a    | a | 1
+ dpt_bc   | b | 2
+ dpt_bc   | c | 3
+ dpt_d    | z | 4
+(4 rows)
+
+SELECT tableoid::regclass, * FROM dpt_bc ORDER BY n;
+ tableoid | k | n 
+----------+---+---
+ dpt_bc   | b | 2
+ dpt_bc   | c | 3
+(2 rows)
+
+SELECT tableoid::regclass, * FROM ONLY dpt;
+ tableoid | k | n 
+----------+---+---
+(0 rows)
+
+SELECT n FROM dpt WHERE tableoid = 'dpt_bc'::regclass ORDER BY n;
+ n 
+---
+ 2
+ 3
+(2 rows)
+
+SELECT tableoid::regclass, count(*) FROM dpt GROUP BY tableoid ORDER BY 1;
+ tableoid | count 
+----------+-------
+ dpt_a    |     1
+ dpt_bc   |     2
+ dpt_d    |     1
+(3 rows)
+
+SELECT x.tableoid::regclass, y.tableoid::regclass FROM dpt x JOIN dpt_d y ON y.n = x.n;
+ tableoid | tableoid 
+----------+----------
+ dpt_d    | dpt_d
+(1 row)
+
+INSERT INTO dpt VALUES ('b', 5) RETURNING tableoid::regclass, n;
+ tableoid | n 
+----------+---
+ dpt_bc   | 5
+(1 row)
+
+UPDATE dpt SET k = 'a' WHERE n = 5 RETURNING tableoid::regclass, n;
+ tableoid | n 
+----------+---
+ dpt_a    | 5
+(1 row)
+
+UPDATE dpt_bc SET n = n + 10 WHERE n = 2 RETURNING tableoid::regclass, n;
+ tableoid | n  
+----------+----
+ dpt_bc   | 12
+(1 row)
+
+DELETE FROM dpt WHERE n = 4 RETURNING tableoid::regclass, n;
+ tableoid | n 
+----------+---
+ dpt_d    | 4
+(1 row)
+
+-- by RANGE, and by RANGE below LIST below LIST
+CREATE TABLE dpt_r (a int, b int) PARTITION BY RANGE (a, b);
+CREATE TABLE dpt_r1 PARTITION OF dpt_r FOR VALUES FROM (MINVALUE, MINVALUE) TO (10, 5);
+CREATE TABLE dpt_r2 PARTITION OF dpt_r FOR VALUES FROM (10, 5) TO (10, MAXVALUE);
+CREATE TABLE dpt_r3 PARTITION OF dpt_r FOR VALUES FROM (11, MINVALUE) TO (MAXVALUE, MAXVALUE);
+INSERT INTO dpt_r VALUES (1, 1), (10, 4), (10, 5), (10, 100), (11, 0), (500, 500);
+SELECT tableoid::regclass, * FROM dpt_r ORDER BY a, b;
+ tableoid |  a  |  b  
+----------+-----+-----
+ dpt_r1   |   1 |   1
+ dpt_r1   |  10 |   4
+ dpt_r2   |  10 |   5
+ dpt_r2   |  10 | 100
+ dpt_r3   |  11 |   0
+ dpt_r3   | 500 | 500
+(6 rows)
+
+CREATE TABLE dpt_s (a int, b int, c int) PARTITION BY LIST (a);
+CREATE TABLE dpt_s1 PARTITION OF dpt_s FOR VALUES IN (1, 2) PARTITION BY LIST (b);
+CREATE TABLE dpt_s11 PARTITION OF dpt_s1 FOR VALUES IN (1) PARTITION BY RANGE (c);
+CREATE TABLE dpt_s111 PARTITION OF dpt_s11 FOR VALUES FROM (0) TO (10);
+CREATE TABLE dpt_s11d PARTITION OF dpt_s11 DEFAULT;
+CREATE TABLE dpt_s1d PARTITION OF dpt_s1 DEFAULT;
+CREATE TABLE dpt_s2 PARTITION OF dpt_s FOR VALUES IN (3);
+INSERT INTO dpt_s VALUES (1, 1, 5), (1, 1, 50), (2, 7, 5), (3, 1, 1), (2, 1, 9);
+SELECT tableoid::regclass, * FROM dpt_s ORDER BY a, b, c;
+ tableoid | a | b | c  
+----------+---+---+----
+ dpt_s111 | 1 | 1 |  5
+ dpt_s11d | 1 | 1 | 50
+ dpt_s111 | 2 | 1 |  9
+ dpt_s1d  | 2 | 7 |  5
+ dpt_s2   | 3 | 1 |  1
+(5 rows)
+
+SELECT tableoid::regclass, * FROM dpt_s1 ORDER BY a, b, c;
+ tableoid | a | b | c  
+----------+---+---+----
+ dpt_s111 | 1 | 1 |  5
+ dpt_s11d | 1 | 1 | 50
+ dpt_s111 | 2 | 1 |  9
+ dpt_s1d  | 2 | 7 |  5
+(4 rows)
+
+SELECT tableoid::regclass, * FROM dpt_s11 ORDER BY c;
+ tableoid | a | b | c  
+----------+---+---+----
+ dpt_s111 | 1 | 1 |  5
+ dpt_s111 | 2 | 1 |  9
+ dpt_s11d | 1 | 1 | 50
+(3 rows)
+
+SELECT tableoid::regclass, count(*) FROM dpt_s GROUP BY 1 ORDER BY 1;
+ tableoid | count 
+----------+-------
+ dpt_s111 |     2
+ dpt_s11d |     1
+ dpt_s1d  |     1
+ dpt_s2   |     1
+(4 rows)
+
+UPDATE dpt_s SET b = 7 WHERE c = 50 RETURNING tableoid::regclass, *;
+ tableoid | a | b | c  
+----------+---+---+----
+ dpt_s1d  | 1 | 7 | 50
+(1 row)
+
+SELECT tableoid::regclass, * FROM dpt_s1 ORDER BY a, b, c;
+ tableoid | a | b | c  
+----------+---+---+----
+ dpt_s111 | 1 | 1 |  5
+ dpt_s1d  | 1 | 7 | 50
+ dpt_s111 | 2 | 1 |  9
+ dpt_s1d  | 2 | 7 |  5
+(4 rows)
+
+-- ON CONFLICT DO UPDATE keeps a row in its partition and refuses to move it to another
+CREATE TABLE dpt_u (a int, b int, v int, PRIMARY KEY (a, b)) PARTITION BY RANGE (a);
+CREATE TABLE dpt_u1 PARTITION OF dpt_u FOR VALUES FROM (0) TO (10);
+CREATE TABLE dpt_u2 PARTITION OF dpt_u FOR VALUES FROM (10) TO (20) PARTITION BY LIST (b);
+CREATE TABLE dpt_u21 PARTITION OF dpt_u2 FOR VALUES IN (1);
+CREATE TABLE dpt_u22 PARTITION OF dpt_u2 FOR VALUES IN (2);
+INSERT INTO dpt_u VALUES (1, 1, 0), (11, 1, 0);
+INSERT INTO dpt_u VALUES (1, 1, 5) ON CONFLICT (a, b) DO UPDATE SET a = 12;
+ERROR:  invalid ON UPDATE specification
+DETAIL:  The result tuple would appear in a different partition than the original tuple.
+INSERT INTO dpt_u VALUES (11, 1, 5) ON CONFLICT (a, b) DO UPDATE SET b = 2;
+ERROR:  invalid ON UPDATE specification
+DETAIL:  The result tuple would appear in a different partition than the original tuple.
+INSERT INTO dpt_u VALUES (1, 1, 5) ON CONFLICT (a, b) DO UPDATE SET a = excluded.a, v = excluded.v RETURNING tableoid::regclass, *;
+ tableoid | a | b | v 
+----------+---+---+---
+ dpt_u1   | 1 | 1 | 5
+(1 row)
+
+INSERT INTO dpt_u VALUES (1, 1, 6) ON CONFLICT (a, b) DO UPDATE SET a = 2, v = excluded.v RETURNING tableoid::regclass, *;
+ tableoid | a | b | v 
+----------+---+---+---
+ dpt_u1   | 2 | 1 | 6
+(1 row)
+
+INSERT INTO dpt_u VALUES (2, 1, 6) ON CONFLICT (a, b) DO UPDATE SET a = 12 WHERE false;
+SELECT tableoid::regclass, * FROM dpt_u ORDER BY a, b;
+ tableoid | a  | b | v 
+----------+----+---+---
+ dpt_u1   |  2 | 1 | 6
+ dpt_u21  | 11 | 1 | 0
+(2 rows)
+

@@ -1,0 +1,1 @@
+ERROR 0A000: a whole-row reference with GROUPING SETS is not supported in pqlite yet

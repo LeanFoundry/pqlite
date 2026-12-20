@@ -1,0 +1,128 @@
+-- errors of function resolution: message, hint and cursor position
+SET search_path = pg_catalog;
+SELECT length(1);
+ERROR:  function length(integer) does not exist
+LINE 1: SELECT length(1);
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT nosuch(1);
+ERROR:  function nosuch(integer) does not exist
+LINE 1: SELECT nosuch(1);
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT nosuch();
+ERROR:  function nosuch() does not exist
+LINE 1: SELECT nosuch();
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT abs(true);
+ERROR:  function abs(boolean) does not exist
+LINE 1: SELECT abs(true);
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT abs();
+ERROR:  function abs() does not exist
+LINE 1: SELECT abs();
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT abs(1, 2);
+ERROR:  function abs(integer, integer) does not exist
+LINE 1: SELECT abs(1, 2);
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT nosuch.abs(1);
+ERROR:  schema "nosuch" does not exist
+LINE 1: SELECT nosuch.abs(1);
+               ^
+SELECT pg_catalog.nosuch(1);
+ERROR:  function pg_catalog.nosuch(integer) does not exist
+LINE 1: SELECT pg_catalog.nosuch(1);
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT lower(1);
+ERROR:  function lower(integer) does not exist
+LINE 1: SELECT lower(1);
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT lower();
+ERROR:  function lower() does not exist
+LINE 1: SELECT lower();
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT lower('a', 'b');
+ERROR:  function lower(unknown, unknown) does not exist
+LINE 1: SELECT lower('a', 'b');
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT substr(1, 1);
+ERROR:  function substr(integer, integer) does not exist
+LINE 1: SELECT substr(1, 1);
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT concat();
+ERROR:  function concat() does not exist
+LINE 1: SELECT concat();
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT format();
+ERROR:  function format() does not exist
+LINE 1: SELECT format();
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT format(1);
+ERROR:  function format(integer) does not exist
+LINE 1: SELECT format(1);
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT int2(70000);
+ERROR:  smallint out of range
+SELECT int4('abc');
+ERROR:  invalid input syntax for type integer: "abc"
+LINE 1: SELECT int4('abc');
+                    ^
+SELECT 1 + abs(
+  true);
+ERROR:  function abs(boolean) does not exist
+LINE 1: SELECT 1 + abs(
+                   ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT lower(relpages) FROM pg_class WHERE false;
+ERROR:  function lower(integer) does not exist
+LINE 1: SELECT lower(relpages) FROM pg_class WHERE false;
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT abs(relname) FROM pg_class WHERE false;
+ERROR:  function abs(name) does not exist
+LINE 1: SELECT abs(relname) FROM pg_class WHERE false;
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT nosuch AS x FROM pg_class WHERE false;
+ERROR:  column "nosuch" does not exist
+LINE 1: SELECT nosuch AS x FROM pg_class WHERE false;
+               ^
+SELECT pg_class.nosuch FROM pg_class WHERE false;
+ERROR:  column pg_class.nosuch does not exist
+LINE 1: SELECT pg_class.nosuch FROM pg_class WHERE false;
+               ^
+SELECT c.relname FROM pg_class WHERE false;
+ERROR:  missing FROM-clause entry for table "c"
+LINE 1: SELECT c.relname FROM pg_class WHERE false;
+               ^
+SELECT relname FROM pg_class, pg_class WHERE false;
+ERROR:  table name "pg_class" specified more than once
+SELECT oid FROM pg_class, pg_type WHERE false;
+ERROR:  column reference "oid" is ambiguous
+LINE 1: SELECT oid FROM pg_class, pg_type WHERE false;
+               ^
+SELECT 'a' COLLATE "nosuch";
+ERROR:  collation "nosuch" for encoding "UTF8" does not exist
+LINE 1: SELECT 'a' COLLATE "nosuch";
+                   ^
+SELECT 1 COLLATE "C";
+ERROR:  collations are not supported by type integer
+LINE 1: SELECT 1 COLLATE "C";
+                 ^
+SELECT 'a' COLLATE "C" < 'b' COLLATE "POSIX";
+ERROR:  collation mismatch between explicit collations "C" and "POSIX"
+LINE 1: SELECT 'a' COLLATE "C" < 'b' COLLATE "POSIX";
+                                     ^

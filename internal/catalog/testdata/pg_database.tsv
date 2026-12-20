@@ -1,0 +1,7 @@
+# Recorded from PostgreSQL 18.7 (Debian 18.7-1.pgdg12+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+# by `go test -tags pgrecord -run TestRecord ./internal/catalog` (record_test.go) on 2026-11-25. Do not edit.
+# where oid < 16384
+#cols	oid	datname	encoding	datistemplate	datallowconn	datconnlimit
+"1"	"template1"	"6"	"t"	"t"	"-1"
+"4"	"template0"	"6"	"t"	"f"	"-1"
+"5"	"postgres"	"6"	"f"	"t"	"-1"
