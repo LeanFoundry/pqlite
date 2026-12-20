@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick start · pqlite</title>
+<meta name="description" content="Build pqlite, run one node and connect, then add a replica and a stream to S3. Every command here, except those under S3, was run on 2026-12-21 on Linux amd64 with Go 1.27.2.">
+<meta property="og:title" content="Quick start · pqlite">
+<meta property="og:description" content="Build pqlite, run one node and connect, then add a replica and a stream to S3. Every command here, except those under S3, was run on 2026-12-21 on Linux amd64 with Go 1.27.2.">
+<meta name="theme-color" content="#F3F8F6" media="(prefers-color-scheme: light)" data-auto="#F3F8F6">
+<meta name="theme-color" content="#09130F" media="(prefers-color-scheme: dark)" data-auto="#09130F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='8' fill='%23047857'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'%3E%3Cellipse cx='16' cy='11' rx='7' ry='3'/%3E%3Cpath d='M9 11v10c0 1.7 3.1 3 7 3s7-1.3 7-3V11M9 16c0 1.7 3.1 3 7 3s7-1.3 7-3'/%3E%3C/g%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('pqlite-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preload" href="fonts/Sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/RedHatMono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="bar">
+    <button type="button" class="iconbtn navtoggle" aria-controls="side" aria-expanded="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span class="vh">Contents</span>
+    </button>
+    <a class="brand" href="./" rel="home"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="8" fill="var(--accent)"/><g fill="none" stroke="var(--on-accent)" stroke-width="2" stroke-linejoin="round"><ellipse cx="16" cy="11" rx="7" ry="3"/><path d="M9 11v10c0 1.7 3.1 3 7 3s7-1.3 7-3V11M9 16c0 1.7 3.1 3 7 3s7-1.3 7-3"/></g></svg>pqlite</a>
+    <nav class="pages" aria-label="Site">
+      <a href="./">Overview</a>
+      <a href="quickstart.html" aria-current="page">Quick start</a>
+      <a href="replica.html">Replica</a>
+      <a href="backups.html">Backups and S3</a>
+      <a href="compatibility.html">Compatibility</a>
+      <a href="performance.html">Performance</a>
+      <a href="reference.html">Reference</a>
+    </nav>
+    <span class="spacer"></span>
+    <button type="button" class="theme" hidden>
+      <svg class="i-auto" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+      <svg class="i-light" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+      <svg class="i-dark" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <span class="vh">Theme: </span><span class="theme-label">Auto</span>
+    </button>
+    <a class="gh" href="https://github.com/LeanFoundry/pqlite" aria-label="Source on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</header>
+
+<div class="frame">
+<aside class="side" id="side" aria-label="Contents">
+  <h2>On this page</h2>
+  <ol class="sections">
+    <li><a href="#build">Build</a></li>
+    <li><a href="#one-node">One node</a></li>
+    <li class="sub"><a href="#options">Other options</a></li>
+    <li><a href="#replica">A primary and a replica</a></li>
+    <li><a href="#s3">Stream to S3</a></li>
+  </ol>
+  <div class="pagelist"><h2>Pages</h2>
+  <ol>
+    <li><a href="./">Overview</a></li>
+    <li><a href="replica.html">Replica</a></li>
+    <li><a href="backups.html">Backups and S3</a></li>
+    <li><a href="compatibility.html">Compatibility</a></li>
+    <li><a href="performance.html">Performance</a></li>
+    <li><a href="reference.html">Reference</a></li>
+  </ol></div>
+</aside>
+
+<main id="main" class="doc">
+<div class="pagehead">
+  <h1>Quick start</h1>
+  <p class="lede">Build pqlite, run one node and connect, then add a replica and a stream to S3. Every command here, except those under S3, was run on 2026-12-21 on Linux amd64 with Go 1.27.2.</p>
+</div>
+<section id="build" aria-labelledby="build-h">
+  <div class="sh"><span class="no">01</span><h2 id="build-h">Build</h2></div>
+  <p>pqlite needs Go 1.27 or later and no C compiler: SQLite is vendored in <code>third_party/</code>.</p>
+<pre>git clone https://github.com/LeanFoundry/pqlite
+cd pqlite
+CGO_ENABLED=0 go build -o pqlite ./cmd/pqlite
+./pqlite version
+<span class="o">pqlite 0.0.0-dev (PostgreSQL 18.7 compatible)</span></pre>
+  <p>This build is 41.1 MB. Adding <code>-trimpath -ldflags="-s -w -buildid="</code> strips it to 30.0 MB.</p>
+</section>
+
+<section id="one-node" aria-labelledby="one-node-h">
+  <div class="sh"><span class="no">02</span><h2 id="one-node-h">One node</h2></div>
+  <p><code>initdb</code> creates <code>pqlite.db</code> and a lock file in the data directory. <code>serve</code> listens on the address after <code>-h</code>.</p>
+<pre>./pqlite initdb -D data
+./pqlite serve -D data -h 127.0.0.1 -p 5432
+<span class="o">pqlite: starting pqlite 0.0.0-dev: database data/pqlite.db, memory limit 128 MB
+pqlite: listening on 127.0.0.1:5432
+pqlite: ready to accept connections</span></pre>
+  <p>Connect with any PostgreSQL client. <code>-U</code> defaults to <code>postgres</code>, the only user. The PostgreSQL port refuses TLS, so a driver that insists on it needs <code>sslmode=disable</code>.</p>
+<pre>psql -h 127.0.0.1 -U postgres postgres
+<span class="c"># or a connection string:</span>
+<span class="c"># postgres://postgres@127.0.0.1:5432/postgres?sslmode=disable</span></pre>
+<pre>CREATE TABLE notes (id integer PRIMARY KEY, body text NOT NULL);
+INSERT INTO notes VALUES (1, 'hello') RETURNING id;
+<span class="c">-- id: 1</span>
+SELECT * FROM notes;
+<span class="c">-- 1 | hello</span>
+SELECT pg_is_in_recovery();
+<span class="c">-- false</span>
+SHOW server_version;
+<span class="c">-- 18.7 (pqlite 0.0.0-dev)</span></pre>
+  <p>SIGTERM shuts the server down and logs <code>shutdown complete</code>; the data in <code>data/</code> survives a restart.</p>
+
+  <h3 id="options">Other options</h3>
+<pre><span class="c"># a password, checked with SCRAM-SHA-256; a wrong one fails with SQLSTATE 28P01</span>
+PQLITE_PASSWORD=secret ./pqlite serve -D data --auth scram-sha-256
+
+<span class="c"># also listen on a Unix socket, data/sock/.s.PGSQL.5432</span>
+mkdir data/sock
+./pqlite serve -D data -k data/sock
+
+<span class="c"># a lower memory limit, 64 MB instead of 128 MB</span>
+./pqlite serve -D data -c pqlite.memory_limit=64MB</pre>
+  <p>The default is <code>--auth trust</code>: anyone who can reach the port connects as <code>postgres</code>. Keep <code>-h</code> on a private address unless you set a password.</p>
+</section>
+
+<section id="replica" aria-labelledby="replica-h">
+  <div class="sh"><span class="no">03</span><h2 id="replica-h">A primary and a replica</h2></div>
+  <p>Both nodes read one key file. Each also listens on a <code>--listen</code> address (default <code>:8301</code>, all interfaces): the primary serves its replicas there, and a replica needs its own address when it shares a machine. Do not run <code>initdb</code> on the replica; it copies the primary's database on its first start.</p>
+<pre>openssl rand -hex 32 &gt; cluster.key
+chmod 600 cluster.key
+
+./pqlite initdb -D primary
+./pqlite serve -D primary -h 127.0.0.1 -p 5432 \
+  --cluster-key-file cluster.key --listen 127.0.0.1:8301 --admin 127.0.0.1:8080
+
+./pqlite serve -D replica -h 127.0.0.1 -p 5433 --primary 127.0.0.1:8301 \
+  --cluster-key-file cluster.key --listen 127.0.0.1:8302 --admin 127.0.0.1:8081</pre>
+  <p>A write on the primary appears on the replica within a second. A write on the replica fails:</p>
+<pre><span class="c"># connected to port 5433</span>
+INSERT INTO notes VALUES (2, 'from the replica');
+<span class="o">ERROR: cannot execute INSERT in a read-only transaction (SQLSTATE 25006)</span>
+
+curl -s http://127.0.0.1:8081/admin/v1/status
+<span class="o">{"node_id":"…","state":"replica","applied_index":3,
+ "replica":{"primary":"127.0.0.1:8301","connected":true,"primary_index":3,
+            "lag_entries":0,"lag_ms":0,"base_copies":1}}</span></pre>
+  <p>If the primary is lost, promote the replica with <code>curl -X POST http://127.0.0.1:8081/admin/v1/promote</code>. <a href="replica.html">Replica</a> describes what is lost and what to do about the old primary.</p>
+</section>
+
+<section id="s3" aria-labelledby="s3-h">
+  <div class="sh"><span class="no">04</span><h2 id="s3-h">Stream to S3</h2></div>
+    <p>With <code>--s3</code> the node uploads its change log to a bucket and takes scheduled base backups. The keys come from the environment; <code>--s3-endpoint</code> is required. <code>pqlite restore</code> builds a new data directory from the bucket.</p>
+<pre>export PQLITE_S3_ACCESS_KEY_ID=…
+export PQLITE_S3_SECRET_KEY=…
+
+./pqlite serve -D data -h 127.0.0.1 -p 5432 \
+  --s3 s3://my-bucket/app --s3-endpoint https://s3.example.com
+
+./pqlite restore --s3 s3://my-bucket/app --s3-endpoint https://s3.example.com \
+  --to restored --time 2026-12-21T10:00:00Z
+./pqlite serve -D restored -h 127.0.0.1 -p 5432</pre>
+  <p>Layout, retention and restore errors are in <a href="backups.html">Backups and S3</a>.</p>
+</section>
+
+<p class="next"><a href="replica.html">Replica →</a></p>
+
+<footer>
+  <p>pqlite is licensed under <a href="https://github.com/LeanFoundry/pqlite/blob/HEAD/LICENSE">Apache-2.0</a>; the portions ported from PostgreSQL keep the PostgreSQL License (<a href="https://github.com/LeanFoundry/pqlite/blob/HEAD/NOTICE.md">NOTICE.md</a>). Sora and Red Hat Mono fonts are licensed under the SIL OFL 1.1 (<a href="OFL-sora.txt">Sora</a>, <a href="OFL-red-hat-mono.txt">Red Hat Mono</a>).</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

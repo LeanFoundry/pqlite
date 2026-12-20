@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replica · pqlite</title>
+<meta name="description" content="A replica copies the primary&#x27;s database, then applies the primary&#x27;s change log. It answers reads and refuses writes until you promote it.">
+<meta property="og:title" content="Replica · pqlite">
+<meta property="og:description" content="A replica copies the primary&#x27;s database, then applies the primary&#x27;s change log. It answers reads and refuses writes until you promote it.">
+<meta name="theme-color" content="#F3F8F6" media="(prefers-color-scheme: light)" data-auto="#F3F8F6">
+<meta name="theme-color" content="#09130F" media="(prefers-color-scheme: dark)" data-auto="#09130F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='8' fill='%23047857'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'%3E%3Cellipse cx='16' cy='11' rx='7' ry='3'/%3E%3Cpath d='M9 11v10c0 1.7 3.1 3 7 3s7-1.3 7-3V11M9 16c0 1.7 3.1 3 7 3s7-1.3 7-3'/%3E%3C/g%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('pqlite-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preload" href="fonts/Sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/RedHatMono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="bar">
+    <button type="button" class="iconbtn navtoggle" aria-controls="side" aria-expanded="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span class="vh">Contents</span>
+    </button>
+    <a class="brand" href="./" rel="home"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="8" fill="var(--accent)"/><g fill="none" stroke="var(--on-accent)" stroke-width="2" stroke-linejoin="round"><ellipse cx="16" cy="11" rx="7" ry="3"/><path d="M9 11v10c0 1.7 3.1 3 7 3s7-1.3 7-3V11M9 16c0 1.7 3.1 3 7 3s7-1.3 7-3"/></g></svg>pqlite</a>
+    <nav class="pages" aria-label="Site">
+      <a href="./">Overview</a>
+      <a href="quickstart.html">Quick start</a>
+      <a href="replica.html" aria-current="page">Replica</a>
+      <a href="backups.html">Backups and S3</a>
+      <a href="compatibility.html">Compatibility</a>
+      <a href="performance.html">Performance</a>
+      <a href="reference.html">Reference</a>
+    </nav>
+    <span class="spacer"></span>
+    <button type="button" class="theme" hidden>
+      <svg class="i-auto" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+      <svg class="i-light" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+      <svg class="i-dark" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <span class="vh">Theme: </span><span class="theme-label">Auto</span>
+    </button>
+    <a class="gh" href="https://github.com/LeanFoundry/pqlite" aria-label="Source on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</header>
+
+<div class="frame">
+<aside class="side" id="side" aria-label="Contents">
+  <h2>On this page</h2>
+  <ol class="sections">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#run">Run a primary and a replica</a></li>
+    <li class="sub"><a href="#copies">When a replica copies again</a></li>
+    <li><a href="#reads">Reads and writes on a replica</a></li>
+    <li><a href="#promote">Promote a replica</a></li>
+    <li><a href="#limits">What to know</a></li>
+  </ol>
+  <div class="pagelist"><h2>Pages</h2>
+  <ol>
+    <li><a href="./">Overview</a></li>
+    <li><a href="quickstart.html">Quick start</a></li>
+    <li><a href="backups.html">Backups and S3</a></li>
+    <li><a href="compatibility.html">Compatibility</a></li>
+    <li><a href="performance.html">Performance</a></li>
+    <li><a href="reference.html">Reference</a></li>
+  </ol></div>
+</aside>
+
+<main id="main" class="doc">
+<div class="pagehead">
+  <h1>Replica</h1>
+  <p class="lede">A replica copies the primary's database, then applies the primary's change log. It answers reads and refuses writes until you promote it.</p>
+</div>
+<section id="how" aria-labelledby="how-h">
+  <div class="sh"><span class="no">01</span><h2 id="how-h">How it works</h2></div>
+  <p>A primary with a replication key (or an S3 stream) writes every commit twice in one SQLite transaction: the data, and a row of the same change in <code>_pqlite_changes</code>. The log and the data cannot differ. A node with neither keeps no change log.</p>
+  <div class="tablewrap"><table class="ref">
+    <thead><tr><th>Table</th><th>Holds</th></tr></thead>
+    <tbody>
+      <tr><td><code>_pqlite_changes</code></td><td>The change log: one row for each commit, by index.</td></tr>
+      <tr><td><code>_pqlite_slots</code></td><td>For each replica, the highest index it has applied. The primary keeps the log rows after the slowest slot.</td></tr>
+      <tr><td><code>_pqlite_stream</code></td><td>The stream id, new each time replication is switched on, and the node's role.</td></tr>
+      <tr><td><code>_pqlite_applied</code></td><td>The highest index applied to the database.</td></tr>
+    </tbody>
+  </table></div>
+  <p>A replica first copies the primary's database file (<code>VACUUM INTO</code> on the primary, checked by size and SHA-256), then applies changes in index order, in batches. It acknowledges each batch. The link is asynchronous: a commit on the primary does not wait for the replica.</p>
+  <p>The link between the nodes uses TLS with a self-generated certificate, and the peers authenticate with the replication key before any data moves. The PostgreSQL port itself has no TLS.</p>
+  <p>Keeping the log costs a little on each commit. <code>BenchmarkCommit</code> in <code>replication/stream</code>, one 100-byte <code>INSERT</code> per commit through the PostgreSQL port, measured on 2026-12-21 on an AMD Ryzen 7 9700X: on tmpfs, without a disk sync, 46 µs without the log and 66 µs with it. On disk with a sync the two were 2.3 to 2.8 ms and 2.1 ms: the difference is below the noise.</p>
+</section>
+
+<section id="run" aria-labelledby="run-h">
+  <div class="sh"><span class="no">02</span><h2 id="run-h">Run a primary and a replica</h2></div>
+  <p>Both nodes need the same key file: at least 32 bytes, as raw bytes or as hex or base64 text. <code>openssl rand -hex 32</code> makes one. A comma-separated list of files is a key rotation: add the new key everywhere before you drop the old one.</p>
+<pre>openssl rand -hex 32 &gt; cluster.key
+
+<span class="c"># primary: serves its replicas on --listen</span>
+pqlite initdb -D primary
+pqlite serve -D primary -p 5432 \
+  --cluster-key-file cluster.key --listen 0.0.0.0:8301 --admin 127.0.0.1:8080
+
+<span class="c"># replica, on another machine: no initdb, the directory must not hold a database</span>
+pqlite serve -D replica -p 5432 --primary primary.example.com:8301 \
+  --cluster-key-file cluster.key --admin 127.0.0.1:8080</pre>
+  <ul>
+    <li><code>--listen</code> defaults to <code>:8301</code>, all interfaces. A replica opens it as well, so two nodes on one machine need different values (the <a href="quickstart.html#replica">Quick start</a> does).</li>
+    <li>A replica's <code>/readyz</code> says <code>copying</code> until its first copy ends.</li>
+    <li>A replica refuses to start on a directory with tables of its own and no change log, and on a directory that holds a primary's database. Both would be overwritten. The error says to move <code>pqlite.db*</code> aside.</li>
+  </ul>
+  <h3 id="copies">When a replica copies again</h3>
+  <p>The primary logs the reason as <code>reason=</code> in <code>a replica copies the database</code>.</p>
+  <div class="tablewrap"><table class="ref">
+    <thead><tr><th>Reason</th><th>Cause</th></tr></thead>
+    <tbody>
+      <tr><td><code>new</code></td><td>The replica has no database yet.</td></tr>
+      <tr><td><code>stream_changed</code></td><td>The primary started a new stream, for example after it ran without replication or was restored.</td></tr>
+      <tr><td><code>pruned</code></td><td>The replica fell so far behind that the primary dropped the log rows it needed. The log is capped at 1 GiB (<code>max_bytes</code> in the status).</td></tr>
+      <tr><td><code>ahead</code></td><td>The replica is ahead of the primary it connected to.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="reads" aria-labelledby="reads-h">
+  <div class="sh"><span class="no">03</span><h2 id="reads-h">Reads and writes on a replica</h2></div>
+  <p>A replica serves SELECT on its copy. <code>pg_is_in_recovery()</code> returns <code>true</code> and <code>SHOW transaction_read_only</code> returns <code>on</code>. A write fails with SQLSTATE 25006:</p>
+<pre>INSERT INTO notes VALUES (2, 'x');
+<span class="o">ERROR: cannot execute INSERT in a read-only transaction (SQLSTATE 25006)</span></pre>
+  <p>A read on a replica can return older data than a read on the primary. <code>GET /admin/v1/status</code> on the replica shows how much older:</p>
+  <ul>
+    <li><code>replica.lag_entries</code> and <code>replica.lag_ms</code>: changes and milliseconds behind the primary.</li>
+    <li><code>replica.connected</code>: whether the link is up.</li>
+    <li><code>replica.base_copies</code>: how many times it copied the database.</li>
+  </ul>
+  <p>The same values for a Prometheus scrape: <code>pqlite_replication_lag_entries</code> and <code>pqlite_applied_index</code> on <code>/metrics</code>. The primary's status lists each replica with <code>connected</code>, <code>acked_index</code> and <code>lag_entries</code>.</p>
+</section>
+
+<section id="promote" aria-labelledby="promote-h">
+  <div class="sh"><span class="no">04</span><h2 id="promote-h">Promote a replica</h2></div>
+  <div class="callout">
+    <p><b>Nothing fences the old primary.</b> If it is still running when you promote, two nodes accept writes and their data diverges. Stop it, or cut its network, first.</p>
+    <p><b>The changes it had not sent are lost.</b> The replica is asynchronous, so the last commits of the old primary may be missing from the promoted node.</p>
+  </div>
+  <p>Promotion is manual. Call the admin route or run the SQL function on the replica:</p>
+<pre>curl -X POST http://127.0.0.1:8080/admin/v1/promote
+<span class="c"># or, in a session on the replica:</span>
+SELECT pg_promote();</pre>
+  <p>The route answers with the node's status, now <code>"state":"primary"</code>. Calling it on a node that is not a replica returns 409 with <code>stream: the node is not a replica</code>; <code>pg_promote()</code> there fails with SQLSTATE 55000. Run on 2026-12-21: after the old primary was stopped, the promoted node accepted writes and kept every earlier row, and a second replica pointed at it copied its database and followed it.</p>
+  <p>A new replica can follow the promoted node: start it with <code>--primary</code> set to the promoted node's <code>--listen</code> address. The directory of the former primary holds a primary's database, so a replica refuses it; move <code>pqlite.db*</code> aside and it copies the new primary's database.</p>
+</section>
+
+<section id="limits" aria-labelledby="limits-h">
+  <div class="sh"><span class="no">05</span><h2 id="limits-h">What to know</h2></div>
+  <ul>
+    <li>A replica follows one primary. There is no automatic failover and no quorum.</li>
+    <li>Replication is asynchronous; there is no synchronous mode.</li>
+    <li>The admin address (<code>--admin</code>, <code>127.0.0.1:8080</code> by default) has no authentication, and <code>--listen</code> binds all interfaces by default: keep both private.</li>
+    <li>Backups to S3 run on the primary. On a replica the backup routes answer 503 with <code>backups run on the primary</code> until it is promoted.</li>
+  </ul>
+</section>
+
+<p class="next"><a href="backups.html">Backups and S3 →</a></p>
+
+<footer>
+  <p>pqlite is licensed under <a href="https://github.com/LeanFoundry/pqlite/blob/HEAD/LICENSE">Apache-2.0</a>; the portions ported from PostgreSQL keep the PostgreSQL License (<a href="https://github.com/LeanFoundry/pqlite/blob/HEAD/NOTICE.md">NOTICE.md</a>). Sora and Red Hat Mono fonts are licensed under the SIL OFL 1.1 (<a href="OFL-sora.txt">Sora</a>, <a href="OFL-red-hat-mono.txt">Red Hat Mono</a>).</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation - pqlite</title>
+<style>
+:root { --bg:#fff; --fg:#1d2330; --muted:#5b6474; --border:#d5dae3; --surface:#f4f6f9; --accent:#2f5fd0; --accent-soft:#e6edfb; --warn:#9a6200; --code-bg:#f6f8fa; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12151b; --fg:#e3e7ee; --muted:#9aa3b2; --border:#2e3440; --surface:#1a1f27; --accent:#7ea2ff; --accent-soft:#1d2740; --warn:#e0a84a; --code-bg:#171b22; } }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+.layout { display:grid; grid-template-columns:290px minmax(0,1fr); max-width:1460px; margin:0 auto; }
+nav.toc { position:sticky; top:0; height:100vh; overflow-y:auto; padding:64px 18px 28px 24px; border-right:1px solid var(--border); font-size:14px; }
+nav.toc .brand { font-weight:700; margin-bottom:10px; }
+nav.toc ul { list-style:none; padding:0; margin:0; }
+nav.toc ul ul { padding-left:14px; }
+nav.toc h2 { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); border:0; margin:20px 0 6px; padding:0; }
+nav.toc a { color:var(--muted); text-decoration:none; display:block; padding:3px 6px; border-radius:4px; }
+nav.toc a:hover { color:var(--fg); background:var(--surface); }
+nav.toc a.current { color:var(--accent); font-weight:600; }
+body.nav-collapsed .layout { grid-template-columns:0 minmax(0,1fr); }
+body.nav-collapsed nav.toc { visibility:hidden; padding:0; border:0; overflow:hidden; }
+.nav-toggle { position:fixed; top:14px; left:14px; z-index:20; font:600 13px system-ui,sans-serif; color:var(--fg); background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:6px 12px; cursor:pointer; }
+.nav-toggle:hover { border-color:var(--accent); }
+main { padding:40px 56px 96px; max-width:1100px; }
+body.nav-collapsed main { margin:0 auto; padding-top:64px; }
+h1 { font-size:34px; line-height:1.2; margin:0 0 18px; }
+h2 { font-size:25px; margin:48px 0 12px; padding-top:12px; border-top:1px solid var(--border); }
+h3 { font-size:19px; margin:30px 0 8px; }
+h4 { font-size:16px; margin:22px 0 6px; }
+p, li { max-width:80ch; }
+a { color:var(--accent); }
+code { font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; background:var(--code-bg); padding:1px 5px; border-radius:4px; border:1px solid var(--border); }
+pre { background:var(--code-bg); border:1px solid var(--border); border-radius:8px; padding:14px 16px; overflow-x:auto; font-size:13.5px; line-height:1.5; }
+pre code { background:none; border:0; padding:0; }
+.scroll { overflow-x:auto; margin:14px 0 20px; }
+table { border-collapse:collapse; width:100%; font-size:14.5px; }
+th, td { border:1px solid var(--border); padding:7px 10px; text-align:left; vertical-align:top; }
+th { background:var(--surface); font-weight:600; }
+td:first-child code { white-space:nowrap; }
+table.num td:not(:first-child), table.num th:not(:first-child) { text-align:right; font-variant-numeric:tabular-nums; }
+.callout { border-left:4px solid var(--accent); background:var(--accent-soft); padding:6px 16px; border-radius:0 6px 6px 0; margin:18px 0; }
+.callout.warn { border-color:var(--warn); background:color-mix(in srgb, var(--warn) 10%, var(--bg)); }
+.callout p { margin:8px 0; }
+@media (max-width:1100px) {
+  .layout { grid-template-columns:1fr; }
+  nav.toc { position:static; height:auto; border-right:0; border-bottom:1px solid var(--border); }
+  body.nav-collapsed .layout { grid-template-columns:1fr; }
+  body.nav-collapsed nav.toc { display:none; }
+  main { padding:64px 22px 80px; }
+}
+figure.diagram { margin:20px 0 24px; }
+figure.diagram svg { width:100%; height:auto; font-size:13px; font-family:inherit; }
+:root { --read:#1a7f52; }
+@media (prefers-color-scheme: dark) { :root { --read:#57c78a; } }
+.diagram .box { fill:var(--surface); stroke:var(--border); stroke-width:1.5; }
+.diagram .accentb { fill:var(--accent-soft); stroke:var(--accent); }
+.diagram .readb { fill:color-mix(in srgb, var(--read) 12%, var(--bg)); stroke:var(--read); }
+.diagram .warnb { fill:color-mix(in srgb, var(--warn) 12%, var(--bg)); stroke:var(--warn); }
+.diagram .group { fill:none; stroke:var(--border); stroke-width:1.5; stroke-dasharray:6 4; }
+.diagram .lead { stroke:var(--accent); stroke-width:2; }
+.diagram .panel { fill:var(--surface); stroke:none; }
+.diagram text { fill:var(--fg); }
+.diagram .muted { fill:var(--muted); }
+.diagram .label { font-weight:600; }
+.diagram .mono { font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:12px; }
+.diagram .small { font-size:12px; }
+.diagram .accentt { fill:var(--accent); }
+.diagram .line { stroke:var(--muted); stroke-width:1.5; fill:none; }
+.diagram .line.accent { stroke:var(--accent); }
+.diagram .line.read { stroke:var(--read); }
+.diagram .line.warnl { stroke:var(--warn); }
+.diagram .dashedl { stroke-dasharray:5 4; }
+.diagram .thick { stroke-width:3; }
+.diagram .lifeline { stroke:var(--border); stroke-width:1.5; stroke-dasharray:4 4; }
+.diagram .num { fill:var(--accent); }
+.diagram .numt { fill:#fff; font-size:11px; font-weight:700; }
+.diagram .head-m { fill:var(--muted); }
+.diagram .head-acc { fill:var(--accent); }
+.diagram .head-read { fill:var(--read); }
+.diagram .head-warn { fill:var(--warn); }
+:root { --track:color-mix(in srgb, var(--muted) 28%, var(--bg)); --on-accent:#fff; }
+@media (prefers-color-scheme: dark) { :root { --on-accent:#0b0b0b; } }
+p.tagline { font-size:19px; margin:0 0 8px; color:var(--muted); }
+p.note { font-size:13.5px; color:var(--muted); margin:6px 0 0; }
+.tiles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:8px 0 0; }
+.tile { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:12px 14px; }
+.tile b { display:block; font-size:26px; line-height:1.25; }
+.tile span { color:var(--muted); font-size:13.5px; line-height:1.4; display:block; }
+figure.diagram + p.note { margin-top:-12px; }
+.pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
+.pair figure.diagram { margin:8px 0 0; }
+.diagram .bar { fill:var(--accent); }
+.diagram .bar:hover { opacity:.8; }
+.diagram .trk { fill:var(--track); }
+.diagram .grid { stroke:var(--border); stroke-width:1; }
+.diagram .hero { font-size:56px; font-weight:700; }
+.diagram .oninv { fill:var(--on-accent); }
+.diagram g:hover > rect.box, .diagram g:hover > rect.accentb, .diagram g:hover > rect.readb { stroke-width:2.5; }
+@media (max-width:900px) { .pair { grid-template-columns:1fr; } .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+</style>
+</head>
+<body>
+<button class="nav-toggle" id="nav-toggle" type="button" aria-controls="toc">Hide contents</button>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Contents">
+<div class="brand">pqlite</div>
+<ul><li><a href="#what">What pqlite is</a></li><li><a href="#compat">Compatibility</a><ul><li><a href="#compat-regress">Regression suite</a></li><li><a href="#compat-zitadel">Zitadel</a></li><li><a href="#compat-diff">Known differences</a></li></ul></li><li><a href="#performance">Speed and size</a></li><li><a href="#reports">Reports</a></li><li><a href="#reference">Reference</a></li><li><a href="#history">History</a></li></ul>
+</nav>
+<main><h1>pqlite documentation</h1>
+<p class="tagline">A PostgreSQL 18.7 server whose data lives in one SQLite file.</p>
+<h2 id="what">What pqlite is</h2>
+<figure class="diagram"><svg viewBox="0 0 1000 280" role="img" aria-label="Architecture: clients speak the PostgreSQL protocol to pqlite, which translates statements to SQLite and stores data in one SQLite file"><title>Architecture: clients speak the PostgreSQL protocol to pqlite, which translates statements to SQLite and stores data in one SQLite file</title>
+<rect class="group" x="230" y="20" width="630" height="240" rx="10"/>
+<text x="246" y="44" class="label">pqlite: one static Go binary</text>
+<g><title>Any PostgreSQL client</title><rect class="box" x="0" y="52" width="120" height="100" rx="6"/>
+<text x="60" y="74" class="label" text-anchor="middle">Clients</text>
+<text x="60" y="98" class="mono" text-anchor="middle">psql</text>
+<text x="60" y="116" class="mono" text-anchor="middle">pgx</text>
+<text x="60" y="134" class="mono" text-anchor="middle">Zitadel</text>
+</g>
+<line class="line accent thick" x1="122" y1="82" x2="236" y2="82"/><polygon class="head-acc" points="244,82 236,78 236,86"/>
+<line class="line" x1="252" y1="112" x2="128" y2="112"/><polygon class="head-m" points="120,112 128,108 128,116"/>
+<text x="182" y="74" class="muted small" text-anchor="middle">SQL</text>
+<text x="182" y="130" class="muted small" text-anchor="middle">rows, errors</text>
+<g><title>internal/wire: listeners and the PostgreSQL frontend/backend protocol</title><rect class="accentb" x="244.0" y="62" width="84" height="70" rx="6"/><text x="286.0" y="86" class="label mono" text-anchor="middle">wire</text><text x="286.0" y="104" class="muted small" text-anchor="middle">PostgreSQL</text><text x="286.0" y="122" class="muted small" text-anchor="middle">protocol</text></g>
+<line class="line accent" x1="331.0" y1="97" x2="342.6" y2="97"/><polygon class="head-acc" points="344.6,97 336.6,93 336.6,101"/>
+<g><title>internal/parser: the PostgreSQL 18.7 grammar, one tree type</title><rect class="accentb" x="347.6" y="62" width="84" height="70" rx="6"/><text x="389.6" y="86" class="label mono" text-anchor="middle">parser</text><text x="389.6" y="104" class="muted small" text-anchor="middle">PG 18.7</text><text x="389.6" y="122" class="muted small" text-anchor="middle">grammar</text></g>
+<line class="line accent" x1="434.6" y1="97" x2="446.2" y2="97"/><polygon class="head-acc" points="448.2,97 440.2,93 440.2,101"/>
+<g><title>internal/analyze: parsed statement to a typed tree</title><rect class="accentb" x="451.2" y="62" width="84" height="70" rx="6"/><text x="493.2" y="86" class="label mono" text-anchor="middle">analyze</text><text x="493.2" y="104" class="muted small" text-anchor="middle">typed tree</text><text x="493.2" y="122" class="muted small" text-anchor="middle">of the query</text></g>
+<line class="line accent" x1="538.2" y1="97" x2="549.8" y2="97"/><polygon class="head-acc" points="551.8,97 543.8,93 543.8,101"/>
+<g><title>internal/rewrite: the analyzed query to the SQLite text of a plan</title><rect class="accentb" x="554.8" y="62" width="84" height="70" rx="6"/><text x="596.8" y="86" class="label mono" text-anchor="middle">rewrite</text><text x="596.8" y="104" class="muted small" text-anchor="middle">PostgreSQL to</text><text x="596.8" y="122" class="muted small" text-anchor="middle">SQLite SQL</text></g>
+<line class="line accent" x1="641.8" y1="97" x2="653.4" y2="97"/><polygon class="head-acc" points="655.4,97 647.4,93 647.4,101"/>
+<g><title>internal/sched: which statement runs on which SQLite connection</title><rect class="accentb" x="658.4" y="62" width="84" height="70" rx="6"/><text x="700.4" y="86" class="label mono" text-anchor="middle">sched</text><text x="700.4" y="104" class="muted small" text-anchor="middle">picks the</text><text x="700.4" y="122" class="muted small" text-anchor="middle">connection</text></g>
+<line class="line accent" x1="745.4" y1="97" x2="757.0" y2="97"/><polygon class="head-acc" points="759.0,97 751.0,93 751.0,101"/>
+<g><title>internal/sqlitex: opens the SQLite connections</title><rect class="accentb" x="762.0" y="62" width="84" height="70" rx="6"/><text x="804.0" y="86" class="label mono" text-anchor="middle">sqlitex</text><text x="804.0" y="104" class="muted small" text-anchor="middle">SQLite</text><text x="804.0" y="122" class="muted small" text-anchor="middle">connections</text></g>
+<text x="246" y="158" class="muted small">PostgreSQL behavior, in Go</text>
+<g><title>internal/catalog: the PostgreSQL system catalogs in SQLite, filled by initdb</title><rect class="box" x="244" y="170" width="110" height="70" rx="6"/><text x="299.0" y="194" class="label" text-anchor="middle">Catalogs</text><text x="299.0" y="212" class="mono" text-anchor="middle">catalog</text></g>
+<g><title>internal/plpgsql parses and internal/plexec runs PL/pgSQL functions</title><rect class="box" x="367" y="170" width="110" height="70" rx="6"/><text x="422.0" y="194" class="label" text-anchor="middle">PL/pgSQL</text><text x="422.0" y="212" class="mono" text-anchor="middle">plpgsql</text><text x="422.0" y="230" class="mono" text-anchor="middle">plexec</text></g>
+<g><title>internal/ddl, dml and copy: the parts of DDL, INSERT/UPDATE/DELETE and COPY that run beside SQLite</title><rect class="box" x="490" y="170" width="110" height="70" rx="6"/><text x="545.0" y="194" class="label" text-anchor="middle">Statements</text><text x="545.0" y="212" class="mono" text-anchor="middle">ddl, dml, copy</text></g>
+<g><title>internal/pgtypes, pgnum, pgjsonb, pgdt and others: the PostgreSQL types and their functions</title><rect class="box" x="613" y="170" width="110" height="70" rx="6"/><text x="668.0" y="194" class="label" text-anchor="middle">Types</text><text x="668.0" y="212" class="mono" text-anchor="middle">pgtypes, pgnum,</text><text x="668.0" y="230" class="mono" text-anchor="middle">pgjsonb, pgdt</text></g>
+<g><title>internal/pgerr: the error type with SQLSTATE and PostgreSQL message text</title><rect class="box" x="736" y="170" width="110" height="70" rx="6"/><text x="791.0" y="194" class="label" text-anchor="middle">Errors</text><text x="791.0" y="212" class="mono" text-anchor="middle">pgerr</text></g>
+<line class="line accent thick" x1="848" y1="82" x2="872" y2="82"/><polygon class="head-acc" points="880,82 872,78 872,86"/>
+<line class="line" x1="888" y1="112" x2="856" y2="112"/><polygon class="head-m" points="848,112 856,108 856,116"/>
+<g><title>The data: one SQLite database file; SQLite comes from the vendored liustack/sqlite</title><rect class="readb" x="880" y="62" width="120" height="70" rx="6"/><text x="940.0" y="86" class="label" text-anchor="middle">One SQLite file</text><text x="940.0" y="104" class="mono" text-anchor="middle">liustack/sqlite</text><text x="940.0" y="122" class="muted small" text-anchor="middle">no cgo</text></g></svg></figure>
+<div class="tiles">
+<div class="tile"><b>23 MB</b><span>one static binary, no cgo</span></div>
+<div class="tile"><b>128 MB</b><span>memory limit by default</span></div>
+<div class="tile"><b>1 writer</b><span>readers run in parallel on their own snapshots</span></div>
+<div class="tile"><b>PG 18.7</b><span>types, catalogs, error codes and messages</span></div>
+</div>
+<h2 id="compat">Compatibility</h2>
+<h3 id="compat-regress">PostgreSQL regression suite</h3>
+<figure class="diagram"><svg viewBox="0 0 1000 130" role="img" aria-label="51.9% of 53,565 output chunks of the PostgreSQL 18.7 regression suite match: 27,786 match, 25,779 differ"><title>51.9% of 53,565 output chunks of the PostgreSQL 18.7 regression suite match: 27,786 match, 25,779 differ</title>
+<text x="0" y="66" class="hero">51.9%</text>
+<text x="0" y="92">of 53,565 output chunks match</text>
+<text x="0" y="112" class="muted small">PostgreSQL 18.7 suite, 235 files</text>
+<g><title>27,786 of 53,565 chunks match (51.9%)</title><rect class="bar" x="330" y="36" width="346.5" height="28" rx="4"/>
+<text x="340" y="55" class="oninv label">27,786</text></g>
+<g><title>25,779 of 53,565 chunks differ (48.1%)</title><rect class="trk" x="678.5" y="36" width="321.5" height="28" rx="4"/>
+<text x="688.5" y="55" class="label">25,779</text></g>
+<rect class="bar" x="330" y="84" width="12" height="12" rx="2"/><text x="348" y="95" class="small">match</text>
+<rect class="trk" x="410" y="84" width="12" height="12" rx="2"/><text x="428" y="95" class="small">differ</text>
+<text x="330" y="118" class="muted small">A chunk is one statement and what psql prints for it.</text></svg></figure>
+<div class="pair">
+<figure class="diagram"><svg viewBox="0 0 480 250" role="img" aria-label="Number of test files by share of chunks that match: 100% 21, 90–99% 18, 75–89% 24, 50–74% 55, 25–49% 51, 0–24% 66"><title>Number of test files by share of chunks that match: 100% 21, 90–99% 18, 75–89% 24, 50–74% 55, 25–49% 51, 0–24% 66</title>
+<text x="0" y="16" class="label">Files by share of chunks that match</text>
+<line class="grid" x1="72" y1="28" x2="72" y2="214"/>
+<g><title>21 files in the 100% band, 2,213 chunks</title>
+<text x="64" y="51" class="muted small" text-anchor="end">100%</text>
+<rect class="bar hit" x="72" y="36" width="73.5" height="20" rx="4"/>
+<text x="153.5" y="51" class="small label">21</text>
+</g>
+<g><title>18 files in the 90&#8211;99% band, 3,821 chunks</title>
+<text x="64" y="81" class="muted small" text-anchor="end">90&#8211;99%</text>
+<rect class="bar hit" x="72" y="66" width="63.0" height="20" rx="4"/>
+<text x="143.0" y="81" class="small label">18</text>
+</g>
+<g><title>24 files in the 75&#8211;89% band, 6,168 chunks</title>
+<text x="64" y="111" class="muted small" text-anchor="end">75&#8211;89%</text>
+<rect class="bar hit" x="72" y="96" width="84.0" height="20" rx="4"/>
+<text x="164.0" y="111" class="small label">24</text>
+</g>
+<g><title>55 files in the 50&#8211;74% band, 18,181 chunks</title>
+<text x="64" y="141" class="muted small" text-anchor="end">50&#8211;74%</text>
+<rect class="bar hit" x="72" y="126" width="192.5" height="20" rx="4"/>
+<text x="272.5" y="141" class="small label">55</text>
+</g>
+<g><title>51 files in the 25&#8211;49% band, 13,392 chunks</title>
+<text x="64" y="171" class="muted small" text-anchor="end">25&#8211;49%</text>
+<rect class="bar hit" x="72" y="156" width="178.5" height="20" rx="4"/>
+<text x="258.5" y="171" class="small label">51</text>
+</g>
+<g><title>66 files in the 0&#8211;24% band, 9,790 chunks</title>
+<text x="64" y="201" class="muted small" text-anchor="end">0&#8211;24%</text>
+<rect class="bar hit" x="72" y="186" width="231.0" height="20" rx="4"/>
+<text x="311.0" y="201" class="small label">66</text>
+</g>
+<text x="72" y="240" class="muted small">235 files in all</text></svg></figure>
+<figure class="diagram"><svg viewBox="0 0 480 256" role="img" aria-label="Chunks per file, matching and differing, for the eight files with the most matching chunks: psql 1203 of 1358, alter_table 1152 of 1850, numeric 1044 of 1058, jsonb_jsonpath 836 of 836, foreign_key 804 of 1331, plpgsql 751 of 941, jsonb 731 of 1104, privileges 618 of 1433"><title>Chunks per file, matching and differing, for the eight files with the most matching chunks: psql 1203 of 1358, alter_table 1152 of 1850, numeric 1044 of 1058, jsonb_jsonpath 836 of 836, foreign_key 804 of 1331, plpgsql 751 of 941, jsonb 731 of 1104, privileges 618 of 1433</title>
+<text x="0" y="16" class="label">Files with the most matching chunks</text>
+<line class="grid" x1="98.0" y1="28" x2="98.0" y2="218"/>
+<text x="98.0" y="232" class="muted small" text-anchor="middle">0</text>
+<line class="grid" x1="179.1" y1="28" x2="179.1" y2="218"/>
+<text x="179.1" y="232" class="muted small" text-anchor="middle">500</text>
+<line class="grid" x1="260.2" y1="28" x2="260.2" y2="218"/>
+<text x="260.2" y="232" class="muted small" text-anchor="middle">1,000</text>
+<line class="grid" x1="341.2" y1="28" x2="341.2" y2="218"/>
+<text x="341.2" y="232" class="muted small" text-anchor="middle">1,500</text>
+<g><title>psql: 1,203 of 1,358 chunks match (88.6%)</title>
+<text x="90" y="47" class="mono" text-anchor="end">psql</text>
+<rect class="trk" x="98" y="34" width="220.2" height="16" rx="4"/>
+<rect class="bar" x="98" y="34" width="195.1" height="16" rx="4"/>
+<text x="326.2" y="47" class="small label">89%</text>
+</g>
+<g><title>alter_table: 1,152 of 1,850 chunks match (62.3%)</title>
+<text x="90" y="70" class="mono" text-anchor="end">alter_table</text>
+<rect class="trk" x="98" y="57" width="300.0" height="16" rx="4"/>
+<rect class="bar" x="98" y="57" width="186.8" height="16" rx="4"/>
+<text x="406.0" y="70" class="small label">62%</text>
+</g>
+<g><title>numeric: 1,044 of 1,058 chunks match (98.7%)</title>
+<text x="90" y="93" class="mono" text-anchor="end">numeric</text>
+<rect class="trk" x="98" y="80" width="171.6" height="16" rx="4"/>
+<rect class="bar" x="98" y="80" width="169.3" height="16" rx="4"/>
+<text x="277.6" y="93" class="small label">99%</text>
+</g>
+<g><title>jsonb_jsonpath: 836 of 836 chunks match (100.0%)</title>
+<text x="90" y="116" class="mono" text-anchor="end">jsonb_jsonpath</text>
+<rect class="trk" x="98" y="103" width="135.6" height="16" rx="4"/>
+<rect class="bar" x="98" y="103" width="135.6" height="16" rx="4"/>
+<text x="241.6" y="116" class="small label">100%</text>
+</g>
+<g><title>foreign_key: 804 of 1,331 chunks match (60.4%)</title>
+<text x="90" y="139" class="mono" text-anchor="end">foreign_key</text>
+<rect class="trk" x="98" y="126" width="215.8" height="16" rx="4"/>
+<rect class="bar" x="98" y="126" width="130.4" height="16" rx="4"/>
+<text x="321.8" y="139" class="small label">60%</text>
+</g>
+<g><title>plpgsql: 751 of 941 chunks match (79.8%)</title>
+<text x="90" y="162" class="mono" text-anchor="end">plpgsql</text>
+<rect class="trk" x="98" y="149" width="152.6" height="16" rx="4"/>
+<rect class="bar" x="98" y="149" width="121.8" height="16" rx="4"/>
+<text x="258.6" y="162" class="small label">80%</text>
+</g>
+<g><title>jsonb: 731 of 1,104 chunks match (66.2%)</title>
+<text x="90" y="185" class="mono" text-anchor="end">jsonb</text>
+<rect class="trk" x="98" y="172" width="179.0" height="16" rx="4"/>
+<rect class="bar" x="98" y="172" width="118.5" height="16" rx="4"/>
+<text x="285.0" y="185" class="small label">66%</text>
+</g>
+<g><title>privileges: 618 of 1,433 chunks match (43.1%)</title>
+<text x="90" y="208" class="mono" text-anchor="end">privileges</text>
+<rect class="trk" x="98" y="195" width="232.4" height="16" rx="4"/>
+<rect class="bar" x="98" y="195" width="100.2" height="16" rx="4"/>
+<text x="338.4" y="208" class="small label">43%</text>
+</g>
+<rect class="bar" x="98" y="242" width="12" height="12" rx="2"/><text x="116" y="252" class="small">match</text>
+<rect class="trk" x="178" y="242" width="12" height="12" rx="2"/><text x="196" y="252" class="small">differ</text></svg></figure>
+</div>
+<p class="note">Baseline of <code>make qa-regress</code>, run at commit c8043b07; <a href="regress.html">regress.html</a> has the per-feature detail.</p>
+<h3 id="compat-zitadel">Zitadel v4.21.0 runs end to end</h3>
+<figure class="diagram"><svg viewBox="0 0 1000 110" role="img" aria-label="Zitadel v4.21.0 on pqlite, all working: setup from init, console, management API, v2 API"><title>Zitadel v4.21.0 on pqlite, all working: setup from init, console, management API, v2 API</title>
+<g><title>Setup from init: 172 migrations, 69 projections</title><rect class="readb" x="0" y="10" width="220" height="90" rx="6"/>
+<circle fill="var(--read)" cx="26" cy="38" r="11"/><path d="M21 38 L25 42 L32 34" fill="none" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="46" y="43" class="label">Setup from init</text>
+<text x="14" y="68" class="small">172 migrations,</text><text x="14" y="86" class="small">69 projections</text></g>
+<line class="line" x1="226" y1="55" x2="246" y2="55"/><polygon class="head-m" points="254,55 246,51 246,59"/>
+<g><title>Console: login, password change</title><rect class="readb" x="260" y="10" width="220" height="90" rx="6"/>
+<circle fill="var(--read)" cx="286" cy="38" r="11"/><path d="M281 38 L285 42 L292 34" fill="none" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="306" y="43" class="label">Console</text>
+<text x="274" y="68" class="small">login,</text><text x="274" y="86" class="small">password change</text></g>
+<line class="line" x1="486" y1="55" x2="506" y2="55"/><polygon class="head-m" points="514,55 506,51 506,59"/>
+<g><title>Management API: projects, roles</title><rect class="readb" x="520" y="10" width="220" height="90" rx="6"/>
+<circle fill="var(--read)" cx="546" cy="38" r="11"/><path d="M541 38 L545 42 L552 34" fill="none" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="566" y="43" class="label">Management API</text>
+<text x="534" y="68" class="small">projects,</text><text x="534" y="86" class="small">roles</text></g>
+<line class="line" x1="746" y1="55" x2="766" y2="55"/><polygon class="head-m" points="774,55 766,51 766,59"/>
+<g><title>v2 API: users: create, search, delete</title><rect class="readb" x="780" y="10" width="220" height="90" rx="6"/>
+<circle fill="var(--read)" cx="806" cy="38" r="11"/><path d="M801 38 L805 42 L812 34" fill="none" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="826" y="43" class="label">v2 API</text>
+<text x="794" y="68" class="small">users: create,</text><text x="794" y="86" class="small">search, delete</text></g></svg></figure>
+<p class="note">Verified on 2026-12-10 on master.</p>
+<h3 id="compat-diff">Known differences</h3>
+<figure class="diagram"><svg viewBox="0 0 1000 354" role="img" aria-label="Number of documented differences from PostgreSQL by area: Protocol and sessions 19, Objects: DDL, catalogs, partitions 19, INSERT, UPDATE, DELETE 15, Transactions and locks 14, Numeric, date and time 11, Window, grouping and set-returning 11, Composite types 9, Foreign keys and constraints 9, Arrays, JSON and bit strings 9, WITH queries 9, COPY 7, Temp tables 6"><title>Number of documented differences from PostgreSQL by area: Protocol and sessions 19, Objects: DDL, catalogs, partitions 19, INSERT, UPDATE, DELETE 15, Transactions and locks 14, Numeric, date and time 11, Window, grouping and set-returning 11, Composite types 9, Foreign keys and constraints 9, Arrays, JSON and bit strings 9, WITH queries 9, COPY 7, Temp tables 6</title>
+<text x="0" y="16" class="label">Documented differences by area</text>
+<line class="grid" x1="276" y1="28" x2="276" y2="344"/>
+<g><title>Protocol and sessions: 19 differences, e.g. A suspended portal runs its statement to the end at its first Execute; A message that cannot be decoded is an error with a generic text; statement_timeout starts again at each message</title>
+<text x="266" y="51" text-anchor="end">Protocol and sessions</text>
+<rect class="bar" x="276" y="36" width="594" height="20" rx="4"/>
+<text x="878" y="51" class="small label">19</text></g>
+<g><title>Objects: DDL, catalogs, partitions: 19 differences, e.g. The names of operators, collations, text search configurations and ...; pg_shmem_allocations_numa fails at analysis, and pg_numa_available(...; CREATE FUNCTION limits (`LANGUAGE C` and `LANGUAGE sql`)</title>
+<text x="266" y="77" text-anchor="end">Objects: DDL, catalogs, partitions</text>
+<rect class="bar" x="276" y="62" width="594" height="20" rx="4"/>
+<text x="878" y="77" class="small label">19</text></g>
+<g><title>INSERT, UPDATE, DELETE: 15 differences, e.g. nextval in RETURNING of a failed INSERT; A failed bulk INSERT, UPDATE or DELETE is replayed row by row; An INSERT whose source reads the target is materialized first</title>
+<text x="266" y="103" text-anchor="end">INSERT, UPDATE, DELETE</text>
+<rect class="bar" x="276" y="88" width="469" height="20" rx="4"/>
+<text x="753" y="103" class="small label">15</text></g>
+<g><title>Transactions and locks: 14 differences, e.g. A write after a snapshot fails with 40001 after any commit, not onl...; SERIALIZABLE behaves as REPEATABLE READ, and DEFERRABLE has no effect; Write transactions of different sessions run one after another</title>
+<text x="266" y="129" text-anchor="end">Transactions and locks</text>
+<rect class="bar" x="276" y="114" width="438" height="20" rx="4"/>
+<text x="722" y="129" class="small label">14</text></g>
+<g><title>Numeric, date and time: 11 differences, e.g. NaN keeps no sign and no payload in binary output; A volatile numeric output column in ORDER BY, DISTINCT over a volat...; Window functions and INTERSECT ALL are refused, for numeric as for ...</title>
+<text x="266" y="155" text-anchor="end">Numeric, date and time</text>
+<rect class="bar" x="276" y="140" width="344" height="20" rx="4"/>
+<text x="628" y="155" class="small label">11</text></g>
+<g><title>Window, grouping and set-returning: 11 differences, e.g. A LIMIT or OFFSET that uses an outer column, or a volatile one with...; Row comparison is written as AND, OR and a nested comparison, and s...; LATERAL sub-selects run once for each outer row and hold their rows...</title>
+<text x="266" y="181" text-anchor="end">Window, grouping and set-returning</text>
+<rect class="bar" x="276" y="166" width="344" height="20" rx="4"/>
+<text x="628" y="181" class="small label">11</text></g>
+<g><title>Composite types: 9 differences, e.g. Whole-row references: the json functions, count, pg_typeof and a re...; Composite types: CREATE TYPE ... AS, ROW expressions and field sele...; Composite columns hold NULL only, and arrays of composites cannot b...</title>
+<text x="266" y="207" text-anchor="end">Composite types</text>
+<rect class="bar" x="276" y="192" width="281" height="20" rx="4"/>
+<text x="565" y="207" class="small label">9</text></g>
+<g><title>Foreign keys and constraints: 9 differences, e.g. A deferred foreign key is reported at COMMIT from the table, not fr...; Errors inside a foreign key action are SQLite&#x27;s own; Rows that a foreign key action changes fire no triggers</title>
+<text x="266" y="233" text-anchor="end">Foreign keys and constraints</text>
+<rect class="bar" x="276" y="218" width="281" height="20" rx="4"/>
+<text x="565" y="233" class="small label">9</text></g>
+<g><title>Arrays, JSON and bit strings: 9 differences, e.g. Array functions that pqlite does not have; Arrays compare through a sort key: a size limit, the first of equal...; Arrays of a few MB can fail with 53200, and some constructors and o...</title>
+<text x="266" y="259" text-anchor="end">Arrays, JSON and bit strings</text>
+<rect class="bar" x="276" y="244" width="281" height="20" rx="4"/>
+<text x="565" y="259" class="small label">9</text></g>
+<g><title>WITH queries: 9 differences, e.g. A WITH query on INSERT, UPDATE or DELETE is evaluated at each refer...; A recursive WITH query takes only the forms that SQLite runs row by...; An endless recursive WITH query ends at an outer LIMIT only when it...</title>
+<text x="266" y="285" text-anchor="end">WITH queries</text>
+<rect class="bar" x="276" y="270" width="281" height="20" rx="4"/>
+<text x="565" y="285" class="small label">9</text></g>
+<g><title>COPY: 7 differences, e.g. COPY FROM checks foreign keys per batch of 500 rows; COPY FROM sequence draws after a failed batch; A failing COPY (INSERT/UPDATE/DELETE ... RETURNING) TO sends no rows</title>
+<text x="266" y="311" text-anchor="end">COPY</text>
+<rect class="bar" x="276" y="296" width="219" height="20" rx="4"/>
+<text x="503" y="311" class="small label">7</text></g>
+<g><title>Temp tables: 6 differences, e.g. Temporary tables live in the database file; Temporary schema numbers and the end of a session; Temporary objects of other sessions</title>
+<text x="266" y="337" text-anchor="end">Temp tables</text>
+<rect class="bar" x="276" y="322" width="188" height="20" rx="4"/>
+<text x="472" y="337" class="small label">6</text></g></svg></figure>
+<p class="note">All 138 are described in <a href="https://github.com/LeanFoundry/pqlite/blob/main/docs/differences.md">differences.md</a>.</p>
+<h2 id="performance">Speed and size</h2>
+<figure class="diagram"><svg viewBox="0 0 1000 296" role="img" aria-label="pqlite as a share of PostgreSQL 18.7 at 64 MB: Writes, 1 client 96%, Writes, 8 clients 78%, Reads, 1 client 81%, Reads, 8 clients 75%, Peak memory 58%, Disk 19%, Binary 34%"><title>pqlite as a share of PostgreSQL 18.7 at 64 MB: Writes, 1 client 96%, Writes, 8 clients 78%, Reads, 1 client 81%, Reads, 8 clients 75%, Peak memory 58%, Disk 19%, Binary 34%</title>
+<line class="grid" x1="150" y1="24" x2="150" y2="270"/>
+<text x="150" y="286" class="muted small" text-anchor="middle">0%</text>
+<line class="grid" x1="500" y1="24" x2="500" y2="270"/>
+<text x="500" y="286" class="muted small" text-anchor="middle">50%</text>
+<line class="grid" x1="850" y1="24" x2="850" y2="270"/>
+<text x="850" y="286" class="muted small" text-anchor="middle">100%</text>
+<text x="860" y="32" class="muted small">PostgreSQL 18.7 = 100%</text>
+<text x="0" y="34" class="label">Throughput (higher is better)</text>
+<g><title>Writes, 1 client: 96% of PostgreSQL, 319 tx/s against 333 for PostgreSQL</title>
+<text x="140" y="61" text-anchor="end">Writes, 1 client</text>
+<rect class="bar" x="150" y="46" width="672" height="20" rx="4"/>
+<text x="830" y="61" class="small label">96%</text></g>
+<g><title>Writes, 8 clients: 78% of PostgreSQL, 363 tx/s against 468</title>
+<text x="140" y="87" text-anchor="end">Writes, 8 clients</text>
+<rect class="bar" x="150" y="72" width="546" height="20" rx="4"/>
+<text x="704" y="87" class="small label">78%</text></g>
+<g><title>Reads, 1 client: 81% of PostgreSQL, 4,662 tx/s against 5,727</title>
+<text x="140" y="113" text-anchor="end">Reads, 1 client</text>
+<rect class="bar" x="150" y="98" width="567" height="20" rx="4"/>
+<text x="725" y="113" class="small label">81%</text></g>
+<g><title>Reads, 8 clients: 75% of PostgreSQL, 35,489 tx/s against 47,556</title>
+<text x="140" y="139" text-anchor="end">Reads, 8 clients</text>
+<rect class="bar" x="150" y="124" width="525" height="20" rx="4"/>
+<text x="683" y="139" class="small label">75%</text></g>
+<text x="0" y="180" class="label">Footprint (lower is better)</text>
+<g><title>Peak memory: 58% of PostgreSQL, 37.3 MB against 64.0 MB (whole round, 64 MB limit)</title>
+<text x="140" y="207" text-anchor="end">Peak memory</text>
+<rect class="bar" x="150" y="192" width="406" height="20" rx="4"/>
+<text x="564" y="207" class="small label">58%</text></g>
+<g><title>Disk: 19% of PostgreSQL, 13.5 MB against 71.2 MB</title>
+<text x="140" y="233" text-anchor="end">Disk</text>
+<rect class="bar" x="150" y="218" width="133" height="20" rx="4"/>
+<text x="291" y="233" class="small label">19%</text></g>
+<g><title>Binary: 34% of PostgreSQL, 23.4 MB against 69.3 MB</title>
+<text x="140" y="259" text-anchor="end">Binary</text>
+<rect class="bar" x="150" y="244" width="238" height="20" rx="4"/>
+<text x="396" y="259" class="small label">34%</text></g></svg></figure>
+<p class="note">Each target limited to 64 MB, medians of 3 rounds: <a href="performance.html">performance.html</a>.</p>
+<h2 id="reports">Reports</h2>
+<ul>
+<li><a href="performance.html">Performance</a>: pqlite against PostgreSQL 18.7 and in-process SQLite, all at 64 MB: throughput, CPU, memory, disk and binary size.</li>
+<li><a href="regress.html">Regression suite</a>: PostgreSQL 18.7&#39;s 235 regression files run against pqlite, what works and what does not, and what Zitadel needs.</li>
+</ul>
+<h2 id="reference">Reference</h2>
+<ul>
+<li><a href="https://github.com/LeanFoundry/pqlite/blob/main/docs/differences.md">Differences from PostgreSQL</a>: behavior that differs from PostgreSQL 18.7, each with an example.</li>
+<li><a href="https://github.com/LeanFoundry/pqlite/blob/main/docs/builtins.tsv">Built-in functions</a>: the 3,398 functions of PostgreSQL 18.7&#39;s <code>pg_proc</code>, tab-separated.</li>
+</ul>
+<h2 id="history">History</h2>
+<ul>
+</ul>
+</main>
+</div>
+<script>
+(function () {
+  var b = document.body, t = document.getElementById('nav-toggle');
+  function label() { t.textContent = b.classList.contains('nav-collapsed') ? 'Show contents' : 'Hide contents'; t.setAttribute('aria-expanded', !b.classList.contains('nav-collapsed')); }
+  if (window.innerWidth < 1100) b.classList.add('nav-collapsed');
+  label();
+  t.addEventListener('click', function () { b.classList.toggle('nav-collapsed'); label(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference · pqlite</title>
+<meta name="description" content="Every command, flag, environment variable, setting and admin route of the pqlite binary, and what it does not protect.">
+<meta property="og:title" content="Reference · pqlite">
+<meta property="og:description" content="Every command, flag, environment variable, setting and admin route of the pqlite binary, and what it does not protect.">
+<meta name="theme-color" content="#F3F8F6" media="(prefers-color-scheme: light)" data-auto="#F3F8F6">
+<meta name="theme-color" content="#09130F" media="(prefers-color-scheme: dark)" data-auto="#09130F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='8' fill='%23047857'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'%3E%3Cellipse cx='16' cy='11' rx='7' ry='3'/%3E%3Cpath d='M9 11v10c0 1.7 3.1 3 7 3s7-1.3 7-3V11M9 16c0 1.7 3.1 3 7 3s7-1.3 7-3'/%3E%3C/g%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('pqlite-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preload" href="fonts/Sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/RedHatMono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="bar">
+    <button type="button" class="iconbtn navtoggle" aria-controls="side" aria-expanded="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span class="vh">Contents</span>
+    </button>
+    <a class="brand" href="./" rel="home"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="8" fill="var(--accent)"/><g fill="none" stroke="var(--on-accent)" stroke-width="2" stroke-linejoin="round"><ellipse cx="16" cy="11" rx="7" ry="3"/><path d="M9 11v10c0 1.7 3.1 3 7 3s7-1.3 7-3V11M9 16c0 1.7 3.1 3 7 3s7-1.3 7-3"/></g></svg>pqlite</a>
+    <nav class="pages" aria-label="Site">
+      <a href="./">Overview</a>
+      <a href="quickstart.html">Quick start</a>
+      <a href="replica.html">Replica</a>
+      <a href="backups.html">Backups and S3</a>
+      <a href="compatibility.html">Compatibility</a>
+      <a href="performance.html">Performance</a>
+      <a href="reference.html" aria-current="page">Reference</a>
+    </nav>
+    <span class="spacer"></span>
+    <button type="button" class="theme" hidden>
+      <svg class="i-auto" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+      <svg class="i-light" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+      <svg class="i-dark" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <span class="vh">Theme: </span><span class="theme-label">Auto</span>
+    </button>
+    <a class="gh" href="https://github.com/LeanFoundry/pqlite" aria-label="Source on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</header>
+
+<div class="frame">
+<aside class="side" id="side" aria-label="Contents">
+  <h2>On this page</h2>
+  <ol class="sections">
+    <li><a href="#commands">Commands</a></li>
+    <li><a href="#serve">serve</a></li>
+    <li class="sub"><a href="#serve-pg">PostgreSQL port</a></li>
+    <li class="sub"><a href="#serve-repl">Replica, admin and S3</a></li>
+    <li><a href="#restore-ref">restore</a></li>
+    <li><a href="#env">Environment variables</a></li>
+    <li><a href="#settings">Settings</a></li>
+    <li><a href="#admin">Admin routes</a></li>
+    <li class="sub"><a href="#metrics">Metrics</a></li>
+    <li><a href="#security">Security notes</a></li>
+  </ol>
+  <div class="pagelist"><h2>Pages</h2>
+  <ol>
+    <li><a href="./">Overview</a></li>
+    <li><a href="quickstart.html">Quick start</a></li>
+    <li><a href="replica.html">Replica</a></li>
+    <li><a href="backups.html">Backups and S3</a></li>
+    <li><a href="compatibility.html">Compatibility</a></li>
+    <li><a href="performance.html">Performance</a></li>
+  </ol></div>
+</aside>
+
+<main id="main" class="doc">
+<div class="pagehead">
+  <h1>Reference</h1>
+  <p class="lede">Every command, flag, environment variable, setting and admin route of the <code>pqlite</code> binary, and what it does not protect.</p>
+</div>
+<section id="commands" aria-labelledby="commands-h">
+  <div class="sh"><span class="no">01</span><h2 id="commands-h">Commands</h2></div>
+  <div class="tablewrap"><table class="ref">
+    <thead><tr><th>Command</th><th>Does</th></tr></thead>
+    <tbody>
+      <tr><td><code>pqlite initdb -D DIR [-U user]</code></td><td>Creates <code>pqlite.db</code> and <code>pqlite.db.lock</code> in <code>DIR</code>.</td></tr>
+      <tr><td><code>pqlite serve -D DIR [options]</code></td><td>Runs the server. A replica needs no <code>initdb</code>; see <a href="replica.html">Replica</a>.</td></tr>
+      <tr><td><code>pqlite restore --s3 … --to DIR</code></td><td>Builds a data directory from the bucket of a node that streamed to S3.</td></tr>
+      <tr><td><code>pqlite version</code></td><td>Prints <code>pqlite 0.0.0-dev (PostgreSQL 18.7 compatible)</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Flags take one dash or two. <code>-h</code> is the host, so <code>pqlite serve --help</code> lists the options.</p>
+</section>
+
+<section id="serve" aria-labelledby="serve-h">
+  <div class="sh"><span class="no">02</span><h2 id="serve-h">serve</h2></div>
+  <h3 id="serve-pg">PostgreSQL port</h3>
+  <div class="tablewrap"><table class="ref">
+    <thead><tr><th>Flag</th><th>Default</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Flag"><code>-D DIR</code></td><td data-label="Default"><code>$PQLITE_DATA</code></td><td data-label="Meaning">The data directory.</td></tr>
+      <tr><td data-label="Flag"><code>-h ADDR</code></td><td data-label="Default"><code>localhost</code></td><td data-label="Meaning">TCP listen addresses, comma-separated; <code>*</code> for all.</td></tr>
+      <tr><td data-label="Flag"><code>-p PORT</code></td><td data-label="Default"><code>5432</code></td><td data-label="Meaning">TCP port.</td></tr>
+      <tr><td data-label="Flag"><code>-k DIR</code></td><td data-label="Default">none</td><td data-label="Meaning">Directory for a Unix socket, <code>.s.PGSQL.PORT</code>.</td></tr>
+      <tr><td data-label="Flag"><code>-U USER</code></td><td data-label="Default"><code>postgres</code></td><td data-label="Meaning">The one user that may connect.</td></tr>
+      <tr><td data-label="Flag"><code>--auth METHOD</code></td><td data-label="Default"><code>trust</code></td><td data-label="Meaning"><code>trust</code>, or <code>scram-sha-256</code> with the password in <code>$PQLITE_PASSWORD</code>. SCRAM without the variable is an error.</td></tr>
+      <tr><td data-label="Flag"><code>-c name=value</code></td><td data-label="Default"></td><td data-label="Meaning">Sets a setting at start; repeatable. See <a href="#settings">Settings</a>.</td></tr>
+    </tbody>
+  </table></div>
+  <h3 id="serve-repl">Replica, admin and S3</h3>
+  <p>Giving <code>--primary</code>, <code>--cluster-key-file</code> or <code>--s3</code> turns on the change log and the admin routes. The <code>cluster</code> in a flag name stands for the replication key.</p>
+  <div class="tablewrap"><table class="ref">
+    <thead><tr><th>Flag</th><th>Default</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Flag"><code>--cluster-key-file FILE</code></td><td data-label="Default">none</td><td data-label="Meaning">The replication key, shared by a primary and its replicas: at least 32 bytes as raw bytes or hex or base64 text. A comma-separated list of files is a rotation. Turns the change log on.</td></tr>
+      <tr><td data-label="Flag"><code>--listen ADDR</code></td><td data-label="Default"><code>:8301</code></td><td data-label="Meaning">Where a primary serves its replicas. Needs the key. A replica opens it too.</td></tr>
+      <tr><td data-label="Flag"><code>--primary HOST:PORT</code></td><td data-label="Default">none</td><td data-label="Meaning">Runs a replica of the primary at its <code>--listen</code> address. Needs the key.</td></tr>
+      <tr><td data-label="Flag"><code>--admin ADDR</code></td><td data-label="Default"><code>127.0.0.1:8080</code></td><td data-label="Meaning">Admin, health and metrics routes. No authentication.</td></tr>
+      <tr><td data-label="Flag"><code>--s3 s3://BUCKET/PREFIX</code></td><td data-label="Default">none</td><td data-label="Meaning">The S3 target of backups and the change stream.</td></tr>
+      <tr><td data-label="Flag"><code>--s3-endpoint URL</code></td><td data-label="Default"><code>$PQLITE_S3_ENDPOINT</code></td><td data-label="Meaning">Endpoint of the S3 service. Required with <code>--s3</code>.</td></tr>
+      <tr><td data-label="Flag"><code>--s3-region R</code></td><td data-label="Default"><code>$PQLITE_S3_REGION</code>, then <code>us-east-1</code></td><td data-label="Meaning">Region of the S3 service.</td></tr>
+      <tr><td data-label="Flag"><code>--stream-interval D</code></td><td data-label="Default"><code>1m</code></td><td data-label="Meaning">How often new changes go to S3 as a segment, a Go duration. <code>0</code> turns the stream off.</td></tr>
+      <tr><td data-label="Flag"><code>--backup-schedule CRON</code></td><td data-label="Default"><code>0 0 * * *</code></td><td data-label="Meaning">Five-field cron in UTC for base backups; empty for none.</td></tr>
+      <tr><td data-label="Flag"><code>--backup-retain N</code></td><td data-label="Default"><code>28</code></td><td data-label="Meaning">Bases to keep, at least 1. Counts only with the stream off.</td></tr>
+      <tr><td data-label="Flag"><code>--backup-months N</code></td><td data-label="Default"><code>12</code></td><td data-label="Meaning">UTC calendar months that keep their newest base beyond the 14-day window; <code>0</code> for none.</td></tr>
+    </tbody>
+  </table></div>
+  <p>A flag with nothing to act on fails with exit code 2 before anything opens:</p>
+<pre><span class="o">--s3-endpoint: required with --s3
+--listen needs --cluster-key-file
+--primary needs --cluster-key-file
+--admin needs --primary, --cluster-key-file or --s3</span></pre>
+  <p>The same holds for <code>--s3-endpoint</code>, <code>--s3-region</code>, <code>--stream-interval</code>, <code>--backup-schedule</code>, <code>--backup-retain</code> and <code>--backup-months</code> without <code>--s3</code>. Without <code>--primary</code>, <code>--cluster-key-file</code> and <code>--s3</code>, <code>serve</code> is a plain single node.</p>
+</section>
+
+<section id="restore-ref" aria-labelledby="restore-ref-h">
+  <div class="sh"><span class="no">03</span><h2 id="restore-ref-h">restore</h2></div>
+  <div class="tablewrap"><table class="ref">
+    <thead><tr><th>Flag</th><th>Default</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Flag"><code>--s3 s3://BUCKET/PREFIX</code></td><td data-label="Default">required</td><td data-label="Meaning">The target the node streamed to.</td></tr>
+      <tr><td data-label="Flag"><code>--s3-endpoint URL</code></td><td data-label="Default"><code>$PQLITE_S3_ENDPOINT</code></td><td data-label="Meaning">Endpoint of the S3 service.</td></tr>
+      <tr><td data-label="Flag"><code>--s3-region R</code></td><td data-label="Default"><code>$PQLITE_S3_REGION</code>, then <code>us-east-1</code></td><td data-label="Meaning">Region of the S3 service.</td></tr>
+      <tr><td data-label="Flag"><code>--to DIR</code></td><td data-label="Default">required</td><td data-label="Meaning">The data directory to build. It must not hold a database.</td></tr>
+      <tr><td data-label="Flag"><code>--index N</code></td><td data-label="Default">the last change</td><td data-label="Meaning">The last change to apply.</td></tr>
+      <tr><td data-label="Flag"><code>--time T</code></td><td data-label="Default">the last change</td><td data-label="Meaning">An RFC 3339 time; applies the changes committed at or before it. Exclusive with <code>--index</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Exit code 0 on success, 1 on a failed restore, 2 on a usage error. <a href="backups.html#restore">Backups and S3</a> lists the restore errors.</p>
+</section>
+
+<section id="env" aria-labelledby="env-h">
+  <div class="sh"><span class="no">04</span><h2 id="env-h">Environment variables</h2></div>
+  <div class="tablewrap"><table class="ref">
+    <thead><tr><th>Variable</th><th>Used by</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Variable"><code>PQLITE_DATA</code></td><td data-label="Used by">initdb, serve</td><td data-label="Meaning">The data directory when <code>-D</code> is not given.</td></tr>
+      <tr><td data-label="Variable"><code>PQLITE_PASSWORD</code></td><td data-label="Used by">serve</td><td data-label="Meaning">The password for <code>--auth scram-sha-256</code>.</td></tr>
+      <tr><td data-label="Variable"><code>PQLITE_S3_ENDPOINT</code></td><td data-label="Used by">serve, restore</td><td data-label="Meaning">Default of <code>--s3-endpoint</code>.</td></tr>
+      <tr><td data-label="Variable"><code>PQLITE_S3_REGION</code></td><td data-label="Used by">serve, restore</td><td data-label="Meaning">Default of <code>--s3-region</code>.</td></tr>
+      <tr><td data-label="Variable"><code>PQLITE_S3_ACCESS_KEY_ID</code></td><td data-label="Used by">serve, restore</td><td data-label="Meaning">The S3 access key.</td></tr>
+      <tr><td data-label="Variable"><code>PQLITE_S3_SECRET_KEY</code></td><td data-label="Used by">serve, restore</td><td data-label="Meaning">The S3 secret key.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="settings" aria-labelledby="settings-h">
+  <div class="sh"><span class="no">05</span><h2 id="settings-h">Settings</h2></div>
+  <p>Every <code>pqlite.*</code> setting except <code>statement_mem</code> is fixed at start with <code>-c name=value</code>. <code>SHOW name</code> reads one. <code>max_connections</code> shows 128 and <code>pg_settings</code> does not exist.</p>
+  <div class="tablewrap"><table class="ref">
+    <thead><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Setting"><code>pqlite.memory_limit</code></td><td data-label="Default"><code>128MB</code></td><td data-label="Meaning">The memory the server may use for data. At least 1 MB.</td></tr>
+      <tr><td data-label="Setting"><code>pqlite.pool_size</code></td><td data-label="Default"><code>4</code></td><td data-label="Meaning">The number of read statements executing at once. Snapshot transactions use up to this number minus one.</td></tr>
+      <tr><td data-label="Setting"><code>pqlite.statement_mem</code></td><td data-label="Default"><code>8MB</code></td><td data-label="Meaning">The memory one statement may reserve. Settable per session.</td></tr>
+      <tr><td data-label="Setting"><code>pqlite.max_message_size</code></td><td data-label="Default"><code>8MB</code></td><td data-label="Meaning">The largest message a client may send.</td></tr>
+      <tr><td data-label="Setting"><code>pqlite.max_prepared_statements</code></td><td data-label="Default"><code>256</code></td><td data-label="Meaning">Named prepared statements one session may hold.</td></tr>
+      <tr><td data-label="Setting"><code>pqlite.recv_timeout</code></td><td data-label="Default"><code>30s</code></td><td data-label="Meaning">How long a client may stall part-way through a message.</td></tr>
+      <tr><td data-label="Setting"><code>pqlite.send_timeout</code></td><td data-label="Default"><code>30s</code></td><td data-label="Meaning">How long a client may stop reading before it is dropped.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="admin" aria-labelledby="admin-h">
+  <div class="sh"><span class="no">06</span><h2 id="admin-h">Admin routes</h2></div>
+  <p>They are served on <code>--admin</code>, with no authentication. The backup routes exist only with <code>--s3</code>; on a replica they answer 503 <code>backups run on the primary</code> until promotion.</p>
+  <div class="tablewrap"><table class="ref">
+    <thead><tr><th>Route</th><th>Answers</th></tr></thead>
+    <tbody>
+      <tr><td><code>GET /healthz</code></td><td><code>ok</code> while the node is open.</td></tr>
+      <tr><td><code>GET /readyz</code></td><td><code>ready</code>, or 503 with the reason: a replica says <code>copying</code> until its first copy ends.</td></tr>
+      <tr><td><code>GET /metrics</code></td><td>Prometheus metrics, below.</td></tr>
+      <tr><td><code>GET /admin/v1/status</code></td><td>JSON: <code>node_id</code>, <code>state</code> (<code>primary</code> or <code>replica</code>), <code>applied_index</code>; a replica adds <code>replica</code> (<code>primary</code>, <code>connected</code>, <code>primary_index</code>, <code>lag_entries</code>, <code>lag_ms</code>, <code>base_copies</code>); a primary adds <code>replicas</code> (<code>node_id</code>, <code>remote</code>, <code>connected</code>, <code>acked_index</code>, <code>lag_entries</code>, <code>last_ack_at</code>) and <code>log</code> (<code>first_index</code>, <code>last_index</code>, <code>bytes</code>, <code>max_bytes</code>). With the stream, also <code>s3_uploaded_index</code>, and <code>backups_error</code> while backups fail to open.</td></tr>
+      <tr><td><code>POST /admin/v1/promote</code></td><td>Promotes a replica and answers with its status. 409 <code>stream: the node is not a replica</code> on any other node.</td></tr>
+      <tr><td><code>POST /admin/v1/backups</code></td><td>Starts a base backup. Needs an <code>Idempotency-Key</code> header of 1 to 256 bytes, or an <code>idempotency_key</code> field in the JSON body.</td></tr>
+      <tr><td><code>GET /admin/v1/backups</code></td><td>The catalog of backups.</td></tr>
+      <tr><td><code>GET /admin/v1/backups/jobs</code></td><td>The backup jobs.</td></tr>
+      <tr><td><code>GET /admin/v1/backups/status</code></td><td>The state of the backups.</td></tr>
+      <tr><td><code>GET /admin/v1/backups/{id}</code></td><td>One backup or job, by id.</td></tr>
+      <tr><td><code>DELETE /admin/v1/backups/{id}</code></td><td>Deletes a backup.</td></tr>
+    </tbody>
+  </table></div>
+  <h3 id="metrics">Metrics</h3>
+  <div class="tablewrap"><table class="ref">
+    <thead><tr><th>Metric</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>pqlite_applied_index</code></td><td>The highest change applied to the database.</td></tr>
+      <tr><td><code>pqlite_replication_lag_entries</code></td><td>Changes a replica is behind its primary; 0 on a primary.</td></tr>
+      <tr><td><code>pqlite_s3_stream_lag_seconds</code></td><td>How far the upload to S3 is behind. Only with the stream.</td></tr>
+      <tr><td><code>pqlite_backup_open_failed</code></td><td>1 while the node cannot open its backups and retries.</td></tr>
+    </tbody>
+  </table></div>
+  <p>The Go runtime and process metrics of the Prometheus client library come with them.</p>
+</section>
+
+<section id="security" aria-labelledby="security-h">
+  <div class="sh"><span class="no">07</span><h2 id="security-h">Security notes</h2></div>
+  <div class="callout">
+    <p><b>The admin port has no authentication.</b> Anyone who reaches it can promote a replica, start and delete backups and read the status. It listens on <code>127.0.0.1</code> by default; keep it on a private address or behind a proxy that checks callers.</p>
+  </div>
+  <ul>
+    <li><b>The PostgreSQL port has no TLS.</b> It refuses a TLS request, and a client with <code>sslmode=require</code> fails. Reach it over a private network, a tunnel or the Unix socket.</li>
+    <li><b>The default is <code>--auth trust</code>.</b> Any client that reaches the port connects as the one user. Keep <code>-h</code> on a loopback or private address, or use <code>--auth scram-sha-256</code>.</li>
+    <li><b><code>--listen</code> binds all interfaces by default.</b> The replication link is TLS and needs the replication key, but give <code>--listen</code> an explicit private address when a primary has replicas.</li>
+    <li><b>The replication key is a secret.</b> Keep its file mode at 600. Whoever has it can read the whole database from a primary.</li>
+    <li><b>S3 keys come from the environment</b>, so they do not show in the process list. pqlite sets no server-side encryption on its uploads and encrypts nothing itself; turn on default encryption in the bucket.</li>
+    <li><b>Nothing fences a failed primary</b> when you promote a replica; see <a href="replica.html#promote">Replica</a>.</li>
+  </ul>
+</section>
+
+<footer>
+  <p>pqlite is licensed under <a href="https://github.com/LeanFoundry/pqlite/blob/HEAD/LICENSE">Apache-2.0</a>; the portions ported from PostgreSQL keep the PostgreSQL License (<a href="https://github.com/LeanFoundry/pqlite/blob/HEAD/NOTICE.md">NOTICE.md</a>). Sora and Red Hat Mono fonts are licensed under the SIL OFL 1.1 (<a href="OFL-sora.txt">Sora</a>, <a href="OFL-red-hat-mono.txt">Red Hat Mono</a>).</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PostgreSQL compatibility · pqlite</title>
+<meta name="description" content="pqlite runs PostgreSQL&#x27;s own regression suite and matches 51.9% of its expected output. What differs is listed in the repository, one entry for each difference.">
+<meta property="og:title" content="PostgreSQL compatibility · pqlite">
+<meta property="og:description" content="pqlite runs PostgreSQL&#x27;s own regression suite and matches 51.9% of its expected output. What differs is listed in the repository, one entry for each difference.">
+<meta name="theme-color" content="#F3F8F6" media="(prefers-color-scheme: light)" data-auto="#F3F8F6">
+<meta name="theme-color" content="#09130F" media="(prefers-color-scheme: dark)" data-auto="#09130F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='8' fill='%23047857'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'%3E%3Cellipse cx='16' cy='11' rx='7' ry='3'/%3E%3Cpath d='M9 11v10c0 1.7 3.1 3 7 3s7-1.3 7-3V11M9 16c0 1.7 3.1 3 7 3s7-1.3 7-3'/%3E%3C/g%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('pqlite-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preload" href="fonts/Sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/RedHatMono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="bar">
+    <button type="button" class="iconbtn navtoggle" aria-controls="side" aria-expanded="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span class="vh">Contents</span>
+    </button>
+    <a class="brand" href="./" rel="home"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="8" fill="var(--accent)"/><g fill="none" stroke="var(--on-accent)" stroke-width="2" stroke-linejoin="round"><ellipse cx="16" cy="11" rx="7" ry="3"/><path d="M9 11v10c0 1.7 3.1 3 7 3s7-1.3 7-3V11M9 16c0 1.7 3.1 3 7 3s7-1.3 7-3"/></g></svg>pqlite</a>
+    <nav class="pages" aria-label="Site">
+      <a href="./">Overview</a>
+      <a href="quickstart.html">Quick start</a>
+      <a href="replica.html">Replica</a>
+      <a href="backups.html">Backups and S3</a>
+      <a href="compatibility.html" aria-current="page">Compatibility</a>
+      <a href="performance.html">Performance</a>
+      <a href="reference.html">Reference</a>
+    </nav>
+    <span class="spacer"></span>
+    <button type="button" class="theme" hidden>
+      <svg class="i-auto" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+      <svg class="i-light" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+      <svg class="i-dark" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <span class="vh">Theme: </span><span class="theme-label">Auto</span>
+    </button>
+    <a class="gh" href="https://github.com/LeanFoundry/pqlite" aria-label="Source on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</header>
+
+<div class="frame">
+<aside class="side" id="side" aria-label="Contents">
+  <h2>On this page</h2>
+  <ol class="sections">
+    <li><a href="#result">Regression suite</a></li>
+    <li><a href="#tiers">By area</a></li>
+    <li><a href="#works">What works</a></li>
+    <li><a href="#refused">What is refused</a></li>
+    <li><a href="#zitadel">Zitadel</a></li>
+    <li><a href="#differences">Differences from PostgreSQL</a></li>
+  </ol>
+  <div class="pagelist"><h2>Pages</h2>
+  <ol>
+    <li><a href="./">Overview</a></li>
+    <li><a href="quickstart.html">Quick start</a></li>
+    <li><a href="replica.html">Replica</a></li>
+    <li><a href="backups.html">Backups and S3</a></li>
+    <li><a href="performance.html">Performance</a></li>
+    <li><a href="reference.html">Reference</a></li>
+  </ol></div>
+</aside>
+
+<main id="main" class="doc">
+<div class="pagehead">
+  <h1>PostgreSQL compatibility</h1>
+  <p class="lede">pqlite runs PostgreSQL's own regression suite and matches 51.9% of its expected output. What differs is listed in the repository, one entry for each difference.</p>
+</div>
+<section id="result" aria-labelledby="result-h">
+  <div class="sh"><span class="no">01</span><h2 id="result-h">Regression suite</h2></div>
+  <div class="tablewrap"><table class="ref">
+    <thead><tr><th></th><th>Output chunks that match</th><th>Files identical to the expected output</th></tr></thead>
+    <tbody>
+      <tr><td data-label="">PostgreSQL 18.7</td><td data-label="Output chunks that match" class="num">100%</td><td data-label="Files identical to the expected output" class="num">235 of 235</td></tr>
+      <tr><td data-label="">pqlite</td><td data-label="Output chunks that match" class="num">51.9% (27,786 of 53,565)</td><td data-label="Files identical to the expected output" class="num">21 of 235</td></tr>
+    </tbody>
+  </table></div>
+  <p>Run on 2026-12-19 with <code>make qa-regress</code>: all 235 files of PostgreSQL 18.7's <code>parallel_schedule</code>, 4 minutes. The expected output is PostgreSQL's own, vendored unchanged from tag <code>REL_18_7</code>. PostgreSQL itself was not rerun: that needs a PostgreSQL source build.</p>
+  <p>A chunk is one statement plus what psql printed for it, an expected error included. It matches when the output is identical, or holds the same rows in another order and the statement has no <code>ORDER BY</code>. A file passes only when every byte matches, so the chunk share is the useful measure. A refused statement often fails the chunks after it: a table it should have created is missing.</p>
+</section>
+
+<section id="tiers" aria-labelledby="tiers-h">
+  <div class="sh"><span class="no">02</span><h2 id="tiers-h">By area</h2></div>
+  <div class="chart">
+    <h3>Output chunks that match PostgreSQL 18.7, by area of the suite (%)</h3>
+    <ol class="rows">
+      <li class="row hl"><span class="lab">All 235 files</span>
+        <span class="track" tabindex="0" data-name="All 235 files" data-size="51.9%" data-how="27,786 of 53,565 output chunks match PostgreSQL 18.7."><span class="fill" style="--w:0.5187"></span><span class="val">51.9</span></span></li>
+      <li class="row"><span class="lab">A1 Scalar types and basics</span>
+        <span class="track" tabindex="0" data-name="A1 Scalar types and basics" data-size="79.5%" data-how="4,625 of 5,820 output chunks match PostgreSQL 18.7."><span class="fill" style="--w:0.7947"></span><span class="val">79.5</span></span></li>
+      <li class="row"><span class="lab">A2 Core queries, DML and transactions</span>
+        <span class="track" tabindex="0" data-name="A2 Core queries, DML and transactions" data-size="56.3%" data-how="5,411 of 9,609 output chunks match PostgreSQL 18.7."><span class="fill" style="--w:0.5631"></span><span class="val">56.3</span></span></li>
+      <li class="row"><span class="lab">A3 Ranges, geometry, JSON, jsonpath</span>
+        <span class="track" tabindex="0" data-name="A3 Ranges, geometry, JSON, jsonpath" data-size="55.5%" data-how="2,758 of 4,967 output chunks match PostgreSQL 18.7."><span class="fill" style="--w:0.5553"></span><span class="val">55.5</span></span></li>
+      <li class="row"><span class="lab">A4 Platform-specific expected output</span>
+        <span class="track" tabindex="0" data-name="A4 Platform-specific expected output" data-size="16.2%" data-how="248 of 1,530 output chunks match PostgreSQL 18.7."><span class="fill" style="--w:0.1621"></span><span class="val">16.2</span></span></li>
+      <li class="row"><span class="lab">B1 DDL, constraints and catalog objects</span>
+        <span class="track" tabindex="0" data-name="B1 DDL, constraints and catalog objects" data-size="50.7%" data-how="6,021 of 11,872 output chunks match PostgreSQL 18.7."><span class="fill" style="--w:0.5072"></span><span class="val">50.7</span></span></li>
+      <li class="row"><span class="lab">B2 Roles and privileges</span>
+        <span class="track" tabindex="0" data-name="B2 Roles and privileges" data-size="46.7%" data-how="802 of 1,716 output chunks match PostgreSQL 18.7."><span class="fill" style="--w:0.4674"></span><span class="val">46.7</span></span></li>
+      <li class="row"><span class="lab">B3 PL/pgSQL, triggers, rules</span>
+        <span class="track" tabindex="0" data-name="B3 PL/pgSQL, triggers, rules" data-size="54.9%" data-how="2,172 of 3,956 output chunks match PostgreSQL 18.7."><span class="fill" style="--w:0.5490"></span><span class="val">54.9</span></span></li>
+      <li class="row"><span class="lab">B4 Inheritance and partitioning</span>
+        <span class="track" tabindex="0" data-name="B4 Inheritance and partitioning" data-size="42.1%" data-how="708 of 1,681 output chunks match PostgreSQL 18.7."><span class="fill" style="--w:0.4212"></span><span class="val">42.1</span></span></li>
+      <li class="row"><span class="lab">B5 psql and catalog self-checks</span>
+        <span class="track" tabindex="0" data-name="B5 psql and catalog self-checks" data-size="87.3%" data-how="1,851 of 2,121 output chunks match PostgreSQL 18.7."><span class="fill" style="--w:0.8727"></span><span class="val">87.3</span></span></li>
+      <li class="row"><span class="lab">X1 Planner output (EXPLAIN)</span>
+        <span class="track" tabindex="0" data-name="X1 Planner output (EXPLAIN)" data-size="34.3%" data-how="1,509 of 4,396 output chunks match PostgreSQL 18.7."><span class="fill" style="--w:0.3433"></span><span class="val">34.3</span></span></li>
+      <li class="row"><span class="lab">X2 Index access-method internals</span>
+        <span class="track" tabindex="0" data-name="X2 Index access-method internals" data-size="22.8%" data-how="202 of 886 output chunks match PostgreSQL 18.7."><span class="fill" style="--w:0.2280"></span><span class="val">22.8</span></span></li>
+      <li class="row"><span class="lab">X3 Replication, foreign data, tablespaces</span>
+        <span class="track" tabindex="0" data-name="X3 Replication, foreign data, tablespaces" data-size="32.9%" data-how="888 of 2,702 output chunks match PostgreSQL 18.7."><span class="fill" style="--w:0.3286"></span><span class="val">32.9</span></span></li>
+      <li class="row"><span class="lab">X4 Full-text search</span>
+        <span class="track" tabindex="0" data-name="X4 Full-text search" data-size="1.3%" data-how="11 of 820 output chunks match PostgreSQL 18.7."><span class="fill" style="--w:0.0134"></span><span class="val">1.3</span></span></li>
+      <li class="row"><span class="lab">X5 Row-level security</span>
+        <span class="track" tabindex="0" data-name="X5 Row-level security" data-size="32.4%" data-how="404 of 1,245 output chunks match PostgreSQL 18.7."><span class="fill" style="--w:0.3245"></span><span class="val">32.4</span></span></li>
+      <li class="row"><span class="lab">X6 Multi-version concurrency internals</span>
+        <span class="track" tabindex="0" data-name="X6 Multi-version concurrency internals" data-size="72.1%" data-how="176 of 244 output chunks match PostgreSQL 18.7."><span class="fill" style="--w:0.7213"></span><span class="val">72.1</span></span></li>
+    </ol>
+    <div class="axis" aria-hidden="true"><i></i><div><span>0</span><span style="--x:0.25">25</span><span style="--x:0.5">50</span><span style="--x:0.75">75</span><span style="--x:1">100</span></div></div>
+  </div>
+  <p class="note">2,191 of the failing chunks are <code>EXPLAIN</code> output, which pqlite does not produce.</p>
+</section>
+
+<section id="works" aria-labelledby="works-h">
+  <div class="sh"><span class="no">03</span><h2 id="works-h">What works</h2></div>
+  <p>Scalar types and their functions match 79.5% (A1), and psql with the catalog checks 87.3% (B5). The files closest to PostgreSQL:</p>
+  <div class="tablewrap"><table class="ref">
+    <thead><tr><th>Test</th><th>Matching chunks</th><th>Share</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Test"><code>numeric</code></td><td data-label="Matching chunks" class="num">1,044 of 1,058</td><td data-label="Share" class="num">98.7%</td></tr>
+      <tr><td data-label="Test"><code>date</code></td><td data-label="Matching chunks" class="num">271 of 271</td><td data-label="Share" class="num">100.0%</td></tr>
+      <tr><td data-label="Test"><code>interval</code></td><td data-label="Matching chunks" class="num">442 of 446</td><td data-label="Share" class="num">99.1%</td></tr>
+      <tr><td data-label="Test"><code>timestamptz</code></td><td data-label="Matching chunks" class="num">405 of 406</td><td data-label="Share" class="num">99.8%</td></tr>
+      <tr><td data-label="Test"><code>horology</code></td><td data-label="Matching chunks" class="num">395 of 399</td><td data-label="Share" class="num">99.0%</td></tr>
+      <tr><td data-label="Test"><code>uuid</code></td><td data-label="Matching chunks" class="num">65 of 68</td><td data-label="Share" class="num">95.6%</td></tr>
+      <tr><td data-label="Test"><code>int4</code></td><td data-label="Matching chunks" class="num">95 of 101</td><td data-label="Share" class="num">94.1%</td></tr>
+      <tr><td data-label="Test"><code>float8</code></td><td data-label="Matching chunks" class="num">172 of 184</td><td data-label="Share" class="num">93.5%</td></tr>
+      <tr><td data-label="Test"><code>enum</code></td><td data-label="Matching chunks" class="num">159 of 172</td><td data-label="Share" class="num">92.4%</td></tr>
+      <tr><td data-label="Test"><code>transactions</code></td><td data-label="Matching chunks" class="num">356 of 433</td><td data-label="Share" class="num">82.2%</td></tr>
+      <tr><td data-label="Test"><code>plpgsql</code></td><td data-label="Matching chunks" class="num">751 of 941</td><td data-label="Share" class="num">79.8%</td></tr>
+      <tr><td data-label="Test"><code>jsonb</code></td><td data-label="Matching chunks" class="num">731 of 1,104</td><td data-label="Share" class="num">66.2%</td></tr>
+      <tr><td data-label="Test"><code>alter_table</code></td><td data-label="Matching chunks" class="num">1,152 of 1,850</td><td data-label="Share" class="num">62.3%</td></tr>
+      <tr><td data-label="Test"><code>arrays</code></td><td data-label="Matching chunks" class="num">300 of 519</td><td data-label="Share" class="num">57.8%</td></tr>
+      <tr><td data-label="Test"><code>join</code></td><td data-label="Matching chunks" class="num">561 of 1,022</td><td data-label="Share" class="num">54.9%</td></tr>
+    </tbody>
+  </table></div>
+  <p>These 21 files match byte for byte: <code>boolean</code>, <code>char</code>, <code>varchar</code>, <code>int2</code>, <code>oid</code>, <code>md5</code>, <code>date</code>, <code>time</code>, <code>timetz</code>, <code>timestamp</code>, <code>comments</code>, <code>roleattributes</code>, <code>sanity_check</code>, <code>select_implicit</code>, <code>delete</code>, <code>prepared_xacts</code>, <code>psql_crosstab</code>, <code>portals_p2</code>, <code>jsonpath</code>, <code>jsonb_jsonpath</code> and <code>numa</code>.</p>
+</section>
+
+<section id="refused" aria-labelledby="refused-h">
+  <div class="sh"><span class="no">04</span><h2 id="refused-h">What is refused</h2></div>
+  <p>A statement pqlite does not run fails with SQLSTATE 0A000 and <code>is not supported in pqlite yet</code>. These were counted in the server log of the run of 2026-12-19:</p>
+  <div class="tablewrap"><table class="ref">
+    <thead><tr><th>Feature</th><th>Refused statements</th></tr></thead>
+    <tbody>
+      <tr><td><code>EXPLAIN</code>: SQLite plans differently, so PostgreSQL's plan text cannot be reproduced and this is not planned</td><td class="num">2,399</td></tr>
+      <tr><td>Changing views, <code>CREATE RULE</code></td><td class="num">625</td></tr>
+      <tr><td>Set-returning functions in some forms, for example <code>generate_series</code> in a CTE</td><td class="num">614</td></tr>
+      <tr><td>Full-text search: <code>tsvector</code>, <code>tsquery</code>, <code>regconfig</code></td><td class="num">528</td></tr>
+      <tr><td>Publications, subscriptions, foreign data, tablespaces</td><td class="num">445</td></tr>
+      <tr><td>Table inheritance, <code>PARTITION BY HASH</code>, some <code>ALTER TABLE</code> forms on partitioned tables (LIST and RANGE partitioning, sub-partitions, <code>ATTACH</code> and <code>DETACH PARTITION</code> work)</td><td class="num">444</td></tr>
+      <tr><td><code>CREATE AGGREGATE</code>, <code>CREATE STATISTICS</code>, <code>REINDEX</code></td><td class="num">419</td></tr>
+      <tr><td>Roles beyond catalog rows (<code>SET ROLE</code>, <code>ALTER ROLE … SET</code>, <code>REASSIGN OWNED</code>, <code>DROP OWNED</code>, <code>ALTER DEFAULT PRIVILEGES</code>) and row-level security (<code>CREATE POLICY</code>)</td><td class="num">311</td></tr>
+      <tr><td>Range and multirange types</td><td class="num">279</td></tr>
+      <tr><td>PL/pgSQL statement forms pqlite does not run (<code>FOR</code> over a query and cursors work)</td><td class="num">101</td></tr>
+      <tr><td><code>MERGE</code> forms that stay refused (<code>MERGE</code> itself works)</td><td class="num">6</td></tr>
+    </tbody>
+  </table></div>
+  <p>Roles are catalog rows: there is one user, no login per role and no privilege check.</p>
+</section>
+
+<section id="zitadel" aria-labelledby="zitadel-h">
+  <div class="sh"><span class="no">05</span><h2 id="zitadel-h">Zitadel</h2></div>
+  <p>Zitadel v4.21.0 runs on pqlite. <code>make qa-zitadel</code>, checked on 2026-12-18, records <code>zitadel start-from-init</code> against PostgreSQL 18 in Docker, then replays the 4,343 statements Zitadel sent against pqlite: 0 failures.</p>
+  <p>By hand on 2026-12-09 and 2026-12-10: <code>start-from-init</code> creates the schema and starts; the console works for login, password change, projects, roles, OIDC applications, users and user grants; the OIDC code flow works for authorize, token, refresh, userinfo and introspect.</p>
+  <p>One difference showed: a v2 session created at once after its user fails with <code>User could not be found</code>. pqlite commits the three projections of that user one after another, later than PostgreSQL does, and Zitadel does not wait for them.</p>
+  <p>Zitadel passes while the suite scores 51.9%: the suite tests every feature, and most of what fails (<code>EXPLAIN</code>, row-level security, range types, full-text search, <code>CREATE RULE</code>) is not something Zitadel uses.</p>
+</section>
+
+<section id="differences" aria-labelledby="differences-h">
+  <div class="sh"><span class="no">06</span><h2 id="differences-h">Differences from PostgreSQL</h2></div>
+  <p><a href="https://github.com/LeanFoundry/pqlite/blob/HEAD/docs/differences.md">docs/differences.md</a> in the repository has 138 entries, each with the PostgreSQL behaviour, the pqlite behaviour and a statement that shows it. Four that change how an application behaves:</p>
+  <ul>
+    <li><b>One writer.</b> A write transaction takes the one writer at its first write and keeps it until <code>COMMIT</code> or <code>ROLLBACK</code>. Writes of different sessions run one after another, each with its own sync.</li>
+    <li><b><code>SERIALIZABLE</code> is <code>REPEATABLE READ</code>.</b> pqlite has no serializable snapshot isolation. <code>SHOW transaction_isolation</code> still prints <code>serializable</code>.</li>
+    <li><b>A snapshot write fails after any commit.</b> In a <code>REPEATABLE READ</code> transaction that has read, the first write fails with 40001 if any transaction committed since, even to another table. PostgreSQL fails only when the target row changed.</li>
+    <li><b>Snapshots hold a read slot.</b> Such a transaction holds one of the <code>pqlite.pool_size</code> read connections (4 by default); at most 3 hold one at a time and a fourth waits.</li>
+  </ul>
+</section>
+
+<p class="next"><a href="performance.html">Performance →</a></p>
+
+<footer>
+  <p>pqlite is licensed under <a href="https://github.com/LeanFoundry/pqlite/blob/HEAD/LICENSE">Apache-2.0</a>; the portions ported from PostgreSQL keep the PostgreSQL License (<a href="https://github.com/LeanFoundry/pqlite/blob/HEAD/NOTICE.md">NOTICE.md</a>). Sora and Red Hat Mono fonts are licensed under the SIL OFL 1.1 (<a href="OFL-sora.txt">Sora</a>, <a href="OFL-red-hat-mono.txt">Red Hat Mono</a>).</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

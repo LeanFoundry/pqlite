@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance · pqlite</title>
+<meta name="description" content="pqlite against PostgreSQL 18.7, both direct with 2 CPUs and 128 MB each, on pgbench&#x27;s TPC-B workload, measured on 2026-12-21. It writes and reads at 76 to 89% of PostgreSQL&#x27;s rate with less than a third of its memory.">
+<meta property="og:title" content="Performance · pqlite">
+<meta property="og:description" content="pqlite against PostgreSQL 18.7, both direct with 2 CPUs and 128 MB each, on pgbench&#x27;s TPC-B workload, measured on 2026-12-21. It writes and reads at 76 to 89% of PostgreSQL&#x27;s rate with less than a third of its memory.">
+<meta name="theme-color" content="#F3F8F6" media="(prefers-color-scheme: light)" data-auto="#F3F8F6">
+<meta name="theme-color" content="#09130F" media="(prefers-color-scheme: dark)" data-auto="#09130F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='8' fill='%23047857'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'%3E%3Cellipse cx='16' cy='11' rx='7' ry='3'/%3E%3Cpath d='M9 11v10c0 1.7 3.1 3 7 3s7-1.3 7-3V11M9 16c0 1.7 3.1 3 7 3s7-1.3 7-3'/%3E%3C/g%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('pqlite-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preload" href="fonts/Sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/RedHatMono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="bar">
+    <button type="button" class="iconbtn navtoggle" aria-controls="side" aria-expanded="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span class="vh">Contents</span>
+    </button>
+    <a class="brand" href="./" rel="home"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="8" fill="var(--accent)"/><g fill="none" stroke="var(--on-accent)" stroke-width="2" stroke-linejoin="round"><ellipse cx="16" cy="11" rx="7" ry="3"/><path d="M9 11v10c0 1.7 3.1 3 7 3s7-1.3 7-3V11M9 16c0 1.7 3.1 3 7 3s7-1.3 7-3"/></g></svg>pqlite</a>
+    <nav class="pages" aria-label="Site">
+      <a href="./">Overview</a>
+      <a href="quickstart.html">Quick start</a>
+      <a href="replica.html">Replica</a>
+      <a href="backups.html">Backups and S3</a>
+      <a href="compatibility.html">Compatibility</a>
+      <a href="performance.html" aria-current="page">Performance</a>
+      <a href="reference.html">Reference</a>
+    </nav>
+    <span class="spacer"></span>
+    <button type="button" class="theme" hidden>
+      <svg class="i-auto" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+      <svg class="i-light" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+      <svg class="i-dark" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <span class="vh">Theme: </span><span class="theme-label">Auto</span>
+    </button>
+    <a class="gh" href="https://github.com/LeanFoundry/pqlite" aria-label="Source on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</header>
+
+<div class="frame">
+<aside class="side" id="side" aria-label="Contents">
+  <h2>On this page</h2>
+  <ol class="sections">
+    <li><a href="#speed">Speed</a></li>
+    <li><a href="#cost">Cost</a></li>
+    <li><a href="#method">How it was measured</a></li>
+  </ol>
+  <div class="pagelist"><h2>Pages</h2>
+  <ol>
+    <li><a href="./">Overview</a></li>
+    <li><a href="quickstart.html">Quick start</a></li>
+    <li><a href="replica.html">Replica</a></li>
+    <li><a href="backups.html">Backups and S3</a></li>
+    <li><a href="compatibility.html">Compatibility</a></li>
+    <li><a href="reference.html">Reference</a></li>
+  </ol></div>
+</aside>
+
+<main id="main" class="doc">
+<div class="pagehead">
+  <h1>Performance</h1>
+  <p class="lede">pqlite against PostgreSQL 18.7, both direct with 2 CPUs and 128 MB each, on pgbench's TPC-B workload, measured on 2026-12-21. It writes and reads at 76 to 89% of PostgreSQL's rate with less than a third of its memory.</p>
+</div>
+<section id="speed" aria-labelledby="speed-h">
+  <div class="sh"><span class="no">01</span><h2 id="speed-h">Speed</h2></div>
+  <div class="chart">
+    <h3>Transactions per second, share of PostgreSQL (%): higher is better</h3>
+    <ol class="rows">
+      <li class="row hl"><span class="lab">Writes<small>1 client</small></span>
+        <span class="track" tabindex="0" data-name="Write, 1 client" data-size="89%" data-how="316 against 355 TPC-B transactions per second."><span class="fill" style="--w:0.8900"></span><span class="val">89</span></span></li>
+      <li class="row hl"><span class="lab">Writes<small>8 clients</small></span>
+        <span class="track" tabindex="0" data-name="Write, 8 clients" data-size="76%" data-how="367 against 484 TPC-B transactions per second."><span class="fill" style="--w:0.7600"></span><span class="val">76</span></span></li>
+      <li class="row hl"><span class="lab">Reads<small>1 client</small></span>
+        <span class="track" tabindex="0" data-name="Read, 1 client" data-size="79%" data-how="4,566 against 5,753 point selects per second."><span class="fill" style="--w:0.7900"></span><span class="val">79</span></span></li>
+      <li class="row hl"><span class="lab">Reads<small>8 clients</small></span>
+        <span class="track" tabindex="0" data-name="Read, 8 clients" data-size="85%" data-how="38,613 against 45,644 point selects per second."><span class="fill" style="--w:0.8500"></span><span class="val">85</span></span></li>
+    </ol>
+    <div class="axis" aria-hidden="true"><i></i><div><span>0</span><span style="--x:0.5">50</span><span style="--x:1">100 = PostgreSQL</span></div></div>
+  </div>
+  <div class="tablewrap"><table class="ref">
+    <thead><tr><th>Workload, per second</th><th>PostgreSQL</th><th>pqlite</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Workload, per second">Write: TPC-B, 1 client</td><td data-label="PostgreSQL" class="num">355</td><td data-label="pqlite" class="num">316 (89%)</td></tr>
+      <tr><td data-label="Workload, per second">Write: TPC-B, 8 clients</td><td data-label="PostgreSQL" class="num">484</td><td data-label="pqlite" class="num">367 (76%)</td></tr>
+      <tr><td data-label="Workload, per second">Read: point select, 1 client</td><td data-label="PostgreSQL" class="num">5,753</td><td data-label="pqlite" class="num">4,566 (79%)</td></tr>
+      <tr><td data-label="Workload, per second">Read: point select, 8 clients</td><td data-label="PostgreSQL" class="num">45,644</td><td data-label="pqlite" class="num">38,613 (85%)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Writes trail PostgreSQL more at 8 clients: pqlite commits through one writer, and PostgreSQL syncs several commits at once. Both sync every commit to disk.</p>
+</section>
+
+<section id="cost" aria-labelledby="cost-h">
+  <div class="sh"><span class="no">02</span><h2 id="cost-h">Cost</h2></div>
+  <div class="chart">
+    <h3>Resources, share of PostgreSQL (%): lower is better</h3>
+    <ol class="rows">
+      <li class="row hl"><span class="lab">CPU per write<small>1 client</small></span>
+        <span class="track" tabindex="0" data-name="CPU per write, 1 client" data-size="148%" data-how="2,235 against 1,510 microseconds of CPU per transaction, server and client together."><span class="fill" style="--w:0.9867"></span><span class="val">148</span></span></li>
+      <li class="row hl"><span class="lab">CPU per write<small>8 clients</small></span>
+        <span class="track" tabindex="0" data-name="CPU per write, 8 clients" data-size="111%" data-how="1,868 against 1,689 microseconds."><span class="fill" style="--w:0.7400"></span><span class="val">111</span></span></li>
+      <li class="row hl"><span class="lab">CPU per read<small>1 client</small></span>
+        <span class="track" tabindex="0" data-name="CPU per read, 1 client" data-size="140%" data-how="287 against 205 microseconds."><span class="fill" style="--w:0.9333"></span><span class="val">140</span></span></li>
+      <li class="row hl"><span class="lab">CPU per read<small>8 clients</small></span>
+        <span class="track" tabindex="0" data-name="CPU per read, 8 clients" data-size="97%" data-how="94 against 97 microseconds."><span class="fill" style="--w:0.6467"></span><span class="val">97</span></span></li>
+      <li class="row hl"><span class="lab">Peak memory<small>whole round</small></span>
+        <span class="track" tabindex="0" data-name="Peak memory" data-size="30%" data-how="37.8 against 128.0 MB, cgroup memory.current with file cache."><span class="fill" style="--w:0.2000"></span><span class="val">30</span></span></li>
+      <li class="row hl"><span class="lab">Idle memory<small>10 s after the load</small></span>
+        <span class="track" tabindex="0" data-name="Idle memory" data-size="18%" data-how="21.0 against 116.9 MB."><span class="fill" style="--w:0.1200"></span><span class="val">18</span></span></li>
+      <li class="row hl"><span class="lab">Disk<small>after the rounds</small></span>
+        <span class="track" tabindex="0" data-name="Disk" data-size="20%" data-how="14.1 against 71.1 MB."><span class="fill" style="--w:0.1333"></span><span class="val">20</span></span></li>
+      <li class="row hl"><span class="lab">Binary</span>
+        <span class="track" tabindex="0" data-name="Binary" data-size="43%" data-how="30.0 against 69.3 MB: postgres 10.5 MB and 39 shared libraries 58.8 MB."><span class="fill" style="--w:0.2867"></span><span class="val">43</span></span></li>
+    </ol>
+    <div class="axis" aria-hidden="true"><i></i><div><span>0</span><span style="--x:0.3333">50</span><span style="--x:0.6667">100 = PostgreSQL</span><span style="--x:1">150</span></div></div>
+  </div>
+  <div class="tablewrap"><table class="ref">
+    <thead><tr><th>CPU per transaction (µs)</th><th>PostgreSQL</th><th>pqlite</th></tr></thead>
+    <tbody>
+      <tr><td data-label="CPU per transaction (µs)">Write, 1 client</td><td data-label="PostgreSQL" class="num">1,510</td><td data-label="pqlite" class="num">2,235 (148%)</td></tr>
+      <tr><td data-label="CPU per transaction (µs)">Write, 8 clients</td><td data-label="PostgreSQL" class="num">1,689</td><td data-label="pqlite" class="num">1,868 (111%)</td></tr>
+      <tr><td data-label="CPU per transaction (µs)">Read, 1 client</td><td data-label="PostgreSQL" class="num">205</td><td data-label="pqlite" class="num">287 (140%)</td></tr>
+      <tr><td data-label="CPU per transaction (µs)">Read, 8 clients</td><td data-label="PostgreSQL" class="num">97</td><td data-label="pqlite" class="num">94 (97%)</td></tr>
+    </tbody>
+  </table></div>
+  <p>CPU is server plus client, in separate cgroups. At 8 clients pqlite reads at PostgreSQL's CPU cost; with one client it needs 40 to 48% more.</p>
+  <div class="tablewrap"><table class="ref">
+    <thead><tr><th>Memory, disk and binary (MB)</th><th>PostgreSQL</th><th>pqlite</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Memory, disk and binary (MB)">Idle memory, 10 s after the load</td><td data-label="PostgreSQL" class="num">116.9</td><td data-label="pqlite" class="num">21.0 (18%)</td></tr>
+      <tr><td data-label="Memory, disk and binary (MB)">Idle memory without file cache</td><td data-label="PostgreSQL" class="num">32.6</td><td data-label="pqlite" class="num">9.2 (28%)</td></tr>
+      <tr><td data-label="Memory, disk and binary (MB)">Peak memory, whole round</td><td data-label="PostgreSQL" class="num">128.0</td><td data-label="pqlite" class="num">37.8 (30%)</td></tr>
+      <tr><td data-label="Memory, disk and binary (MB)">Disk</td><td data-label="PostgreSQL" class="num">71.1</td><td data-label="pqlite" class="num">14.1 (20%)</td></tr>
+      <tr><td data-label="Memory, disk and binary (MB)">Binary</td><td data-label="PostgreSQL" class="num">69.3</td><td data-label="pqlite" class="num">30.0 (43%)</td></tr>
+    </tbody>
+  </table></div>
+  <p>PostgreSQL reached its 128 MB limit 364 times and reclaimed file cache without an out-of-memory kill; pqlite peaked at 37.8 MB. Memory without file cache is anonymous memory, plus PostgreSQL's 27.1 MB of shared buffers. PostgreSQL's binary is the <code>postgres</code> binary (10.5 MB) and 39 shared libraries (58.8 MB, glibc excluded); pqlite's is the stripped linux/amd64 <code>pqlite</code> command with the replica and S3 code.</p>
+</section>
+
+<section id="method" aria-labelledby="method-h">
+  <div class="sh"><span class="no">03</span><h2 id="method-h">How it was measured</h2></div>
+  <div class="tablewrap"><table class="ref">
+    <thead><tr><th>Target</th><th>What runs</th></tr></thead>
+    <tbody>
+      <tr><td>PostgreSQL 18.7</td><td>Container <code>postgres:18-bookworm</code>, clients connect directly (no pooler), with <code>shared_buffers=32MB</code>, <code>max_connections=20</code>, <code>work_mem=1MB</code>, <code>fsync=on</code>, <code>synchronous_commit=on</code> and <code>wal_sync_method=fdatasync</code>; <code>--cpus 2</code>, 128 MB without swap.</td></tr>
+      <tr><td>pqlite</td><td><code>pqlite serve</code> of 2026-12-21 with <code>pqlite.memory_limit=128MB</code> and otherwise its defaults; a cgroup with <code>cpu.max</code> of 2 CPUs and <code>memory.max</code> of 128 MB without swap.</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>Workload.</b> pgbench scale 1: 1 branch, 10 tellers, 100,000 accounts. Write is the TPC-B transaction (3 updates, 1 select, 1 insert). Read is one account balance by key.</li>
+    <li><b>Steps.</b> 1 s warm-up, 6 s measured, 3 rounds on a fresh database each, targets rotated round by round. Figures are medians of the 3 rounds.</li>
+    <li><b>Client.</b> The same pgx v5 client for pqlite and PostgreSQL: one pooled connection per client, prepared statements, READ COMMITTED, over loopback.</li>
+    <li><b>Host.</b> AMD Ryzen 7 9700X, 8 threads, 15.6 GB, WSL2 (Linux 6.18.54.1), Go 1.27.2, all data on one ext4 disk. The client runs in its own cgroup without limits.</li>
+    <li><b>Errors.</b> 0 errors and 0 out-of-memory kills.</li>
+  </ul>
+  <p>Not measured: a mixed read and write load, more than 8 clients, latency percentiles, and variation between days (each cell is one run of 3 rounds). <a href="docs/performance.html">The report of 2026-12-09</a> ran at 64 MB without a CPU limit and adds an in-process SQLite for reference.</p>
+</section>
+
+<p class="next"><a href="reference.html">Reference →</a></p>
+
+<footer>
+  <p>pqlite is licensed under <a href="https://github.com/LeanFoundry/pqlite/blob/HEAD/LICENSE">Apache-2.0</a>; the portions ported from PostgreSQL keep the PostgreSQL License (<a href="https://github.com/LeanFoundry/pqlite/blob/HEAD/NOTICE.md">NOTICE.md</a>). Sora and Red Hat Mono fonts are licensed under the SIL OFL 1.1 (<a href="OFL-sora.txt">Sora</a>, <a href="OFL-red-hat-mono.txt">Red Hat Mono</a>).</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

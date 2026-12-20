@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backups and S3 · pqlite</title>
+<meta name="description" content="With --s3 a node puts its change log in a bucket every minute and takes base backups on a schedule. pqlite restore rebuilds a data directory as of the last change, a change index or a time.">
+<meta property="og:title" content="Backups and S3 · pqlite">
+<meta property="og:description" content="With --s3 a node puts its change log in a bucket every minute and takes base backups on a schedule. pqlite restore rebuilds a data directory as of the last change, a change index or a time.">
+<meta name="theme-color" content="#F3F8F6" media="(prefers-color-scheme: light)" data-auto="#F3F8F6">
+<meta name="theme-color" content="#09130F" media="(prefers-color-scheme: dark)" data-auto="#09130F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='8' fill='%23047857'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'%3E%3Cellipse cx='16' cy='11' rx='7' ry='3'/%3E%3Cpath d='M9 11v10c0 1.7 3.1 3 7 3s7-1.3 7-3V11M9 16c0 1.7 3.1 3 7 3s7-1.3 7-3'/%3E%3C/g%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('pqlite-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preload" href="fonts/Sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/RedHatMono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="bar">
+    <button type="button" class="iconbtn navtoggle" aria-controls="side" aria-expanded="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span class="vh">Contents</span>
+    </button>
+    <a class="brand" href="./" rel="home"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="8" fill="var(--accent)"/><g fill="none" stroke="var(--on-accent)" stroke-width="2" stroke-linejoin="round"><ellipse cx="16" cy="11" rx="7" ry="3"/><path d="M9 11v10c0 1.7 3.1 3 7 3s7-1.3 7-3V11M9 16c0 1.7 3.1 3 7 3s7-1.3 7-3"/></g></svg>pqlite</a>
+    <nav class="pages" aria-label="Site">
+      <a href="./">Overview</a>
+      <a href="quickstart.html">Quick start</a>
+      <a href="replica.html">Replica</a>
+      <a href="backups.html" aria-current="page">Backups and S3</a>
+      <a href="compatibility.html">Compatibility</a>
+      <a href="performance.html">Performance</a>
+      <a href="reference.html">Reference</a>
+    </nav>
+    <span class="spacer"></span>
+    <button type="button" class="theme" hidden>
+      <svg class="i-auto" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+      <svg class="i-light" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+      <svg class="i-dark" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <span class="vh">Theme: </span><span class="theme-label">Auto</span>
+    </button>
+    <a class="gh" href="https://github.com/LeanFoundry/pqlite" aria-label="Source on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</header>
+
+<div class="frame">
+<aside class="side" id="side" aria-label="Contents">
+  <h2>On this page</h2>
+  <ol class="sections">
+    <li><a href="#bucket">What is in the bucket</a></li>
+    <li><a href="#stream">The change stream</a></li>
+    <li><a href="#bases">Base backups</a></li>
+    <li><a href="#retention">Retention</a></li>
+    <li><a href="#restore">Restore</a></li>
+  </ol>
+  <div class="pagelist"><h2>Pages</h2>
+  <ol>
+    <li><a href="./">Overview</a></li>
+    <li><a href="quickstart.html">Quick start</a></li>
+    <li><a href="replica.html">Replica</a></li>
+    <li><a href="compatibility.html">Compatibility</a></li>
+    <li><a href="performance.html">Performance</a></li>
+    <li><a href="reference.html">Reference</a></li>
+  </ol></div>
+</aside>
+
+<main id="main" class="doc">
+<div class="pagehead">
+  <h1>Backups and S3</h1>
+  <p class="lede">With <code>--s3</code> a node puts its change log in a bucket every minute and takes base backups on a schedule. <code>pqlite restore</code> rebuilds a data directory as of the last change, a change index or a time.</p>
+</div>
+<section id="bucket" aria-labelledby="bucket-h">
+  <div class="sh"><span class="no">01</span><h2 id="bucket-h">What is in the bucket</h2></div>
+  <p>Everything sits under the prefix of <code>--s3 s3://bucket/prefix</code>. The database name in the layout is <code>pg</code>.</p>
+  <div class="tablewrap"><table class="ref">
+    <thead><tr><th>Object</th><th>Holds</th></tr></thead>
+    <tbody>
+      <tr><td><code>bk-&lt;id&gt;/</code></td><td>A base: a copy of <code>pqlite.db</code> made with <code>VACUUM INTO</code>, with the history and the change index it holds.</td></tr>
+      <tr><td><code>log/pg/&lt;history&gt;/&lt;first&gt;-&lt;last&gt;.seg</code></td><td>The change log from index <code>first</code> to <code>last</code> (20 digits each), compressed with zstd. Every entry has a CRC-32C and the segment a SHA-256. One object per upload, written with <code>If-None-Match</code> so that nothing is overwritten.</td></tr>
+      <tr><td><code>log/pg/&lt;history&gt;/&lt;first&gt;-&lt;last&gt;.h.seg</code></td><td>One hour of the log as one object. It is built once the hour has passed; the minute segments it covers are deleted 30 minutes later.</td></tr>
+    </tbody>
+  </table></div>
+  <p>A history is one continuous run of the change log. A new one starts the first time the log runs on a database, after the stream was off, after a promotion and after a restore. A restore applies only the segments of its base's history.</p>
+</section>
+
+<section id="stream" aria-labelledby="stream-h">
+  <div class="sh"><span class="no">02</span><h2 id="stream-h">The change stream</h2></div>
+  <p>The stream uploads the new changes as one segment every <code>--stream-interval</code> (default one minute; <code>0</code> turns it off). Writes never wait for S3. A failed upload retries after a wait that doubles up to 1 minute. The stream needs the change log, so <code>--s3</code> turns it on even without a replication key.</p>
+  <ul>
+    <li><code>pqlite_s3_stream_lag_seconds</code> on <code>/metrics</code> shows how far the upload is behind.</li>
+    <li><code>s3_uploaded_index</code> in <code>GET /admin/v1/status</code> is the highest change in the bucket.</li>
+    <li>A crash loses at most the changes of one interval plus the upload lag.</li>
+  </ul>
+</section>
+
+<section id="bases" aria-labelledby="bases-h">
+  <div class="sh"><span class="no">03</span><h2 id="bases-h">Base backups</h2></div>
+  <p>A base is a full copy of the database. <code>--backup-schedule</code> is a five-field cron in UTC, <code>0 0 * * *</code> (every day at 00:00) by default; an empty value means no scheduled bases. The node keeps its job state and staging files in <code>backup-standalone/</code> in the data directory.</p>
+  <p>The stream also asks for a base when a new history starts, when the segments after the newest base pass 1 GiB, and after a gap in the segments. It asks again after each upload until a base covers the request.</p>
+  <p>To take a base by hand, <code>POST /admin/v1/backups</code> with an <code>Idempotency-Key</code> header of 1 to 256 bytes. <a href="reference.html#admin">Reference</a> lists the other backup routes.</p>
+  <p>Backups run on the primary. If the node cannot open its backups at start, it serves anyway and retries after 1 second, doubling up to 1 minute. <code>backups_error</code> in the status and <code>pqlite_backup_open_failed</code> = 1 show that it is retrying.</p>
+</section>
+
+<section id="retention" aria-labelledby="retention-h">
+  <div class="sh"><span class="no">04</span><h2 id="retention-h">Retention</h2></div>
+  <p>With the stream on, retention keeps:</p>
+  <ul>
+    <li>every base and segment of the last 14 days (fixed, with no flag);</li>
+    <li>the newest base before that window, so the oldest point in the window can be restored;</li>
+    <li>the newest base of each of the last <code>--backup-months</code> UTC months (default 12; <code>0</code> for none), without segments.</li>
+  </ul>
+  <p>The segments of a history with no kept base are deleted, except those of the current history. <code>--backup-retain</code> (default 28) counts bases only when the stream is off, with <code>--stream-interval 0</code>; the node then applies that count and the 14-day limit to the bases, and keeps the monthly ones.</p>
+  <p>A monthly base has no segments. To go back to one, restore the base alone with <code>--index</code> at its change index; the error for an older point names it.</p>
+</section>
+
+<section id="restore" aria-labelledby="restore-h">
+  <div class="sh"><span class="no">05</span><h2 id="restore-h">Restore</h2></div>
+  <p>Restore runs offline and needs no running node. It takes the newest base at or before the point, checks it, and applies the segments of its history after it, up to the point.</p>
+<pre>pqlite restore --s3 s3://my-bucket/app --s3-endpoint https://s3.example.com \
+  --to /srv/restored [--s3-region R] [--index N | --time 2026-12-21T10:00:00Z]
+<span class="o">restored /srv/restored to index N (base bk-ID at index M, K segments)</span>
+
+pqlite serve -D /srv/restored -h 127.0.0.1 -p 5432</pre>
+  <ul>
+    <li>With neither <code>--index</code> nor <code>--time</code>, restore goes to the last change in the segments.</li>
+    <li><code>--index N</code> is the last change to apply; <code>--time</code> is an RFC 3339 time, and restore applies the changes committed at or before it. The two are exclusive.</li>
+    <li><code>--to</code> must not hold a database yet. The S3 keys come from <code>$PQLITE_S3_ACCESS_KEY_ID</code> and <code>$PQLITE_S3_SECRET_KEY</code>.</li>
+    <li>The node that starts on the result begins a new history with its own segment prefix, and asks for a base at once.</li>
+  </ul>
+  <div class="tablewrap"><table class="ref">
+    <thead><tr><th>Outcome</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>A note that the base has no change log history</td><td>The newest base was taken before the log started on its database, so no segment applies and you get the base alone. An <code>--index</code> past it is an error.</td></tr>
+      <tr><td>The point is older than the kept segments</td><td>An error that names the base's index and where the first segment after it starts. Restore the base alone with <code>--index</code> at the base's index, or choose a later point.</td></tr>
+      <tr><td>A gap in the segments</td><td>An error: the next segment starts after the index reached. Restore from a base taken after the gap.</td></tr>
+      <tr><td>An index past the last segment</td><td>An error: the segments end before it.</td></tr>
+      <tr><td>No base at or before the point</td><td>An error: the bucket holds no base that old.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<p class="next"><a href="compatibility.html">Compatibility →</a></p>
+
+<footer>
+  <p>pqlite is licensed under <a href="https://github.com/LeanFoundry/pqlite/blob/HEAD/LICENSE">Apache-2.0</a>; the portions ported from PostgreSQL keep the PostgreSQL License (<a href="https://github.com/LeanFoundry/pqlite/blob/HEAD/NOTICE.md">NOTICE.md</a>). Sora and Red Hat Mono fonts are licensed under the SIL OFL 1.1 (<a href="OFL-sora.txt">Sora</a>, <a href="OFL-red-hat-mono.txt">Red Hat Mono</a>).</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

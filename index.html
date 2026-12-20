@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pqlite: a tiny PostgreSQL 18.7 compatible server</title>
+<meta name="description" content="pqlite is a PostgreSQL 18.7 compatible server in one static 30 MB Go binary that needs 26.7 MB of memory after start, with a streaming read replica and a change stream to S3 with point-in-time restore.">
+<meta property="og:title" content="pqlite: a tiny PostgreSQL 18.7 compatible server">
+<meta property="og:description" content="pqlite is a PostgreSQL 18.7 compatible server in one static 30 MB Go binary that needs 26.7 MB of memory after start, with a streaming read replica and a change stream to S3 with point-in-time restore.">
+<meta name="theme-color" content="#F3F8F6" media="(prefers-color-scheme: light)" data-auto="#F3F8F6">
+<meta name="theme-color" content="#09130F" media="(prefers-color-scheme: dark)" data-auto="#09130F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='8' fill='%23047857'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'%3E%3Cellipse cx='16' cy='11' rx='7' ry='3'/%3E%3Cpath d='M9 11v10c0 1.7 3.1 3 7 3s7-1.3 7-3V11M9 16c0 1.7 3.1 3 7 3s7-1.3 7-3'/%3E%3C/g%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('pqlite-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preload" href="fonts/Sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/RedHatMono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="bar">
+    <button type="button" class="iconbtn navtoggle" aria-controls="side" aria-expanded="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span class="vh">Contents</span>
+    </button>
+    <a class="brand" href="./" rel="home"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="8" fill="var(--accent)"/><g fill="none" stroke="var(--on-accent)" stroke-width="2" stroke-linejoin="round"><ellipse cx="16" cy="11" rx="7" ry="3"/><path d="M9 11v10c0 1.7 3.1 3 7 3s7-1.3 7-3V11M9 16c0 1.7 3.1 3 7 3s7-1.3 7-3"/></g></svg>pqlite</a>
+    <nav class="pages" aria-label="Site">
+      <a href="./" aria-current="page">Overview</a>
+      <a href="quickstart.html">Quick start</a>
+      <a href="replica.html">Replica</a>
+      <a href="backups.html">Backups and S3</a>
+      <a href="compatibility.html">Compatibility</a>
+      <a href="performance.html">Performance</a>
+      <a href="reference.html">Reference</a>
+    </nav>
+    <span class="spacer"></span>
+    <button type="button" class="theme" hidden>
+      <svg class="i-auto" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+      <svg class="i-light" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+      <svg class="i-dark" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <span class="vh">Theme: </span><span class="theme-label">Auto</span>
+    </button>
+    <a class="gh" href="https://github.com/LeanFoundry/pqlite" aria-label="Source on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</header>
+
+<div class="frame">
+<aside class="side" id="side" aria-label="Contents">
+  <h2>On this page</h2>
+  <ol class="sections">
+    <li><a href="#what">Three ways to run it</a></li>
+    <li><a href="#compare">How it compares</a></li>
+    <li><a href="#start">Get started</a></li>
+  </ol>
+  <div class="pagelist"><h2>Pages</h2>
+  <ol>
+    <li><a href="quickstart.html">Quick start</a></li>
+    <li><a href="replica.html">Replica</a></li>
+    <li><a href="backups.html">Backups and S3</a></li>
+    <li><a href="compatibility.html">Compatibility</a></li>
+    <li><a href="performance.html">Performance</a></li>
+    <li><a href="reference.html">Reference</a></li>
+  </ol></div>
+</aside>
+
+<main id="main">
+<div class="hero">
+  <p class="kicker"><b>PostgreSQL 18.7 compatible</b> · pure Go, no cgo · Apache-2.0</p>
+  <h1>PostgreSQL, <em>tiny and light on memory</em></h1>
+  <p class="lede">pqlite answers the <strong>PostgreSQL wire protocol</strong> with <strong>less memory</strong> than PostgreSQL, pgrust or HeliosDB-Nano, from a binary <strong>less than half their size</strong>. Run it as one node, stream its changes to <strong>S3</strong> for point-in-time restore, or add a <strong>read replica</strong>.</p>
+  <dl class="specs">
+    <div class="spec hl"><dt>Binary</dt><dd><span class="v">30<small>MB</small></span><span class="n">static, stripped, linux/amd64</span></dd></div>
+    <div class="spec hl"><dt>Memory after start</dt><dd><span class="v">26.7<small>MB</small></span><span class="n">one process, idle, empty database</span></dd></div>
+    <div class="spec"><dt>PostgreSQL regression suite</dt><dd><span class="v">51.9<small>%</small></span><span class="n">27,786 of 53,565 output chunks match</span></dd></div>
+  </dl>
+  <div class="ctas">
+    <a class="btn primary" href="quickstart.html">Quick start</a>
+    <a class="install" href="https://github.com/LeanFoundry/pqlite"><span>$</span> git clone https://github.com/LeanFoundry/pqlite</a>
+  </div>
+</div>
+
+<section id="what" aria-labelledby="what-h">
+  <div class="sh"><span class="no">01</span><h2 id="what-h">Three ways to run it</h2></div>
+  <figure class="diagram" aria-label="Three ways to run pqlite. One node: clients connect to pqlite, which keeps one SQLite file. Stream to S3: pqlite uploads change segments and base backups to a bucket. Replica: a primary sends its change log to a read replica.">
+    <svg viewBox="0 0 860 328" role="img" aria-hidden="true">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+        <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah2" d="M0 0L10 5L0 10z"/></marker>
+      </defs>
+      <text class="lane" x="12" y="22">1  ONE NODE</text>
+      <rect class="box" x="12" y="32" width="190" height="64" rx="4"/>
+      <text x="107" y="59" text-anchor="middle">your application</text>
+      <text class="m" x="107" y="80" text-anchor="middle">psql, pgx, JDBC, …</text>
+      <path class="wire" d="M202 64H302" marker-end="url(#ah)"/>
+      <text class="tag" x="252" y="54" text-anchor="middle">PG WIRE</text>
+      <rect class="core" x="306" y="32" width="200" height="64" rx="4"/>
+      <text class="t" x="406" y="59" text-anchor="middle">pqlite</text>
+      <text class="m in" x="406" y="80" text-anchor="middle">one process</text>
+      <path class="wire" d="M506 64H606" marker-end="url(#ah)"/>
+      <rect class="db" x="610" y="32" width="238" height="64" rx="4"/>
+      <text x="729" y="59" text-anchor="middle">pqlite.db</text>
+      <text class="m" x="729" y="80" text-anchor="middle">one SQLite file</text>
+
+      <line class="sep" x1="0" x2="860" y1="110" y2="110"/>
+      <text class="lane" x="12" y="132">2  STREAM TO S3</text>
+      <rect class="box" x="12" y="142" width="190" height="64" rx="4"/>
+      <text x="107" y="169" text-anchor="middle">your application</text>
+      <text class="m" x="107" y="190" text-anchor="middle">reads and writes</text>
+      <path class="wire" d="M202 174H302" marker-end="url(#ah)"/>
+      <rect class="core" x="306" y="142" width="200" height="64" rx="4"/>
+      <text class="t" x="406" y="169" text-anchor="middle">pqlite</text>
+      <text class="m in" x="406" y="190" text-anchor="middle">--s3 s3://bucket/prefix</text>
+      <path class="wire2" d="M506 174H606" marker-end="url(#ah2)"/>
+      <text class="tag" x="556" y="164" text-anchor="middle">HTTPS</text>
+      <rect class="s3" x="610" y="138" width="238" height="72" rx="4"/>
+      <text x="729" y="162" text-anchor="middle">S3 bucket</text>
+      <text class="m" x="729" y="181" text-anchor="middle">changes: a segment a minute</text>
+      <text class="m" x="729" y="198" text-anchor="middle">base backup: daily</text>
+
+      <line class="sep" x1="0" x2="860" y1="220" y2="220"/>
+      <text class="lane" x="12" y="242">3  REPLICA</text>
+      <rect class="core" x="12" y="252" width="190" height="64" rx="4"/>
+      <text class="t" x="107" y="279" text-anchor="middle">primary</text>
+      <text class="m in" x="107" y="300" text-anchor="middle">reads and writes</text>
+      <path class="wire2" d="M202 284H606" marker-end="url(#ah2)"/>
+      <text class="tag" x="404" y="274" text-anchor="middle">CHANGE LOG, ASYNCHRONOUS</text>
+      <rect class="box" x="610" y="252" width="238" height="64" rx="4"/>
+      <text x="729" y="279" text-anchor="middle">replica</text>
+      <text class="m" x="729" y="300" text-anchor="middle">reads; writes fail with 25006</text>
+    </svg>
+  </figure>
+  <ul class="feats">
+    <li><b>One file</b><span>The data lives in <code>pqlite.db</code> in the data directory, next to a lock file.</span></li>
+    <li><b>PostgreSQL's answers</b><span>Types, catalogs, error codes and messages follow PostgreSQL 18.7. Zitadel v4.21.0 runs end to end: setup, console, API, OIDC login.</span></li>
+    <li><b>Bounded memory</b><span><code>pqlite.memory_limit</code> defaults to 128 MB; under load in the benchmark it peaked at 37.8 MB.</span></li>
+    <li><b>Streaming replica</b><span>It copies the primary's database, then applies its change log. Promotion is one call; there is no automatic failover.</span></li>
+    <li><b>S3 and point-in-time restore</b><span>Change segments go to S3 every minute. <code>pqlite restore</code> rebuilds a directory at a chosen time.</span></li>
+    <li><b>One writer</b><span>One write transaction runs at a time. Readers run in parallel, each on its own snapshot.</span></li>
+  </ul>
+</section>
+
+<section id="compare" aria-labelledby="compare-h">
+  <div class="sh"><span class="no">02</span><h2 id="compare-h">How it compares</h2></div>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><td></td><th class="us">pqlite<small>Go</small></th><th>PostgreSQL<small>with a standby and WAL-G or pgBackRest</small></th><th>Litestream + SQLite<small>Go, C</small></th><th>pgrust<small>Rust</small></th><th>HeliosDB-Nano 5.3.1<small>Rust</small></th></tr></thead>
+    <tbody>
+      <tr><th>What it is</th><td class="us"><b>PostgreSQL-compatible server</b><span class="d">on one SQLite file</span></td><td><b>The reference server</b><span class="d">standby and backup tool run separately</span></td><td><b>SQLite backup tool</b><span class="d">runs beside your application</span></td><td><b>Postgres for analytics</b><span class="d">v0.4-beta</span></td><td><b>Multi-protocol database</b><span class="d">PostgreSQL, MySQL and HTTP</span></td></tr>
+      <tr><th>PostgreSQL compatibility</th><td class="us"><b>51.9%</b> of the regression suite<span class="d">runs Zitadel; <a href="compatibility.html">what differs</a></span></td><td class="win"><b>100%</b><span class="d">the reference</span></td><td><b>none</b><span class="d">SQLite API and SQL</span></td><td><b>not measured</b><span class="d">claims PostgreSQL 18.6</span></td><td><b>not measured</b><span class="d">claims ~99%; failed our data load</span></td></tr>
+      <tr><th>Memory after start</th><td class="us win"><span class="num">26.7 MB</span><span class="d">1 process</span></td><td><span class="num">36.9 MB</span><span class="d">9 processes</span></td><td><b>not measured</b><span class="d">part of your application</span></td><td><span class="num">138 MB</span><span class="d">out of memory at a 128 MB limit</span></td><td><span class="num">72.1 MB</span><span class="d">vendor says 57.19 MiB</span></td></tr>
+      <tr><th>Binary size</th><td class="us win"><span class="num">30.0 MB</span><span class="d">stripped, linux/amd64</span></td><td><span class="num">69.3 MB</span><span class="d">with 39 shared libraries</span></td><td><b>not documented</b></td><td><span class="num">72.6 MB</span><span class="d">plus 18 MB of libraries</span></td><td><span class="num">76.8 MB</span><span class="d">vendor FAQ says ~71 MB</span></td></tr>
+      <tr><th>Streaming replica</th><td class="us win"><b>yes</b><span class="d">asynchronous; promotion by hand</span></td><td class="win"><b>yes</b><span class="d">hot standby; failover with a separate tool</span></td><td><b>no</b><span class="d">a read-only VFS on object storage, needs cgo</span></td><td><b>not documented</b></td><td class="win"><b>yes</b><span class="d">asynchronous to synchronous; online promotion</span></td></tr>
+      <tr><th>S3 point-in-time restore</th><td class="us win"><b>yes</b><span class="d">a segment a minute, daily base backups</span></td><td class="win"><b>yes</b><span class="d">with WAL-G or pgBackRest</span></td><td class="win"><b>yes</b><span class="d">to a kept file boundary</span></td><td><b>not documented</b></td><td><b>no</b><span class="d">WAL archive to a local directory</span></td></tr>
+      <tr><th>License</th><td class="us"><b>Apache-2.0</b><span class="d">PostgreSQL License for ported parts</span></td><td><b>PostgreSQL</b><span class="d">WAL-G Apache-2.0, pgBackRest MIT</span></td><td><b>Apache-2.0</b></td><td><b>AGPL-3.0</b></td><td><b>Apache-2.0</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="legend"><span class="swatch"></span>Best for that need</p>
+  <p class="note" style="margin-top:1rem">Sources, read 2026-12-21: <a href="https://www.postgresql.org/docs/current/hot-standby.html">PostgreSQL hot standby</a> and <a href="https://www.postgresql.org/docs/current/continuous-archiving.html">continuous archiving</a>, <a href="https://github.com/wal-g/wal-g">WAL-G</a>, <a href="https://github.com/pgbackrest/pgbackrest">pgBackRest</a>, <a href="https://github.com/benbjohnson/litestream">Litestream</a> with its <a href="https://litestream.io/reference/restore/">restore</a> and <a href="https://litestream.io/guides/vfs/">VFS</a> pages, <a href="https://github.com/malisper/pgrust">pgrust</a> and <a href="https://github.com/HeliosDatabase/HeliosDB-Nano">HeliosDB-Nano</a> with its FAQ and physical standby guide. pgrust's out-of-memory result and HeliosDB-Nano's failed data load come from our benchmark of 2026-12-19; PostgreSQL's binary size from <a href="performance.html">the performance page</a>; pgrust's and HeliosDB-Nano's binary sizes from their images (v0.4-beta; 5.3.1 of 2026-12-17).</p>
+  <p class="note">Memory after start: each server in its own container with 2 CPUs, an empty database and its default settings; after one <code>SELECT 1</code> and 10 s idle, the proportional set size (PSS) of all its processes, median of 3 samples, one run on 2026-12-21. PSS counts memory shared between processes once.</p>
+  <p class="note">A row says "not documented" when its README and guides, read on that date, do not state it. Other projects' figures are theirs, not ours.</p>
+</section>
+
+<section id="start" aria-labelledby="start-h">
+  <div class="sh"><span class="no">03</span><h2 id="start-h">Get started</h2></div>
+  <h3>Build and run one node</h3>
+<pre><span class="c"># Go 1.27 or later</span>
+git clone https://github.com/LeanFoundry/pqlite
+cd pqlite
+CGO_ENABLED=0 go build -o pqlite ./cmd/pqlite
+./pqlite initdb -D data
+./pqlite serve -D data -h 127.0.0.1 -p 5432</pre>
+  <h3>Connect</h3>
+<pre>psql -h 127.0.0.1 -U postgres postgres
+<span class="c"># or any PostgreSQL driver:</span>
+<span class="c"># postgres://postgres@127.0.0.1:5432/postgres?sslmode=disable</span></pre>
+  <p>Step by step: <a href="quickstart.html">Quick start</a>, then a <a href="replica.html">replica</a> or <a href="backups.html">backups to S3</a>.</p>
+</section>
+
+<p class="next"><a href="quickstart.html">Quick start →</a></p>
+
+<footer>
+  <p>pqlite is licensed under <a href="https://github.com/LeanFoundry/pqlite/blob/HEAD/LICENSE">Apache-2.0</a>; the portions ported from PostgreSQL keep the PostgreSQL License (<a href="https://github.com/LeanFoundry/pqlite/blob/HEAD/NOTICE.md">NOTICE.md</a>). Sora and Red Hat Mono fonts are licensed under the SIL OFL 1.1 (<a href="OFL-sora.txt">Sora</a>, <a href="OFL-red-hat-mono.txt">Red Hat Mono</a>).</p>
+</footer>
+</main>
+</div>
+</body>
+</html>
