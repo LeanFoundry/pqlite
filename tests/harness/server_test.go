@@ -70,8 +70,8 @@ func TestServerEnv(t *testing.T) {
 const fakePqlite = `#!/bin/sh
 echo "$1 $* GOMEMLIMIT=${GOMEMLIMIT-unset} GOGC=${GOGC-unset} GODEBUG=${GODEBUG-unset} PQLITE_PASSWORD=${PQLITE_PASSWORD-unset}" >> "$FAKE_OUT"
 [ "$1" = serve ] || exit 0
-echo "ready to accept connections" >&2
 trap 'exit 0' TERM
+echo "ready to accept connections" >&2
 while true; do sleep 0.05; done
 `
 
