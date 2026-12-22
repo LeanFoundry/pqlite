@@ -32,7 +32,7 @@ A faster change that gives up any stability or safety is not taken. A change tha
 - **A write that ran never runs again.** When a failure ends a whole batch, writes that already ran get `SQLITE_ABORT_ROLLBACK`. Only writes that never reached SQLite return to the queue.
 - **Writers in one program do not get `database is locked` from each other** when transactions take the write lock at the start (the default unless opened with `_txlock=deferred`). They wait in arrival order. Measured counts are in [benchmarks.md](benchmarks.md#many-writers-at-once).
 - **Concurrent writes do not make the WAL grow.** The driver checkpoints while holding the write lock, so with no active reader the WAL resets every 1000 pages by default, no matter how many goroutines write, and the database opens fast after a crash ([architecture.md](architecture.md#automatic-checkpoints)). When reads block a reset and the WAL is 64 MiB or larger, the driver waits up to 100 ms at a time for them to finish. A read that never ends still lets the WAL grow, as in SQLite ([architecture.md](architecture.md#a-limit-on-the-length-of-the-wal)), and so can overlapping short read transactions with no gap between them. See [wal-growth.md](wal-growth.md) for how to keep it small.
-- **No C compiler anywhere.** SQLite's C, as released apart from the bug fixes in `engine/patches/`, is compiled into checked-in Go assembly. It builds with `CGO_ENABLED=0` on linux, darwin and windows for amd64 and arm64.
+- **No C compiler anywhere.** SQLite's C, as released apart from the patches in `engine/patches/`, is compiled into checked-in Go assembly. It builds with `CGO_ENABLED=0` on linux, darwin and windows for amd64 and arm64.
 
 ## What it cannot promise
 
@@ -50,7 +50,7 @@ Each of these was tried or weighed, and left out on purpose:
 - **Share cores between readers and writers.** Who runs next is up to the Go scheduler. A yield or quota that helps writes hurts reads in ways the driver cannot see (one experiment slowed reads 180 times). Instead, the driver removes its own overhead (lock sleeps, extra system calls, false `SQLITE_BUSY`) and reports reads and writes together ([busy-cores.md](busy-cores.md)).
 - **Wait to fill a batch.** The commit itself is the wait: writes that arrive during an fsync join the next batch.
 - **Checkpoint outside the write lock.** That would let writers proceed during a slow flush, but a program's own `PRAGMA wal_checkpoint` could then return busy, and fast disks got slower.
-- **Edit SQLite's C, other than to fix a bug of the release in `engine/patches/`, or the generated assembly by hand.** Compile options carry their reason. Everything SQLite needs from outside comes from a small libc or the Go host.
+- **Edit SQLite's C, other than in `engine/patches/`, for a bug of the release or the speed of a session's changesets, or the generated assembly by hand.** Compile options carry their reason. Everything SQLite needs from outside comes from a small libc or the Go host.
 - **Reach into Go's internals or run C on its own stack.** Both break across Go releases, and a fault on a separate C stack ends the whole process instead of one call.
 - **Take a gain smaller than noise.** A speedup under 2 to 3% is code layout noise and is not taken, no matter how clean the change.
 - **Ship a feature over a known bug.** Bugs are fixed when found, no matter how rare, unless every fix costs stability.

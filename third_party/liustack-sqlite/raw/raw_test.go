@@ -561,3 +561,108 @@ func TestRestore(t *testing.T) {
 	}
 	exec(t, r, "SELECT count(*) FROM u")
 }
+
+// A session keeps the columns of a table, and the statement that reads its
+// rows, from one changeset to the next. After a schema change, also one that
+// was rolled back or that another connection made, it reads them again.
+func TestSessionKeepsTableSetup(t *testing.T) {
+	db := open(t, "leader.db")
+	leader, other, follower := conn(t, db), conn(t, db), conn(t, open(t, "follower.db"))
+	for _, c := range []*sql.Conn{leader, follower} {
+		exec(t, c, "CREATE TABLE a(id INTEGER PRIMARY KEY, v); CREATE TABLE r(v)")
+	}
+	var s *raw.Session
+	withRaw(t, leader, func(r *raw.Conn) (err error) {
+		if s, err = r.NewSession("main", true); err != nil {
+			return err
+		}
+		return s.Attach("")
+	})
+	t.Cleanup(func() { withRaw(t, leader, func(*raw.Conn) error { s.Delete(); return nil }) })
+	// changeset replays the changeset since the last one on the follower, and
+	// gives the number of pragmas and column reads SQLite compiled for it.
+	changeset := func() (compiled int) {
+		t.Helper()
+		var cs []byte
+		withRaw(t, leader, func(r *raw.Conn) (err error) {
+			r.SetAuthorizer(func(act raw.Action) int {
+				if act.Op == 19 || act.Op == 20 { // SQLITE_PRAGMA, SQLITE_READ
+					compiled++
+				}
+				return raw.AuthOK
+			})
+			cs, err = s.Changeset()
+			r.SetAuthorizer(nil)
+			s.Reset()
+			return err
+		})
+		withRaw(t, follower, func(r *raw.Conn) error { return r.ApplyChangeset(cs, 0) })
+		return compiled
+	}
+	commit := func(q string) (compiled int) {
+		t.Helper()
+		exec(t, leader, "BEGIN IMMEDIATE; "+q)
+		compiled = changeset()
+		exec(t, leader, "COMMIT")
+		return compiled
+	}
+	// same checks that both have the rows the query gives, and what they are.
+	same := func(q, want string) {
+		t.Helper()
+		for _, c := range []*sql.Conn{leader, follower} {
+			var got string
+			if err := c.QueryRowContext(ctx, q).Scan(&got); err != nil {
+				t.Fatalf("%s: %v", q, err)
+			}
+			if got != want {
+				t.Fatalf("%s: got %s, want %s", q, got, want)
+			}
+		}
+	}
+
+	if n := commit("INSERT INTO a VALUES (1, 'x'), (2, 'y'); INSERT INTO r VALUES ('x')"); n == 0 {
+		t.Fatal("the first changeset compiled nothing: the test does not count")
+	}
+	if n := commit("UPDATE a SET v = 'z' WHERE id = 1; DELETE FROM a WHERE id = 2; UPDATE r SET v = 'y'"); n != 0 {
+		t.Errorf("the second changeset compiled %d pragmas and reads, want 0", n)
+	}
+	same("SELECT group_concat(id || v) || (SELECT v FROM r) FROM a", "1zy")
+
+	// The connection's own ALTER, in the transaction of the change.
+	exec(t, follower, "ALTER TABLE a ADD COLUMN w DEFAULT 'd'")
+	commit("UPDATE a SET v = 'q'; ALTER TABLE a ADD COLUMN w DEFAULT 'd'; INSERT INTO a VALUES (3, 'n', 'w')")
+	same("SELECT group_concat(id || v || w) FROM a", "1qd,3nw")
+
+	// An ALTER rolled back, and then another one, which gives the schema the
+	// same version.
+	exec(t, leader, "BEGIN IMMEDIATE; ALTER TABLE a RENAME COLUMN w TO gone; UPDATE a SET gone = 'no'")
+	withRaw(t, leader, func(*raw.Conn) error { _, err := s.Changeset(); s.Reset(); return err })
+	exec(t, leader, "ROLLBACK")
+	commit("UPDATE a SET w = 'after' WHERE id = 1")
+	commit("ALTER TABLE a RENAME COLUMN w TO x; UPDATE a SET x = 'renamed' WHERE id = 3")
+	exec(t, follower, "ALTER TABLE a RENAME COLUMN w TO x")
+	same("SELECT group_concat(id || v || x) FROM a", "1qafter,3nrenamed")
+
+	// The same, undone with ROLLBACK TO.
+	commit("SAVEPOINT p; ALTER TABLE a RENAME COLUMN x TO gone; ROLLBACK TO p; RELEASE p; UPDATE a SET x = 'sp' WHERE id = 1")
+	same("SELECT group_concat(id || v || x) FROM a", "1qsp,3nrenamed")
+
+	// Another connection's schema change.
+	exec(t, other, "ALTER TABLE a ADD COLUMN y DEFAULT 5")
+	exec(t, follower, "ALTER TABLE a ADD COLUMN y DEFAULT 5")
+	commit("UPDATE a SET y = 6 WHERE id = 3")
+	same("SELECT group_concat(id || v || x || y) FROM a", "1qsp5,3nrenamed6")
+
+	// With no transaction open the session reads the schema each time.
+	exec(t, leader, "INSERT INTO a VALUES (4, 'auto', 'c', 7)")
+	exec(t, other, "ALTER TABLE a ADD COLUMN z DEFAULT 'z'")
+	exec(t, follower, "ALTER TABLE a ADD COLUMN z DEFAULT 'z'")
+	changeset()
+	same("SELECT group_concat(id || v || x || y || z) FROM a", "1qsp5z,3nrenamed6z,4autoc7z")
+
+	// A kept statement holds nothing that stops a DROP, a VACUUM or a
+	// checkpoint.
+	exec(t, leader, "DROP TABLE r; VACUUM; PRAGMA wal_checkpoint(TRUNCATE)")
+	commit("DELETE FROM a WHERE id = 4")
+	same("SELECT group_concat(id || v || x || y || z) FROM a", "1qsp5z,3nrenamed6z")
+}

@@ -8,7 +8,8 @@
 # linux (amd64 or arm64), check its SHA-256, unpack it into DIR (default
 # .build/llvm) and print its bin folder, for LLVM_BIN. CI uses it for the
 # checks that need LLVM (.github/workflows/weekly.yml). The static libraries
-# are left out: nothing here links against LLVM.
+# of LLVM are left out: nothing here links against them. Those of clang stay:
+# engine/pgo/train.sh links its profile runtime.
 set -eu
 case $(uname -s)/$(uname -m) in
 Linux/x86_64) name=LLVM-22.1.8-Linux-X64 sum=df0e1ecf16caf3489a272a5eea4eec9b0d82878f6477fa309504f918a0006384 ;;
@@ -20,6 +21,6 @@ mkdir -p "$dir"
 tarball=$dir/$name.tar.xz
 curl -fsSL --retry 3 -o "$tarball" "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/$name.tar.xz"
 echo "$sum  $tarball" | sha256sum -c --quiet
-tar -xJf "$tarball" -C "$dir" --exclude='*.a'
+tar -xJf "$tarball" -C "$dir" --anchored --no-wildcards-match-slash --exclude="$name/lib/*.a"
 rm "$tarball"
 echo "$(cd "$dir/$name/bin" && pwd)"

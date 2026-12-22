@@ -502,3 +502,17 @@ int host_vtab_tx(sqlite3_vtab *v, long t, int op, int n) {
   return SQLITE_ERROR;
 }
 void host_module_destroy(long h) { (void)h; }
+int host_authorize(struct host_authorize_args *a) {
+  (void)a;
+  unused("host_authorize");
+  return SQLITE_DENY;
+}
+void host_preupdate(struct host_preupdate_args *a) {
+  (void)a;
+  unused("host_preupdate");
+}
+int host_session_filter(struct host_session_filter_args *a) {
+  (void)a;
+  unused("host_session_filter");
+  return 0;
+}

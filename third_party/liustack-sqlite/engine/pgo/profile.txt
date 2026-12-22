@@ -194,16 +194,16 @@ __strchrnul
 # Counter Values:
 1870988
 0
-3355117
-1222640
-3354926
-2132477
-461990
-999748
-461990
-1299968
-1901148
-1299968
+3381757
+1194418
+3381583
+2187339
+458600
+996950
+458600
+1272226
+1901611
+1272226
 
 __tan
 # Func Hash:
@@ -390,7 +390,7 @@ bzero
 # Num Counters:
 1
 # Counter Values:
-4731
+0
 
 ceil
 # Func Hash:
@@ -594,6 +594,14 @@ go_busy_timeout
 # Counter Values:
 0
 
+go_changeset_apply
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
 go_classify
 # Func Hash:
 24
@@ -605,6 +613,14 @@ go_classify
 go_collate_failed
 # Func Hash:
 0
+# Num Counters:
+1
+# Counter Values:
+0
+
+go_corrupt_tx
+# Func Hash:
+1568
 # Num Counters:
 1
 # Counter Values:
@@ -660,6 +676,14 @@ go_create_window
 # Counter Values:
 0
 
+go_db_config_bool
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
 go_init
 # Func Hash:
 11279107160
@@ -672,6 +696,27 @@ go_init
 go_page_count
 # Func Hash:
 11178443864
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+go_preupdate_hook
+# Func Hash:
+557887029408379664
+# Num Counters:
+5
+# Counter Values:
+0
+0
+0
+0
+0
+
+go_preupdate_sessions
+# Func Hash:
+2696280
 # Num Counters:
 2
 # Counter Values:
@@ -703,6 +748,42 @@ go_query_only
 go_read_page
 # Func Hash:
 356962901863593558
+# Num Counters:
+9
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+go_session_reset
+# Func Hash:
+17896126616664
+# Num Counters:
+4
+# Counter Values:
+0
+0
+0
+0
+
+go_session_table_filter
+# Func Hash:
+856
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+go_stmt_kept
+# Func Hash:
+436348764186347552
 # Num Counters:
 9
 # Counter Values:
@@ -930,11 +1011,11 @@ memcmp
 7
 # Counter Values:
 153048621
-80945163
-14991982
-288608594
-382918391
-288608594
+80945165
+14991983
+288608591
+382918388
+288608591
 94309797
 
 memcpy
@@ -943,12 +1024,12 @@ memcpy
 # Num Counters:
 11
 # Counter Values:
-974065320
-834831433
-563455243
-119931999
+974065365
+834831438
+563455287
+119931960
 144935830
-113257664
+113257704
 10486712
 6325244
 86236838
@@ -961,7 +1042,7 @@ memmove
 # Num Counters:
 14
 # Counter Values:
-10653664
+10653665
 33291
 4106333
 2819129
@@ -982,14 +1063,14 @@ memset
 # Num Counters:
 8
 # Counter Values:
-515720145
-3335568
+515720147
+3335569
 632465
-812234
+812235
 46694173
 11425
 64614376
-95817226
+95818629
 
 pow
 # Func Hash:
@@ -1398,8 +1479,8 @@ sqlite.c:addOp4IntSlow
 # Num Counters:
 2
 # Counter Values:
-5
-5
+8
+8
 
 sqlite.c:addToSavepointBitvecs
 # Func Hash:
@@ -1503,8 +1584,8 @@ sqlite.c:allocSpace
 # Num Counters:
 3
 # Counter Values:
-1496908
-1477133
+1496932
+1477139
 1469892
 
 sqlite.c:allocateBtreePage
@@ -1660,7 +1741,7 @@ sqlite.c:allocateSpace
 # Num Counters:
 17
 # Counter Values:
-3425761
+3425762
 0
 0
 0
@@ -1669,8 +1750,8 @@ sqlite.c:allocateSpace
 1528078
 1528584
 1528078
-1906667
-1897177
+1906668
+1897178
 1327816
 0
 0
@@ -1857,9 +1938,9 @@ sqlite.c:analyzeFilterKeyword
 
 sqlite.c:analyzeOneTable
 # Func Hash:
-152063379094932510
+110869492836788070
 # Num Counters:
-32
+34
 # Counter Values:
 21
 0
@@ -1867,6 +1948,8 @@ sqlite.c:analyzeOneTable
 21
 1
 3
+0
+0
 0
 0
 23
@@ -2246,15 +2329,15 @@ sqlite.c:balance
 # Num Counters:
 29
 # Counter Values:
-628904
+628905
 187035
 0
 0
 0
 149617
-668991
+668992
 149617
-479801
+479802
 514
 514
 514
@@ -2391,7 +2474,7 @@ sqlite.c:balance_nonroot
 0
 453089
 0
-243246
+231293
 0
 0
 831401
@@ -2467,9 +2550,9 @@ sqlite.c:bindText
 
 sqlite.c:blobReadWrite
 # Func Hash:
-128923183251193649
+1068402261889985756
 # Num Counters:
-9
+15
 # Counter Values:
 1489778
 0
@@ -2479,6 +2562,12 @@ sqlite.c:blobReadWrite
 1489778
 1489778
 0
+0
+1
+0
+0
+0
+1489778
 0
 
 sqlite.c:blobSeekToRow
@@ -2584,7 +2673,7 @@ sqlite.c:btreeComputeFreeSpace
 # Num Counters:
 14
 # Counter Values:
-142182
+142183
 89087
 0
 676945
@@ -2596,8 +2685,8 @@ sqlite.c:btreeComputeFreeSpace
 0
 0
 0
-142182
-142182
+142183
+142183
 
 sqlite.c:btreeCreateTable
 # Func Hash:
@@ -2809,11 +2898,11 @@ sqlite.c:btreeOverwriteCell
 # Num Counters:
 5
 # Counter Values:
-112189
+112188
 0
-112189
-112189
-112178
+112188
+112188
+112177
 
 sqlite.c:btreeOverwriteContent
 # Func Hash:
@@ -2821,7 +2910,7 @@ sqlite.c:btreeOverwriteContent
 # Num Counters:
 11
 # Counter Values:
-112238
+112237
 49
 163381
 163381
@@ -2882,7 +2971,7 @@ sqlite.c:btreeParseCell
 # Num Counters:
 1
 # Counter Values:
-253772102
+253772101
 
 sqlite.c:btreeParseCellAdjustSizeForOverflow
 # Func Hash:
@@ -3308,6 +3397,27 @@ sqlite.c:checkAppendMsg
 # Num Counters:
 5
 # Counter Values:
+0
+0
+0
+0
+0
+
+sqlite.c:checkChangeParams
+# Func Hash:
+121056495688118519
+# Num Counters:
+14
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
 0
 0
 0
@@ -3862,6 +3972,14 @@ sqlite.c:codeVectorCompare
 2
 0
 
+sqlite.c:codeWithoutRowidPreupdate
+# Func Hash:
+0
+# Num Counters:
+1
+# Counter Values:
+164
+
 sqlite.c:collationMatch
 # Func Hash:
 1245367951758424
@@ -3902,8 +4020,8 @@ sqlite.c:columnMallocFailure
 # Num Counters:
 2
 # Counter Values:
-130895982
-130895982
+130896102
+130896102
 
 sqlite.c:columnMem
 # Func Hash:
@@ -3911,13 +4029,13 @@ sqlite.c:columnMem
 # Num Counters:
 7
 # Counter Values:
-130895982
+130896102
 0
-130895982
-130895982
-130895982
-130895982
-130895982
+130896102
+130896102
+130896102
+130896102
+130896102
 
 sqlite.c:columnName
 # Func Hash:
@@ -4743,7 +4861,7 @@ sqlite.c:dbMallocRawFinish
 # Num Counters:
 2
 # Counter Values:
-7167689
+7167694
 0
 
 sqlite.c:dbReallocFinish
@@ -4752,8 +4870,8 @@ sqlite.c:dbReallocFinish
 # Num Counters:
 5
 # Counter Values:
-137923
-137923
+137924
+137924
 67759
 67759
 0
@@ -5045,11 +5163,11 @@ sqlite.c:dropCell
 # Num Counters:
 5
 # Counter Values:
-1532760
+1532761
 0
 0
 0
-62432
+62433
 
 sqlite.c:dropColumnFunc
 # Func Hash:
@@ -6158,11 +6276,11 @@ sqlite.c:fillInCell
 # Num Counters:
 23
 # Counter Values:
-3326386
+3326387
 1574115
 1184162
-1709029
-3313762
+1709030
+3313763
 3438
 1651
 49937
@@ -6800,12 +6918,12 @@ sqlite.c:freeP4
 # Num Counters:
 16
 # Counter Values:
-254016
-254016
+254056
+254056
 7184
-47249
+47289
 20
-46469
+46509
 187057
 187057
 2615
@@ -6885,10 +7003,10 @@ sqlite.c:freeSpace
 # Num Counters:
 21
 # Counter Values:
-1979849
-400332
-409762
-400332
+1979850
+400333
+409763
+400333
 4741966
 270093
 270093
@@ -6903,7 +7021,7 @@ sqlite.c:freeSpace
 0
 0
 0
-358875
+358876
 0
 0
 
@@ -13807,8 +13925,8 @@ sqlite.c:getCellInfo
 # Num Counters:
 2
 # Counter Values:
-380734495
-253772102
+380734494
+253772101
 
 sqlite.c:getConstraint
 # Func Hash:
@@ -14004,7 +14122,7 @@ sqlite.c:getPageNormal
 # Counter Values:
 145020999
 0
-84987
+84988
 0
 0
 142687241
@@ -14118,6 +14236,14 @@ sqlite.c:getWhitespace
 0
 0
 
+sqlite.c:goAbortConflict
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
 sqlite.c:goAccess
 # Func Hash:
 24
@@ -14146,10 +14272,13 @@ sqlite.c:goCheckReservedLock
 
 sqlite.c:goClassify
 # Func Hash:
-544313022644348440
+1135271427020875767
 # Num Counters:
-70
+73
 # Counter Values:
+0
+0
+0
 0
 0
 0
@@ -14260,6 +14389,18 @@ sqlite.c:goCurrentTimeInt64
 1
 # Counter Values:
 102
+
+sqlite.c:goDefaultFunction
+# Func Hash:
+489204073028382006
+# Num Counters:
+5
+# Counter Values:
+0
+0
+0
+0
+0
 
 sqlite.c:goDelete
 # Func Hash:
@@ -14460,6 +14601,25 @@ sqlite.c:goOpen
 0
 933
 
+sqlite.c:goPreUpdate
+# Func Hash:
+42129
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite.c:goPreUpdateSessions
+# Func Hash:
+901687661848644168
+# Num Counters:
+3
+# Counter Values:
+0
+0
+0
+
 sqlite.c:goRandomness
 # Func Hash:
 24
@@ -14474,7 +14634,7 @@ sqlite.c:goRead
 # Num Counters:
 1
 # Counter Values:
-2466400
+2466402
 
 sqlite.c:goReadPager
 # Func Hash:
@@ -14516,6 +14676,14 @@ sqlite.c:goRollbackHook
 0
 
 sqlite.c:goSectorSize
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite.c:goSessionFilter
 # Func Hash:
 24
 # Num Counters:
@@ -14815,7 +14983,7 @@ sqlite.c:goWrite
 # Num Counters:
 1
 # Counter Values:
-1345642
+1345646
 
 sqlite.c:goWritesGoTable
 # Func Hash:
@@ -14888,7 +15056,7 @@ sqlite.c:growOp3
 # Num Counters:
 2
 # Counter Values:
-370045
+370046
 0
 
 sqlite.c:growOpArray
@@ -14897,11 +15065,11 @@ sqlite.c:growOpArray
 # Num Counters:
 5
 # Counter Values:
-370045
-2247
+370046
+2248
 0
-370045
-370045
+370046
+370046
 
 sqlite.c:growVTrans
 # Func Hash:
@@ -15274,7 +15442,7 @@ sqlite.c:initMemArray
 # Counter Values:
 842359
 577140
-1246726
+1246734
 
 sqlite.c:innerLoopLoadRow
 # Func Hash:
@@ -15307,7 +15475,7 @@ sqlite.c:insertCellFast
 # Num Counters:
 7
 # Counter Values:
-3219429
+3219430
 145310
 0
 0
@@ -15674,8 +15842,8 @@ sqlite.c:isLookaside
 # Num Counters:
 3
 # Counter Values:
-137923
-129796
+137924
+106934
 67759
 
 sqlite.c:isMain
@@ -19004,8 +19172,8 @@ sqlite.c:moveToRoot
 # Num Counters:
 15
 # Counter Values:
-73076866
-6710171
+73076868
+6710173
 4619123
 3539194
 16
@@ -19013,9 +19181,9 @@ sqlite.c:moveToRoot
 0
 0
 0
-68457727
-68457727
-73076850
+68457729
+68457729
+73076852
 72875057
 2280
 0
@@ -19584,9 +19752,9 @@ sqlite.c:openDatabase
 
 sqlite.c:openStatTable
 # Func Hash:
-1103218188514238555
+734492394701968154
 # Num Counters:
-7
+8
 # Counter Values:
 6
 0
@@ -19594,6 +19762,7 @@ sqlite.c:openStatTable
 16
 4
 2
+0
 6
 
 sqlite.c:openSubJournal
@@ -19646,7 +19815,7 @@ sqlite.c:out2Prerelease
 # Num Counters:
 2
 # Counter Values:
-165529341
+165708376
 354
 
 sqlite.c:out2PrereleaseWithClear
@@ -19682,7 +19851,7 @@ sqlite.c:pageFreeArray
 214847
 2238799
 2185051
-2190114
+2207250
 2185051
 4057658
 1718688
@@ -19710,7 +19879,7 @@ sqlite.c:pageInsertArray
 1250198
 14129
 0
-55087
+117715
 0
 299105
 84548
@@ -19950,19 +20119,19 @@ sqlite.c:pagerStress
 # Num Counters:
 13
 # Counter Values:
-79082
+79083
 0
 96
 96
 0
 0
-39941
-39941
+39942
+39942
 85
 38963
 38960
 39045
-78986
+78987
 
 sqlite.c:pagerSyncHotJournal
 # Func Hash:
@@ -20029,13 +20198,13 @@ sqlite.c:pagerWalFrames
 # Num Counters:
 9
 # Counter Values:
-74904
+74905
 34963
 364518
 364518
 6827
 0
-74904
+74905
 0
 0
 
@@ -20150,10 +20319,10 @@ sqlite.c:pager_error
 # Num Counters:
 4
 # Counter Values:
-132808
+132809
 0
-132808
-132808
+132809
+132809
 
 sqlite.c:pager_incr_changecounter
 # Func Hash:
@@ -20352,7 +20521,7 @@ sqlite.c:pager_write
 # Num Counters:
 11
 # Counter Values:
-677150
+677151
 103888
 0
 149094
@@ -20860,7 +21029,7 @@ sqlite.c:pcache1Fetch
 # Num Counters:
 1
 # Counter Values:
-145344056
+145344057
 
 sqlite.c:pcache1FetchNoMutex
 # Func Hash:
@@ -20868,13 +21037,13 @@ sqlite.c:pcache1FetchNoMutex
 # Num Counters:
 7
 # Counter Values:
-145344056
-74841481
-217547827
-74841481
+145344057
+74841478
+217547824
+74841478
 142706346
 131677541
-2410610
+2410611
 
 sqlite.c:pcache1FetchStage2
 # Func Hash:
@@ -20882,12 +21051,12 @@ sqlite.c:pcache1FetchStage2
 # Num Counters:
 19
 # Counter Values:
-2410610
-84987
+2410611
+84988
 491464
-406477
+406476
 479783
-406477
+406476
 0
 0
 28
@@ -20960,7 +21129,7 @@ sqlite.c:pcache1Pagecount
 # Num Counters:
 1
 # Counter Values:
-84987
+84988
 
 sqlite.c:pcache1PinPage
 # Func Hash:
@@ -21050,7 +21219,7 @@ sqlite.c:pcache1UnderMemoryPressure
 # Num Counters:
 4
 # Counter Values:
-413716
+413715
 0
 0
 0
@@ -21080,14 +21249,14 @@ sqlite.c:pcacheManageDirtyList
 # Num Counters:
 12
 # Counter Values:
-7000940
-6332743
-351314
-6098546
-5208176
+7000943
+6332745
+351315
+6098548
+5208177
 154819
-6332743
-6177924
+6332745
+6177926
 127332
 172276
 332655
@@ -21824,7 +21993,7 @@ sqlite.c:readDbPage
 2186852
 2108153
 0
-284796
+284797
 0
 458
 0
@@ -21957,11 +22126,11 @@ sqlite.c:rebuildPage
 15156
 1215517
 1160120
-1175811
+1181159
 1160120
 0
 0
-5599
+11674
 0
 0
 33993
@@ -22050,7 +22219,7 @@ sqlite.c:releaseMemArray
 0
 0
 0
-158145812
+158221887
 229466
 132458017
 
@@ -23042,9 +23211,9 @@ sqlite.c:resolveP2Values
 20
 # Counter Values:
 367798
-4057903
-1696886
-1329088
+4059518
+1696891
+1329093
 366321
 1714
 57
@@ -23057,8 +23226,8 @@ sqlite.c:resolveP2Values
 19
 3800
 409
-958763
-482719
+958768
+482724
 367798
 107874
 
@@ -24571,6 +24740,2040 @@ sqlite.c:selectWindowRewriteSelectCb
 0
 0
 
+sqlite.c:sessionAllCols
+# Func Hash:
+79715308433642584
+# Num Counters:
+4
+# Counter Values:
+0
+0
+0
+0
+
+sqlite.c:sessionAppendBlob
+# Func Hash:
+10979767441
+# Num Counters:
+4
+# Counter Values:
+0
+0
+0
+0
+
+sqlite.c:sessionAppendByte
+# Func Hash:
+2749585
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite.c:sessionAppendCol
+# Func Hash:
+304878091582691569
+# Num Counters:
+14
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionAppendDelete
+# Func Hash:
+798417619771730736
+# Num Counters:
+10
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionAppendIdent
+# Func Hash:
+939838798102187285
+# Num Counters:
+5
+# Counter Values:
+0
+0
+0
+0
+0
+
+sqlite.c:sessionAppendInteger
+# Func Hash:
+0
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite.c:sessionAppendPartialUpdate
+# Func Hash:
+1069706155074924585
+# Num Counters:
+20
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionAppendPrintf
+# Func Hash:
+2952337421841489
+# Num Counters:
+3
+# Counter Values:
+0
+0
+0
+
+sqlite.c:sessionAppendRecordMerge
+# Func Hash:
+170672910225178468
+# Num Counters:
+10
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionAppendStr
+# Func Hash:
+2749585
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite.c:sessionAppendTableHdr
+# Func Hash:
+13
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite.c:sessionAppendUpdate
+# Func Hash:
+498321169072909279
+# Num Counters:
+28
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionAppendValue
+# Func Hash:
+2952337421841489
+# Num Counters:
+3
+# Counter Values:
+0
+0
+0
+
+sqlite.c:sessionAppendVarint
+# Func Hash:
+2749585
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite.c:sessionApplyOneOp
+# Func Hash:
+152616942150197998
+# Num Counters:
+36
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionApplyOneWithRetry
+# Func Hash:
+799374073220408063
+# Num Counters:
+8
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionApplyRetryBuffer
+# Func Hash:
+563793166877536121
+# Num Counters:
+6
+# Counter Values:
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionBindRow
+# Func Hash:
+1116873962552279222
+# Num Counters:
+8
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionBindValue
+# Func Hash:
+184152769581122648
+# Num Counters:
+6
+# Counter Values:
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionBufferGrow
+# Func Hash:
+806475686054299620
+# Num Counters:
+9
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionChangeEqual
+# Func Hash:
+412468507629670921
+# Num Counters:
+8
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionChangeHash
+# Func Hash:
+766345492707575153
+# Num Counters:
+12
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionChangeMerge
+# Func Hash:
+403572324755868912
+# Num Counters:
+50
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionChangegroupOutput
+# Func Hash:
+1077842284829216780
+# Num Counters:
+17
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionChangesetApply
+# Func Hash:
+380036726340972805
+# Num Counters:
+51
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionChangesetApplyV23
+# Func Hash:
+1814799656024
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite.c:sessionChangesetBufferRecord
+# Func Hash:
+760855844982908718
+# Num Counters:
+18
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionChangesetBufferTblhdr
+# Func Hash:
+321984054115348870
+# Num Counters:
+13
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionChangesetCheckCompat
+# Func Hash:
+670138225129106612
+# Num Counters:
+9
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionChangesetExtendRecord
+# Func Hash:
+401709810202427813
+# Num Counters:
+28
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionChangesetFindTable
+# Func Hash:
+902780123469089643
+# Num Counters:
+19
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionChangesetInvert
+# Func Hash:
+460625412041659817
+# Num Counters:
+36
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionChangesetNext
+# Func Hash:
+3459904600
+# Num Counters:
+6
+# Counter Values:
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionChangesetNextOne
+# Func Hash:
+1134963874105685625
+# Num Counters:
+62
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionChangesetReadTblhdr
+# Func Hash:
+564813475759190717
+# Num Counters:
+6
+# Counter Values:
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionChangesetStart
+# Func Hash:
+715420406616
+# Num Counters:
+3
+# Counter Values:
+0
+0
+0
+
+sqlite.c:sessionChangesetToHash
+# Func Hash:
+901030907014572700
+# Num Counters:
+7
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionConflictHandler
+# Func Hash:
+731279995177637105
+# Num Counters:
+23
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionDeleteRow
+# Func Hash:
+994642817458338840
+# Num Counters:
+7
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionDeleteTable
+# Func Hash:
+279626978385
+# Num Counters:
+4
+# Counter Values:
+0
+0
+0
+0
+
+sqlite.c:sessionDiffCount
+# Func Hash:
+1549
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite.c:sessionDiffDepth
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite.c:sessionDiffFindModified
+# Func Hash:
+842482799818174034
+# Num Counters:
+10
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionDiffFindNew
+# Func Hash:
+112500225065842411
+# Num Counters:
+5
+# Counter Values:
+0
+0
+0
+0
+0
+
+sqlite.c:sessionDiffHooks
+# Func Hash:
+0
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite.c:sessionDiffNew
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite.c:sessionDiffOld
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite.c:sessionDiscardData
+# Func Hash:
+2878403505103953
+# Num Counters:
+5
+# Counter Values:
+0
+0
+0
+0
+0
+
+sqlite.c:sessionExprCompareOther
+# Func Hash:
+735385406325047636
+# Num Counters:
+5
+# Counter Values:
+0
+0
+0
+0
+0
+
+sqlite.c:sessionExprComparePK
+# Func Hash:
+411475172907219804
+# Num Counters:
+4
+# Counter Values:
+0
+0
+0
+0
+
+sqlite.c:sessionFinalizeStmt
+# Func Hash:
+2749585
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite.c:sessionFindTable
+# Func Hash:
+76586155159231129
+# Num Counters:
+13
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionFree
+# Func Hash:
+42129
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite.c:sessionGenerateChangeset
+# Func Hash:
+79685997153374216
+# Num Counters:
+47
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionGetI64
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite.c:sessionGrowHash
+# Func Hash:
+57956171636410022
+# Num Counters:
+11
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionHashAppendBlob
+# Func Hash:
+1160280
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite.c:sessionHashAppendI64
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite.c:sessionHashAppendType
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite.c:sessionInitTable
+# Func Hash:
+326712832904395657
+# Num Counters:
+15
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionInputBuffer
+# Func Hash:
+749965038622146680
+# Num Counters:
+10
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionInsertRow
+# Func Hash:
+359647994246551094
+# Num Counters:
+5
+# Counter Values:
+0
+0
+0
+0
+0
+
+sqlite.c:sessionMalloc64
+# Func Hash:
+2696280
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite.c:sessionMergeRecord
+# Func Hash:
+304041505873
+# Num Counters:
+3
+# Counter Values:
+0
+0
+0
+
+sqlite.c:sessionMergeUpdate
+# Func Hash:
+167864141701090466
+# Num Counters:
+16
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionMergeValue
+# Func Hash:
+198075456335633276
+# Num Counters:
+4
+# Counter Values:
+0
+0
+0
+0
+
+sqlite.c:sessionOneChangeIterToHash
+# Func Hash:
+604666913883820856
+# Num Counters:
+6
+# Counter Values:
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionOneChangeToHash
+# Func Hash:
+270400545769058552
+# Num Counters:
+15
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionPrepare
+# Func Hash:
+10980762712
+# Num Counters:
+4
+# Counter Values:
+0
+0
+0
+0
+
+sqlite.c:sessionPrepareDfltStmt
+# Func Hash:
+1245558945424472
+# Num Counters:
+4
+# Counter Values:
+0
+0
+0
+0
+
+sqlite.c:sessionPrepareMprintf
+# Func Hash:
+2952337421841489
+# Num Counters:
+3
+# Counter Values:
+0
+0
+0
+
+sqlite.c:sessionPreupdateCount
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite.c:sessionPreupdateDepth
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite.c:sessionPreupdateEqual
+# Func Hash:
+404637618260395813
+# Num Counters:
+18
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionPreupdateHash
+# Func Hash:
+41146389475430715
+# Num Counters:
+18
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionPreupdateHooks
+# Func Hash:
+0
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite.c:sessionPreupdateNew
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite.c:sessionPreupdateOld
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite.c:sessionPreupdateOneChange
+# Func Hash:
+1011102257249350047
+# Num Counters:
+38
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionPutDouble
+# Func Hash:
+0
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite.c:sessionPutI64
+# Func Hash:
+0
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite.c:sessionReadRecord
+# Func Hash:
+1116120559080639554
+# Num Counters:
+27
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionRebase
+# Func Hash:
+762316419146022102
+# Num Counters:
+34
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionRebaseAdd
+# Func Hash:
+1136482997904046964
+# Num Counters:
+9
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionReinitTable
+# Func Hash:
+501069372700174918
+# Num Counters:
+12
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionRetryConstraints
+# Func Hash:
+1030813093677028860
+# Num Counters:
+33
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionRetryIterInit
+# Func Hash:
+188949594997855320
+# Num Counters:
+3
+# Counter Values:
+0
+0
+0
+
+sqlite.c:sessionSchemaVersion
+# Func Hash:
+543149558213892222
+# Num Counters:
+5
+# Counter Values:
+0
+0
+0
+0
+0
+
+sqlite.c:sessionSeekToRow
+# Func Hash:
+450542630484422351
+# Num Counters:
+12
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionSelectBind
+# Func Hash:
+1037858272458059729
+# Num Counters:
+15
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionSelectFindNew
+# Func Hash:
+856
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite.c:sessionSelectRow
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite.c:sessionSelectStmt
+# Func Hash:
+86307173372430494
+# Num Counters:
+9
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionSerialLen
+# Func Hash:
+228758777204413210
+# Num Counters:
+7
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionSerializeValue
+# Func Hash:
+817565212809520425
+# Num Counters:
+19
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionSkipRecord
+# Func Hash:
+203925366231360613
+# Num Counters:
+8
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionStat1Count
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite.c:sessionStat1Depth
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite.c:sessionStat1New
+# Func Hash:
+2877318305227864
+# Num Counters:
+6
+# Counter Values:
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionStat1Old
+# Func Hash:
+2877318305227864
+# Num Counters:
+6
+# Counter Values:
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionStat1Sql
+# Func Hash:
+2952344589116504
+# Num Counters:
+3
+# Counter Values:
+0
+0
+0
+
+sqlite.c:sessionTableInfo
+# Func Hash:
+1096823482660222801
+# Num Counters:
+30
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionUniqueColumns
+# Func Hash:
+798053390210889804
+# Num Counters:
+18
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionUpdateChanges
+# Func Hash:
+984117522688429015
+# Num Counters:
+7
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionUpdateFind
+# Func Hash:
+659954998125624241
+# Num Counters:
+30
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionUpdateFree
+# Func Hash:
+273
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite.c:sessionUpdateMaxSize
+# Func Hash:
+379885393397747566
+# Num Counters:
+29
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionUpdateOneChange
+# Func Hash:
+627454903988346556
+# Num Counters:
+15
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionUpdateToUpdate
+# Func Hash:
+723430206637029431
+# Num Counters:
+29
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite.c:sessionValueSetStr
+# Func Hash:
+11262329944
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite.c:sessionVarintGet
+# Func Hash:
+55000
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite.c:sessionVarintGetSafe
+# Func Hash:
+174924888
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite.c:sessionVarintLen
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite.c:sessionVarintPut
+# Func Hash:
+99163
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
 sqlite.c:setAllPagerFlags
 # Func Hash:
 2894082280592465
@@ -25239,10 +27442,10 @@ sqlite.c:sqlite3ApiExit
 # Num Counters:
 4
 # Counter Values:
-266613831
+266613951
 2152
-266613831
-266611679
+266613951
+266611799
 
 sqlite.c:sqlite3AppendOneUtf8Character
 # Func Hash:
@@ -26019,7 +28222,7 @@ sqlite.c:sqlite3BtreeDelete
 # Num Counters:
 45
 # Counter Values:
-968361
+968362
 2
 2
 0
@@ -26027,7 +28230,7 @@ sqlite.c:sqlite3BtreeDelete
 2
 0
 0
-39938
+39939
 0
 0
 275100
@@ -26056,14 +28259,14 @@ sqlite.c:sqlite3BtreeDelete
 0
 485580
 813
-968361
+968362
 813
 24
-968361
+968362
 156246
 12654
 118854
-40140
+40141
 
 sqlite.c:sqlite3BtreeDropTable
 # Func Hash:
@@ -26188,7 +28391,7 @@ sqlite.c:sqlite3BtreeIndexMoveto
 # Num Counters:
 47
 # Counter Values:
-3949984
+3949985
 1047247
 2456171
 1047247
@@ -26205,8 +28408,8 @@ sqlite.c:sqlite3BtreeIndexMoveto
 34524
 5972
 0
-23497
-23497
+23498
+23498
 3707169
 7529441
 35432566
@@ -26262,13 +28465,13 @@ sqlite.c:sqlite3BtreeInsert
 110539
 646097
 0
-1071554
-1071554
-1071554
-1030428
+1071550
+1071550
+1071550
+1030424
 0
-1655
-1650
+1654
+1649
 77031
 0
 0
@@ -26295,7 +28498,7 @@ sqlite.c:sqlite3BtreeInsert
 0
 0
 2152315
-2236617
+2236618
 2152315
 145310
 5040
@@ -26303,7 +28506,7 @@ sqlite.c:sqlite3BtreeInsert
 5040
 0
 0
-3219429
+3219430
 
 sqlite.c:sqlite3BtreeIntegerKey
 # Func Hash:
@@ -27296,7 +29499,7 @@ sqlite.c:sqlite3CompileOptions
 # Num Counters:
 1
 # Counter Values:
-1922
+1962
 
 sqlite.c:sqlite3CompleteInsertion
 # Func Hash:
@@ -27664,7 +29867,7 @@ sqlite.c:sqlite3DbFreeNN
 # Counter Values:
 10268395
 10100027
-9801906
+9764309
 8387312
 828340
 0
@@ -27695,12 +29898,12 @@ sqlite.c:sqlite3DbMallocRawNN
 # Num Counters:
 9
 # Counter Values:
-146167878
-3345098
+146167924
+3345103
 202375
 0
-75101421
-73481950
+75101462
+73481991
 23440
 65492104
 2695
@@ -27711,9 +29914,9 @@ sqlite.c:sqlite3DbMallocSize
 # Num Counters:
 5
 # Counter Values:
-74671929
-74329442
-74104135
+74671930
+74329443
+73889172
 71408007
 834612
 
@@ -27732,9 +29935,9 @@ sqlite.c:sqlite3DbNNFreeNN
 # Num Counters:
 5
 # Counter Values:
-136223229
-135511819
-65118078
+136223275
+133450531
+65118119
 64666459
 0
 
@@ -27754,9 +29957,9 @@ sqlite.c:sqlite3DbRealloc
 # Num Counters:
 7
 # Counter Values:
-3297593
+3297594
 2392107
-843449
+866312
 757075
 692748
 78247
@@ -27797,9 +30000,9 @@ sqlite.c:sqlite3DbStrNDup
 # Num Counters:
 3
 # Counter Values:
-1083695
-1082895
-1082895
+1083735
+1082935
+1082935
 
 sqlite.c:sqlite3DecOrHexToI64
 # Func Hash:
@@ -27865,9 +30068,9 @@ sqlite.c:sqlite3DeleteColumnNames
 
 sqlite.c:sqlite3DeleteFrom
 # Func Hash:
-248638259494952027
+974137505772239876
 # Num Counters:
-70
+72
 # Counter Values:
 211
 0
@@ -27890,6 +30093,8 @@ sqlite.c:sqlite3DeleteFrom
 0
 0
 0
+3
+3
 3
 3
 3
@@ -30212,7 +32417,7 @@ sqlite.c:sqlite3FkActions
 # Num Counters:
 7
 # Counter Values:
-208
+213
 173
 11
 9
@@ -30388,7 +32593,7 @@ sqlite.c:sqlite3FkRequired
 # Num Counters:
 16
 # Counter Values:
-3455
+3460
 3280
 3280
 3280
@@ -32718,9 +34923,9 @@ sqlite.c:sqlite3GenerateColumnNames
 
 sqlite.c:sqlite3GenerateConstraintChecks
 # Func Hash:
-9671725069600478
+146698693331642639
 # Num Counters:
-195
+181
 # Counter Values:
 2060
 1745
@@ -32855,23 +35060,9 @@ sqlite.c:sqlite3GenerateConstraintChecks
 163
 302
 0
-5
-6
-6
-13
-6
-171
-13
-172
-171
-0
-0
-1
-0
-0
-159
-2
-319
+164
+7
+324
 318
 1
 1
@@ -32881,18 +35072,18 @@ sqlite.c:sqlite3GenerateConstraintChecks
 0
 0
 0
-320
+325
 0
 12
 0
 302
 5
-1
+6
 1
 0
 0
 0
-1
+6
 0
 0
 0
@@ -32949,26 +35140,26 @@ sqlite.c:sqlite3GenerateRowDelete
 # Num Counters:
 23
 # Counter Values:
-206
+211
 49
 11
 13
-195
-193
+200
+198
 63
 14
 63
 63
 14
 1
-206
+211
 198
-201
+206
 7
 5
-195
+200
 152
-156
+161
 152
 175
 2
@@ -32979,13 +35170,13 @@ sqlite.c:sqlite3GenerateRowIndexDelete
 # Num Counters:
 12
 # Counter Values:
-1384
+1389
 1076
-3836
+3841
 2589
 3500
 2589
-308
+313
 152
 1
 5
@@ -32998,7 +35189,7 @@ sqlite.c:sqlite3Get4byte
 # Num Counters:
 1
 # Counter Values:
-155705396
+155705398
 
 sqlite.c:sqlite3Get8byte
 # Func Hash:
@@ -33091,8 +35282,8 @@ sqlite.c:sqlite3GetTempReg
 # Num Counters:
 2
 # Counter Values:
-23428
-15135
+23592
+15143
 
 sqlite.c:sqlite3GetToken
 # Func Hash:
@@ -33384,7 +35575,7 @@ sqlite.c:sqlite3HeapNearlyFull
 # Num Counters:
 1
 # Counter Values:
-413716
+413715
 
 sqlite.c:sqlite3HexToBlob
 # Func Hash:
@@ -33797,7 +35988,7 @@ sqlite.c:sqlite3Insert
 15
 15
 779
-20
+25
 0
 0
 6
@@ -33876,7 +36067,7 @@ sqlite.c:sqlite3IsBinary
 # Num Counters:
 3
 # Counter Values:
-612028
+612029
 336775
 51070
 
@@ -34282,10 +36473,10 @@ sqlite.c:sqlite3Malloc
 # Num Counters:
 5
 # Counter Values:
-93402704
+93402709
 61114
-93341590
-93341590
+93341595
+93341595
 0
 
 sqlite.c:sqlite3MallocAlarm
@@ -34335,7 +36526,7 @@ sqlite.c:sqlite3MallocSize
 # Num Counters:
 1
 # Counter Values:
-3152350
+3152351
 
 sqlite.c:sqlite3MallocZero
 # Func Hash:
@@ -34451,7 +36642,7 @@ sqlite.c:sqlite3MemFree
 # Num Counters:
 1
 # Counter Values:
-93341590
+93341595
 
 sqlite.c:sqlite3MemInit
 # Func Hash:
@@ -34475,8 +36666,8 @@ sqlite.c:sqlite3MemMalloc
 # Num Counters:
 2
 # Counter Values:
-93341590
-93341590
+93341595
+93341595
 
 sqlite.c:sqlite3MemRealValueNoRC
 # Func Hash:
@@ -34523,8 +36714,8 @@ sqlite.c:sqlite3MemRealloc
 # Num Counters:
 2
 # Counter Values:
-1797287
-1797287
+1797288
+1797288
 
 sqlite.c:sqlite3MemRoundup
 # Func Hash:
@@ -34532,7 +36723,7 @@ sqlite.c:sqlite3MemRoundup
 # Num Counters:
 1
 # Counter Values:
-2463859
+2463860
 
 sqlite.c:sqlite3MemSetArrayInt64
 # Func Hash:
@@ -34564,7 +36755,7 @@ sqlite.c:sqlite3MemSize
 # Num Counters:
 1
 # Counter Values:
-5581660
+5581662
 
 sqlite.c:sqlite3MemdbInit
 # Func Hash:
@@ -34996,7 +37187,7 @@ sqlite.c:sqlite3OsRead
 # Num Counters:
 1
 # Counter Values:
-2466668
+2466670
 
 sqlite.c:sqlite3OsSectorSize
 # Func Hash:
@@ -35086,7 +37277,7 @@ sqlite.c:sqlite3OsWrite
 # Num Counters:
 1
 # Counter Values:
-4017836
+4017840
 
 sqlite.c:sqlite3PCacheBufferSetup
 # Func Hash:
@@ -35958,10 +38149,10 @@ sqlite.c:sqlite3PagerWrite
 # Num Counters:
 7
 # Counter Values:
-6107728
-5430578
-5430578
-5430578
+6107730
+5430579
+5430579
+5430579
 1314197
 0
 0
@@ -36220,18 +38411,18 @@ sqlite.c:sqlite3PcacheFetchStress
 # Num Counters:
 16
 # Counter Values:
-84987
+84988
 0
-79082
+79083
 16078
-95078
-94722
-79000
+95079
+94723
+79001
 82
 78
 160
 78
-79082
+79083
 0
 0
 0
@@ -36252,8 +38443,8 @@ sqlite.c:sqlite3PcacheMakeClean
 # Num Counters:
 2
 # Counter Values:
-667765
-655745
+667766
+655746
 
 sqlite.c:sqlite3PcacheMakeDirty
 # Func Hash:
@@ -36261,9 +38452,9 @@ sqlite.c:sqlite3PcacheMakeDirty
 # Num Counters:
 3
 # Counter Values:
-677482
-677244
-668197
+677483
+677245
+668198
 
 sqlite.c:sqlite3PcacheMove
 # Func Hash:
@@ -36299,7 +38490,7 @@ sqlite.c:sqlite3PcachePagecount
 # Num Counters:
 1
 # Counter Values:
-84987
+84988
 
 sqlite.c:sqlite3PcacheRef
 # Func Hash:
@@ -36325,7 +38516,7 @@ sqlite.c:sqlite3PcacheRelease
 # Counter Values:
 145088559
 143845284
-138197415
+138197414
 
 sqlite.c:sqlite3PcacheSetCachesize
 # Func Hash:
@@ -36747,7 +38938,7 @@ sqlite.c:sqlite3Pragma
 0
 0
 40
-1880
+1920
 5
 0
 5
@@ -36910,9 +39101,9 @@ sqlite.c:sqlite3PrimaryKeyIndex
 # Num Counters:
 4
 # Counter Values:
-178703
+178708
 3415
-181998
+182003
 3415
 
 sqlite.c:sqlite3PrngRestoreState
@@ -37012,7 +39203,7 @@ sqlite.c:sqlite3Put4byte
 # Num Counters:
 1
 # Counter Values:
-4350629
+4350637
 
 sqlite.c:sqlite3PutVarint
 # Func Hash:
@@ -37132,7 +39323,7 @@ sqlite.c:sqlite3Realloc
 # Num Counters:
 13
 # Counter Values:
-17818143
+17818144
 15354284
 0
 0
@@ -37311,9 +39502,9 @@ sqlite.c:sqlite3ReleaseTempReg
 # Num Counters:
 3
 # Counter Values:
-39245
-22695
-22695
+39409
+22859
+22859
 
 sqlite.c:sqlite3RenameExprUnmap
 # Func Hash:
@@ -38561,7 +40752,7 @@ sqlite.c:sqlite3Step
 # Num Counters:
 28
 # Counter Values:
-67895044
+67895084
 67012333
 67012333
 67012333
@@ -38577,7 +40768,7 @@ sqlite.c:sqlite3Step
 66886296
 0
 212
-64293554
+64293594
 0
 338261
 3513395
@@ -38697,8 +40888,8 @@ sqlite.c:sqlite3StrICmp
 5
 # Counter Values:
 3333953
-21552313
-21296632
+21552316
+21296635
 3111314
 222639
 
@@ -38730,7 +40921,7 @@ sqlite.c:sqlite3Strlen30
 # Num Counters:
 2
 # Counter Values:
-65824285
+65824365
 13080
 
 sqlite.c:sqlite3SubInt64
@@ -39105,9 +41296,9 @@ sqlite.c:sqlite3UnlinkAndDeleteTrigger
 
 sqlite.c:sqlite3Update
 # Func Hash:
-844901814329191458
+317004112157123349
 # Num Counters:
-212
+214
 # Counter Values:
 1181
 0
@@ -39307,6 +41498,8 @@ sqlite.c:sqlite3Update
 0
 1178
 1178
+13
+1092
 2
 13
 2
@@ -39577,10 +41770,10 @@ sqlite.c:sqlite3ValueBytes
 # Num Counters:
 12
 # Counter Values:
-164177218
-70675673
-70675673
-70675673
+164177258
+70675713
+70675713
+70675713
 0
 0
 0
@@ -39665,11 +41858,11 @@ sqlite.c:sqlite3ValueText
 # Num Counters:
 6
 # Counter Values:
-110886203
+110886243
 0
-78836218
-78836218
-78836218
+78836258
+78836258
+78836258
 30065521
 
 sqlite.c:sqlite3VarintLen
@@ -39745,7 +41938,7 @@ sqlite.c:sqlite3VdbeAddOp2
 # Num Counters:
 1
 # Counter Values:
-1145094
+1145322
 
 sqlite.c:sqlite3VdbeAddOp3
 # Func Hash:
@@ -39753,8 +41946,8 @@ sqlite.c:sqlite3VdbeAddOp3
 # Num Counters:
 2
 # Counter Values:
-2307827
-370045
+2309441
+370046
 
 sqlite.c:sqlite3VdbeAddOp4
 # Func Hash:
@@ -39762,7 +41955,7 @@ sqlite.c:sqlite3VdbeAddOp4
 # Num Counters:
 1
 # Counter Values:
-151855
+152059
 
 sqlite.c:sqlite3VdbeAddOp4Int
 # Func Hash:
@@ -39770,8 +41963,8 @@ sqlite.c:sqlite3VdbeAddOp4Int
 # Num Counters:
 2
 # Counter Values:
-572827
-5
+572832
+8
 
 sqlite.c:sqlite3VdbeAddOpList
 # Func Hash:
@@ -39812,7 +42005,7 @@ sqlite.c:sqlite3VdbeAppendP4
 # Num Counters:
 2
 # Counter Values:
-105950
+107066
 0
 
 sqlite.c:sqlite3VdbeBooleanValue
@@ -39873,15 +42066,15 @@ sqlite.c:sqlite3VdbeChangeP4
 # Num Counters:
 10
 # Counter Values:
-185779
+186008
 0
 0
-18079
-56079
-145230
-129700
+18104
+56119
+145419
+129889
 15527
-113444
+113608
 3839
 
 sqlite.c:sqlite3VdbeChangeP5
@@ -39890,8 +42083,8 @@ sqlite.c:sqlite3VdbeChangeP5
 # Num Counters:
 2
 # Counter Values:
-500811
-500811
+500998
+500998
 
 sqlite.c:sqlite3VdbeChangeToNoop
 # Func Hash:
@@ -39931,7 +42124,7 @@ sqlite.c:sqlite3VdbeClearObject
 325
 367473
 15353
-6754
+6760
 108711
 
 sqlite.c:sqlite3VdbeCloseStatement
@@ -39969,7 +42162,7 @@ sqlite.c:sqlite3VdbeCurrentAddr
 # Num Counters:
 1
 # Counter Values:
-540363
+540368
 
 sqlite.c:sqlite3VdbeCursorRestore
 # Func Hash:
@@ -40079,17 +42272,17 @@ sqlite.c:sqlite3VdbeError
 
 sqlite.c:sqlite3VdbeExec
 # Func Hash:
-16244670712008450
+642599079817502582
 # Num Counters:
-1014
+1029
 # Counter Values:
-69039758
+69039798
 0
 0
 0
 0
-1972992071
-1903952313
+1973880304
+1904840506
 70011542
 328136421
 328395275
@@ -40105,7 +42298,7 @@ sqlite.c:sqlite3VdbeExec
 1130464
 1112
 545
-301276885
+301276889
 563
 4158103
 1849546
@@ -40123,10 +42316,10 @@ sqlite.c:sqlite3VdbeExec
 23
 0
 1071
-19661010
+19839965
 358
 643649
-34298
+34338
 0
 0
 0
@@ -40164,7 +42357,7 @@ sqlite.c:sqlite3VdbeExec
 309402
 20000
 0
-65525328
+65525368
 0
 0
 744901
@@ -40665,19 +42858,19 @@ sqlite.c:sqlite3VdbeExec
 4247
 11428
 11312
-233284
+233289
 1250707
 490268
-1962037
+1962042
 0
 0
 0
 0
 490268
 476224
-522498
-2278
-2393
+522502
+2279
+2394
 0
 116
 65100813
@@ -40717,10 +42910,19 @@ sqlite.c:sqlite3VdbeExec
 0
 0
 0
-1730056
+1909011
 0
-1331348
+1510303
+1510303
+1510303
 0
+0
+0
+0
+0
+0
+0
+178955
 1331348
 1085683
 1131131
@@ -40731,13 +42933,19 @@ sqlite.c:sqlite3VdbeExec
 136198
 45402
 0
-889052
+1419290
 0
-260814
+790968
+790968
+790968
 0
 0
 0
 0
+0
+0
+0
+530237
 0
 260808
 0
@@ -41088,7 +43296,7 @@ sqlite.c:sqlite3VdbeExec
 0
 0
 0
-69039758
+69039798
 0
 0
 0
@@ -41171,14 +43379,14 @@ sqlite.c:sqlite3VdbeFindCompare
 # Num Counters:
 8
 # Counter Values:
-3949984
-3949984
+3949985
+3949985
 223673
 13393
 1923110
-471318
-522388
-471318
+471319
+522389
+471319
 
 sqlite.c:sqlite3VdbeFindIndexKey
 # Func Hash:
@@ -41400,7 +43608,7 @@ sqlite.c:sqlite3VdbeHasSubProgram
 # Num Counters:
 1
 # Counter Values:
-20
+25
 
 sqlite.c:sqlite3VdbeIdxKeyCompare
 # Func Hash:
@@ -41509,7 +43717,7 @@ sqlite.c:sqlite3VdbeLoadString
 # Num Counters:
 1
 # Counter Values:
-7840
+7880
 
 sqlite.c:sqlite3VdbeLogAbort
 # Func Hash:
@@ -41527,7 +43735,7 @@ sqlite.c:sqlite3VdbeMakeLabel
 # Num Counters:
 1
 # Counter Values:
-452392
+452397
 
 sqlite.c:sqlite3VdbeMakeReady
 # Func Hash:
@@ -41543,8 +43751,8 @@ sqlite.c:sqlite3VdbeMakeReady
 457
 44
 0
-6754
-6754
+6760
+6760
 0
 
 sqlite.c:sqlite3VdbeMemAggValue
@@ -42035,6 +44243,20 @@ sqlite.c:sqlite3VdbeParser
 # Counter Values:
 4886
 
+sqlite.c:sqlite3VdbePreUpdateHook
+# Func Hash:
+707235088004577811
+# Num Counters:
+7
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+
 sqlite.c:sqlite3VdbePrepareFlags
 # Func Hash:
 24
@@ -42182,7 +44404,7 @@ sqlite.c:sqlite3VdbeResolveLabel
 # Num Counters:
 2
 # Counter Values:
-452366
+452371
 107897
 
 sqlite.c:sqlite3VdbeReusable
@@ -42984,7 +45206,7 @@ sqlite.c:sqlite3WalFrames
 # Num Counters:
 1
 # Counter Values:
-74904
+74905
 
 sqlite.c:sqlite3WalHeapMemory
 # Func Hash:
@@ -43027,7 +45249,7 @@ sqlite.c:sqlite3WalReadFrame
 # Num Counters:
 2
 # Counter Values:
-284796
+284797
 0
 
 sqlite.c:sqlite3WalSavepoint
@@ -44570,7 +46792,7 @@ sqlite.c:strHash
 2
 # Counter Values:
 471693
-4632706
+4632712
 
 sqlite.c:strftimeFunc
 # Func Hash:
@@ -44637,7 +46859,7 @@ sqlite.c:subjRequiresPage
 # Num Counters:
 6
 # Counter Values:
-1748369
+1748370
 1773794
 1236659
 1749561
@@ -44662,7 +46884,7 @@ sqlite.c:subjournalPageIfRequired
 # Num Counters:
 2
 # Counter Values:
-1748369
+1748370
 1236659
 
 sqlite.c:substExpr
@@ -45612,10 +47834,10 @@ sqlite.c:vdbeChangeP4Full
 # Num Counters:
 4
 # Counter Values:
-56079
+56119
 15530
 15530
-35810
+35850
 
 sqlite.c:vdbeCloseStatement
 # Func Hash:
@@ -45770,9 +47992,20 @@ sqlite.c:vdbeFreeOpArray
 # Counter Values:
 368123
 367798
-4057903
-164607
+4059518
+164647
 367798
+
+sqlite.c:vdbeFreeUnpacked
+# Func Hash:
+2894218645804113
+# Num Counters:
+4
+# Counter Values:
+0
+0
+0
+0
 
 sqlite.c:vdbeIncrBgPopulate
 # Func Hash:
@@ -46240,7 +48473,7 @@ sqlite.c:vdbeSafety
 # Num Counters:
 2
 # Counter Values:
-137516038
+137516078
 0
 
 sqlite.c:vdbeSafetyNotNull
@@ -46249,7 +48482,7 @@ sqlite.c:vdbeSafetyNotNull
 # Num Counters:
 2
 # Counter Values:
-137236550
+137236590
 0
 
 sqlite.c:vdbeSkipField
@@ -46646,6 +48879,15 @@ sqlite.c:vdbeUnbind
 0
 0
 
+sqlite.c:vdbeUnpackRecord
+# Func Hash:
+2696280
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
 sqlite.c:versionFunc
 # Func Hash:
 0
@@ -46827,16 +49069,16 @@ sqlite.c:walCheckpoint
 358
 309
 0
-192502
-192860
-192502
+192503
+192861
+192503
 0
 0
 619
-191883
-191883
-191999
-191883
+191884
+191884
+192000
+191884
 0
 0
 358
@@ -46859,12 +49101,12 @@ sqlite.c:walChecksumBytes
 # Num Counters:
 7
 # Counter Values:
-1029011
-810144
+1029015
+810148
 0
 0
-405072
-25519536
+405074
+25519662
 874752
 
 sqlite.c:walCkptInfo
@@ -46907,8 +49149,8 @@ sqlite.c:walEncodeFrame
 # Num Counters:
 2
 # Counter Values:
-419625
-405072
+419627
+405074
 
 sqlite.c:walFindFrame
 # Func Hash:
@@ -46916,21 +49158,21 @@ sqlite.c:walFindFrame
 # Num Counters:
 15
 # Counter Values:
-2174793
+2174794
 84937
-2173781
+2173782
 83925
 83925
-2109431
+2109432
 0
-1440042
-493391
-1437684
-493391
-1439226
-1437684
+1440043
+493392
+1437685
+493392
+1439227
+1437685
 0
-296909
+296910
 
 sqlite.c:walFramePage
 # Func Hash:
@@ -46938,7 +49180,7 @@ sqlite.c:walFramePage
 # Num Counters:
 1
 # Counter Values:
-4574793
+4574796
 
 sqlite.c:walFramePgno
 # Func Hash:
@@ -46955,8 +49197,8 @@ sqlite.c:walFrames
 # Num Counters:
 50
 # Counter Values:
-74904
-39940
+74905
+39941
 0
 358
 4
@@ -46964,10 +49206,10 @@ sqlite.c:walFrames
 358
 0
 0
-404459
-44582
-44597
-39940
+404460
+44583
+44598
+39941
 15
 10803
 39
@@ -46995,14 +49237,14 @@ sqlite.c:walFrames
 34963
 357
 0
-404459
-404459
-404459
+404460
+404460
+404460
 10803
 0
-74904
+74905
 0
-74904
+74905
 34963
 34963
 
@@ -47012,7 +49254,7 @@ sqlite.c:walHash
 # Num Counters:
 1
 # Counter Values:
-2503087
+2503089
 
 sqlite.c:walHashGet
 # Func Hash:
@@ -47020,9 +49262,9 @@ sqlite.c:walHashGet
 # Num Counters:
 4
 # Counter Values:
-2503451
-2503451
-2478747
+2503453
+2503453
+2478749
 0
 
 sqlite.c:walIndexAppend
@@ -47031,8 +49273,8 @@ sqlite.c:walIndexAppend
 # Num Counters:
 6
 # Counter Values:
-393656
-393656
+393657
+393657
 363
 0
 1611017
@@ -47057,7 +49299,7 @@ sqlite.c:walIndexHdr
 # Num Counters:
 1
 # Counter Values:
-515853
+515854
 
 sqlite.c:walIndexPage
 # Func Hash:
@@ -47065,10 +49307,10 @@ sqlite.c:walIndexPage
 # Num Counters:
 4
 # Counter Values:
-2686647
+2686649
 460
-2686191
-2686187
+2686193
+2686189
 
 sqlite.c:walIndexPageRealloc
 # Func Hash:
@@ -47212,7 +49454,7 @@ sqlite.c:walIteratorInit
 30
 30468
 30468
-363391
+363392
 0
 
 sqlite.c:walIteratorNext
@@ -47221,14 +49463,14 @@ sqlite.c:walIteratorNext
 # Num Counters:
 8
 # Counter Values:
-192860
+192861
 3265
 9093
 3235
-213954
-401430
-212107
-209180
+213955
+401432
+212108
+209181
 
 sqlite.c:walLimitSize
 # Func Hash:
@@ -47266,16 +49508,16 @@ sqlite.c:walMerge
 # Num Counters:
 11
 # Counter Values:
-363058
-3200609
-459229
-363058
-1552935
-2421947
-2325776
-869012
+363059
+3200618
+459254
+363059
+1552936
+2421973
+2325778
+869037
 174068
-2075167
+2075192
 174068
 
 sqlite.c:walMergesort
@@ -47285,9 +49527,9 @@ sqlite.c:walMergesort
 5
 # Counter Values:
 333
-363391
-361402
-3672
+363392
+361403
+3671
 1656
 
 sqlite.c:walNextHash
@@ -47296,7 +49538,7 @@ sqlite.c:walNextHash
 # Num Counters:
 1
 # Counter Values:
-3051059
+3051060
 
 sqlite.c:walPagesize
 # Func Hash:
@@ -47321,7 +49563,7 @@ sqlite.c:walRestartLog
 # Num Counters:
 6
 # Counter Values:
-74904
+74905
 358
 352
 352
@@ -47337,10 +49579,10 @@ sqlite.c:walRewriteChecksums
 12
 0
 4
-25969
-25981
-25969
-25969
+25970
+25982
+25970
+25970
 
 sqlite.c:walShmBarrier
 # Func Hash:
@@ -47418,7 +49660,7 @@ sqlite.c:walWriteOneFrame
 # Num Counters:
 2
 # Counter Values:
-393656
+393657
 0
 
 sqlite.c:walWriteToLog
@@ -47427,7 +49669,7 @@ sqlite.c:walWriteToLog
 # Num Counters:
 8
 # Counter Values:
-787312
+787314
 0
 0
 0
@@ -49128,6 +51370,20 @@ sqlite.c:xFloor
 # Counter Values:
 120000
 
+sqlite.c:xPreUpdate
+# Func Hash:
+72294196191409906
+# Num Counters:
+7
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+
 sqlite.c:xferCheckRowid
 # Func Hash:
 2878482021430801
@@ -49171,9 +51427,9 @@ sqlite.c:xferCompatibleIndex
 
 sqlite.c:xferOptimization
 # Func Hash:
-388245676803863346
+712996829067968831
 # Num Counters:
-111
+112
 # Counter Values:
 9
 0
@@ -49267,6 +51523,7 @@ sqlite.c:xferOptimization
 2
 2
 5
+0
 0
 6
 9
@@ -50459,7 +52716,7 @@ sqlite3_column_bytes
 # Num Counters:
 1
 # Counter Values:
-62793081
+62793121
 
 sqlite3_column_bytes16
 # Func Hash:
@@ -50540,7 +52797,7 @@ sqlite3_column_text
 # Num Counters:
 1
 # Counter Values:
-807457
+807497
 
 sqlite3_column_text16
 # Func Hash:
@@ -50556,7 +52813,7 @@ sqlite3_column_type
 # Num Counters:
 1
 # Counter Values:
-2390378
+2390418
 
 sqlite3_column_value
 # Func Hash:
@@ -50581,10 +52838,10 @@ sqlite3_compileoption_get
 # Num Counters:
 4
 # Counter Values:
+1960
 1920
-1880
+1960
 1920
-1880
 
 sqlite3_compileoption_used
 # Func Hash:
@@ -50594,7 +52851,7 @@ sqlite3_compileoption_used
 # Counter Values:
 2
 0
-38
+36
 2
 2
 2
@@ -51184,7 +53441,7 @@ sqlite3_free
 # Num Counters:
 3
 # Counter Values:
-304709362
+304709367
 211367772
 0
 
@@ -51525,7 +53782,7 @@ sqlite3_mutex_enter
 # Num Counters:
 2
 # Counter Values:
-403687322
+403687482
 741270
 
 sqlite3_mutex_free
@@ -51543,7 +53800,7 @@ sqlite3_mutex_leave
 # Num Counters:
 2
 # Counter Values:
-403687322
+403687482
 741270
 
 sqlite3_mutex_try
@@ -51667,6 +53924,110 @@ sqlite3_prepare_v3
 1
 # Counter Values:
 14819
+
+sqlite3_preupdate_blobwrite
+# Func Hash:
+1549
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite3_preupdate_count
+# Func Hash:
+1549
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite3_preupdate_depth
+# Func Hash:
+1549
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite3_preupdate_hook
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite3_preupdate_new
+# Func Hash:
+361664582012983627
+# Num Counters:
+29
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite3_preupdate_old
+# Func Hash:
+597074511529145342
+# Num Counters:
+26
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
 
 sqlite3_progress_handler
 # Func Hash:
@@ -52159,7 +54520,7 @@ sqlite3_step
 # Num Counters:
 8
 # Counter Values:
-67808020
+67808060
 0
 87024
 87024
@@ -52434,7 +54795,7 @@ sqlite3_str_vappendf
 0
 0
 0
-3479122
+3479125
 284005
 60000
 420000
@@ -52710,15 +55071,15 @@ sqlite3_strnicmp
 # Num Counters:
 10
 # Counter Values:
-1110325
+1110323
 0
 0
 0
 5504873
-6366080
+6366078
 5504873
-6367172
-6366080
+6367170
+6366078
 248026
 
 sqlite3_system_errno
@@ -52945,7 +55306,7 @@ sqlite3_value_bytes
 # Num Counters:
 1
 # Counter Values:
-164177218
+164177258
 
 sqlite3_value_bytes16
 # Func Hash:
@@ -53064,7 +55425,7 @@ sqlite3_value_text
 # Num Counters:
 1
 # Counter Values:
-110885203
+110885243
 
 sqlite3_value_text16
 # Func Hash:
@@ -53096,7 +55457,7 @@ sqlite3_value_type
 # Num Counters:
 1
 # Counter Values:
-47638701
+47638741
 
 sqlite3_vfs_find
 # Func Hash:
@@ -53288,6 +55649,651 @@ sqlite3_wal_hook
 # Counter Values:
 461
 
+sqlite3changegroup_add
+# Func Hash:
+175973464
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite3changegroup_add_change
+# Func Hash:
+2881785084589144
+# Num Counters:
+6
+# Counter Values:
+0
+0
+0
+0
+0
+0
+
+sqlite3changegroup_add_strm
+# Func Hash:
+175973464
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite3changegroup_change_begin
+# Func Hash:
+1029739175944536917
+# Num Counters:
+14
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite3changegroup_change_blob
+# Func Hash:
+11279107160
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite3changegroup_change_double
+# Func Hash:
+11279107160
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite3changegroup_change_finish
+# Func Hash:
+363650634062820524
+# Num Counters:
+38
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite3changegroup_change_int64
+# Func Hash:
+11279107160
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite3changegroup_change_null
+# Func Hash:
+11279107160
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite3changegroup_change_text
+# Func Hash:
+59247468053592
+# Num Counters:
+3
+# Counter Values:
+0
+0
+0
+
+sqlite3changegroup_config
+# Func Hash:
+397330982692502551
+# Num Counters:
+7
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+
+sqlite3changegroup_delete
+# Func Hash:
+11040568401
+# Num Counters:
+3
+# Counter Values:
+0
+0
+0
+
+sqlite3changegroup_new
+# Func Hash:
+11262309464
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite3changegroup_output
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite3changegroup_output_strm
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite3changegroup_schema
+# Func Hash:
+290657735096986350
+# Num Counters:
+5
+# Counter Values:
+0
+0
+0
+0
+0
+
+sqlite3changeset_apply
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite3changeset_apply_strm
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite3changeset_apply_v2
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite3changeset_apply_v2_strm
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite3changeset_apply_v3
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite3changeset_apply_v3_strm
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite3changeset_concat
+# Func Hash:
+64719326275097429
+# Num Counters:
+4
+# Counter Values:
+0
+0
+0
+0
+
+sqlite3changeset_concat_strm
+# Func Hash:
+64719326275097429
+# Num Counters:
+4
+# Counter Values:
+0
+0
+0
+0
+
+sqlite3changeset_conflict
+# Func Hash:
+878944343855280523
+# Num Counters:
+5
+# Counter Values:
+0
+0
+0
+0
+0
+
+sqlite3changeset_finalize
+# Func Hash:
+185255756843783256
+# Num Counters:
+4
+# Counter Values:
+0
+0
+0
+0
+
+sqlite3changeset_fk_conflicts
+# Func Hash:
+10993894488
+# Num Counters:
+4
+# Counter Values:
+0
+0
+0
+0
+
+sqlite3changeset_invert
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite3changeset_invert_strm
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite3changeset_new
+# Func Hash:
+120850117473475737
+# Num Counters:
+7
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+
+sqlite3changeset_next
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite3changeset_old
+# Func Hash:
+120850117473475737
+# Num Counters:
+7
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+
+sqlite3changeset_op
+# Func Hash:
+2696280
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite3changeset_pk
+# Func Hash:
+2696280
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite3changeset_start
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite3changeset_start_strm
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite3changeset_start_v2
+# Func Hash:
+108184
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite3changeset_start_v2_strm
+# Func Hash:
+108184
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite3rebaser_configure
+# Func Hash:
+175973464
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite3rebaser_create
+# Func Hash:
+11262309464
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite3rebaser_delete
+# Func Hash:
+42129
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite3rebaser_rebase
+# Func Hash:
+175973464
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite3rebaser_rebase_strm
+# Func Hash:
+175973464
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite3session_attach
+# Func Hash:
+583667806406319914
+# Num Counters:
+7
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+
+sqlite3session_changeset
+# Func Hash:
+45045068170328
+# Num Counters:
+4
+# Counter Values:
+0
+0
+0
+0
+
+sqlite3session_changeset_size
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite3session_changeset_strm
+# Func Hash:
+11262329944
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite3session_config
+# Func Hash:
+128398513608889752
+# Num Counters:
+5
+# Counter Values:
+0
+0
+0
+0
+0
+
+sqlite3session_create
+# Func Hash:
+11178443864
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite3session_delete
+# Func Hash:
+1058977535282106600
+# Num Counters:
+4
+# Counter Values:
+0
+0
+0
+0
+
+sqlite3session_diff
+# Func Hash:
+687351451276225568
+# Num Counters:
+28
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite3session_enable
+# Func Hash:
+175711320
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite3session_indirect
+# Func Hash:
+175711320
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite3session_isempty
+# Func Hash:
+290437797407
+# Num Counters:
+4
+# Counter Values:
+0
+0
+0
+0
+
+sqlite3session_memory_used
+# Func Hash:
+24
+# Num Counters:
+1
+# Counter Values:
+0
+
+sqlite3session_object_config
+# Func Hash:
+278738105306551779
+# Num Counters:
+9
+# Counter Values:
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+sqlite3session_patchset
+# Func Hash:
+45045068170328
+# Num Counters:
+4
+# Counter Values:
+0
+0
+0
+0
+
+sqlite3session_patchset_strm
+# Func Hash:
+11262329944
+# Num Counters:
+2
+# Counter Values:
+0
+0
+
+sqlite3session_table_filter
+# Func Hash:
+0
+# Num Counters:
+1
+# Counter Values:
+0
+
 sqrt
 # Func Hash:
 24
@@ -53312,9 +56318,9 @@ strcmp
 4
 # Counter Values:
 13409
-197689
-200125
-197689
+197691
+200127
+197691
 
 strcspn
 # Func Hash:
@@ -53345,11 +56351,11 @@ strlen
 # Num Counters:
 5
 # Counter Values:
-67935268
-256279791
-996857
-189973444
-80352093
+67935348
+256672305
+742811
+189973590
+79706765
 
 strncmp
 # Func Hash:

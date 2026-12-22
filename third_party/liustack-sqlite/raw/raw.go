@@ -124,6 +124,9 @@ func (s *Session) Attach(table string) error { return s.s.Attach(table) }
 func (s *Session) SetTableFilter(fn func(table string) bool) { s.s.SetTableFilter(fn) }
 
 // Changeset gives what the session recorded so far, nil when nothing.
+// The session keeps a compiled statement per changed table for its next
+// changeset in a transaction, until Delete, which must come before the
+// connection closes.
 func (s *Session) Changeset() ([]byte, error) { return s.s.Changeset() }
 
 // Reset forgets the changes the session recorded and keeps recording. It is

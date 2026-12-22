@@ -25,7 +25,7 @@ git add engine/pgo/profile.txt internal/csqlite
 
 `train.sh` works in `.build/pgo-train` (`TRAIN_OUT` changes it) and needs nothing outside the repository. The profile and the generated files go in one commit, as `make check-gen` wants. When to train again is in [docs/upstream.md](../../docs/upstream.md#the-profile).
 
-`make gen` prints how well the profile fits the C: `profile engine/pgo/profile.txt: 3393 functions, 0 it no longer fits ...`. A function whose branches and loops changed since the training is compiled as without a profile and only loses the gain.
+`make gen` prints how well the profile fits the C: `profile engine/pgo/profile.txt: 3595 functions, 0 it no longer fits ...`. A function whose branches and loops changed since the training is compiled as without a profile and only loses the gain.
 
 ## What the training runs
 
@@ -50,7 +50,7 @@ Nothing in it is taken from the benchmarks of `bench/`. They measure what the pr
 
 `train.sh` checks the training (`cover.awk`) and stops when the check fails:
 
-- It runs the ten workloads of `bench/native/engine.sql`, for the check only: their counts never go into the profile. Of the paths they run at least 100 times, the training must run at least 95% (`COVER_FLOOR`). It prints `engine/pgo/train.sql: runs 3156 of the 3156 paths ... (100.0%, at least 95%)`, and the functions with the most paths the training misses.
+- It runs the ten workloads of `bench/native/engine.sql`, for the check only: their counts never go into the profile. Of the paths they run at least 100 times, the training must run at least 95% (`COVER_FLOOR`). It prints `engine/pgo/train.sql: runs 3163 of the 3163 paths ... (100.0%, at least 95%)`, and the functions with the most paths the training misses.
 - Each kind of work is there for functions listed in `need` in `train.sh`, and the training stops when it no longer runs one of them, or when one no longer exists.
 
 When the C changes, the check can fail. Then add the kind of work the missed paths belong to, as a program would do it, and train again. Lower the floor only with the reason in the commit.

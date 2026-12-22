@@ -16,7 +16,7 @@
 # the next ones, and then one line per file: the SHA-256 of the file as
 # released, the SHA-256 of the file here, and its name. The two differ only for
 # a file that patches/ changes: patches/<file>.patch fixes a bug of the release
-# in <file>, until a release fixes it.
+# in <file>, until a release fixes it, or makes it faster; it says which.
 #
 # To move to a new SQLite, change version, year and zip_sha3 below (the
 # PRODUCT line of https://sqlite.org/download.html has all three) and run the

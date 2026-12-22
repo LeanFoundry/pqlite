@@ -186,3 +186,54 @@ func TestDoubleQuotedString(t *testing.T) {
 		t.Fatalf(`SELECT "abc" gave %q`, got)
 	}
 }
+
+// TestSessionKeepsStatement checks that a session keeps one idle statement
+// per table it made a changeset of, however many changesets it makes, and
+// that Delete frees them, so that the connection can close.
+func TestSessionKeepsStatement(t *testing.T) {
+	c := open(t, ":memory:")
+	mustExec(t, c, "CREATE TABLE a(k TEXT PRIMARY KEY, v) WITHOUT ROWID; CREATE TABLE b(v)")
+	s, err := c.NewSession("main", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Attach(""); err != nil {
+		t.Fatal(err)
+	}
+	kept := func() (n int) {
+		for p := sqlite3_next_stmt(c.sp, c.db, 0); p != 0; p = sqlite3_next_stmt(c.sp, c.db, p) {
+			n++
+		}
+		return n
+	}
+	for i, step := range []struct {
+		sql, end string
+		want     int
+	}{
+		{"INSERT INTO a VALUES ('auto', 1)", "", 1},
+		{"BEGIN; INSERT INTO a VALUES ('k', 1); INSERT INTO b VALUES (1)", "COMMIT", 2},
+		{"BEGIN; UPDATE a SET v = 2", "COMMIT", 2},
+		{"BEGIN; CREATE TABLE c(v); DELETE FROM a", "ROLLBACK", 2},
+		{"DELETE FROM a", "", 2},
+	} {
+		mustExec(t, c, step.sql)
+		cs, err := s.Changeset()
+		if err != nil || len(cs) == 0 {
+			t.Fatalf("step %d: a changeset of %d bytes, %v", i, len(cs), err)
+		}
+		if got := kept(); got != step.want {
+			t.Errorf("step %d: %d statements kept, want %d", i, got, step.want)
+		}
+		if c.Active() {
+			t.Errorf("step %d: a kept statement is active", i)
+		}
+		s.Reset()
+		if step.end != "" {
+			mustExec(t, c, step.end)
+		}
+	}
+	s.Delete()
+	if got := kept(); got != 0 {
+		t.Errorf("%d statements after Delete, want 0", got)
+	}
+}

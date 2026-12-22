@@ -207,7 +207,7 @@ func markReplicaCopy(ctx context.Context, path string) error {
 		return err
 	}
 	defer db.Close()
-	for _, q := range []string{`DELETE FROM _pqlite_changes`, `DELETE FROM _pqlite_slots`, `UPDATE _pqlite_stream SET role = 'replica'`} {
+	for _, q := range []string{recordNewest, `DELETE FROM _pqlite_changes`, `DELETE FROM _pqlite_slots`, `UPDATE _pqlite_stream SET role = 'replica'`} {
 		if _, err := db.ExecContext(ctx, q); err != nil {
 			return fmt.Errorf("stream: preparing the copy of the primary's database: %w", err)
 		}

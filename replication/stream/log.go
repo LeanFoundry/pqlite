@@ -22,7 +22,8 @@ import (
 //	_pqlite_stream  one row: the stream id (32 hex digits, new each time replication is enabled) and the role
 //	_pqlite_changes idx, change: the entry of a commit, encoded as a Raft entry is
 //	_pqlite_slots   node_id, acked: the highest index that a replica has applied, as the primary last wrote it
-//	_pqlite_applied the highest idx, the one the engine keeps (engine/pqlite)
+//	_pqlite_applied an index at or below the newest row of _pqlite_changes, or the applied index when that is
+//	                 empty: whoever deletes rows records it first (recordNewest); a replica's applied index
 //
 // A primary that opens with neither a key nor the S3 stream drops the first three tables, so the next time it opens
 // with one it starts a new stream and replicas copy the database again.
@@ -32,6 +33,25 @@ CREATE TABLE IF NOT EXISTS _pqlite_changes (idx INTEGER PRIMARY KEY, change BLOB
 CREATE TABLE IF NOT EXISTS _pqlite_slots (node_id TEXT PRIMARY KEY, acked INTEGER NOT NULL, seen_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS _pqlite_applied (k INTEGER PRIMARY KEY CHECK (k = 0), applied INTEGER NOT NULL);
 `
+
+// recordNewest keeps the index of the newest row of the log in _pqlite_applied. It runs before a delete from the log,
+// which holds the applied index of a primary (pqlite.AppliedIndex): a commit does not write the index twice.
+const recordNewest = `INSERT INTO _pqlite_applied (k, applied) SELECT 0, m FROM (SELECT max(idx) AS m FROM _pqlite_changes) WHERE m IS NOT NULL
+	ON CONFLICT (k) DO UPDATE SET applied = excluded.applied WHERE excluded.applied > applied`
+
+// recordIndex runs recordNewest on the closed database at path. Releases before 2026-12-22 read the applied index only
+// from _pqlite_applied, so they can open the database after a clean stop.
+func recordIndex(path string) error {
+	db, err := sql.Open("sqlite", nodeutil.SQLiteDSN(path, "mode=rw", "_pragma=busy_timeout(5000)"))
+	if err != nil {
+		return err
+	}
+	if _, err := db.Exec(recordNewest); err != nil {
+		db.Close()
+		return err
+	}
+	return db.Close()
+}
 
 // pruneEvery is how often the primary drops the log rows that no slot needs.
 const pruneEvery = time.Second
@@ -64,8 +84,8 @@ func (s *StreamNode) openLog(ctx context.Context) error {
 			return err
 		}
 		return s.write(ctx, func(w *pqserver.Writer) error {
-			for _, t := range []string{"_pqlite_stream", "_pqlite_changes", "_pqlite_slots"} {
-				if _, err := w.Exec(ctx, `DROP TABLE IF EXISTS `+t); err != nil {
+			for _, stmt := range []string{recordNewest, `DROP TABLE _pqlite_stream`, `DROP TABLE _pqlite_changes`, `DROP TABLE _pqlite_slots`} {
+				if _, err := w.Exec(ctx, stmt); err != nil {
 					return err
 				}
 			}
@@ -106,10 +126,8 @@ func (s *StreamNode) openLog(ctx context.Context) error {
 		return err
 	}
 	if s.cfg.Primary != "" && ident.role == "primary" {
-		var applied int64
-		db.QueryRowContext(ctx, `SELECT coalesce(max(applied), 0) FROM _pqlite_applied`).Scan(&applied)
 		return fmt.Errorf("stream: %s holds a primary's database (stream %s, index %d); a replica needs it moved away: move pqlite.db* aside to copy again, or start it without a primary address to run it as the primary",
-			s.cfg.DataDir, ident.id, applied)
+			s.cfg.DataDir, ident.id, s.applied.Load())
 	}
 	s.ident.Store(&ident)
 	if ident.role == "replica" && firstCopyPending(s.cfg.DataDir) { // a stop between the copy and the removal
@@ -152,9 +170,8 @@ func (s *StreamNode) write(ctx context.Context, f func(w *pqserver.Writer) error
 	return w.Commit()
 }
 
-// appendChange is the Commit hook of a primary with the log on: it writes the change into _pqlite_changes and
-// the index into _pqlite_applied, in the transaction of the commit. Only after the commit does it advance the
-// applied index and wake whoever waits for a change. A transaction that changed no rows commits as it is. A replica
+// appendChange is the Commit hook of a primary with the log on: it writes the change into _pqlite_changes, under
+// the next index, in the transaction of the commit. Only after the commit does it advance the applied index and wake whoever waits for a change. A transaction that changed no rows commits as it is. A replica
 // takes no writes of clients.
 func (s *StreamNode) appendChange(ctx context.Context, segs []pqserver.Segment, w *pqserver.Writer) error {
 	if !s.isPrimary() {
@@ -170,9 +187,6 @@ func (s *StreamNode) appendChange(ctx context.Context, segs []pqserver.Segment, 
 	}
 	idx := s.applied.Load() + 1
 	if _, err := w.Exec(ctx, `INSERT INTO _pqlite_changes (idx, change) VALUES (?, ?)`, int64(idx), data); err != nil {
-		return err
-	}
-	if _, err := w.Exec(ctx, `INSERT INTO _pqlite_applied (k, applied) VALUES (0, ?) ON CONFLICT (k) DO UPDATE SET applied = excluded.applied`, int64(idx)); err != nil {
 		return err
 	}
 	if err := w.Commit(); err != nil {
@@ -285,6 +299,9 @@ func (s *StreamNode) prune(ctx context.Context) error {
 			}
 			freed += n
 			return nil
+		}
+		if _, err := w.Exec(ctx, recordNewest); err != nil {
+			return err
 		}
 		if err := cutTo(keep); err != nil {
 			return err

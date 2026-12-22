@@ -235205,6 +235205,9 @@ struct SessionTable {
   int nChange;                    /* Size of apChange[] array */
   SessionChange **apChange;       /* Hash table buckets */
   sqlite3_stmt *pDfltStmt;
+  sqlite3_stmt *pSel;             /* SELECT kept from the last changeset */
+  u32 iSelCookie;                 /* Schema cookie pSel was prepared at */
+  int iSelGeneration;             /* Schema.iGeneration at that time */
 };
 
 /*
@@ -237468,6 +237471,7 @@ static void sessionDeleteTable(sqlite3_session *pSession, SessionTable *pList){
       }
     }
     sqlite3_finalize(pTab->pDfltStmt);
+    sqlite3_finalize(pTab->pSel);
     sessionFree(pSession, (char*)pTab->azCol);  /* cast works around VC++ bug */
     sessionFree(pSession, pTab->apChange);
     sessionFree(pSession, pTab);
@@ -238153,6 +238157,28 @@ static void sessionAppendTableHdr(
 }
 
 /*
+** Return true if the schema of database zDb is known to be what the cookie
+** and the generation written to the output variables say, so that what a
+** session read of a table at the same values still holds. The cookie is that
+** of the file, which another connection may change unless a transaction is
+** open. The generation tells apart the schemas that a rollback gave the same
+** cookie. Both belong to the "main" database, which cannot be detached.
+*/
+static int sessionSchemaVersion(
+  sqlite3 *db,                    /* Database handle */
+  const char *zDb,                /* Name of db - "main", "temp" etc. */
+  u32 *piCookie,                  /* OUT: Schema cookie */
+  int *piGeneration               /* OUT: Schema.iGeneration */
+){
+  Btree *pBt = db->aDb[0].pBt;
+  if( sqlite3FindDbName(db, zDb)!=0 || pBt==0 ) return 0;
+  if( sqlite3BtreeTxnState(pBt)==SQLITE_TXN_NONE ) return 0;
+  sqlite3BtreeGetMeta(pBt, BTREE_SCHEMA_VERSION, piCookie);
+  *piGeneration = db->aDb[0].pSchema->iGeneration;
+  return 1;
+}
+
+/*
 ** Generate either a changeset (if argument bPatchset is zero) or a patchset
 ** (if it is non-zero) based on the current contents of the session object
 ** passed as the first argument.
@@ -238200,22 +238226,36 @@ static int sessionGenerateChangeset(
     if( pTab->nEntry ){
       const char *zName = pTab->zName;
       int i;                      /* Used to iterate through hash buckets */
-      sqlite3_stmt *pSel = 0;     /* SELECT statement to query table pTab */
+      sqlite3_stmt *pSel;         /* SELECT statement to query table pTab */
+      u32 iCookie = 0;            /* Schema cookie of the database */
+      int iGeneration = 0;        /* Schema generation of the connection */
       int nRewind = buf.nBuf;     /* Initial size of write buffer */
       int nNoop;                  /* Size of buffer after writing tbl header */
       int nOldCol = pTab->nCol;
 
+      /* Use the statement of the last changeset if the schema is the same. */
+      pSel = pTab->pSel;
+      pTab->pSel = 0;
+      if( pSel && (!sessionSchemaVersion(db, pSession->zDb, &iCookie, &iGeneration)
+       || iCookie!=pTab->iSelCookie || iGeneration!=pTab->iSelGeneration
+      )){
+        sqlite3_finalize(pSel);
+        pSel = 0;
+      }
+
       /* Check the table schema is still Ok. */
-      rc = sessionReinitTable(pSession, pTab);
-      if( rc==SQLITE_OK && pTab->nCol!=nOldCol ){
-        rc = sessionUpdateChanges(pSession, pTab);
+      if( pSel==0 ){
+        rc = sessionReinitTable(pSession, pTab);
+        if( rc==SQLITE_OK && pTab->nCol!=nOldCol ){
+          rc = sessionUpdateChanges(pSession, pTab);
+        }
       }
 
       /* Write a table header */
       sessionAppendTableHdr(&buf, bPatchset, pTab, &rc);
 
       /* Build and compile a statement to execute: */
-      if( rc==SQLITE_OK ){
+      if( rc==SQLITE_OK && pSel==0 ){
         rc = sessionSelectStmt(db, 0, pSession->zDb,
             zName, pTab->bRowid, pTab->nCol, pTab->azCol, pTab->abPK, &pSel, 0
         );
@@ -238262,7 +238302,17 @@ static int sessionGenerateChangeset(
         }
       }
 
-      sqlite3_finalize(pSel);
+      /* Keep the statement for the next changeset. */
+      if( rc==SQLITE_OK
+       && sessionSchemaVersion(db, pSession->zDb, &iCookie, &iGeneration)
+      ){
+        sqlite3_clear_bindings(pSel);
+        pTab->pSel = pSel;
+        pTab->iSelCookie = iCookie;
+        pTab->iSelGeneration = iGeneration;
+      }else{
+        sqlite3_finalize(pSel);
+      }
       if( buf.nBuf==nNoop ){
         buf.nBuf = nRewind;
       }

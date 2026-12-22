@@ -92,7 +92,7 @@ type Store struct {
 	srv     *server.Server
 	path    string
 	rdb     *sql.DB
-	applied atomic.Uint64 // the index in _pqlite_applied
+	applied atomic.Uint64 // what AppliedIndex gave, or the last index a Commit recorded
 	quiet   *server.Writer
 	closed  atomic.Bool
 }
@@ -108,18 +108,39 @@ func (s *Store) ReadDB() *sql.DB { return s.rdb }
 func (s *Store) Applied() uint64 { return s.applied.Load() }
 
 func (s *Store) loadApplied(ctx context.Context) error {
-	var n int
-	if err := s.rdb.QueryRowContext(ctx, `SELECT count(*) FROM sqlite_schema WHERE name = '_pqlite_applied'`).Scan(&n); err != nil {
+	v, err := AppliedIndex(ctx, s.rdb)
+	if err != nil {
 		return err
 	}
-	var v int64
-	if n > 0 {
-		if err := s.rdb.QueryRowContext(ctx, `SELECT coalesce(max(applied), 0) FROM _pqlite_applied`).Scan(&v); err != nil {
-			return err
-		}
-	}
-	s.applied.Store(uint64(v))
+	s.applied.Store(v)
 	return nil
+}
+
+// AppliedIndex is the applied index that the database db holds, 0 with none: the
+// highest of the row of _pqlite_applied, the newest row of a StreamNode's
+// change log and the index in _pqlite_meta, where a Raft node keeps it in its
+// last database. A writer records it in one of them; the others are older.
+func AppliedIndex(ctx context.Context, db *sql.DB) (uint64, error) {
+	var highest int64
+	for _, r := range []struct{ table, query string }{
+		{"_pqlite_applied", `SELECT max(applied) FROM _pqlite_applied`},
+		{"_pqlite_changes", `SELECT max(idx) FROM _pqlite_changes`},
+		{"_pqlite_meta", `SELECT max(CAST(value AS INTEGER)) FROM _pqlite_meta WHERE key = 'applied_index'`},
+	} {
+		var n int
+		if err := db.QueryRowContext(ctx, `SELECT count(*) FROM sqlite_schema WHERE name = ?`, r.table).Scan(&n); err != nil {
+			return 0, err
+		}
+		if n == 0 {
+			continue
+		}
+		var v sql.NullInt64
+		if err := db.QueryRowContext(ctx, r.query).Scan(&v); err != nil {
+			return 0, err
+		}
+		highest = max(highest, v.Int64)
+	}
+	return uint64(highest), nil
 }
 
 // Begin starts a write transaction on the server's writer. It waits for the

@@ -278,3 +278,40 @@ func TestStageFinalizeVerifyCopy(t *testing.T) {
 		t.Fatal("a damaged copy passed verification")
 	}
 }
+
+// A database whose last writer was a Raft node has its index in _pqlite_meta
+// alone; a store opened on it, as a StreamNode's, goes on from there.
+func TestAppliedFromMeta(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+	open := func() engine.Store {
+		t.Helper()
+		st, err := New(server.Config{}).Open(ctx, engine.OpenOptions{Dir: dir, Name: "pg"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return st
+	}
+	st := open()
+	a, err := st.Begin(ctx, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range []string{
+		`CREATE TABLE _pqlite_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID`,
+		`INSERT INTO _pqlite_meta VALUES ('applied_index', '77')`,
+	} {
+		if _, err := a.ExecContext(ctx, q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := a.Commit(0); err != nil {
+		t.Fatal(err)
+	}
+	st.Close()
+	st = open()
+	defer st.Close()
+	if got := st.Applied(); got != 77 {
+		t.Fatalf("Applied = %d, want 77", got)
+	}
+}

@@ -15,6 +15,7 @@ import (
 	"github.com/LeanFoundry/pqlite/internal/repl/nodeutil"
 	"github.com/LeanFoundry/pqlite/internal/repl/peerlink"
 	"github.com/LeanFoundry/pqlite/replication/engine"
+	"github.com/LeanFoundry/pqlite/replication/engine/pqlite"
 )
 
 // How long a peer has to say its hello, how long a replica waits for a frame of the primary (the primary says
@@ -301,20 +302,14 @@ func (s *StreamNode) tmpDir() string {
 	return dir
 }
 
-// CopiedIndex is the index in _pqlite_applied of the database file at path: what the copy holds.
+// CopiedIndex is the applied index of the database file at path (pqlite.AppliedIndex): what the copy holds.
 func CopiedIndex(ctx context.Context, path string) (uint64, error) {
 	db, err := sql.Open("sqlite", nodeutil.SQLiteDSN(path, "mode=ro", "_pragma=busy_timeout(5000)"))
 	if err != nil {
 		return 0, err
 	}
 	defer db.Close()
-	var n int
-	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM sqlite_schema WHERE name = '_pqlite_applied'`).Scan(&n); err != nil || n == 0 {
-		return 0, err
-	}
-	var v int64
-	err = db.QueryRowContext(ctx, `SELECT coalesce(max(applied), 0) FROM _pqlite_applied`).Scan(&v)
-	return uint64(v), err
+	return pqlite.AppliedIndex(ctx, db)
 }
 
 // CopiedHistory is the history of the database file at path: the stream id in its _pqlite_stream, which names the

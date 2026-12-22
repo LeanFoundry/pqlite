@@ -1,4 +1,4 @@
-<!-- translatedFrom: 401dea553a7e -->
+<!-- translatedFrom: d540e24110f1 -->
 # 架构
 
 [English](architecture.md) · 简体中文
@@ -17,7 +17,7 @@ flowchart TB
 
 从下往上：
 
-1. **C 树**（`engine/`）：发布原样、打上 `engine/patches/` 修复补丁的 SQLite amalgamation、编译选项（`engine/sqlite.c`）、调用 Go 的 VFS 和互斥锁（`engine/os.c`、`engine/host.h`），以及一个小 libc（`engine/libc/`）。它按 freestanding 方式编译，不用系统头文件。
+1. **C 树**（`engine/`）：发布原样、打上 `engine/patches/` 补丁的 SQLite amalgamation、编译选项（`engine/sqlite.c`）、调用 Go 的 VFS 和互斥锁（`engine/os.c`、`engine/host.h`），以及一个小 libc（`engine/libc/`）。它按 freestanding 方式编译，不用系统头文件。
 2. **生成器**（`internal/goasm/gen/`）：把 C 树变成 Go 汇编，每个 C 函数对应一个 Go 函数，再加一个声明它们的 Go 文件。由维护者运行（`make gen`），用户不用跑。
 3. **引擎包**（`internal/csqlite`）：生成的 Go 汇编和它的声明，都提交进仓库，旁边是 Go host：影子栈、poll、malloc、互斥锁、VFS 的回调，以及驱动调用的那一小组 C API。
 4. **文件层**（`internal/vfs`）：纯 Go，不含引擎。在 linux 和 darwin 上实现 SQLite 的文件和锁规则，做法和 os_unix 一样：同一进程里连到同一个数据库的各个连接共享一套锁，这些锁在内存里彼此分开，只有进程持有的锁发生变化时才去问内核。WAL 索引的每个槽位有自己的状态和锁。读者要拿的读槽如果本进程已经锁着，只用一步原子操作把自己记进去，写槽的锁读者从不去拿：goroutine 在锁上睡下去之后，如果所有核都忙着，要等很久才轮到它。一个连接要独占某个槽位时，只要另一个连接正占着、正在拿或正在还这个槽位，就立刻被拒绝，只有最后可能没人占的情况它才等（见[所有核都忙的时候](busy-cores.zh-CN.md)）。内核锁用 OFD 锁（属于打开文件的锁），所以关掉一个连接不会放掉别的连接的锁。`-shm` 文件为 WAL 做了内存映射。在 darwin 上，从文件开头写、而文件比要写的短时，先用 `ftruncate` 把文件加长：往空文件里写到一半时进程被杀掉，macOS 可能让文件里留着某个已删除文件的字节，在新建的回滚日志里，这些字节曾经正好是同一个数据库更早一份日志的头。在 windows 上，文件和锁的做法和 os_win 一样：每个连接在自己的句柄上用 `LockFileEx` 加锁，Windows 把每个句柄的锁分开算，所以同一进程的连接像不同进程一样互斥。`-shm` 用 `CreateFileMapping` 映射，每个区域一个视图，每个连接在自己的 `-shm` 句柄上锁槽位。锁的字节范围和 os_unix、os_win 一样，所以 C 编译的 SQLite 可以同时用同一个库。
@@ -251,7 +251,7 @@ sequenceDiagram
 - **引擎留在 goroutine 的栈上。** 像 cgo、wazero、purego 那样让它跑在自己的栈上，C 里的一次出错就会结束整个进程，而不是让这一次调用 panic。
 - **收益低于噪声的不做。** 一个改动省下的时间，如果比不上代码恰好落在内存哪里造成的波动（2% 到 3%），再干净也不要。
 - **每个平台得到同样的位。** 数学函数继续不用融合乘加，每个平台算出同样的结果。
-- **SQLite 的 C 保持发布时的样子**，只有 `engine/patches/` 里修复该版本 bug 的补丁例外。其他改动放在生成器、`engine/libc` 或 Go host 里。
+- **SQLite 的 C 保持发布时的样子**，只有 `engine/patches/` 里的补丁例外：修复该版本的 bug，以及让 session 在两次 changeset 之间保留表的准备工作。其他改动放在生成器、`engine/libc` 或 Go host 里。
 
 beastjs 也守同样的规矩，还写了它是怎么得出这些规矩的：[Making the engine faster](https://github.com/liustack/beastjs/blob/main/docs/internals/architecture.md#making-the-engine-faster)（英文）。试一个想法之前，先查 beastjs 试过但没做的清单：[What was tried and not done](https://github.com/liustack/beastjs/blob/main/docs/internals/performance.md#what-was-tried-and-not-done)（英文）。
 

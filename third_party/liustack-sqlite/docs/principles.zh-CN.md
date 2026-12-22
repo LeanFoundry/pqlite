@@ -4,7 +4,7 @@ read_when:
   - 决定要不要用这个驱动在服务器上跑 SQLite
   - 提一个让驱动更快或更省内存的改动
   - 被问到驱动为什么不做别的驱动做的事（给读让路、等着凑批、让 C 在自己的栈上跑）
-translatedFrom: 7941106d3fdb
+translatedFrom: ceadf932fcf1
 ---
 
 # 原则
@@ -32,7 +32,7 @@ SQLite 只有一个写入者，这一点不会变。变的是谁在等：同一�
 - **跑过的写不会再跑。** 一次失败结束整批时，已经跑过的写拿到 `SQLITE_ABORT_ROLLBACK`。只有还没进 SQLite 的写回到队列。
 - **同一个程序的写入者之间不会拿到 `database is locked`**，只要事务一开始就拿写锁（这是默认行为，除非打开时指定了 `_txlock=deferred`）。它们按到达顺序排队。实测次数见 [benchmarks.zh-CN.md](benchmarks.zh-CN.md#很多写者同时写)。
 - **并发写不会让 WAL 一直涨。** 驱动在持有写锁时做检查点，所以没有活跃读者时，不管多少 goroutine 在写，WAL 默认每 1000 页从头开始写，崩溃后数据库也打开得快（见 [architecture.zh-CN.md](architecture.zh-CN.md#自动检查点)）。如果读事务挡着它从头写，且 WAL 达到 64 MiB 及以上，驱动每次最多等 100 ms 让读者结束。一个永远不结束的读仍然会让 WAL 变长，和 SQLite 一样（见 [architecture.zh-CN.md](architecture.zh-CN.md#wal-长度的上限)），很多短的读事务首尾重叠、中间没有空隙时也会。怎么让它保持小，见 [wal-growth.zh-CN.md](wal-growth.zh-CN.md)。
-- **任何地方都不需要 C 编译器。** SQLite 原版的 C，除了 `engine/patches/` 里的 bug 修复，一字不改，编译成入库的 Go 汇编。用 `CGO_ENABLED=0` 就能为 linux、darwin、windows 的 amd64 和 arm64 构建。
+- **任何地方都不需要 C 编译器。** SQLite 原版的 C，除了 `engine/patches/` 里的补丁，一字不改，编译成入库的 Go 汇编。用 `CGO_ENABLED=0` 就能为 linux、darwin、windows 的 amd64 和 arm64 构建。
 
 ## 它保证不了什么
 
@@ -50,7 +50,7 @@ SQLite 只有一个写入者，这一点不会变。变的是谁在等：同一�
 - **在读和写之间分配 CPU 核。** 谁下一个跑由 Go 调度器决定。帮写的让出或配额，会以驱动看不到的方式伤到读（一次实验让读慢了 180 倍）。驱动改为去掉自己的开销（锁上的睡眠、多余的系统调用、假的 `SQLITE_BUSY`），并且读写数字一起报（见 [busy-cores.zh-CN.md](busy-cores.zh-CN.md)）。
 - **为凑满一批而等待。** 提交本身就是等待：fsync 期间到达的写会进下一批。
 - **把检查点挪到写锁外面。** 那样慢刷盘时写入者能继续写，但程序自己的 `PRAGMA wal_checkpoint` 可能因此返回 busy，而且快磁盘上反而变慢。
-- **改 SQLite 的 C（`engine/patches/` 里修复版本 bug 的补丁除外），或手改生成的汇编。** 编译选项都写明理由。SQLite 需要的外部东西由一个小 libc 或 Go 宿主提供。
+- **改 SQLite 的 C（`engine/patches/` 里修复版本 bug 或加快 session changeset 的补丁除外），或手改生成的汇编。** 编译选项都写明理由。SQLite 需要的外部东西由一个小 libc 或 Go 宿主提供。
 - **碰 Go 的内部实现，或让 C 在自己的栈上跑。** 两者都会随 Go 版本坏掉，而且在单独的 C 栈上出错会结束整个进程，不只是一次调用。
 - **收比噪声还小的提速。** 2% 到 3% 以下的提速是代码布局噪声，改动再干净也不收。
 - **带着已知 bug 上新功能。** bug 发现就修，再罕见也修，除非每种修法都损失稳定。

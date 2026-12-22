@@ -15,7 +15,7 @@ English · [简体中文](upstream.zh-CN.md)
 
 | Code | From | Version | Kept by |
 | --- | --- | --- | --- |
-| `engine/sqlite3.c`, `engine/sqlite3.h`, with the patch of `engine/patches/` (`sqlite3.c`: the hash of a row of a table a session records by rowid) | The SQLite amalgamation, https://sqlite.org/download.html | 3.54.1 | `engine/vendor.sh` and `engine/SQLITE.sha256` |
+| `engine/sqlite3.c`, `engine/sqlite3.h`, with the patch of `engine/patches/` (`sqlite3.c`: the hash of a row of a table a session records by rowid, and, for speed, the table setup that a session keeps between changesets) | The SQLite amalgamation, https://sqlite.org/download.html | 3.54.1 | `engine/vendor.sh` and `engine/SQLITE.sha256` |
 | `engine/libc/string/*.c` except `memcpy.c`, `engine/libc/math/*`, `engine/libc/internal/libm.h`, `engine/libc/COPYRIGHT`, with the patches of `engine/libc/patches/` (`libm.h`, and `memcmp.c` and `strcspn.c` for speed) | musl, https://git.musl-libc.org/cgit/musl | commit `7ada6dd` (2024-03-02) | `engine/libc/vendor.sh` and `engine/libc/MUSL.sha256` |
 | `internal/goasm/gen/`, the headers of `engine/libc/`, `engine/libc/string/memcpy.c`, `engine/libc/math.c`, `engine/libc/patches/libm.h.patch`, `scripts/docs-list.sh` | github.com/liustack/beastjs | commit `2445c180` | Copied once, then changed here |
 
@@ -34,7 +34,7 @@ English · [简体中文](upstream.zh-CN.md)
 
 ### The profile
 
-`make gen` compiles the C code using `engine/pgo/profile.txt` ([architecture.md](architecture.md#the-profile)). Because a profile only records branch counts, an old one never produces wrong code: at worst, code layout uses outdated counts. Each function in the profile carries a hash of its branches and loops. If those change, the function is compiled without its profile, while changes inside them (a constant or an expression) keep using it. `make gen` prints how many functions no longer match (`profile engine/pgo/profile.txt: 3393 functions, 0 it no longer fits ...`), and warns if more than 30 do not match or if `sqlite3VdbeExec` (the loop that runs every statement) is among them.
+`make gen` compiles the C code using `engine/pgo/profile.txt` ([architecture.md](architecture.md#the-profile)). Because a profile only records branch counts, an old one never produces wrong code: at worst, code layout uses outdated counts. Each function in the profile carries a hash of its branches and loops. If those change, the function is compiled without its profile, while changes inside them (a constant or an expression) keep using it. `make gen` prints how many functions no longer match (`profile engine/pgo/profile.txt: 3595 functions, 0 it no longer fits ...`), and warns if more than 30 do not match or if `sqlite3VdbeExec` (the loop that runs every statement) is among them.
 
 Retrain the profile (`engine/pgo/train.sh`, then `make gen` for both targets) on every new SQLite release, after changing compile options in `engine/sqlite.c` or editing `engine/os.c`, and whenever `make gen` prints that warning. A change to `engine/libc` only needs retraining for the function that changed. If the training check fails after a new release, see [engine/pgo/README.md](../engine/pgo/README.md#the-check).
 

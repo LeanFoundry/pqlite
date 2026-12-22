@@ -50,7 +50,7 @@ type StreamNode struct {
 	failed chan error
 	wg     sync.WaitGroup
 
-	// applied is the highest change index in the database: _pqlite_applied, which a commit with the log on advances.
+	// applied is the highest change index in the database (pqlite.AppliedIndex), which a commit with the log on advances.
 	applied atomic.Uint64
 
 	// The change log (log.go) is on when the node has a cluster key or streams to S3; the peer link, when it has a
@@ -443,6 +443,11 @@ func (s *StreamNode) Close() error {
 		}
 		s.wg.Wait()
 		s.closeErr = s.store.Close()
+		if id := s.ident.Load(); s.closeErr == nil && s.logged && id != nil && id.role == "primary" {
+			if err := recordIndex(s.store.Path()); err != nil {
+				s.log.Warn("recording the index of the change log for an earlier release", "err", err)
+			}
+		}
 	})
 	return s.closeErr
 }

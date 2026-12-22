@@ -14,7 +14,7 @@ Everything below is for people working on a fork.
 The driver is SQLite for Go's `database/sql` that builds with `CGO_ENABLED=0`: SQLite's C is compiled ahead of time to Go assembly that is checked in. These stay out:
 
 - cgo, a C compiler at build time, or a shared library.
-- Changes to SQLite's C, other than a patch in `engine/patches/` for a bug of the pinned release. `engine/sqlite3.c` and `engine/sqlite3.h` are the amalgamation as released with those patches. The driver moves to the release that fixes a bug, and drops its patch ([docs/upstream.md](docs/upstream.md)).
+- Changes to SQLite's C, other than a patch in `engine/patches/` for a bug of the pinned release or for the speed of a session's changesets. `engine/sqlite3.c` and `engine/sqlite3.h` are the amalgamation as released with those patches. The driver moves to the release that fixes a bug, and drops its patch ([docs/upstream.md](docs/upstream.md)).
 - Hand edits to the generated assembly. It is always what `make gen` makes from `engine/`.
 - A change that is faster but could lose a write, return a wrong result or weaken a commit.
 

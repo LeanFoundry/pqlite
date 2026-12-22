@@ -1,11 +1,11 @@
-<!-- translatedFrom: 7f78be646eaa -->
+<!-- translatedFrom: b57138330bce -->
 # 上游
 
 [English](upstream.md) · 简体中文
 
 | 代码 | 来源 | 版本 | 由谁维护 |
 | --- | --- | --- | --- |
-| `engine/sqlite3.c`、`engine/sqlite3.h`，打上 `engine/patches/` 的补丁（`sqlite3.c`：session 按 rowid 记录的表的行哈希） | SQLite amalgamation，https://sqlite.org/download.html | 3.54.1 | `engine/vendor.sh` 和 `engine/SQLITE.sha256` |
+| `engine/sqlite3.c`、`engine/sqlite3.h`，打上 `engine/patches/` 的补丁（`sqlite3.c`：session 按 rowid 记录的表的行哈希；以及为了速度，session 在两次 changeset 之间保留表的准备工作） | SQLite amalgamation，https://sqlite.org/download.html | 3.54.1 | `engine/vendor.sh` 和 `engine/SQLITE.sha256` |
 | `engine/libc/string/*.c`（`memcpy.c` 除外）、`engine/libc/math/*`、`engine/libc/internal/libm.h`、`engine/libc/COPYRIGHT`，打上 `engine/libc/patches/` 里的补丁（`libm.h`，以及为了速度改的 `memcmp.c` 和 `strcspn.c`） | musl，https://git.musl-libc.org/cgit/musl | 提交 `7ada6dd`（2024-03-02） | `engine/libc/vendor.sh` 和 `engine/libc/MUSL.sha256` |
 | `internal/goasm/gen/`、`engine/libc/` 的头文件、`engine/libc/string/memcpy.c`、`engine/libc/math.c`、`engine/libc/patches/libm.h.patch`、`scripts/docs-list.sh` | github.com/liustack/beastjs | 提交 `2445c180` | 复制过来一次，之后在本仓库里改 |
 
@@ -24,7 +24,7 @@
 
 ### profile
 
-`make gen` 编译 C 代码时会用 `engine/pgo/profile.txt`（[architecture.zh-CN.md](architecture.zh-CN.md#profile)）。因为 profile 只记录每个分支的执行次数，旧的 profile 不会编出错的代码：最坏也只是按过时的次数排布代码。profile 里每个函数带有分支和循环结构的哈希。这些结构变了时，该函数编译时不用它的 profile，而只改里面的常量或表达式时照常使用。`make gen` 会打印对不上的函数数量（`profile engine/pgo/profile.txt: 3393 functions, 0 it no longer fits ...`），超过 30 个，或者执行每条语句的循环 `sqlite3VdbeExec` 在其中时，会发出警告。
+`make gen` 编译 C 代码时会用 `engine/pgo/profile.txt`（[architecture.zh-CN.md](architecture.zh-CN.md#profile)）。因为 profile 只记录每个分支的执行次数，旧的 profile 不会编出错的代码：最坏也只是按过时的次数排布代码。profile 里每个函数带有分支和循环结构的哈希。这些结构变了时，该函数编译时不用它的 profile，而只改里面的常量或表达式时照常使用。`make gen` 会打印对不上的函数数量（`profile engine/pgo/profile.txt: 3595 functions, 0 it no longer fits ...`），超过 30 个，或者执行每条语句的循环 `sqlite3VdbeExec` 在其中时，会发出警告。
 
 以下情况需要重新训练（跑 `engine/pgo/train.sh`，再为两个目标跑 `make gen`）：每次升级 SQLite、改了 `engine/sqlite.c` 的编译选项或 `engine/os.c`，以及 `make gen` 打印上面的警告时。改 `engine/libc` 只需要为改到的那个函数重新训练。升级后如果训练检查失败，见 [engine/pgo/README.md](../engine/pgo/README.md#the-check)。
 

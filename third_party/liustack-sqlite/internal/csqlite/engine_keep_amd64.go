@@ -1113,7 +1113,6 @@ var goasmKeep = []any{
 	sqlite3BtreeCount,
 	sqlite3BtreeCreateTable,
 	sqlite3BtreeDelete,
-	sqlite3BtreeGetMeta,
 	sqlite3BtreeIndexMoveto,
 	sqlite3BtreeInsert,
 	sqlite3BtreeNext,

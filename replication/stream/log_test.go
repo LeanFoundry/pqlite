@@ -90,7 +90,7 @@ func userTables(t *testing.T, db *sql.DB) string {
 }
 
 // With a cluster key the primary writes each change into _pqlite_changes in the transaction that makes it, with
-// the indexes of _pqlite_applied: contiguous, none for a rollback, the latest in _pqlite_applied. Each row is a
+// contiguous indexes and none for a rollback; no commit writes the index a second time in _pqlite_applied. Each row is a
 // Segments change, and replaying the rows on a copy taken before the writes gives the primary's tables. A file whose
 // role is replica refuses writes with 25006. The test runs in a process of its own.
 func TestStreamLogAppend(t *testing.T) {
@@ -140,9 +140,12 @@ func TestStreamLogAppend(t *testing.T) {
 	if idxs[0] != 1 {
 		t.Fatalf("the log starts at %d, want 1", idxs[0])
 	}
-	var applied uint64
-	if err := s.DB().QueryRow(`SELECT applied FROM _pqlite_applied`).Scan(&applied); err != nil || applied != idxs[len(idxs)-1] {
-		t.Fatalf("_pqlite_applied = %d, %v; want %d", applied, err, idxs[len(idxs)-1])
+	if applied, err := pqlite.AppliedIndex(ctx, s.DB()); err != nil || applied != idxs[len(idxs)-1] {
+		t.Fatalf("the database holds index %d, %v; want %d", applied, err, idxs[len(idxs)-1])
+	}
+	var recorded int
+	if err := s.DB().QueryRow(`SELECT count(*) FROM _pqlite_applied WHERE applied >= ?`, idxs[len(idxs)-1]).Scan(&recorded); err != nil || recorded != 0 {
+		t.Fatalf("%d rows of _pqlite_applied have the newest index, %v: a commit wrote it twice", recorded, err)
 	}
 
 	// Replay the rows after the copy's index on the copy.
@@ -240,6 +243,10 @@ func TestStreamLogPrune(t *testing.T) {
 	}
 	if got := logIndexes(t, s); len(got) != 0 || s.logBytes.Load() != 0 {
 		t.Fatalf("log %v (%d bytes) with no slots", got, s.logBytes.Load())
+	}
+	// The newest row went, so the index stays in _pqlite_applied.
+	if got, err := pqlite.AppliedIndex(ctx, s.DB()); err != nil || got != 2 {
+		t.Fatalf("the database holds index %d, %v, after the log is empty; want 2", got, err)
 	}
 	for i := 1; i <= 3; i++ {
 		pgExec(t, c, fmt.Sprintf(`INSERT INTO t VALUES (%d, 'x')`, i))
@@ -358,5 +365,32 @@ func TestStreamLogResetWhenOff(t *testing.T) {
 	}
 	if got := logIndexes(t, s); len(got) != 0 {
 		t.Fatalf("the new stream starts with log rows %v", got)
+	}
+}
+
+// Close records the newest index of the log in _pqlite_applied, the only place where earlier releases read it: their
+// next commit would otherwise take an index that the log has. The test runs in a process of its own.
+func TestStreamCloseRecordsIndex(t *testing.T) {
+	if inPQLiteChild(t) {
+		return
+	}
+	dir := t.TempDir()
+	s := streamKeyed(t, dir)
+	s.ackSlot("r1", 0) // holds the log
+	c := streamConnect(t, s)
+	pgExec(t, c, `CREATE TABLE t (id int PRIMARY KEY)`, `INSERT INTO t VALUES (1)`, `INSERT INTO t VALUES (2)`)
+	want := s.Status().AppliedIndex
+	path := s.store.Path()
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	db, err := sql.Open("sqlite", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	var got uint64
+	if err := db.QueryRow(`SELECT applied FROM _pqlite_applied`).Scan(&got); err != nil || got != want {
+		t.Fatalf("_pqlite_applied = %d, %v, after Close; want %d", got, err, want)
 	}
 }

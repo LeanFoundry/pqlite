@@ -559,6 +559,30 @@ func TestCopiedIndexMatchesLog(t *testing.T) {
 	if idx, err := CopiedIndex(ctx, plainPath); err != nil || idx != 0 {
 		t.Fatalf("a file with no _pqlite_applied is at index %d, %v; want 0", idx, err)
 	}
+	// A database that a Raft node wrote has the index in _pqlite_meta alone, until the stream's first commit.
+	for _, step := range []struct {
+		stmt string
+		want uint64
+	}{
+		{`CREATE TABLE _pqlite_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID`, 0},
+		{`INSERT INTO _pqlite_meta VALUES ('applied_index', '77')`, 77},
+		{`CREATE TABLE _pqlite_applied (k INTEGER PRIMARY KEY CHECK (k = 0), applied INTEGER NOT NULL)`, 77},
+		{`INSERT INTO _pqlite_applied VALUES (0, 78)`, 78},
+		{`CREATE TABLE _pqlite_changes (idx INTEGER PRIMARY KEY, change BLOB NOT NULL)`, 78},
+		{`INSERT INTO _pqlite_changes VALUES (78, x'00'), (79, x'00'), (80, x'00')`, 80},
+		{recordNewest, 80},
+		{`DELETE FROM _pqlite_changes`, 80},
+		{recordNewest, 80},
+		{`INSERT INTO _pqlite_changes VALUES (3, x'00')`, 80},
+		{recordNewest, 80},
+	} {
+		if _, err := plain.Exec(step.stmt); err != nil {
+			t.Fatal(err)
+		}
+		if idx, err := CopiedIndex(ctx, plainPath); err != nil || idx != step.want {
+			t.Fatalf("after %s: index %d, %v; want %d", step.stmt, idx, err, step.want)
+		}
+	}
 }
 
 // The uploader asks for a base when the segments after the newest base pass s3BaseEvery bytes: never without a way to

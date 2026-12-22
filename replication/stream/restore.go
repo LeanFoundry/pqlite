@@ -117,8 +117,8 @@ func clearLog(ctx context.Context, path string) error {
 		return err
 	}
 	defer db.Close()
-	for _, table := range []string{"_pqlite_changes", "_pqlite_slots", "_pqlite_stream"} {
-		if _, err := db.ExecContext(ctx, `DELETE FROM `+table); err != nil && !strings.Contains(err.Error(), "no such table") {
+	for _, q := range []string{recordNewest, `DELETE FROM _pqlite_changes`, `DELETE FROM _pqlite_slots`, `DELETE FROM _pqlite_stream`} {
+		if _, err := db.ExecContext(ctx, q); err != nil && !strings.Contains(err.Error(), "no such table") {
 			return err
 		}
 	}

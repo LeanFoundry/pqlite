@@ -59,7 +59,8 @@ type segment struct {
 
 var (
 	zstdEncoder = sync.OnceValue(func() *zstd.Encoder {
-		e, err := zstd.NewWriter(nil)
+		// One encoder: by default there is one per CPU, and each keeps a window of 8 MiB.
+		e, err := zstd.NewWriter(nil, zstd.WithEncoderConcurrency(1))
 		if err != nil {
 			panic(err) // only an invalid option fails
 		}

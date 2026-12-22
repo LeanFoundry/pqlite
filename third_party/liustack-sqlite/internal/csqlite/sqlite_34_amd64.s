@@ -239,7 +239,7 @@ TEXT ·sqlite3CreateFunc_block(SB), $192-24
 	QUAD $0x02e9000000e02484
 	QUAD $0xa824a48b4c000003
 	QUAD $0x60247c8d4d000000
-	LEAQ ·engine_rodata+84476(SB), AX
+	LEAQ ·engine_rodata+84460(SB), AX
 	QUAD $0x44c7416024448949
 	BYTE $0x24
 	BYTE $0x68
@@ -275,7 +275,7 @@ TEXT ·sqlite3CreateFunc_block(SB), $192-24
 	BYTE $0x83
 	BYTE $0xc7
 	BYTE $0x60
-	LEAQ ·engine_rodata+66540(SB), R15
+	LEAQ ·engine_rodata+66524(SB), R15
 	QUAD $0x000000b824a48b4c
 	QUAD $0x000000a024ac8b4c
 	QUAD $0x894c00000005be41
@@ -1067,7 +1067,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x10
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+86044(SB), R13
+	LEAQ ·engine_rodata+86028(SB), R13
 	BYTE $0xeb
 	BYTE $0x07
 	LEAQ ·engine_rodata+433(SB), R13
@@ -1092,7 +1092,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x8d
 	BYTE $0x66
 	BYTE $0x20
-	LEAQ ·engine_rodata+86174(SB), R13
+	LEAQ ·engine_rodata+86158(SB), R13
 	QUAD $0x246c894c2424894c
 	BYTE $0x08
 	BYTE $0x4c
@@ -1161,7 +1161,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x00
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), DI
+	LEAQ ·engine_rodata+12632(SB), DI
 	QUAD $0xffffffffffffb848
 	QUAD $0x848948c0ff487fff
 	QUAD $0xd689480000010824
@@ -1253,7 +1253,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	QUAD $0x013824b48b480000
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), DI
+	LEAQ ·engine_rodata+12632(SB), DI
 	QUAD $0x8b4cfffffd548f0f
 	QUAD $0x894c0000010024a4
 	BYTE $0x24
@@ -1263,7 +1263,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 #else
 	CALL ·host_poll(SB)
 #endif
-	LEAQ ·engine_rodata+12648(SB), DI
+	LEAQ ·engine_rodata+12632(SB), DI
 	QUAD $0x0000013824b48b48
 	QUAD $0xe900000110248c8b
 	QUAD $0x840f08a8fffffd28
@@ -1300,7 +1300,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	QUAD $0x013824b48b480000
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), DI
+	LEAQ ·engine_rodata+12632(SB), DI
 	QUAD $0x4400000120249c8b
 	QUAD $0xe9000000f024848b
 	QUAD $0x840f12a8fffffd92
@@ -1342,7 +1342,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x24
 	BYTE $0x08
 	CALL AX
-	LEAQ ·engine_rodata+12648(SB), DI
+	LEAQ ·engine_rodata+12632(SB), DI
 	QUAD $0x0000013824b48b48
 	QUAD $0x0000012824948b48
 	QUAD $0xe900000110248c8b
@@ -1370,7 +1370,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), DI
+	LEAQ ·engine_rodata+12632(SB), DI
 	QUAD $0x0000013824b48b48
 	QUAD $0x0000012824948b48
 	QUAD $0x4800000110248c8b
@@ -1394,7 +1394,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), DI
+	LEAQ ·engine_rodata+12632(SB), DI
 	QUAD $0x0000013824b48b48
 	QUAD $0x0000012824948b48
 	QUAD $0xe900000110248c8b
@@ -1424,7 +1424,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), DI
+	LEAQ ·engine_rodata+12632(SB), DI
 	QUAD $0x0000013824b48b48
 	QUAD $0x0000012824948b48
 	QUAD $0x4800000110248c8b
@@ -1449,7 +1449,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), DI
+	LEAQ ·engine_rodata+12632(SB), DI
 	QUAD $0x0000013824b48b48
 	QUAD $0x0000012824948b48
 	QUAD $0xe900000110248c8b
@@ -1532,7 +1532,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x24
 	BYTE $0x10
 	CALL ·valueBytes(SB)
-	LEAQ ·engine_rodata+12648(SB), DI
+	LEAQ ·engine_rodata+12632(SB), DI
 	QUAD $0x0000013824b48b48
 	QUAD $0x0000012824948b48
 	QUAD $0x8900000110248c8b
@@ -1551,7 +1551,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), DI
+	LEAQ ·engine_rodata+12632(SB), DI
 	QUAD $0x0000013824b48b48
 	QUAD $0x0000012824948b48
 	QUAD $0x4100000110248c8b
@@ -1572,7 +1572,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), DI
+	LEAQ ·engine_rodata+12632(SB), DI
 	QUAD $0x0000013824b48b48
 	QUAD $0x0000012824948b48
 	QUAD $0x4c00000110248c8b
@@ -1595,7 +1595,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), DI
+	LEAQ ·engine_rodata+12632(SB), DI
 	QUAD $0x0000013824b48b48
 	QUAD $0x0000012824948b48
 	QUAD $0x4c00000110248c8b
@@ -1647,7 +1647,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x24
 	BYTE $0x10
 	CALL ·sqlite3ErrorFinish(SB)
-	LEAQ ·engine_rodata+12648(SB), DI
+	LEAQ ·engine_rodata+12632(SB), DI
 	QUAD $0x0000013824b48b48
 	QUAD $0x0000012824948b48
 	QUAD $0x4900000110248c8b
@@ -1671,7 +1671,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), DI
+	LEAQ ·engine_rodata+12632(SB), DI
 	QUAD $0x0000013824b48b48
 	QUAD $0x0000012824948b48
 	QUAD $0x4900000110248c8b
@@ -1697,7 +1697,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), DI
+	LEAQ ·engine_rodata+12632(SB), DI
 	QUAD $0x0000013824b48b48
 	QUAD $0x0000012824948b48
 	QUAD $0x4900000110248c8b
@@ -1727,7 +1727,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), R13
+	LEAQ ·engine_rodata+12632(SB), R13
 	QUAD $0xc93145fffff618e9
 	QUAD $0xe9ff31fffff7f2e9
 	QUAD $0xffffb848fffff860
@@ -1740,56 +1740,56 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x00
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+86204(SB), R8
+	LEAQ ·engine_rodata+86188(SB), R8
 	QUAD $0x24a48b4c07c0f641
 	QUAD $0x8080be4800000130
 	QUAD $0xbf48808080808080
 	QUAD $0x0101010101010100
 	QUAD $0x7400000110248c89
 	BYTE $0x70
-	LEAQ ·engine_rodata+86205(SB), R8
+	LEAQ ·engine_rodata+86189(SB), R8
 	BYTE $0x41
 	BYTE $0xf6
 	BYTE $0xc0
 	BYTE $0x07
 	BYTE $0x74
 	BYTE $0x63
-	LEAQ ·engine_rodata+86206(SB), R8
+	LEAQ ·engine_rodata+86190(SB), R8
 	BYTE $0x41
 	BYTE $0xf6
 	BYTE $0xc0
 	BYTE $0x07
 	BYTE $0x74
 	BYTE $0x56
-	LEAQ ·engine_rodata+86207(SB), R8
+	LEAQ ·engine_rodata+86191(SB), R8
 	BYTE $0x41
 	BYTE $0xf6
 	BYTE $0xc0
 	BYTE $0x07
 	BYTE $0x74
 	BYTE $0x49
-	LEAQ ·engine_rodata+86208(SB), R8
+	LEAQ ·engine_rodata+86192(SB), R8
 	BYTE $0x41
 	BYTE $0xf6
 	BYTE $0xc0
 	BYTE $0x07
 	BYTE $0x74
 	BYTE $0x3c
-	LEAQ ·engine_rodata+86209(SB), R8
+	LEAQ ·engine_rodata+86193(SB), R8
 	BYTE $0x41
 	BYTE $0xf6
 	BYTE $0xc0
 	BYTE $0x07
 	BYTE $0x74
 	BYTE $0x2f
-	LEAQ ·engine_rodata+86210(SB), R8
+	LEAQ ·engine_rodata+86194(SB), R8
 	BYTE $0x41
 	BYTE $0xf6
 	BYTE $0xc0
 	BYTE $0x07
 	BYTE $0x74
 	BYTE $0x22
-	LEAQ ·engine_rodata+86211(SB), R8
+	LEAQ ·engine_rodata+86195(SB), R8
 	QUAD $0x894c157407c0f641
 	QUAD $0x8b4c000001082484
 	QUAD $0xc8e90000012824ac
@@ -1900,7 +1900,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	QUAD $0x00d8248403000001
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+86204(SB), R9
+	LEAQ ·engine_rodata+86188(SB), R9
 	QUAD $0x0000010824b48b48
 	QUAD $0x0110248489ce294c
 	QUAD $0x52048d48c2890000
@@ -1942,7 +1942,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	QUAD $0x8c8b480000012024
 	QUAD $0xeb9848000000b824
 	BYTE $0x23
-	LEAQ ·engine_rodata+86204(SB), R9
+	LEAQ ·engine_rodata+86188(SB), R9
 	QUAD $0x0000013824ac8b4c
 	QUAD $0x0007b82775d2854d
 	QUAD $0x45fffffe48e90000
@@ -1950,7 +1950,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0xd2
 	BYTE $0x31
 	BYTE $0xc0
-	LEAQ ·engine_rodata+86204(SB), R9
+	LEAQ ·engine_rodata+86188(SB), R9
 	QUAD $0x0000013824ac8b4c
 	QUAD $0x74d2854d38410148
 	QUAD $0x24a48b4ced854dd9
@@ -2016,49 +2016,49 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x07
 	BYTE $0x74
 	BYTE $0x5f
-	LEAQ ·engine_rodata+86205(SB), R9
+	LEAQ ·engine_rodata+86189(SB), R9
 	BYTE $0x41
 	BYTE $0xf6
 	BYTE $0xc1
 	BYTE $0x07
 	BYTE $0x74
 	BYTE $0x52
-	LEAQ ·engine_rodata+86206(SB), R9
+	LEAQ ·engine_rodata+86190(SB), R9
 	BYTE $0x41
 	BYTE $0xf6
 	BYTE $0xc1
 	BYTE $0x07
 	BYTE $0x74
 	BYTE $0x45
-	LEAQ ·engine_rodata+86207(SB), R9
+	LEAQ ·engine_rodata+86191(SB), R9
 	BYTE $0x41
 	BYTE $0xf6
 	BYTE $0xc1
 	BYTE $0x07
 	BYTE $0x74
 	BYTE $0x38
-	LEAQ ·engine_rodata+86208(SB), R9
+	LEAQ ·engine_rodata+86192(SB), R9
 	BYTE $0x41
 	BYTE $0xf6
 	BYTE $0xc1
 	BYTE $0x07
 	BYTE $0x74
 	BYTE $0x2b
-	LEAQ ·engine_rodata+86209(SB), R9
+	LEAQ ·engine_rodata+86193(SB), R9
 	BYTE $0x41
 	BYTE $0xf6
 	BYTE $0xc1
 	BYTE $0x07
 	BYTE $0x74
 	BYTE $0x1e
-	LEAQ ·engine_rodata+86210(SB), R9
+	LEAQ ·engine_rodata+86194(SB), R9
 	BYTE $0x41
 	BYTE $0xf6
 	BYTE $0xc1
 	BYTE $0x07
 	BYTE $0x74
 	BYTE $0x11
-	LEAQ ·engine_rodata+86211(SB), R9
+	LEAQ ·engine_rodata+86195(SB), R9
 	QUAD $0x01e2850f07c1f641
 	QUAD $0x00be48018b490000
 	QUAD $0x4801010101010101
@@ -2138,7 +2138,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	QUAD $0x4903ebc1014991eb
 	BYTE $0xff
 	BYTE $0xc1
-	LEAQ ·engine_rodata+86204(SB), DX
+	LEAQ ·engine_rodata+86188(SB), DX
 	QUAD $0x4801798d49d12949
 	QUAD $0xff8348507710ff83
 	QUAD $0x6f725fb8481c7208
@@ -2177,7 +2177,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	CALL ·sqlite3_step(SB)
 	QUAD $0x001981850f64f883
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0xffffffffffffb848
 	QUAD $0x848948c0ff487fff
 	QUAD $0x848b4c000000c824
@@ -2364,7 +2364,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x8b48000013bf850f
 	QUAD $0x2548000001002484
 	QUAD $0x80888b48fe000000
@@ -2430,7 +2430,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	QUAD $0x000000e024bc8b4c
 	QUAD $0x000000c0249c8b4c
 	QUAD $0x000000f824948b44
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0x0000010824bc8b48
 	QUAD $0x000000e824b48b48
@@ -2462,7 +2462,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0xfffff9e1e9c78949
 	QUAD $0x000001382484894c
@@ -2486,7 +2486,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0x850fd28548c38949
 	QUAD $0xfffa1be9fffff9f3
@@ -2543,7 +2543,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	QUAD $0x0000011824a48b4c
 	QUAD $0x0000012824bc8b4c
 	QUAD $0x000000c0249c8b4c
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0x0000010824bc8b48
 	QUAD $0x000000e824b48b48
@@ -2601,7 +2601,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000012824948b48
 	QUAD $0x100f41fffff4ace9
 	QUAD $0x0f41104b100f4103
@@ -2645,7 +2645,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	QUAD $0x08246c894c242489
 	CALL AX
 	QUAD $0x0000012824948b48
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0x000000e824b48b48
 	BYTE $0xe9
@@ -2662,7 +2662,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	CALL AX
 	QUAD $0x00000118248c8b48
 	QUAD $0x0000012824948b48
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0x000000e824b48b48
 	QUAD $0xfffff803850fc985
@@ -2691,7 +2691,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x00000128248c8b48
 	QUAD $0x0f12a8fffff66de9
 	QUAD $0x9489480000085984
@@ -2713,7 +2713,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	QUAD $0x08246c894c242489
 	CALL AX
 	QUAD $0x0000012824948b48
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	BYTE $0xe9
 	BYTE $0xed
@@ -2741,7 +2741,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0x4d18688b4c028b48
 	QUAD $0xfffff21b840fed85
@@ -2758,7 +2758,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	BYTE $0xe9
 	BYTE $0xd7
@@ -2788,7 +2788,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0x4d18688b4c028b48
 	QUAD $0xfffff1f9840fed85
@@ -2806,7 +2806,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	BYTE $0xe9
 	BYTE $0xad
@@ -2838,7 +2838,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0x4d18688b4c028b48
 	QUAD $0xfffff1ae840fed85
@@ -2857,7 +2857,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	BYTE $0xe9
 	BYTE $0x5a
@@ -2890,7 +2890,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x00
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	BYTE $0xe9
 	BYTE $0x63
@@ -2905,7 +2905,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	QUAD $0x08246c894c242489
 	CALL AX
 	QUAD $0x00000128248c8b48
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0x000000e824b48b48
 	BYTE $0xe9
@@ -2921,7 +2921,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	QUAD $0x08246c894c242489
 	CALL AX
 	QUAD $0x0000011824948b48
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0x000000e824b48b48
 	BYTE $0xe9
@@ -2964,7 +2964,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x10
 	CALL ·valueBytes(SB)
 	QUAD $0x0000012824948b48
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0x4cffffedfee9c389
 	QUAD $0x4c00000138248489
@@ -2983,7 +2983,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0xffffee38e9c28941
 	QUAD $0x000001382484894c
@@ -2999,7 +2999,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	CALL ·apiHandleError(SB)
 	QUAD $0x00000118248c8b48
 	QUAD $0x0000012824948b48
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0x000000e824b48b48
 	QUAD $0xffffeccfe92a8b4c
@@ -3021,7 +3021,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0xffffed23e92a8b4c
 	QUAD $0x000001382484894c
@@ -3044,7 +3044,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0xffffed53e92a8b4c
 	QUAD $0x000001382484894c
@@ -3069,7 +3069,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0xffffed62e92a8b4c
 	QUAD $0x000001382484894c
@@ -3096,7 +3096,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0xffffed66e92a8b4c
 	QUAD $0x000001382484894c
@@ -3113,7 +3113,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	CALL ·apiHandleError(SB)
 	QUAD $0x0000011824948b48
 	QUAD $0x00000128248c8b48
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0x000000e824b48b48
 	QUAD $0xffffeef9e9298b4c
@@ -3148,7 +3148,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x10
 	CALL ·sqlite3ErrorFinish(SB)
 	QUAD $0x0000012824948b48
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0x000000e824b48b48
 	QUAD $0xffffe9d9e9cd894d
@@ -3166,7 +3166,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x10
 	CALL ·sqlite3ErrorFinish(SB)
 	QUAD $0x0000012824948b48
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0xffffe9f2e9cd894d
 	QUAD $0x195045c7412a8b4c
@@ -3190,7 +3190,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0xffffea20e9cd894d
 	QUAD $0x195045c7412a8b4c
@@ -3216,7 +3216,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0xffffea3ce9cd894d
 	QUAD $0x195045c7412a8b4c
@@ -3244,7 +3244,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0xffffea3de9cd894d
 	QUAD $0x195045c741298b4c
@@ -3262,7 +3262,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x10
 	CALL ·sqlite3ErrorFinish(SB)
 	QUAD $0x00000128248c8b48
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0x0000013824848b4c
 	QUAD $0x000000e824b48b48
 	QUAD $0xffffebebe9cd894d
@@ -3283,7 +3283,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	QUAD $0x0000012824948b48
 	QUAD $0x0000013824848b4c
 	QUAD $0x000000e824b48b48
-	LEAQ ·engine_rodata+12648(SB), R13
+	LEAQ ·engine_rodata+12632(SB), R13
 	QUAD $0xcd894dffffec1ce9
 	QUAD $0xffffe7d1840fc985
 	QUAD $0x000001382484894c
@@ -3307,7 +3307,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 #else
 	CALL ·host_poll(SB)
 #endif
-	LEAQ ·engine_rodata+12648(SB), R9
+	LEAQ ·engine_rodata+12632(SB), R9
 	QUAD $0xac8b4cffffe69be9
 	QUAD $0x480ceb0000012824
 	QUAD $0x4c0000010024848b
@@ -3398,7 +3398,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	QUAD $0x000000e024948b48
 	QUAD $0x00000128249c8b4c
 	QUAD $0x0000013824848b4c
-	LEAQ ·engine_rodata+86204(SB), R9
+	LEAQ ·engine_rodata+86188(SB), R9
 	QUAD $0x0000011824b48b48
 	QUAD $0x0000012024948b4c
 	QUAD $0x0000013024a48b4c
@@ -3454,7 +3454,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	QUAD $0x0000011824b48b48
 	QUAD $0x000000c8248c8b4c
 	QUAD $0x0000012824848b4c
-	LEAQ ·engine_rodata+86204(SB), DX
+	LEAQ ·engine_rodata+86188(SB), DX
 	QUAD $0x0000013824bc8b48
 	QUAD $0x0000012024948b4c
 	QUAD $0x0000013024a48b4c
@@ -3536,7 +3536,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x24
 	CALL ·sqlite3Initialize(SB)
 	QUAD $0x0000013824ac8b4c
-	LEAQ ·engine_rodata+86204(SB), R9
+	LEAQ ·engine_rodata+86188(SB), R9
 	LEAQ ·engine_rodata+4080(SB), CX
 	QUAD $0xffffda60840fc085
 	QUAD $0x00000000b8d23145
@@ -3794,7 +3794,7 @@ TEXT ·sessionTableInfo_block(SB), $320-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+86204(SB), R9
+	LEAQ ·engine_rodata+86188(SB), R9
 	QUAD $0x8948ffffd830820f
 	QUAD $0x834800000138248c
 	QUAD $0x000002203d4820c0
@@ -4051,7 +4051,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	BYTE $0x02
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+86672(SB), R14
+	LEAQ ·engine_rodata+86656(SB), R14
 	QUAD $0x0000015024ac8b4c
 	QUAD $0x4cf631ff31ff3145
 	QUAD $0x08246c894c242489
@@ -4067,7 +4067,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	BYTE $0x02
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+86698(SB), R14
+	LEAQ ·engine_rodata+86682(SB), R14
 	QUAD $0x0000017824a4894c
 	QUAD $0x0000015024ac8b4c
 	QUAD $0x4cf631ff31ff3145
@@ -4100,7 +4100,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	BYTE $0x02
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+86903(SB), R14
+	LEAQ ·engine_rodata+86887(SB), R14
 	QUAD $0x0000015024ac8b4c
 	QUAD $0x4cf631ff31ff3145
 	QUAD $0x08246c894c242489
@@ -4117,7 +4117,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	QUAD $0x48c0850000011085
 	QUAD $0x750000017024948b
 	QUAD $0x00000240a28d4c58
-	LEAQ ·engine_rodata+86933(SB), R14
+	LEAQ ·engine_rodata+86917(SB), R14
 	QUAD $0x0000015024ac8b4c
 	QUAD $0x4cf631ff31ff3145
 	QUAD $0x08246c894c242489
@@ -4134,7 +4134,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	QUAD $0x0001682484894800
 	QUAD $0x00000240a28d4c00
 	QUAD $0x0000017824a4894c
-	LEAQ ·engine_rodata+86957(SB), R14
+	LEAQ ·engine_rodata+86941(SB), R14
 	QUAD $0x0000015024ac8b4c
 	QUAD $0x4cf631ff31ff3145
 	QUAD $0x08246c894c242489
@@ -4145,7 +4145,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	BYTE $0x24
 	BYTE $0x28
 	CALL ·sqlite3_exec(SB)
-	LEAQ ·engine_rodata+86933(SB), R14
+	LEAQ ·engine_rodata+86917(SB), R14
 	QUAD $0x0000017824a48b4c
 	QUAD $0x0000015024ac8b4c
 	QUAD $0x4cf631ff31ff3145
@@ -4728,7 +4728,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	BYTE $0x00
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+86728(SB), R14
+	LEAQ ·engine_rodata+86712(SB), R14
 	QUAD $0x708d4c00000385e9
 	QUAD $0xa48b4c6070894860
 	BYTE $0x24
@@ -4858,7 +4858,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	BYTE $0x00
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+86772(SB), R14
+	LEAQ ·engine_rodata+86756(SB), R14
 	QUAD $0xac8b4ccb394441eb
 	QUAD $0x48687d0000015024
 	QUAD $0x480000017024848b
@@ -4870,7 +4870,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	BYTE $0x00
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+86843(SB), R14
+	LEAQ ·engine_rodata+86827(SB), R14
 	QUAD $0x246c894c2424894c
 	QUAD $0x894c102474894c08
 	BYTE $0x7c
@@ -5075,7 +5075,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+87462(SB), R14
+	LEAQ ·engine_rodata+87446(SB), R14
 	QUAD $0x246c894c2424894c
 	QUAD $0x894c102474894c08
 	BYTE $0x7c
@@ -5094,7 +5094,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	CALL ·sessionAppendIdent(SB)
 	QUAD $0x0000017824a48b4c
 	QUAD $0x0000016024ac8b4c
-	LEAQ ·engine_rodata+87480(SB), R14
+	LEAQ ·engine_rodata+87464(SB), R14
 	QUAD $0x0000016824bc8b4c
 	QUAD $0x246c894c2424894c
 	QUAD $0x894c102474894c08
@@ -5146,7 +5146,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	CALL ·sessionAppendIdent(SB)
 	QUAD $0x0000017824a48b4c
 	QUAD $0x0000016024ac8b4c
-	LEAQ ·engine_rodata+87488(SB), R14
+	LEAQ ·engine_rodata+87472(SB), R14
 	QUAD $0x0000016824bc8b4c
 	QUAD $0x246c894c2424894c
 	QUAD $0x894c102474894c08
@@ -5189,7 +5189,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+39511(SB), R14
+	LEAQ ·engine_rodata+39495(SB), R14
 	QUAD $0x01102484ff4808eb
 	QUAD $0xc63948c763480000
 	QUAD $0x0138248c8b486f7d
@@ -5223,7 +5223,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+87493(SB), R14
+	LEAQ ·engine_rodata+87477(SB), R14
 	QUAD $0x0000016824bc8b4c
 	QUAD $0x246c894c2424894c
 	QUAD $0x894c102474894c08
@@ -5259,7 +5259,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	CALL ·sessionAppendStr(SB)
 	QUAD $0x0000017824a48b4c
 	QUAD $0x0000016024ac8b4c
-	LEAQ ·engine_rodata+86441(SB), R14
+	LEAQ ·engine_rodata+86425(SB), R14
 	QUAD $0x0000016824bc8b4c
 	QUAD $0x246c894c2424894c
 	QUAD $0x894c102474894c08
@@ -5310,7 +5310,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	CALL ·sessionAppendIdent(SB)
 	QUAD $0x0000017824a48b4c
 	QUAD $0x0000016024ac8b4c
-	LEAQ ·engine_rodata+87501(SB), R14
+	LEAQ ·engine_rodata+87485(SB), R14
 	QUAD $0x0000016824bc8b4c
 	QUAD $0x246c894c2424894c
 	QUAD $0x894c102474894c08
@@ -5350,7 +5350,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+87507(SB), R14
+	LEAQ ·engine_rodata+87491(SB), R14
 	QUAD $0x777dc23948c76348
 	QUAD $0x00000138248c8b48
 	QUAD $0x4800000180818b48
@@ -5464,7 +5464,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+87512(SB), R14
+	LEAQ ·engine_rodata+87496(SB), R14
 	QUAD $0x246c894c2424894c
 	QUAD $0x894c102474894c08
 	BYTE $0x7c
@@ -5483,7 +5483,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	CALL ·sessionAppendIdent(SB)
 	QUAD $0x0000017824a48b4c
 	QUAD $0x0000016024ac8b4c
-	LEAQ ·engine_rodata+39765(SB), R14
+	LEAQ ·engine_rodata+39749(SB), R14
 	QUAD $0x0000016824bc8b4c
 	QUAD $0x246c894c2424894c
 	QUAD $0x894c102474894c08
@@ -5512,7 +5512,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	QUAD $0x016024ac8b4c0000
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+37955(SB), R14
+	LEAQ ·engine_rodata+37939(SB), R14
 	QUAD $0x0000016824bc8b4c
 	QUAD $0x246c894c2424894c
 	QUAD $0x894c102474894c08
@@ -5562,7 +5562,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	QUAD $0x016024ac8b4c0000
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+87530(SB), R14
+	LEAQ ·engine_rodata+87514(SB), R14
 	QUAD $0x0000016824bc8b4c
 	QUAD $0x246c894c2424894c
 	QUAD $0x894c102474894c08
@@ -5576,7 +5576,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	QUAD $0x0000000200000148
 	QUAD $0x0000017824a48b4c
 	QUAD $0x0000016024ac8b4c
-	LEAQ ·engine_rodata+87541(SB), R14
+	LEAQ ·engine_rodata+87525(SB), R14
 	QUAD $0x0000016824bc8b4c
 	QUAD $0x246c894c2424894c
 	QUAD $0x894c102474894c08
@@ -6125,7 +6125,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	BYTE $0xff
 	BYTE $0xff
 	BYTE $0xff
-	LEAQ ·engine_rodata+86903(SB), R14
+	LEAQ ·engine_rodata+86887(SB), R14
 	QUAD $0x0000017824a48b4c
 	QUAD $0x0000015024ac8b4c
 	QUAD $0x4cf631ff31ff3145
@@ -6149,18 +6149,18 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+18101(SB), AX
+	LEAQ ·engine_rodata+18085(SB), AX
 	QUAD $0x00000170248c8b48
 	QUAD $0x24bc894c60798d4c
 	QUAD $0x6041894800000168
-	LEAQ ·engine_rodata+18110(SB), R14
+	LEAQ ·engine_rodata+18094(SB), R14
 	QUAD $0x0000017824a48b4c
 	QUAD $0x894c00000015bd41
 	QUAD $0x4c08246c894c2424
 	QUAD $0x247c894c10247489
 	BYTE $0x18
 	CALL ·sqlite3_log(SB)
-	LEAQ ·engine_rodata+84476(SB), AX
+	LEAQ ·engine_rodata+84460(SB), AX
 	QUAD $0x00000170248c8b48
 	QUAD $0x9a6841c760418948
 	BYTE $0xea
@@ -6235,7 +6235,7 @@ TEXT ·sessionChangesetApplyV23_block(SB), $384-24
 	QUAD $0xfe60840f6df88357
 	BYTE $0xff
 	BYTE $0xff
-	LEAQ ·engine_rodata+66672(SB), AX
+	LEAQ ·engine_rodata+66656(SB), AX
 	BYTE $0xe9
 	BYTE $0x5b
 	BYTE $0xfe
@@ -6901,8 +6901,8 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	BYTE $0xff
 	BYTE $0x3c
 	BYTE $0x03
-	LEAQ ·engine_rodata+37422(SB), CX
-	LEAQ ·engine_rodata+37428(SB), DX
+	LEAQ ·engine_rodata+37406(SB), CX
+	LEAQ ·engine_rodata+37412(SB), DX
 	QUAD $0x0f48c084d1440f48
 	QUAD $0x8b4824148949d144
 	QUAD $0x8d4c000001002484
@@ -6911,7 +6911,7 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+37394(SB), R14
+	LEAQ ·engine_rodata+37378(SB), R14
 	QUAD $0x4b8041000015e9e9
 	QUAD $0xf3850fd2854d102c
 	QUAD $0x70247c8348fffffd
@@ -6933,7 +6933,7 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	BYTE $0x00
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+37433(SB), AX
+	LEAQ ·engine_rodata+37417(SB), AX
 	QUAD $0x000000f024848949
 	QUAD $0x000000f8248c894d
 	QUAD $0x000000982484894c
@@ -7052,7 +7052,7 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+37489(SB), R14
+	LEAQ ·engine_rodata+37473(SB), R14
 	QUAD $0x0024bc8b4cfd8949
 	QUAD $0x4c2424894c000001
 	QUAD $0x2474894c08246c89
@@ -7073,43 +7073,43 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	BYTE $0x48
 	BYTE $0x01
 	BYTE $0xd0
-	LEAQ ·engine_rodata+34029(SB), DX
+	LEAQ ·engine_rodata+34013(SB), DX
 	BYTE $0xeb
 	BYTE $0x46
 	BYTE $0x48
 	BYTE $0x01
 	BYTE $0xd0
-	LEAQ ·engine_rodata+34030(SB), DX
+	LEAQ ·engine_rodata+34014(SB), DX
 	BYTE $0xeb
 	BYTE $0x3a
 	BYTE $0x48
 	BYTE $0x01
 	BYTE $0xd0
-	LEAQ ·engine_rodata+34031(SB), DX
+	LEAQ ·engine_rodata+34015(SB), DX
 	BYTE $0xeb
 	BYTE $0x2e
 	BYTE $0x48
 	BYTE $0x01
 	BYTE $0xd0
-	LEAQ ·engine_rodata+34032(SB), DX
+	LEAQ ·engine_rodata+34016(SB), DX
 	BYTE $0xeb
 	BYTE $0x22
 	BYTE $0x48
 	BYTE $0x01
 	BYTE $0xd0
-	LEAQ ·engine_rodata+34033(SB), DX
+	LEAQ ·engine_rodata+34017(SB), DX
 	BYTE $0xeb
 	BYTE $0x16
 	BYTE $0x48
 	BYTE $0x01
 	BYTE $0xd0
-	LEAQ ·engine_rodata+34034(SB), DX
+	LEAQ ·engine_rodata+34018(SB), DX
 	BYTE $0xeb
 	BYTE $0x0a
 	BYTE $0x48
 	BYTE $0x01
 	BYTE $0xd0
-	LEAQ ·engine_rodata+34035(SB), DX
+	LEAQ ·engine_rodata+34019(SB), DX
 	BYTE $0x0f
 	BYTE $0xb6
 	BYTE $0x08
@@ -7140,7 +7140,7 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	BYTE $0x48
 	BYTE $0x8b
 	BYTE $0x38
-	LEAQ ·engine_rodata+37433(SB), R15
+	LEAQ ·engine_rodata+37417(SB), R15
 	QUAD $0x000000e824a48b4c
 	QUAD $0x000000d824ac8b4c
 	QUAD $0x000000b824b4894c
@@ -7177,7 +7177,7 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+37634(SB), R14
+	LEAQ ·engine_rodata+37618(SB), R14
 	QUAD $0x000000f024ac8b4c
 	QUAD $0x246c894c2424894c
 	QUAD $0x894c102474894c08
@@ -7774,7 +7774,7 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	BYTE $0x49
 	BYTE $0x89
 	BYTE $0x07
-	LEAQ ·engine_rodata+37576(SB), R14
+	LEAQ ·engine_rodata+37560(SB), R14
 	QUAD $0x000000e824a48b4c
 	QUAD $0x000000d824ac8b4c
 	QUAD $0x246c894c2424894c
@@ -7810,7 +7810,7 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	QUAD $0x8949000000e82484
 	BYTE $0x04
 	BYTE $0x24
-	LEAQ ·engine_rodata+34009(SB), R14
+	LEAQ ·engine_rodata+33993(SB), R14
 	QUAD $0x000000b824a48b4c
 	QUAD $0x0024bc8b4cfd8949
 	QUAD $0x4c2424894c000001
@@ -7833,7 +7833,7 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	QUAD $0x8949008b49ffffeb
 	BYTE $0x04
 	BYTE $0x24
-	LEAQ ·engine_rodata+37439(SB), R14
+	LEAQ ·engine_rodata+37423(SB), R14
 	QUAD $0x000000f824a48b4c
 	QUAD $0x000000d824ac8b4c
 	QUAD $0x0000010024bc8b4c
@@ -7908,14 +7908,14 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+37517(SB), R14
+	LEAQ ·engine_rodata+37501(SB), R14
 	QUAD $0x848b48ffffeb3fe9
 	QUAD $0xa08d4c0000010024
 	BYTE $0x20
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+37542(SB), R14
+	LEAQ ·engine_rodata+37526(SB), R14
 	QUAD $0x498b48ffffeb24e9
 	QUAD $0x854800000002b828
 	QUAD $0x48ffffed2d840fc9
@@ -8188,7 +8188,7 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	BYTE $0x5c
 	BYTE $0x00
 	LEAQ ·engine_rodata+433(SB), DX
-	LEAQ ·engine_rodata+37780(SB), SI
+	LEAQ ·engine_rodata+37764(SB), SI
 	QUAD $0x24bc8b4cf2440f48
 	QUAD $0x4137894900000100
 	BYTE $0x89
@@ -8198,7 +8198,7 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	BYTE $0x89
 	BYTE $0x4f
 	BYTE $0x10
-	LEAQ ·engine_rodata+37760(SB), R14
+	LEAQ ·engine_rodata+37744(SB), R14
 	QUAD $0x000000e824a48b4c
 	QUAD $0x000000f024ac8b4c
 	QUAD $0x246c894c2424894c
@@ -8318,7 +8318,7 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	QUAD $0x0000c824848b1057
 	QUAD $0x7789491847894100
 	BYTE $0x20
-	LEAQ ·engine_rodata+37788(SB), R14
+	LEAQ ·engine_rodata+37772(SB), R14
 	QUAD $0x000000e824a48b4c
 	QUAD $0x000000d824ac8b4c
 	QUAD $0x246c894c2424894c
@@ -8370,7 +8370,7 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	BYTE $0x49
 	BYTE $0x89
 	BYTE $0x07
-	LEAQ ·engine_rodata+37847(SB), R14
+	LEAQ ·engine_rodata+37831(SB), R14
 	QUAD $0x000000e824a48b4c
 	QUAD $0x000000f024ac8b4c
 	QUAD $0x246c894c2424894c
@@ -8653,7 +8653,7 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	BYTE $0x00
 	BYTE $0xeb
 	BYTE $0x53
-	LEAQ ·engine_rodata+37657(SB), R14
+	LEAQ ·engine_rodata+37641(SB), R14
 	QUAD $0x000000e824a48b4c
 	QUAD $0x0000010024bc8b4c
 	QUAD $0x246c894c2424894c
@@ -8690,13 +8690,13 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	QUAD $0xf0c6e9ffffef8a86
 	BYTE $0xff
 	BYTE $0xff
-	LEAQ ·engine_rodata+37433(SB), AX
+	LEAQ ·engine_rodata+37417(SB), AX
 	QUAD $0x24848b4824048949
 	QUAD $0x20a08d4c00000100
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+41006(SB), R14
+	LEAQ ·engine_rodata+40990(SB), R14
 	QUAD $0x0024bc8b4cd58949
 	QUAD $0x4c2424894c000001
 	QUAD $0x2474894c08246c89
@@ -8716,7 +8716,7 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	BYTE $0xdb
 	BYTE $0xff
 	BYTE $0xff
-	LEAQ ·engine_rodata+34029(SB), DX
+	LEAQ ·engine_rodata+34013(SB), DX
 	BYTE $0xe9
 	BYTE $0xf6
 	BYTE $0xd8
@@ -8731,7 +8731,7 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	BYTE $0x24
 	BYTE $0x18
 	CALL ·sqlite3ErrorMsg(SB)
-	LEAQ ·engine_rodata+84456(SB), AX
+	LEAQ ·engine_rodata+84440(SB), AX
 	QUAD $0x00000100248c8b48
 	QUAD $0x0024848b48018948
 	QUAD $0x00ba0840c7000001
@@ -8760,23 +8760,23 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	QUAD $0x00000000d02484c7
 	QUAD $0xe024948b4c000000
 	QUAD $0xfffff388e9000000
-	LEAQ ·engine_rodata+34030(SB), DX
+	LEAQ ·engine_rodata+34014(SB), DX
 	BYTE $0xe9
 	BYTE $0x0a
 	BYTE $0xd8
 	BYTE $0xff
 	BYTE $0xff
-	LEAQ ·engine_rodata+34031(SB), DX
+	LEAQ ·engine_rodata+34015(SB), DX
 	BYTE $0xe9
 	BYTE $0xfe
 	BYTE $0xd7
 	BYTE $0xff
 	BYTE $0xff
-	LEAQ ·engine_rodata+34032(SB), DX
+	LEAQ ·engine_rodata+34016(SB), DX
 	QUAD $0xbc8b4cffffd7f2e9
 	QUAD $0x848b480000010024
 	QUAD $0x078949000000b824
-	LEAQ ·engine_rodata+37610(SB), R14
+	LEAQ ·engine_rodata+37594(SB), R14
 	QUAD $0x000000e824a48b4c
 	QUAD $0x000000d824ac8b4c
 	QUAD $0x246c894c2424894c
@@ -8792,13 +8792,13 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	BYTE $0xf3
 	BYTE $0xff
 	BYTE $0xff
-	LEAQ ·engine_rodata+34033(SB), DX
+	LEAQ ·engine_rodata+34017(SB), DX
 	BYTE $0xe9
 	BYTE $0x96
 	BYTE $0xd7
 	BYTE $0xff
 	BYTE $0xff
-	LEAQ ·engine_rodata+34034(SB), DX
+	LEAQ ·engine_rodata+34018(SB), DX
 	QUAD $0xb48b4cffffd78ae9
 	QUAD $0x24894c0000009824
 	QUAD $0x894c08246c894c24
@@ -8816,14 +8816,14 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	BYTE $0xea
 	BYTE $0xff
 	BYTE $0xff
-	LEAQ ·engine_rodata+34035(SB), DX
+	LEAQ ·engine_rodata+34019(SB), DX
 	QUAD $0x848b48ffffd740e9
 	QUAD $0xa08d4c0000010024
 	BYTE $0x20
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+33992(SB), R14
+	LEAQ ·engine_rodata+33976(SB), R14
 	QUAD $0x000000d824ac8b4c
 	QUAD $0x0000010024bc8b4c
 	QUAD $0x246c894c2424894c
@@ -8855,7 +8855,7 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	QUAD $0x000007c741000001
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+37718(SB), R14
+	LEAQ ·engine_rodata+37702(SB), R14
 	QUAD $0x000000e824a48b4c
 	QUAD $0x000000d824ac8b4c
 	QUAD $0x246c894c2424894c
@@ -8950,7 +8950,7 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	BYTE $0xf1
 	BYTE $0xff
 	BYTE $0xff
-	LEAQ ·engine_rodata+33192(SB), CX
+	LEAQ ·engine_rodata+33176(SB), CX
 	BYTE $0xe9
 	BYTE $0x9b
 	BYTE $0xf3
@@ -9027,7 +9027,7 @@ TEXT ·sqlite3CreateIndex_block(SB), $272-16
 	BYTE $0xff
 	RET
 
-TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
+TEXT ·sqlite3GenerateConstraintChecks_block(SB), $576-16
 	NO_LOCAL_POINTERS
 #ifdef GOOS_windows
 	LEAQ -12288(SP), R12
@@ -9037,55 +9037,275 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 	BYTE $0x90
 #endif
 	PCALIGN $16
-	QUAD $0x0000029024a48b4c
-	QUAD $0x0000029824ac8b4c
-	QUAD $0x0000026824a4894c
-	QUAD $0x087d8b4d00558b4d
-	QUAD $0x2484894810458b49
-	QUAD $0x18458b41000000d8
-	QUAD $0x41000001ec248489
-	QUAD $0xf82484894820458b
+	QUAD $0x0000025024a48b4c
+	QUAD $0x0000025824ac8b4c
+	QUAD $0x0000023824a4894c
+	QUAD $0x08758b4d004d8b49
+	QUAD $0x18458b4110458b4d
+	QUAD $0x410000018c248489
+	QUAD $0x982484894820458b
 	QUAD $0x4828458b41000000
-	QUAD $0x4100000170248489
-	QUAD $0x402484894830458b
+	QUAD $0x4100000150248489
+	QUAD $0x282484894830458b
 	QUAD $0x3845b60f41000001
-	QUAD $0x41000001c4248488
-	QUAD $0x772484884045b60f
+	QUAD $0x41000001bf248488
+	QUAD $0x072484884045b60f
 	QUAD $0x8948458b41000002
-	QUAD $0x8b49000001842484
-	QUAD $0x4978244489485045
-	QUAD $0x282484894858458b
-	QUAD $0x4860458b49000002
-	QUAD $0x4900000148248489
-	QUAD $0x01d824848948028b
-	QUAD $0x0f4910728b4d0000
-	QUAD $0x84305f8b41367fbf
-	QUAD $0x00024024bc894cdb
-	QUAD $0x00025024b4894c00
-	QUAD $0x0002482494894c00
-	QUAD $0x00015024bc894800
-	QUAD $0x00000001b8267800
-	QUAD $0x000000f024848948
-	QUAD $0x000001d02484c748
-	QUAD $0x24b48b4800000000
-	QUAD $0x0000dee900000228
-	QUAD $0x84894810478d4900
-	QUAD $0x848b4c000001d024
-	QUAD $0xe081490000026824
-	QUAD $0x24b48b48fe000000
-	QUAD $0xe9c0c74800000228
-	QUAD $0xd024948b48ffffff
-	QUAD $0xb70f128b48000001
-	QUAD $0xf9836603e183634a
-	QUAD $0x4800000084840f02
-	QUAD $0xd02494894828c283
-	QUAD $0xd375c0ff48000001
-	QUAD $0x4800000180808b49
-	QUAD $0x0180808949e9c083
-	QUAD $0x4cb57fc085480000
-	QUAD $0x890000026824a48b
-	QUAD $0x894c00000258249c
-	QUAD $0x894c000002602484
+	QUAD $0x8b49000001302484
+	QUAD $0x4940244489485045
+	QUAD $0x49605d8b4d58558b
+	QUAD $0x848948018b48cd89
+	QUAD $0x518b4c000001e024
+	QUAD $0x8b413676bf0f4910
+	QUAD $0xb4894cff8440307e
+	QUAD $0x94894c0000021824
+	QUAD $0x84894c0000023024
+	QUAD $0x8c89480000022024
+	QUAD $0x9489480000022824
+	QUAD $0xd3880f0000021024
+	QUAD $0x00000001b8000013
+	QUAD $0x000000b824848948
+	QUAD $0x000001402484c748
+	QUAD $0x0800c7f700000000
+	QUAD $0x000013eb840f0000
+	QUAD $0x0000015024848b48
+	QUAD $0x0001c0248489c0ff
+	QUAD $0x016824848901b000
+	QUAD $0x01582484c7480000
+	QUAD $0x8b4c000000000000
+	QUAD $0x81490000023824a4
+	QUAD $0x4cc931fe000000e4
+	QUAD $0x4c000001d024a489
+	QUAD $0x48000001f8249c89
+	QUAD $0x66000001c824b489
+	QUAD $0x000012118e0ff685
+	QUAD $0x0148248c89ef894c
+	QUAD $0xfffff0c2c7480000
+	QUAD $0x48086e8b4dc931ff
+	QUAD $0x894804e0c148c889
+	QUAD $0x4108054cb60f45cb
+	QUAD $0x000241840f0fe180
+	QUAD $0x0001d824ac894c00
+	QUAD $0x46bf0f49c5894900
+	QUAD $0x000208249c894834
+	QUAD $0x0216840fc3394800
+	QUAD $0x01d824ac034c0000
+	QUAD $0x01e824ac894c0000
+	QUAD $0xa80e45b70f410000
+	QUAD $0x48000007ee850f60
+	QUAD $0x000000021024bc83
+	QUAD $0x8b481a7560a81e74
+	QUAD $0x8b4800000208248c
+	QUAD $0x3c8300000210249c
+	QUAD $0x000001d0880f008b
+	QUAD $0x000001a024948948
+	QUAD $0x00000207249cb60f
+	QUAD $0xc9b60f410bf98041
+	QUAD $0x0f4100000002b941
+	QUAD $0xdbb60f0bfb80c944
+	QUAD $0x840f05fb80d9440f
+	QUAD $0x682484f6000002c4
+	QUAD $0x248c8b4801000001
+	QUAD $0x07a0840f00000208
+	QUAD $0x0f203046f6410000
+	QUAD $0xcf89410000035785
+	QUAD $0x0f45d3b60ffd8949
+	QUAD $0x01c024bc0344ffbf
+	QUAD $0xbc894402fa830000
+	QUAD $0xfc850f000001d824
+	QUAD $0x0090858b49000001
+	QUAD $0xc08548e9894c0000
+	QUAD $0x498000000296850f
+	QUAD $0x0001f02494890227
+	QUAD $0x248c8b48068b4900
+	QUAD $0x48098b48000001e8
+	QUAD $0x4c0000023824948b
+	QUAD $0x4860428948607a8d
+	QUAD $0x00e0a28d4c684a89
+	QUAD $0x01e824a4894c0000
+	QUAD $0x01e024ac8b4c0000
+	BYTE $0x00
+	BYTE $0x00
+	LEAQ ·engine_rodata+35202(SB), R14
+	QUAD $0x246c894c2424894c
+	QUAD $0x894c102474894c08
+	BYTE $0x7c
+	BYTE $0x24
+	BYTE $0x18
+	CALL ·sqlite3MPrintf(SB)
+	QUAD $0x0000023024948b4c
+	QUAD $0x4100000090926349
+	QUAD $0x8e0f000000949239
+	QUAD $0x41014a8d00000106
+	QUAD $0x8b49000000908a89
+	QUAD $0x348d48000000888a
+	QUAD $0x1300000046ba4852
+	QUAD $0x8bf1148948000005
+	QUAD $0x5489000001f02494
+	QUAD $0x0001d824948b08f1
+	QUAD $0x44c7480cf1548900
+	QUAD $0x8b4d0000000010f1
+	QUAD $0x8b4c00677d80412a
+	QUAD $0x8b4c0000021824b4
+	QUAD $0x8b48000002202484
+	QUAD $0x8b480000022824bc
+	QUAD $0x8b4c000001c824b4
+	QUAD $0x8b48000001d024a4
+	QUAD $0x850f000001a02494
+	QUAD $0x888a8b4d00000a7c
+	QUAD $0x00908a6349000000
+	QUAD $0xc641490c8d480000
+	QUAD $0xc9448949f9e9c944
+	QUAD $0x00000090826349f8
+	QUAD $0x8a8b49127ec08548
+	QUAD $0x40048d4800000088
+	QUAD $0x4c0001eac144c766
+	QUAD $0x48000001f8249c8b
+	QUAD $0xeb00000208248c8b
+	QUAD $0x48fd8949d9894803
+	QUAD $0x86840ff13948c1ff
+	QUAD $0x8b49ef894c00000f
+	QUAD $0xff48000001802484
+	QUAD $0x00018024848949c8
+	QUAD $0x0acd8e0fc0854800
+	QUAD $0xfd68e9c2ff480000
+	QUAD $0x01e824a48b4cffff
+	QUAD $0x46be41d5894d0000
+	QUAD $0x000513bf41000000
+	QUAD $0x000001f024bc8b00
+	QUAD $0x48000001d824b48b
+	QUAD $0x4c000001d8248489
+	QUAD $0x08246c894c242489
+	QUAD $0x7c894c102474894c
+	QUAD $0x4820247c89481824
+	BYTE $0x89
+	BYTE $0x74
+	BYTE $0x24
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x000001d824848b48
+	QUAD $0x0000023024948b4c
+	QUAD $0x01fa83fffffed8e9
+	QUAD $0xfa83fffffe12840f
+	QUAD $0x83fffffe09840f03
+	QUAD $0x00000570840f05fa
+	QUAD $0x4100000090826349
+	QUAD $0x8e0f000000948239
+	QUAD $0x4101488d00000086
+	QUAD $0x8b49000000908a89
+	QUAD $0x048d48000000888a
+	QUAD $0x00000033c104c740
+	QUAD $0x24948b04c17c8944
+	QUAD $0x08c1548900000130
+	QUAD $0x000000000cc144c7
+	QUAD $0x00000010c144c748
+	QUAD $0x0001a024948b4800
+	QUAD $0x000208248c8b4800
+	QUAD $0x84f6fffffee8e900
+	QUAD $0x8b48010000016824
+	QUAD $0x137400000208248c
+	QUAD $0x000001e824848b48
+	QUAD $0xec850f000c788366
+	QUAD $0xfd26e902b3000006
+	QUAD $0xfd62e9c18948ffff
+	QUAD $0x023824848b48ffff
+	QUAD $0x0000e0a08d4c0000
+	QUAD $0x0033be41d5894d00
+	QUAD $0x00013024bc8b0000
+	QUAD $0x4c2424894cf63100
+	QUAD $0x2474894c08246c89
+	QUAD $0x894818247c894c10
+	QUAD $0x282474894820247c
+	CALL ·growOp3(SB)
+	QUAD $0x000001d024a48b4c
+	QUAD $0x000001c824b48b48
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x0000022024848b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0xc98566ffffff37e9
+	QUAD $0x8949fffffca0880f
+	QUAD $0xf9c14910e1c149c9
+	QUAD $0x0ffd8949c9856610
+	QUAD $0xf98348000008fa84
+	QUAD $0x0001f0248c894c05
+	QUAD $0x48000008f0820f00
+	QUAD $0x00095e820f11f983
+	QUAD $0x10b80fe283ca8900
+	QUAD $0x48d0440f48000000
+	QUAD $0x848b49d72948cf89
+	QUAD $0x8489480000018024
+	QUAD $0x8c8b480000016024
+	QUAD $0xb98d4c000001d824
+	QUAD $0xc9ef0f66000000fe
+	QUAD $0x000001a024848b48
+	QUAD $0x4fb70f41c0ef0f66
+	QUAD $0xb70f41d16e0f6680
+	QUAD $0x6e0f66ffffff708f
+	QUAD $0xb70f41da610f66d9
+	QUAD $0x6e0f66ffffff608f
+	QUAD $0xffff508fb70f41d1
+	QUAD $0x610f66e16e0f66ff
+	QUAD $0xb70f41e3620f66e2
+	QUAD $0x6e0f66ffffff408f
+	QUAD $0xffff308fb70f41d1
+	QUAD $0x610f66d96e0f66ff
+	QUAD $0xffff208fb70f41da
+	QUAD $0xb70f41d16e0f66ff
+	QUAD $0x6e0f66ffffff108f
+	QUAD $0x620f66ea610f66e9
+	QUAD $0xb70f41ec6c0f66eb
+	QUAD $0xb70f41d16e0f660f
+	QUAD $0x0f66d96e0f66f04f
+	QUAD $0x66e04fb70f41da61
+	QUAD $0xd04fb70f41d16e0f
+	QUAD $0xe2610f66e16e0f66
+	QUAD $0x4fb70f41e3620f66
+	QUAD $0xb70f41d16e0f66c0
+	QUAD $0x0f66d96e0f66b04f
+	QUAD $0x66a04fb70f41da61
+	QUAD $0x904fb70f41d16e0f
+	QUAD $0xf2610f66f16e0f66
+	QUAD $0xf46c0f66f3620f66
+	QUAD $0xeaef0f66d2760f66
+	QUAD $0xef0f6605d5710f66
+	QUAD $0x0f6605d6710f66f2
+	QUAD $0x0f6600007593156f
+	QUAD $0x0f66e9fd0f66eadb
+	QUAD $0x3948f0fd0f66f2db
+	QUAD $0xf3000000f9840fc2
+	QUAD $0x0000008824b47f0f
+	QUAD $0x894858246c7f0ff3
+	QUAD $0x894c000000b02484
+	QUAD $0x8948000000e824bc
+	QUAD $0x8948000001982494
+	QUAD $0x9c890000017824bc
+	QUAD $0x848b48000001a824
+	QUAD $0xc8ff480000016024
+	QUAD $0x0000016024848948
+	QUAD $0x848b487e7ec08548
+	QUAD $0xc08348000000b024
+	QUAD $0x0000e824bc8b4cf0
+	QUAD $0x00000100c7814900
+	QUAD $0x0000021824b48b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000022024848b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x000001c824b48b48
+	QUAD $0x000001d024a48b4c
+	QUAD $0x48000001a8249c8b
+	QUAD $0x480000017824bc8b
+	QUAD $0xf30000019824948b
+	QUAD $0x6f0ff358244c6f0f
+	QUAD $0x21e9000000882484
+	QUAD $0x3824a48b4cfffffe
+	BYTE $0x02
+	BYTE $0x00
+	BYTE $0x00
+	BYTE $0x4c
+	BYTE $0x89
 	BYTE $0x24
 	BYTE $0x24
 #ifdef GOOS_windows
@@ -9093,258 +9313,216 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 #else
 	CALL ·host_poll(SB)
 #endif
-	QUAD $0x0000026024848b4c
-	QUAD $0x4800000258249c8b
-	QUAD $0x480000015024bc8b
-	QUAD $0x4c0000022824b48b
-	QUAD $0x4c0000024824948b
-	QUAD $0x4c0000025024b48b
-	QUAD $0xe90000024024bc8b
-	QUAD $0x24948948ffffff59
-	QUAD $0x5e42b70f000001d0
-	QUAD $0x000000f024848948
-	QUAD $0x000002772484b60f
-	QUAD $0xf700000190248489
-	QUAD $0x36850f00000800c3
-	QUAD $0x4820578b49000007
-	QUAD $0x00000718840fd285
-	QUAD $0x000001d824848b48
-	QUAD $0x0706850f023140f6
-	QUAD $0x0170248c8b480000
-	QUAD $0x8941d0f7c8890000
-	QUAD $0xa08e0f003a834442
-	QUAD $0x848901418d00001a
-	QUAD $0x24848b0000020824
-	QUAD $0x02b90b3c00000190
-	QUAD $0xb60fc1440f000000
-	QUAD $0x00000260248489c0
-	QUAD $0x000001b8104a8d48
-	QUAD $0x0002302484894800
-	QUAD $0x0002002484c74800
-	QUAD $0x848b480000000000
-	QUAD $0xe005480000026824
-	QUAD $0x5824848948000000
-	QUAD $0x9024948948000002
-	QUAD $0x8948ca8948000001
-	QUAD $0x8b48000002382494
-	QUAD $0xbc8948f68548f87a
-	QUAD $0xcf840f0000021024
-	QUAD $0x6824848b48000000
-	QUAD $0x007040c748000002
-	QUAD $0x00009480c7000000
-	QUAD $0xef0f660000000000
-	QUAD $0x0ff37c407f0ff3c0
-	BYTE $0x7f
-	BYTE $0x80
-	BYTE $0x84
-	BYTE $0x00
-	BYTE $0x00
-	BYTE $0x00
-	LEAQ ·checkConstraintExprNode(SB), CX
-	QUAD $0x98b0894878488948
-	QUAD $0x840fff8548000000
-	QUAD $0x24848b48000004e6
-	QUAD $0x70688d4c00000268
-	QUAD $0x0000025824a48b4c
-	QUAD $0x4c2424894cfe8949
-	QUAD $0x2474894c08246c89
-	BYTE $0x10
-	CALL ·sqlite3WalkExprNN(SB)
-	QUAD $0x0000026824848b48
-	QUAD $0x800000009480b70f
-	QUAD $0x7500000001c424bc
-	QUAD $0x8b4c0000fffd2505
-	QUAD $0x8b4c0000024024bc
-	QUAD $0x8b4c0000025024b4
-	QUAD $0x8b48000002482494
-	QUAD $0x8b480000022824b4
-	QUAD $0x8b4800000190248c
-	QUAD $0x8b48000002382494
-	QUAD $0x85660000021024bc
-	QUAD $0x800000040c840fc0
-	QUAD $0x75000000020024bc
-	QUAD $0x00025824a48b4c3e
-	QUAD $0x44fe894df5894d00
-	QUAD $0x4c0000020824bc8b
-	QUAD $0x08246c894c242489
-	QUAD $0x7c894c102474894c
+	QUAD $0x000001d024848b48
+	QUAD $0x4800000180808b48
+	QUAD $0xe900000160248489
+	QUAD $0x24848b48ffffff55
+	QUAD $0x2484894900000160
+	QUAD $0xf5fd0f6600000180
+	QUAD $0xfd0f66eec6700f66
+	QUAD $0x0f6655c8700f66c6
+	QUAD $0x0f66c16f0f66c8fd
+	QUAD $0x66c1fd0f6610d072
+	QUAD $0x4805fa83c77e0f41
+	QUAD $0x0f00000208248c8b
+	QUAD $0xf88948000003b382
+	QUAD $0x04ba03e183cf8948
+	QUAD $0x4cca440f48000000
+	QUAD $0x4804c18349010c8d
+	QUAD $0xd824948b4804e0c1
+	QUAD $0x8348c20148000001
+	QUAD $0xb70f41cf29483ec2
+	QUAD $0x848b49c06e0f66c7
+	QUAD $0x4ab70f0000018024
+	QUAD $0xc40f66d16e0f66d0
+	QUAD $0xf052c40f6601e052
+	QUAD $0x0f660312c40f6602
+	QUAD $0x0f66d1ef0f66c976
+	QUAD $0xda15db0f6605d271
+	QUAD $0x48d0fd0f66000073
+	QUAD $0x4c00000208248c8b
+	QUAD $0x0000030d840fc939
+	QUAD $0x0000e824947f0ff3
+	QUAD $0x0001982494894800
+	QUAD $0x000160248c894c00
+	QUAD $0x00017824bc894800
+	QUAD $0x000001a8249c8900
+	QUAD $0x6d7ec08548c8ff48
+	QUAD $0x00000160248c8b4c
+	QUAD $0x24948b4804c18349
+	QUAD $0x40c2834800000198
+	QUAD $0x0000021824b48b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000022024848b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x000001c824b48b48
+	QUAD $0x000001d024a48b4c
+	QUAD $0x48000001a8249c8b
+	QUAD $0xf30000017824bc8b
+	QUAD $0x000000e824846f0f
+	QUAD $0xa48b4cffffff20e9
+	QUAD $0x24894c0000023824
 	BYTE $0x24
-	BYTE $0x18
-	CALL ·sqlite3TableAffinity(SB)
-	QUAD $0x0000021024bc8b48
-	QUAD $0x0000024824948b4c
-	QUAD $0x248489484c428b41
-	QUAD $0x8489c8ff00000220
-	QUAD $0x4289410000012824
-	QUAD $0x03ec840fff85484c
-	QUAD $0x025824a48b4c0000
-	QUAD $0x01d824ac8b4c0000
-	QUAD $0xff3145fe89490000
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x000001d024848b48
+	QUAD $0xe900000180808b48
+	QUAD $0x682484f6ffffff6e
+	QUAD $0xf804840f01000001
+	QUAD $0x015824848b48ffff
+	QUAD $0x24848948c0ff0000
+	QUAD $0xfff9e6e900000158
+	QUAD $0xfff858850f60a8ff
+	QUAD $0x24948b48fd8949ff
+	QUAD $0xfff9dee9000001a0
+	QUAD $0x00000090828b41ff
+	QUAD $0x0f00000094823941
+	QUAD $0x248489000003918e
+	QUAD $0x488d984800000160
+	QUAD $0x000000908a894101
+	QUAD $0x48000000888a8b49
+	QUAD $0x0034c104c740048d
+	QUAD $0x6604c17c89440000
+	QUAD $0xc1447f0ff3c0ef0f
+	QUAD $0x0001e824848b4808
+	QUAD $0x0fc0850c40b70f00
+	QUAD $0x7e8041000003a384
+	QUAD $0x00000398850f003f
+	QUAD $0x0fc98548504e8b49
+	QUAD $0x0f01390000038b84
+	QUAD $0x48c089000003838c
+	QUAD $0xf0c1748b4c40048d
+	QUAD $0x49006d8b4de9894d
+	QUAD $0x0f0000000208bd83
+	QUAD $0xf6854d000006b585
+	QUAD $0x000001f024ac894c
+	QUAD $0x8b48000002f0840f
+	QUAD $0x8d4c000002382484
+	QUAD $0xff3145000000e0a0
 	QUAD $0x894c2424894cff31
 	QUAD $0x102474894c08246c
 	QUAD $0x7c894818247c894c
 	BYTE $0x24
 	BYTE $0x20
 	CALL ·exprDup(SB)
-	QUAD $0x000001d824ac8b4c
-	QUAD $0x4100000260248c8b
-	QUAD $0x8b4c617500677d80
-	QUAD $0x8b4c0000025824a4
-	QUAD $0x89480000024824ac
-	QUAD $0x8b4c000002102484
-	QUAD $0x8b440000021024b4
-	QUAD $0x10bf0000012824bc
-	QUAD $0x4c2424894c000000
-	QUAD $0x2474894c08246c89
-	QUAD $0x894818247c894c10
+	QUAD $0x000001f024ac8b4c
+	QUAD $0x00677d8041c68949
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x000001d824bc8b44
+	QUAD $0x7400107d83496375
+	QUAD $0x00023824848b485c
+	QUAD $0x000000e0a08d4c00
+	QUAD $0x000001a824a4894c
+	QUAD $0x000001e824b4894c
+	QUAD $0x000001e824b48b4c
+	QUAD $0x246c894c2424894c
+	QUAD $0x894c102474894c08
 	BYTE $0x7c
 	BYTE $0x24
-	BYTE $0x20
-	CALL ·sqlite3ExprIfTrue(SB)
-	QUAD $0x0000021024848b48
-	QUAD $0x4c00000260248c8b
-	QUAD $0x48000001d824ac8b
-	QUAD $0x24a48b4c2574c085
-	QUAD $0x4cc6894900000258
-	QUAD $0x08246c894c242489
+	BYTE $0x18
+	CALL ·sqlite3ExprCodeTarget(SB)
+	QUAD $0x000001e824b48b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x0f000001d824843b
+	QUAD $0xf6854d000003eb85
+	QUAD $0x023824848b483274
+	QUAD $0x0000e0a08d4c0000
+	QUAD $0x0001f024ac8b4c00
+	QUAD $0x6c894c2424894c00
+	BYTE $0x24
+	BYTE $0x08
 	BYTE $0x4c
 	BYTE $0x89
 	BYTE $0x74
 	BYTE $0x24
 	BYTE $0x10
 	CALL ·sqlite3ExprDeleteNN(SB)
-	QUAD $0x8300000260248c8b
-	QUAD $0x24b48b4c7d7504f9
-	QUAD $0x9086634900000250
-	QUAD $0x0094863941000000
-	QUAD $0x024024bc8b480000
-	QUAD $0x024824948b4c0000
-	QUAD $0x000003018e0f0000
-	QUAD $0x00908e894101488d
-	QUAD $0x0000888e8b490000
-	QUAD $0x04c74840048d4800
-	QUAD $0x24948b00000009c1
-	QUAD $0x08c1548900000184
-	QUAD $0x000000000cc144c7
-	QUAD $0x00000010c144c748
-	QUAD $0x000002602484c700
-	QUAD $0x24bc8b4c00000004
-	QUAD $0x0001a7e900000220
-	QUAD $0x00023824848b4800
-	QUAD $0xb805f983388b4c00
-	QUAD $0x89c8440f00000002
-	QUAD $0x8b4c00000260248c
-	QUAD $0x8b4d000002482494
-	QUAD $0xbc8b48c0854d1042
-	QUAD $0xb48b4c0000024024
-	QUAD $0x4c53750000025024
-	QUAD $0x490000012824bc89
-	QUAD $0x750000000090ba83
-	QUAD $0x8b4c80274a804105
-	QUAD $0x894d0000025824a4
-	QUAD $0x6c894c2424894cd5
-	BYTE $0x24
-	BYTE $0x08
-	CALL ·sqlite3VdbeCreate(SB)
-	QUAD $0x0000024824948b4c
-	QUAD $0x4024bc8b48c08949
-	QUAD $0x5024b48b4c000002
-	QUAD $0x2824bc8b4c000002
-	QUAD $0x026024bc83000001
-	QUAD $0x828b491775020000
-	QUAD $0x48d1894c00000090
-	QUAD $0x000002e8850fc085
-	QUAD $0x90808b4102274980
-	QUAD $0x0094803941000000
-	QUAD $0x02102484894c0000
-	QUAD $0x0000023e8e0f0000
-	QUAD $0x894101518dc86348
-	QUAD $0x908b490000009090
-	QUAD $0x490c8d4800000088
-	QUAD $0x011300000047be48
-	QUAD $0xb48bca3489480000
-	QUAD $0xca74890000026024
-	QUAD $0x0000000cca44c708
-	QUAD $0x000010ca44c74800
-	QUAD $0x677980088b490000
-	QUAD $0x67880fc085687500
-	QUAD $0x348d4c9848000002
-	QUAD $0xb0034d03e6c14940
-	QUAD $0x24a48b4c00000088
-	QUAD $0x24ac8b4c00000258
-	QUAD $0x894cff3100000210
-	QUAD $0x4c08246c894c2424
-	QUAD $0x247c894c10247489
-	BYTE $0x18
-	BYTE $0x48
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x4900000090828b41
+	BYTE $0x8b
+	BYTE $0x0a
+	BYTE $0x80
+	BYTE $0x79
+	BYTE $0x67
+	BYTE $0x00
+	LEAQ ·engine_rodata+33176(SB), CX
+	QUAD $0x0160248c63481775
+	QUAD $0xc148490c8d480000
+	QUAD $0x0000888a034903e1
+	QUAD $0x000001482484ff00
+	QUAD $0x1824b48b4c084189
+	QUAD $0x2024848b4c000002
+	QUAD $0xf8249c8b4c000002
+	QUAD $0xc824b48b48000001
+	QUAD $0xd024a48b4c000001
+	QUAD $0xfffff8dae9000001
+	QUAD $0x49fffff63ae905b3
+	QUAD $0x6600000180248489
+	QUAD $0xc2fd0f6655c2700f
+	QUAD $0xd1720f66c86f0f66
+	QUAD $0x0f4166c8fd0f6610
+	QUAD $0xe0c148f88948cf7e
+	QUAD $0x0001d824948b4804
+	QUAD $0x20240e0244b60f00
+	QUAD $0x4800d7834166013c
+	QUAD $0xf0248c8b4c01478d
+	QUAD $0x840fc8394c000001
+	QUAD $0x04e0c14800000110
+	QUAD $0x3c20240e0244b60f
+	QUAD $0x834800d783416601
+	QUAD $0xf1840fcf394c02c7
+	QUAD $0x48ff418d48000000
+	QUAD $0x4800000160248489
+	QUAD $0x034804e0c148f889
+	QUAD $0xc748000001d82484
+	QUAD $0x94b60ffffffee0c1
+	QUAD $0x20e2800000012e08
+	QUAD $0x00d783416601fa80
+	QUAD $0x0000016024bc3948
+	QUAD $0xff48000000a6840f
+	QUAD $0x49d67510c18348c7
+	QUAD $0x480000018024848b
+	QUAD $0x8024848949eec083
+	QUAD $0xa77fc08548000001
+	QUAD $0x0000023824a48b4c
+	QUAD $0x48000001a8249c89
+	QUAD $0x440000017824bc89
+	QUAD $0x4c0000019824bc89
 	BYTE $0x89
-	BYTE $0x7c
 	BYTE $0x24
-	BYTE $0x20
-	CALL ·vdbeChangeP4Full(SB)
-	QUAD $0x0000021024848b4c
-	QUAD $0x0000024024bc8b48
-	QUAD $0x0000025024b48b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x4800000090806349
-	QUAD $0x022024bc8b4cc085
-	QUAD $0x88888b49127e0000
-	QUAD $0x6640048d48000000
-	QUAD $0x8b4d0003eac144c7
-	QUAD $0x458b41dff741186e
-	QUAD $0x413878504503414c
-	QUAD $0x8b4900000090868b
-	QUAD $0x910489d76349584d
-	QUAD $0x02002484894801b0
-	QUAD $0x022824b48b480000
-	QUAD $0x0190248c8b480000
-	QUAD $0x023824948b480000
-	QUAD $0x4c5aebff89490000
-	QUAD $0x4c0000025824a48b
-	QUAD $0x08246c894c242489
-	QUAD $0x7c894c102474894c
 	BYTE $0x24
-	BYTE $0x18
-	CALL ·resizeResolveLabel(SB)
-	QUAD $0x0000024824948b4c
-	QUAD $0x0000025024b48b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x02002484894801b0
-	QUAD $0x022824b48b480000
-	QUAD $0x0190248c8b480000
-	QUAD $0x023824948b480000
-	QUAD $0x8439480163480000
-	QUAD $0x408d0f0000023024
-	QUAD $0x6824848b48000015
-	QUAD $0x0000002548000002
-	QUAD $0x00000180888b48fe
-	QUAD $0x0180888948c9ff48
-	QUAD $0x1b8e0fc985480000
-	QUAD $0x302484ff48000001
-	QUAD $0xe918c28348000002
-	QUAD $0x42e9c031fffffabe
-	QUAD $0x24bc80c031fffffc
-	QUAD $0x4d840f00000001c4
-	QUAD $0xfffffb4de9fffffb
-	QUAD $0x0000025824a48b4c
-	QUAD $0x000009be41f5894d
-	QUAD $0x8424bc8bff314500
-	QUAD $0x24894cf631000001
-	QUAD $0x894c08246c894c24
-	QUAD $0x18247c894c102474
-	QUAD $0x74894820247c8948
-	BYTE $0x24
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x0000024824948b4c
-	QUAD $0x0000025024b48b4c
-	QUAD $0x0000024024bc8b48
-	QUAD $0xa48b4cfffffcdce9
-	QUAD $0xac8b4c0000025824
-	QUAD $0x47be410000021024
-	QUAD $0x2824bc894c000000
-	QUAD $0x000113bf41000001
-	QUAD $0x0000026024bc8b00
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x0000019824bc8b44
+	QUAD $0x0000017824bc8b48
+	QUAD $0x000001f0248c8b4c
+	QUAD $0x4c000001a8249c8b
+	QUAD $0x48000001d024a48b
+	QUAD $0x4c000001c824b48b
+	QUAD $0x4c000001f8249c8b
+	QUAD $0x4c0000022824ac8b
+	QUAD $0x4c0000022024848b
+	QUAD $0x4c0000023024948b
+	QUAD $0xe90000021824b48b
+	QUAD $0x248c8b48ffffff23
+	QUAD $0x04e1c14900000208
+	QUAD $0x000001d824848b48
+	QUAD $0x840f200e0844f642
+	QUAD $0x2944c889fffff4ce
+	QUAD $0x89413846034166f8
+	QUAD $0x3145fffff4bce9c7
+	QUAD $0x8b48fffffd44e9f6
+	QUAD $0x8d4c000002382484
+	QUAD $0xd5894d000000e0a0
+	QUAD $0xff3100000034be41
 	QUAD $0x894c2424894cf631
 	QUAD $0x102474894c08246c
 	QUAD $0x7c894818247c894c
@@ -9356,15 +9534,39 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 	BYTE $0x24
 	BYTE $0x28
 	CALL ·growOp3(SB)
-	QUAD $0x0000021024848b4c
-	QUAD $0x0000012824bc8b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x0000025024b48b4c
-	QUAD $0x0000024024bc8b48
-	QUAD $0x808b41fffffd88e9
-	QUAD $0x8be9c8ff00000090
-	QUAD $0x10e9c18948fffffd
-	QUAD $0x6824a48b4cfffffd
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0xe900000160248489
+	QUAD $0xe9f63145fffffc49
+	QUAD $0x24848948fffffc80
+	QUAD $0x0fc08548000001d8
+	QUAD $0x848b48fffff59084
+	QUAD $0x853b49000001d824
+	QUAD $0x029b830f000001f8
+	QUAD $0x01d824848b480000
+	QUAD $0x0001e8853b490000
+	QUAD $0xd824848b48307300
+	QUAD $0x01f0853b49000001
+	QUAD $0x00000275820f0000
+	QUAD $0x48000001d0858b49
+	QUAD $0x48000001d8248c8b
+	QUAD $0x0001d08d89490189
+	QUAD $0x01e0858b4919eb00
+	QUAD $0x01d8248c8b480000
+	QUAD $0x8d89490189480000
+	QUAD $0x24b48b4c000001e0
+	QUAD $0x24948b4c00000218
+	QUAD $0x24848b4c00000230
+	QUAD $0x24bc8b4800000220
+	QUAD $0x24b48b4800000228
+	QUAD $0x24a48b4c000001c8
+	QUAD $0x24948b48000001d0
+	QUAD $0xfff4e4e9000001a0
+	QUAD $0xfffea7e9ff3145ff
+	QUAD $0x5be9ff3145ff31ff
+	QUAD $0x3824a48b4cfffffd
+	QUAD $0xa024948948000002
+	QUAD $0x08248c8948000001
 	BYTE $0x02
 	BYTE $0x00
 	BYTE $0x00
@@ -9377,675 +9579,156 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 #else
 	CALL ·host_poll(SB)
 #endif
-	QUAD $0x0000023824948b48
-	QUAD $0x0000022824b48b48
-	QUAD $0x0000024824948b4c
-	QUAD $0x0000025024b48b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x84c748fffffea7e9
-	QUAD $0x0000000000020024
-	QUAD $0x8b48000013b6e900
-	QUAD $0xc0ff000001702484
-	QUAD $0x4100000128248489
-	QUAD $0x9c8b4cc9314501b5
-	QUAD $0xe381490000026824
-	QUAD $0x3145c931fe000000
-	QUAD $0x0001f0249c894ce4
-	QUAD $0x4de92e7fff856600
-	QUAD $0x0180838b49000012
-	QUAD $0x838949c8ff480000
-	QUAD $0x4501b44100000180
-	QUAD $0xda8e0fc08548ed31
-	QUAD $0x8e0fff8566000012
-	QUAD $0x20248c8900001224
-	QUAD $0xfff0c3c748000002
-	QUAD $0x44d231d5f641ffff
-	QUAD $0x4c0000020824ac89
-	QUAD $0x4d000001b024a489
-	QUAD $0xc148d0894808578b
-	QUAD $0x08024cb60f4104e0
-	QUAD $0x000278840f0fe180
-	QUAD $0x0002582494894c00
-	QUAD $0x47bf0f49c2894900
-	QUAD $0x025f840fc2394834
-	QUAD $0x0260249489480000
-	QUAD $0x02582494034c0000
-	QUAD $0x02382494894c0000
-	QUAD $0xa80e42b70f410000
-	QUAD $0xf6e20844c2940f60
-	QUAD $0x00000226840f01c2
-	QUAD $0x6024948b48f68548
-	QUAD $0x7560a80e74000002
-	QUAD $0x16880f00963c830a
-	QUAD $0xb60f0bf980000002
-	QUAD $0x440f00000002bac9
-	QUAD $0x0000019024948bca
-	QUAD $0xf980ca450f0bfa80
-	QUAD $0x4100000220850f05
-	QUAD $0x6024948b4801c4f6
-	QUAD $0x3824848b48000002
-	QUAD $0x05ba410d75000002
-	QUAD $0x000c788366000000
-	QUAD $0x00000002ba410675
-	QUAD $0x0d850f203047f641
-	QUAD $0xf8894dd089000002
-	QUAD $0x24bc0344f8bf0f44
-	QUAD $0xff428d4100000128
-	QUAD $0x0006b4870f04f883
-	QUAD $0x00006ad20d8d4800
-	QUAD $0x44c8014881046348
-	QUAD $0xff0000025824bc89
-	QUAD $0x000248248c8b48e0
-	QUAD $0x00000090818b4800
-	QUAD $0x000a0e850fc08548
-	QUAD $0x94894c0227498000
-	QUAD $0x9c8948000001a824
-	QUAD $0x8c894c0000021024
-	QUAD $0x008b490000023024
-	QUAD $0x00000238248c8b48
-	QUAD $0x6824948b48098b48
-	QUAD $0x48607a8d4c000002
-	QUAD $0x4c684a8948604289
-	QUAD $0x894c000000e0a28d
-	QUAD $0x8b4c0000023824a4
-	BYTE $0xac
+	QUAD $0x00000208248c8b48
+	QUAD $0x000001a024948b48
+	QUAD $0x000001d024a48b4c
+	QUAD $0x000001c824b48b48
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824bc8b48
+	QUAD $0x0000022024848b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x45ff31fffff4c5e9
+	QUAD $0x89fffff930e9ff31
+	QUAD $0x854d000001982484
+	QUAD $0x48000000da840ff6
+	QUAD $0x48000001d024848b
+	QUAD $0x8b4800000180808b
+	QUAD $0x8948000001e8248c
+	QUAD $0x8b4800000178248c
+	QUAD $0x498b00000178248c
+	QUAD $0x7400082000c1f704
+	QUAD $0x7500080000c1f77e
+	QUAD $0x00017824948b485c
+	QUAD $0x83486975723a8000
+	QUAD $0x4810000001782484
+	QUAD $0x4800000178248c8b
+	QUAD $0x0178248c8948098b
+	QUAD $0x27840fc985480000
+	QUAD $0x8548c8ff48000002
+	QUAD $0x3824a48b4cab7fc0
+	BYTE $0x02
+	BYTE $0x00
+	BYTE $0x00
+	BYTE $0x4c
+	BYTE $0x89
 	BYTE $0x24
-	BYTE $0xd8
+	BYTE $0x24
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x000001d024848b48
+	QUAD $0xeb00000180808b48
+	QUAD $0x000178248c8b4889
+	QUAD $0xc1834820498b4800
+	QUAD $0x000178248c894808
+	QUAD $0xd024948b48a0eb00
+	QUAD $0x0180828948000001
+	QUAD $0x00000051be410000
+	QUAD $0x137500400000c1f7
+	QUAD $0x0000017824848b48
+	QUAD $0x52be410674b03880
+	QUAD $0x2824848b48000000
+	QUAD $0x4910688b4c000002
+	QUAD $0x3941000000908563
+	QUAD $0xb38e0f0000009485
+	QUAD $0x894101488d000000
+	QUAD $0x8d8b49000000908d
+	QUAD $0x40048d4800000088
+	QUAD $0xc144c766c1348844
+	QUAD $0x019824948b000002
+	QUAD $0x948b04c154890000
+	QUAD $0xc15489000001d824
+	QUAD $0x0000000cc144c708
+	QUAD $0x000010c144c74800
+	QUAD $0x4c0001c144c60000
+	QUAD $0x4c0000022824ac8b
+	QUAD $0x4d000001e824b48b
+	QUAD $0xfffffaa5850ff685
+	QUAD $0xbd8349fffffad2e9
+	QUAD $0x2f850f0000000310
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
-	LEAQ ·engine_rodata+35218(SB), R14
-	QUAD $0x246c894c2424894c
-	QUAD $0x894c102474894c08
-	BYTE $0x7c
-	BYTE $0x24
-	BYTE $0x18
-	CALL ·sqlite3MPrintf(SB)
-	QUAD $0x0000025024b48b4c
-	QUAD $0x4100000090966349
-	QUAD $0x8e0f000000949639
-	QUAD $0x41014a8d00000655
-	QUAD $0x8b49000000908e89
-	QUAD $0x348d48000000888e
-	QUAD $0x1300000046ba4852
-	QUAD $0x48f1148948000005
-	QUAD $0x89000001a824948b
-	QUAD $0x025824948b08f154
-	QUAD $0xc7480cf154890000
-	QUAD $0x4d0000000010f144
-	QUAD $0x4c00677d80412e8b
-	QUAD $0x480000024024bc8b
-	QUAD $0x0f0000026024948b
-	QUAD $0xbe8b4900000dac85
-	QUAD $0x908e634900000088
-	QUAD $0xc6490c8d48000000
-	QUAD $0xcf448948f9e9cf44
-	QUAD $0x00000090866349f8
-	QUAD $0x8e8b49127ec08548
-	QUAD $0x40048d4800000088
-	QUAD $0x480001eac144c766
-	QUAD $0x480000022824b48b
-	QUAD $0x4c0000015024bc8b
-	QUAD $0x4c00000230248c8b
-	QUAD $0x44000001f0249c8b
-	QUAD $0x4c0000020824ac8b
-	QUAD $0x48000001b024a48b
-	QUAD $0xeb00000210249c8b
-	QUAD $0x24948b48c1ff410b
-	QUAD $0x48c2ff4800000260
-	QUAD $0x00000f5c840ffa39
-	QUAD $0x4800000180838b49
-	QUAD $0x000180838949c8ff
-	QUAD $0x0c898e0fc0854800
-	QUAD $0xfd40e9c3ff480000
-	QUAD $0x41c0940f60a8ffff
-	QUAD $0xd1b60f44c075c584
-	QUAD $0x0000026024948b48
-	QUAD $0xf3840f203047f641
-	QUAD $0xd28566d089fffffd
-	QUAD $0x840ffffffdea880f
-	QUAD $0x05fa834800000d07
-	QUAD $0x834800000d0d820f
-	QUAD $0x00000d0d820f11fa
-	QUAD $0xb80fe08341d08941
-	QUAD $0xc0440f4c00000010
-	QUAD $0x8b49c7294dd78949
-	QUAD $0x8489480000018083
-	QUAD $0x8c8b480000020024
-	QUAD $0x818d480000025824
-	QUAD $0xc9ef0f66000000fe
-	QUAD $0x000001e0249c8948
-	QUAD $0x8048b70fc0ef0f66
-	QUAD $0x7088b70fd16e0f66
-	QUAD $0x66d96e0f66ffffff
-	QUAD $0xff6088b70fda610f
-	QUAD $0xb70fd16e0f66ffff
-	QUAD $0x6e0f66ffffff5088
-	QUAD $0x620f66e2610f66e1
-	QUAD $0xffffff4088b70fe3
-	QUAD $0x3088b70fd16e0f66
-	QUAD $0x66d96e0f66ffffff
-	QUAD $0xff2088b70fda610f
-	QUAD $0xb70fd16e0f66ffff
-	QUAD $0x6e0f66ffffff1088
-	QUAD $0x620f66ea610f66e9
-	QUAD $0x08b70fec6c0f66eb
-	QUAD $0xf048b70fd16e0f66
-	QUAD $0xda610f66d96e0f66
-	QUAD $0xd16e0f66e048b70f
-	QUAD $0xe16e0f66d048b70f
-	QUAD $0xe3620f66e2610f66
-	QUAD $0xd16e0f66c048b70f
-	QUAD $0xd96e0f66b048b70f
-	QUAD $0xa048b70fda610f66
-	QUAD $0x9048b70fd16e0f66
-	QUAD $0xf2610f66f16e0f66
-	QUAD $0xf46c0f66f3620f66
-	QUAD $0xeaef0f66d2760f66
-	QUAD $0xef0f6605d5710f66
-	QUAD $0x0f6605d6710f66f2
-	QUAD $0x0f6600006773156f
-	QUAD $0x0f66e9fd0f66eadb
-	QUAD $0x8b48f0fd0f66f2db
-	QUAD $0x3949000001e0248c
-	QUAD $0xf3000006e3840fc8
-	QUAD $0x7f0ff36024747f0f
-	QUAD $0x89480000009024ac
-	QUAD $0x894c000001082484
-	QUAD $0x894c000000e02484
-	QUAD $0x894c000001b824bc
-	QUAD $0x8948000001a82494
-	QUAD $0x894c00000210249c
-	QUAD $0x8b4800000230248c
-	QUAD $0xff48000002002484
-	QUAD $0x00020024848948c8
-	QUAD $0x008b8e0fc0854800
-	QUAD $0x01e0248483480000
-	QUAD $0x0824848b48f00000
-	QUAD $0x0001000548000001
-	QUAD $0x00025024b48b4c00
-	QUAD $0x00022824b48b4800
-	QUAD $0x00015024bc8b4800
-	QUAD $0x000230248c8b4c00
-	QUAD $0x0001f0249c8b4c00
-	QUAD $0x00020824ac8b4400
-	QUAD $0x0001b024a48b4c00
-	QUAD $0x000210249c8b4800
-	QUAD $0x00026024948b4800
-	QUAD $0x0001a824948b4c00
-	QUAD $0x0001b824bc8b4c00
-	QUAD $0x0000e024848b4c00
-	QUAD $0x0090248c6f0ff300
-	QUAD $0x6024446f0ff30000
-	QUAD $0xa48b4cfffffe0fe9
-	QUAD $0x24894c0000026824
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x000001f024848b48
-	QUAD $0x4800000180808b48
-	QUAD $0xe900000200248489
-	QUAD $0x90868b41ffffff48
-	QUAD $0x0094863941000000
-	QUAD $0x0230248c894c0000
-	QUAD $0x0210249c89480000
-	QUAD $0x000002f38e0f0000
-	QUAD $0x48000001a8248489
-	QUAD $0x908e894101488d98
-	QUAD $0x00888e8b49000000
-	QUAD $0x04c740048d480000
-	QUAD $0x7c894400000034c1
-	QUAD $0x0ff3c0ef0f6604c1
-	QUAD $0x24b48b4808c1447f
-	QUAD $0x24848b4800000248
-	QUAD $0x0c40b70f00000238
-	QUAD $0x000003ad840fc085
-	QUAD $0xa2850f003f788041
-	QUAD $0x4850488b49000003
-	QUAD $0x00000395840fc985
-	QUAD $0x0000038d8c0f0139
-	QUAD $0x8b4c40048d48c089
-	QUAD $0x83492e8b4cf0c174
-	QUAD $0x850f0000000208bd
-	QUAD $0x4cf6854d00000879
-	QUAD $0x0f0000023824ac89
-	QUAD $0x848b480000024384
-	QUAD $0xa08d4c0000026824
-	QUAD $0x31ff3145000000e0
-	QUAD $0x6c894c2424894cff
-	QUAD $0x4c102474894c0824
-	QUAD $0x247c894818247c89
-	BYTE $0x20
-	CALL ·exprDup(SB)
-	QUAD $0x0000023824ac8b4c
-	QUAD $0x0000025824bc8b44
-	QUAD $0x00000210249c8b48
-	QUAD $0x0000024824b48b48
-	QUAD $0x00677d8041c08949
-	QUAD $0x7400107e83486b75
-	QUAD $0x00026824848b4864
-	QUAD $0x000000e0a08d4c00
-	QUAD $0x000001e024a4894c
-	QUAD $0x894cc6894df58949
-	QUAD $0x894c000002002484
-	QUAD $0x4c08246c894c2424
-	QUAD $0x247c894c10247489
-	BYTE $0x18
-	CALL ·sqlite3ExprCodeTarget(SB)
-	QUAD $0x0000020024848b4c
-	QUAD $0x480000025824bc8b
-	QUAD $0x4800000210249c8b
-	QUAD $0x390000024824b48b
-	QUAD $0x4d000002a2850ff8
-	QUAD $0x24848b483574c085
-	QUAD $0xe0a08d4c00000268
-	QUAD $0x3824ac8b4c000000
-	QUAD $0x894cc6894d000002
-	QUAD $0x4c08246c894c2424
-	BYTE $0x89
-	BYTE $0x74
-	BYTE $0x24
-	BYTE $0x10
-	CALL ·sqlite3ExprDeleteNN(SB)
-	QUAD $0x00000210249c8b48
-	QUAD $0x0000025024b48b4c
-	QUAD $0x4900000090868b41
-	BYTE $0x8b
-	BYTE $0x0e
-	BYTE $0x80
-	BYTE $0x79
-	BYTE $0x67
-	BYTE $0x00
-	LEAQ ·engine_rodata+33192(SB), CX
-	QUAD $0x01a8248c63481775
-	QUAD $0xc148490c8d480000
-	QUAD $0x0000888e034903e1
-	QUAD $0x000002202484ff00
-	QUAD $0x4024bc8b4c084189
-	QUAD $0x2824b48b48000002
-	QUAD $0x5024bc8b48000002
-	QUAD $0x30248c8b4c000001
-	QUAD $0xf0249c8b4c000002
-	QUAD $0x0824ac8b44000001
-	QUAD $0xb024a48b4c000002
-	QUAD $0xfffffae4e9000001
-	QUAD $0x4100000090866349
-	QUAD $0x8e0f000000948639
-	QUAD $0x4101488d0000012f
-	QUAD $0x8b49000000908e89
-	QUAD $0x048d48000000888e
-	QUAD $0x00000033c104c740
-	QUAD $0x24948b04c17c8944
-	QUAD $0x08c1548900000184
-	QUAD $0x000000000cc144c7
-	QUAD $0x00000010c144c748
-	QUAD $0x00026024948b4800
-	QUAD $0xfffa8be9c7894d00
-	QUAD $0x00020024848948ff
-	QUAD $0x00023824a48b4c00
-	QUAD $0x0046be41f5894d00
-	QUAD $0x00000513bf410000
-	QUAD $0x000001a824bc8b48
-	QUAD $0x4c0000025824b48b
-	QUAD $0x08246c894c242489
-	QUAD $0x7c894c102474894c
-	QUAD $0x4820247c89481824
-	BYTE $0x89
-	BYTE $0x74
-	BYTE $0x24
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x0000020024848b48
-	QUAD $0x0000025024b48b4c
-	QUAD $0xc03145fffff989e9
-	QUAD $0x0a840f00677d8041
-	QUAD $0xfffffe70e9fffffe
-	QUAD $0x0000026824848b48
-	QUAD $0x4d000000e0a08d4c
-	QUAD $0x00000034be41f589
-	QUAD $0x2424894cf631ff31
-	QUAD $0x74894c08246c894c
-	QUAD $0x4818247c894c1024
-	QUAD $0x2474894820247c89
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x0000025824bc8b44
-	QUAD $0x00000210249c8b48
-	QUAD $0x0000024824b48b48
-	QUAD $0x0000024024848b4c
-	QUAD $0xe9000001a8248489
-	QUAD $0x24848b48fffffcdf
-	QUAD $0xe0a08d4c00000268
-	QUAD $0x30248c894c000000
-	QUAD $0x10249c8948000002
-	QUAD $0xbe41f5894d000002
-	QUAD $0x8424bc8b00000033
-	QUAD $0x24894cf631000001
-	QUAD $0x894c08246c894c24
-	QUAD $0x18247c894c102474
-	QUAD $0x74894820247c8948
-	BYTE $0x24
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x00000210249c8b48
-	QUAD $0x000001b024a48b4c
-	QUAD $0x0000020824ac8b44
-	QUAD $0x000001f0249c8b4c
-	QUAD $0x00000230248c8b4c
-	QUAD $0x0000015024bc8b48
-	QUAD $0x0000022824b48b48
-	QUAD $0x0000025024b48b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0xf63145fffff901e9
-	QUAD $0xc78941fffffc76e9
-	QUAD $0x000121840fc0854d
-	QUAD $0x0001f024948b4800
-	QUAD $0x00000180828b4800
-	QUAD $0xc1f7044f8bc7894c
-	QUAD $0x00db840f00082000
-	QUAD $0x01b824bc89440000
-	QUAD $0x00080000c1f70000
-	QUAD $0x3f80000000ba850f
-	QUAD $0x00024824b48b4872
-	QUAD $0x0001f024948b4800
-	QUAD $0x00020024848b4c00
-	QUAD $0x0001b824bc8b4400
-	QUAD $0x480000009e850f00
-	QUAD $0x89483f8b4810c783
-	QUAD $0x8548000000e024bc
-	QUAD $0x4800000695840fff
-	QUAD $0xb48b48c08548c8ff
-	QUAD $0x948b480000024824
-	QUAD $0x848b4c000001f024
-	QUAD $0xbc8b440000020024
-	QUAD $0xbc8b48000001b824
-	QUAD $0x688f0f000000e024
-	QUAD $0x6824a48b4cffffff
-	BYTE $0x02
-	BYTE $0x00
-	BYTE $0x00
-	BYTE $0x4c
-	BYTE $0x89
-	BYTE $0x24
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x000000e024bc8b48
-	QUAD $0x000001b824bc8b44
-	QUAD $0x0000020024848b4c
-	QUAD $0x000001f024948b48
-	QUAD $0x0000024824b48b48
-	QUAD $0xe900000180828b48
-	QUAD $0x207f8b48ffffff23
-	QUAD $0xffff66e908c78348
-	QUAD $0x00000180828948ff
-	QUAD $0xc1f700000051be41
-	QUAD $0x0581850f00400000
-	QUAD $0x24bc8bb03f800000
-	QUAD $0xbe41067400000258
-	QUAD $0x106e8b4c00000052
-	QUAD $0x4100000090856349
-	QUAD $0x8b4c000000948539
-	QUAD $0x8e0f000001e024a4
-	QUAD $0x4101488d00000369
-	QUAD $0x8b49000000908d89
-	QUAD $0x048d48000000888d
-	QUAD $0x44c766c134884440
-	QUAD $0xc17c8944000002c1
-	QUAD $0xc144c708c17c8904
-	QUAD $0x44c748000000000c
-	QUAD $0x44c60000000010c1
-	QUAD $0x10249c8b480001c1
-	QUAD $0xfffffbbfe9000002
-	QUAD $0xfffff5eae9c18948
-	QUAD $0x0000020024848b48
-	QUAD $0x6600000180838949
-	QUAD $0xeec6700f66f5fd0f
-	QUAD $0xc8700f66c6fd0f66
-	QUAD $0x6f0f66c8fd0f6655
-	QUAD $0x0f6610d0720f66c1
-	QUAD $0x8341c07e0f66c1fd
-	QUAD $0x0000019b820f05f8
-	QUAD $0x8900000200248489
-	QUAD $0x000004ba03e183d1
-	QUAD $0x948b48ca440f4800
-	QUAD $0x048d4e0000026024
-	QUAD $0x84894c04c0834939
-	QUAD $0xe7c149000001e024
-	QUAD $0x00025824848b4804
-	QUAD $0xc0834938048d4e00
-	QUAD $0x0fcf2949d789493e
-	QUAD $0x66000002002484b7
-	QUAD $0x0180838b49c06e0f
-	QUAD $0x66d048b70f410000
-	QUAD $0x50c40f4166d16e0f
-	QUAD $0xf050c40f416601e0
-	QUAD $0x660310c40f416602
-	QUAD $0x66d1ef0f66c9760f
-	QUAD $0x15db0f6605d2710f
-	QUAD $0xd0fd0f6600005fb3
-	QUAD $0x000001e0248c8b48
-	QUAD $0x0000d9840fca3948
-	QUAD $0x00e024947f0ff300
-	QUAD $0x02002484894c0000
-	QUAD $0x01b824bc894c0000
-	QUAD $0x01a82494894c0000
-	QUAD $0x0210249c89480000
-	QUAD $0x0230248c894c0000
-	QUAD $0xc08548c8ff480000
-	QUAD $0x01e0248483487b7e
-	QUAD $0x0024848b4c040000
-	QUAD $0x4c40c08349000002
-	QUAD $0x480000025024b48b
-	QUAD $0x480000022824b48b
-	QUAD $0x4c0000015024bc8b
-	QUAD $0x4c00000230248c8b
-	QUAD $0x44000001f0249c8b
-	QUAD $0x4c0000020824ac8b
-	QUAD $0x48000001b024a48b
-	QUAD $0x4800000210249c8b
-	QUAD $0x4c0000026024948b
-	QUAD $0x4c000001a824948b
-	QUAD $0xf3000001b824bc8b
-	QUAD $0x000000e024846f0f
-	QUAD $0xa48b4cffffff05e9
-	QUAD $0x24894c0000026824
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x000001f024848b48
-	QUAD $0xe900000180808b48
-	QUAD $0x80838949ffffff60
-	QUAD $0x55c2700f66000001
-	QUAD $0xc86f0f66c2fd0f66
-	QUAD $0xfd0f6610d1720f66
-	QUAD $0x248489c87e0f66c8
-	QUAD $0xff428d4c00000200
-	QUAD $0x4804e0c148f8894c
-	QUAD $0x4800000258248403
-	QUAD $0xb60ffffffee0c1c7
-	QUAD $0xe2800000012e0894
-	QUAD $0x0024948b01fa8020
-	QUAD $0x8900d28366000002
-	QUAD $0x394d000002002494
-	QUAD $0x49000000b6840ff8
-	QUAD $0xce7510c18348c7ff
-	QUAD $0x4800000180838b49
-	QUAD $0x0180838949eec083
-	QUAD $0x4ca17fc085480000
-	QUAD $0x4c0000026824a48b
-	QUAD $0x4800000230248c89
-	QUAD $0x4c00000210249c89
-	QUAD $0x4c000001a8249489
-	QUAD $0x4c000001b824bc89
-	QUAD $0x4c000001e0248489
-	BYTE $0x89
-	BYTE $0x24
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x000001e024848b4c
-	QUAD $0x000001b824bc8b4c
-	QUAD $0x000001a824948b4c
-	QUAD $0x00000210249c8b48
-	QUAD $0x000001b024a48b4c
-	QUAD $0x0000020824ac8b44
-	QUAD $0x000001f0249c8b4c
-	QUAD $0x00000230248c8b4c
-	QUAD $0x0000015024bc8b48
-	QUAD $0x0000022824b48b48
-	QUAD $0x0000025024b48b4c
-	QUAD $0x948b48ffffff0be9
-	QUAD $0xbc8b4c0000026024
-	QUAD $0xd089480000024024
-	QUAD $0x10f8c14810e0c148
-	QUAD $0x248c8b4804e0c148
-	QUAD $0x0e0144f600000258
-	QUAD $0x020024848b3d7520
-	QUAD $0x31fffff289e90000
-	QUAD $0x6c894c2424894cf6
-	QUAD $0x4c102474894c0824
-	QUAD $0x247c894818247c89
-	BYTE $0x20
-	BYTE $0x48
-	BYTE $0x89
-	BYTE $0x74
-	BYTE $0x24
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x0000020024848b4c
-	QUAD $0x2bd089fffffca5e9
-	QUAD $0x4166000002002484
-	QUAD $0xfffff245e9384703
-	QUAD $0x00000268248c8b48
-	QUAD $0x0000000000cc81c7
-	QUAD $0x0000c481c7480000
-	QUAD $0xef0f660000000000
-	QUAD $0x0000ac817f0ff3c0
-	QUAD $0x0000b4817f0ff300
-	BYTE $0x00
-	LEAQ ·authFunctions(SB), AX
-	QUAD $0x48000000a8818948
-	QUAD $0x854d000000a0b189
-	QUAD $0x48fffff738840ff6
-	QUAD $0x4c0000026824848b
-	QUAD $0x8d4c000000a0a88d
-	QUAD $0xb4894c000000e0a0
-	QUAD $0xb48b4c0000023824
-	QUAD $0x24894c0000023824
-	QUAD $0x894c08246c894c24
-	BYTE $0x74
-	BYTE $0x24
-	BYTE $0x10
-	CALL ·sqlite3WalkExprNN(SB)
-	QUAD $0x0000023824b48b4c
-	QUAD $0x0000025824bc8b44
-	QUAD $0x00000210249c8b48
-	QUAD $0x0000024824b48b48
-	QUAD $0xfffff6d7e92e8b4c
-	QUAD $0x0000026824a48b4c
-	QUAD $0x00000230248c894c
-	QUAD $0x00000210249c8948
-	QUAD $0x0000026024948948
-	BYTE $0x4c
-	BYTE $0x89
-	BYTE $0x24
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x0000026024948b48
-	QUAD $0x00000210249c8b48
-	QUAD $0x000001b024a48b4c
-	QUAD $0x0000020824ac8b44
-	QUAD $0x000001f0249c8b4c
-	QUAD $0x00000230248c8b4c
-	QUAD $0x0000015024bc8b48
-	QUAD $0x0000022824b48b48
-	QUAD $0x0000025024b48b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0xc08548fffff2f9e9
-	QUAD $0x3b49fffff267840f
-	QUAD $0x496e73000001f885
-	QUAD $0x4373000001e8853b
-	QUAD $0x72000001f0853b49
-	QUAD $0x000001d08d8b495c
-	QUAD $0x01d0858949088948
-	QUAD $0xc7fffff236e90000
-	QUAD $0x0000000002002484
-	QUAD $0x45fffffe1ae90000
-	QUAD $0xfffd00e9c031ff31
-	QUAD $0x5be9c031ff3145ff
-	QUAD $0x01e08d8b49fffffb
-	QUAD $0x8589490889480000
-	QUAD $0xfff1fce9000001e0
-	QUAD $0x0000025824bc8bff
-	QUAD $0x848948fffffa85e9
-	QUAD $0xbd83490000020024
-	QUAD $0x86850f0000000310
-	BYTE $0x00
-	BYTE $0x00
-	BYTE $0x00
 	LEAQ ·engine_rodata+4080(SB), AX
-	QUAD $0x00009b850f003883
+	QUAD $0x000147850f003883
 	BYTE $0x00
 	LEAQ ·engine_rodata+4080(SB), AX
 	QUAD $0x24a48b4c28408b48
-	QUAD $0x24ac8b4c00000238
-	QUAD $0x2424894c00000200
+	QUAD $0x24ac8b4c000001e8
+	QUAD $0x2424894c000001d8
 	BYTE $0x4c
 	BYTE $0x89
 	BYTE $0x6c
 	BYTE $0x24
 	BYTE $0x08
 	CALL AX
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x0000025024b48b4c
-	QUAD $0x0000026024948b48
-	QUAD $0x8c8b48fffff187e9
-	QUAD $0x818948000001f024
-	QUAD $0x24b48b4800000180
-	QUAD $0x5824bc8b00000248
-	QUAD $0x0024848b4c000002
-	QUAD $0xb824bc8b44000002
-	QUAD $0xfffff9e3e9000001
-	QUAD $0x0000023824a48b4c
-	QUAD $0x0000020024b48b4c
-	QUAD $0x246c894c2424894c
-	BYTE $0x08
-	BYTE $0x4c
-	BYTE $0x89
+	QUAD $0xa48b4cfffffd76e9
+	QUAD $0xbc8b44000001a824
+	QUAD $0x24bc8b0000019824
+	QUAD $0x894cf631000001d8
+	QUAD $0x4c08246c894c2424
+	QUAD $0x247c894c10247489
+	QUAD $0x894820247c894818
+	BYTE $0x74
+	BYTE $0x24
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x8c8b48ffffff59e9
+	QUAD $0xcc81c70000023824
+	QUAD $0x4800000000000000
+	QUAD $0x0000000000c481c7
+	QUAD $0x0ff3c0ef0f660000
+	QUAD $0x0ff3000000ac817f
+	BYTE $0x7f
+	BYTE $0x81
+	BYTE $0xb4
+	BYTE $0x00
+	BYTE $0x00
+	BYTE $0x00
+	LEAQ ·authFunctions(SB), AX
+	QUAD $0x4c000000a8818948
+	QUAD $0x854d000000a08989
+	QUAD $0x48fffff8fc840ff6
+	QUAD $0x4c0000023824848b
+	QUAD $0x8d4c000000a0a88d
+	QUAD $0xb4894c000000e0a0
+	QUAD $0xb48b4c000001e824
+	QUAD $0x24894c000001e824
+	QUAD $0x894c08246c894c24
 	BYTE $0x74
 	BYTE $0x24
 	BYTE $0x10
+	CALL ·sqlite3WalkExprNN(SB)
+	QUAD $0x000001e824b48b4c
+	QUAD $0x0000022824848b48
+	QUAD $0xfffff8abe9288b4c
+	QUAD $0x000001d0248c8b48
+	QUAD $0xe900000180818948
+	QUAD $0x24a48b4cfffffe33
+	QUAD $0x24b48b4c000001e8
+	QUAD $0x2424894c000001d8
+	QUAD $0x74894c08246c894c
+	BYTE $0x24
+	BYTE $0x10
 	CALL ·measureAllocationSize(SB)
-	BYTE $0xeb
-	BYTE $0x8b
+	BYTE $0xe9
+	BYTE $0x5a
+	BYTE $0xfc
+	BYTE $0xff
+	BYTE $0xff
 	LEAQ ·engine_rodata+4520(SB), AX
-	QUAD $0x2174ed854d288b4c
-	LEAQ ·engine_rodata+4080(SB), AX
-	QUAD $0x4c00000080808b48
-	QUAD $0x4c0000023824a48b
-	QUAD $0x08246c894c242489
-	CALL AX
+	QUAD $0x850fed854d288b4c
+	BYTE $0x0a
+	BYTE $0x01
+	BYTE $0x00
+	BYTE $0x00
 	LEAQ ·engine_rodata+4080(SB), AX
 	QUAD $0x24a48b4c38408b48
-	QUAD $0x24ac8b4c00000238
-	QUAD $0x2424894c00000200
+	QUAD $0x24ac8b4c000001e8
+	QUAD $0x2424894c000001d8
 	BYTE $0x4c
 	BYTE $0x89
 	BYTE $0x6c
@@ -10069,8 +9752,8 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 	BYTE $0x48
 	LEAQ ·engine_rodata+4080(SB), AX
 	QUAD $0x24a48b4c28408b48
-	QUAD $0x24ac8b4c00000238
-	QUAD $0x2424894c00000200
+	QUAD $0x24ac8b4c000001e8
+	QUAD $0x2424894c000001d8
 	BYTE $0x4c
 	BYTE $0x89
 	BYTE $0x6c
@@ -10079,1053 +9762,421 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 	CALL AX
 	LEAQ ·engine_rodata+4520(SB), AX
 	QUAD $0x8b4ced854d288b4c
-	QUAD $0x8b4c0000024024bc
-	QUAD $0x8b480000025024b4
-	QUAD $0x840f000002602494
-	BYTE $0x73
+	QUAD $0x8b4c0000021824b4
+	QUAD $0x8b4c000002302494
+	QUAD $0x8b48000002202484
+	QUAD $0x8b480000022824bc
+	QUAD $0x8b4c000001c824b4
+	QUAD $0x8b48000001d024a4
+	QUAD $0x840f000001a02494
+	BYTE $0xbc
 	BYTE $0xf0
 	BYTE $0xff
 	BYTE $0xff
 	LEAQ ·engine_rodata+4080(SB), AX
 	QUAD $0x4c00000090808b48
-	QUAD $0x4c0000023824a48b
+	QUAD $0x4c000001e824a48b
 	QUAD $0x08246c894c242489
 	CALL AX
-	QUAD $0x0000026024948b48
-	QUAD $0x0000025024b48b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x248c8bfffff035e9
-	QUAD $0x09c8894400000220
-	QUAD $0x41c40841c0940fc8
-	QUAD $0x4824948b4c01c4f6
-	QUAD $0xffe623850f000002
-	QUAD $0xffed8e8e0fc985ff
-	QUAD $0x840f603047f641ff
-	QUAD $0x24848b48ffffed83
-	QUAD $0xe0a08d4c00000268
-	QUAD $0x30248c894c000000
-	QUAD $0x8b44d5894d000002
-	QUAD $0x8c890000012824b4
-	QUAD $0x24894c0000022024
-	QUAD $0x894c08246c894c24
-	QUAD $0x18247c894c102474
-	CALL ·sqlite3ComputeGeneratedColumns(SB)
-	QUAD $0x4c00000220248c8b
-	QUAD $0x4c000001f0249c8b
-	QUAD $0x4800000230248c8b
-	QUAD $0x480000015024bc8b
-	QUAD $0x4c0000022824b48b
-	QUAD $0x4c0000025024b48b
-	QUAD $0xe90000024024bc8b
-	QUAD $0x24a48b4cffffed06
-	QUAD $0x248c894c00000268
-	QUAD $0x20248c8900000230
-	BYTE $0x02
-	BYTE $0x00
-	BYTE $0x00
-	BYTE $0x4c
-	BYTE $0x89
-	BYTE $0x24
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x0220248c8b01b441
-	QUAD $0x01f0249c8b4c0000
-	QUAD $0x0230248c8b4c0000
-	QUAD $0x015024bc8b480000
-	QUAD $0x022824b48b480000
-	QUAD $0x025024b48b4c0000
-	QUAD $0x024024bc8b4c0000
-	QUAD $0xff8566ed31450000
-	QUAD $0xe8e9ffffecc98f0f
-	QUAD $0x002484c748fffffe
-	QUAD $0x4100000000000002
-	QUAD $0x48000000004442c7
-	QUAD $0x4c0000014824848b
-	QUAD $0x49000001d824ac8b
-	QUAD $0x68248c8b4810578b
-	QUAD $0x00d0918948000002
-	QUAD $0x08248c8901b10000
-	QUAD $0x682484c748000001
-	QUAD $0x4800000000000001
-	QUAD $0x000000b6840fc085
-	QUAD $0x0116840f00388348
-	QUAD $0x0fd28548f6310000
-	QUAD $0xbc8b480000055c84
-	QUAD $0xe781480000026824
-	QUAD $0x00001cb9fe000000
-	QUAD $0x4828528b48c03100
-	QUAD $0x00000091840fd285
-	QUAD $0x48ec75c9ff48c8ff
-	QUAD $0x8348000001808f8b
-	QUAD $0x0001808f8948e4c1
-	QUAD $0xcc7fc98548c62900
-	QUAD $0x0000026824a48b4c
-	QUAD $0x000001a024b48948
-	QUAD $0x0000026024bc8948
-	QUAD $0x0000025824948948
-	BYTE $0x4c
-	BYTE $0x89
-	BYTE $0x24
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x0000025824948b48
-	QUAD $0x0000026024bc8b48
-	QUAD $0x000001d824ac8b4c
-	QUAD $0x000001a024b48b48
-	QUAD $0x0000024824948b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x48f631ffffff6ee9
-	QUAD $0x00000001482484c7
-	QUAD $0x000004a8e9000000
-	QUAD $0x8b48014e8d44c629
-	QUAD $0x8944000002682484
-	QUAD $0x048d4b000000d088
-	QUAD $0xed854dc0148d4809
-	QUAD $0x0f4100000a53840f
-	QUAD $0x3948000001ac85b7
-	QUAD $0x870f06fe834c77c2
-	QUAD $0xe0b58b4900000081
-	QUAD $0x6574f68548000001
-	QUAD $0x01e0858949068b48
-	QUAD $0x3100000080e90000
-	QUAD $0xc1894800287880f6
-	QUAD $0x48ce440f48c0950f
-	QUAD $0x0000000148248c89
-	QUAD $0x0277248488040cc0
-	QUAD $0x4100000429e90000
-	QUAD $0x0f00000001a8bd83
-	QUAD $0x7d804100000a5284
-	QUAD $0x00004d2c850f0067
-	QUAD $0x00000238248c894c
-	QUAD $0x0000026024bc8948
-	QUAD $0xb58b490000095ee9
-	QUAD $0x0ff68548000001d8
-	QUAD $0xb58b4900000a5685
-	QUAD $0x0ff68548000001d0
-	QUAD $0x068b480000091784
-	QUAD $0x41000001d0858949
-	QUAD $0x06c6000001b885ff
-	QUAD $0xc76600ff1644c600
-	QUAD $0x1644c76600000146
-	QUAD $0xc6000346c60000fd
-	QUAD $0xd8f7f08900fc1644
-	QUAD $0x48060c8d4803e083
-	QUAD $0xfffffffcb849c229
-	QUAD $0xc7d021490000000f
-	QUAD $0xc741000000000604
-	QUAD $0x4800000000fc0844
-	QUAD $0x00000000040644c7
-	QUAD $0x000000f40844c749
-	QUAD $0x663b7219f8834900
-	QUAD $0x0c417f0ff3c0ef0f
-	QUAD $0x89e401447f0f42f3
-	QUAD $0x18c8834804e083c8
-	QUAD $0x7220f88349c02949
-	QUAD $0x0ff301047f0ff319
-	QUAD $0xe0c083491001447f
-	QUAD $0x527a830f20f88349
-	QUAD $0xe0c149c8894d0000
-	QUAD $0x249c8b48f0014904
-	QUAD $0x3073894800000148
-	QUAD $0x4500000180878b48
-	QUAD $0x840f003b8348db31
-	QUAD $0x38638b4c000001f7
-	QUAD $0x00013c840fe4854d
-	QUAD $0x4dc93110778b4d00
-	QUAD $0x0000010a840ff685
-	QUAD $0x000101840fe6394d
-	QUAD $0x248c89d231c93100
-	QUAD $0x28768b4d00000258
-	QUAD $0x0000e5840ff6854d
-	QUAD $0x00dc840fe6394d00
-	QUAD $0x2484ffcaff480000
-	QUAD $0xe9fa834800000258
-	QUAD $0x8c8be9c08348da75
-	QUAD $0xc085480000025824
-	QUAD $0x019024a4894cc17f
-	QUAD $0x026824a48b4c0000
-	QUAD $0x01a024b489480000
-	QUAD $0x026024bc89480000
-	QUAD $0x0238248c894c0000
-	QUAD $0x0230249c894c0000
-	QUAD $0x02102484894c0000
-	QUAD $0x0228249c89480000
-	QUAD $0x022024b4894c0000
-	BYTE $0x00
-	BYTE $0x00
-	BYTE $0x4c
-	BYTE $0x89
-	BYTE $0x24
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x0000019024a48b4c
-	QUAD $0x0000022024b48b4c
-	QUAD $0x00000228249c8b48
-	QUAD $0x0000021024848b4c
-	QUAD $0x00000230249c8b4c
-	QUAD $0x00000238248c8b4c
-	QUAD $0x0000026024bc8b48
-	QUAD $0x000001d824ac8b4c
-	QUAD $0x000001a024b48b48
-	QUAD $0x0000024824948b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x8b00000180878b48
-	QUAD $0x05e900000258248c
-	QUAD $0x89c1ffd129ffffff
-	QUAD $0x1a7500103c8041ca
-	QUAD $0xdb634d011004c641
-	QUAD $0x4c04e2c148da894c
-	QUAD $0x4108164c89163489
-	QUAD $0x8548205b8b48c3ff
-	QUAD $0x48000000a1840fdb
-	QUAD $0x948f0fc08548c8ff
-	QUAD $0x6824a48b4cfffffe
-	QUAD $0xa024b48948000002
-	QUAD $0x6024bc8948000001
-	QUAD $0x38248c894c000002
-	QUAD $0x30249c894c000002
-	QUAD $0x102484894c000002
-	QUAD $0x28249c8948000002
-	BYTE $0x02
-	BYTE $0x00
-	BYTE $0x00
-	BYTE $0x4c
-	BYTE $0x89
-	BYTE $0x24
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x00000228249c8b48
-	QUAD $0x0000021024848b4c
-	QUAD $0x00000230249c8b4c
-	QUAD $0x00000238248c8b4c
-	QUAD $0x0000026024bc8b48
-	QUAD $0x000001d824ac8b4c
-	QUAD $0x000001a024b48b48
-	QUAD $0x0000024824948b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0xe900000180878b48
-	QUAD $0x80878948fffffdff
-	QUAD $0x4810578b49000001
-	QUAD $0x000000ee840fd285
-	QUAD $0x4500000180878b48
-	QUAD $0x014904e0c149c889
-	QUAD $0x083c8043c93145f0
-	QUAD $0x894cdb634d167500
-	QUAD $0x14894804e1c148d9
-	QUAD $0xff41080e4c89440e
-	QUAD $0xd2854828528b48c3
-	QUAD $0xff48000000a9840f
-	QUAD $0xff490c7ec08548c8
-	QUAD $0xe17500083c8043c1
-	QUAD $0x026824a48b4cc9eb
-	QUAD $0x01a024b489480000
-	QUAD $0x026024bc89480000
-	QUAD $0x0230249c894c0000
-	QUAD $0x0258249489480000
-	QUAD $0x02382484894c0000
-	QUAD $0x0210248c894c0000
-	BYTE $0x00
-	BYTE $0x00
-	BYTE $0x4c
-	BYTE $0x89
-	BYTE $0x24
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x00000210248c8b4c
-	QUAD $0x0000023824848b4c
-	QUAD $0x0000025824948b48
-	QUAD $0x00000230249c8b4c
-	QUAD $0x0000026024bc8b48
-	QUAD $0x000001d824ac8b4c
-	QUAD $0x000001a024b48b48
-	QUAD $0x0000024824948b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0xe900000180878b48
-	QUAD $0x80878948ffffff5f
-	QUAD $0x01082484c7000001
-	QUAD $0x8948000000000000
-	QUAD $0x8b49000001a024b4
-	QUAD $0x0f00006000a93045
-	QUAD $0x2000a90000011f84
-	QUAD $0x00000138850f0000
-	QUAD $0x0f403140f6028b49
-	QUAD $0x7f8041000004f084
-	QUAD $0x0250248c8b4c003f
-	QUAD $0x00000601850f0000
-	QUAD $0x0f60578b49378b49
-	QUAD $0x840fdb84ff311eb6
-	QUAD $0x24848b4c0000023e
-	QUAD $0x00e0814900000268
-	QUAD $0xc031f38949fe0000
-	QUAD $0xf901cbb60fdfe380
-	QUAD $0x0f419e3779b1f969
-	QUAD $0x840fdb8401035cb6
-	QUAD $0x48c0ff480000020e
-	QUAD $0x888b49db7515f883
-	QUAD $0xebc1834800000180
-	QUAD $0x4900000180888949
-	QUAD $0x4cbf7fc98548c301
-	QUAD $0x480000026824a48b
-	QUAD $0x480000026024b489
-	QUAD $0x480000023824bc89
-	QUAD $0x8800000258249489
-	QUAD $0x894c00000230249c
-	QUAD $0x894c000002102484
-	QUAD $0x894c00000228249c
-	BYTE $0x24
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x00000228249c8b4c
-	QUAD $0x0000021024848b4c
-	QUAD $0x00000230249cb60f
-	QUAD $0x0000025824948b48
-	QUAD $0x0000023824bc8b48
-	QUAD $0x0000026024b48b48
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x84c748ffffff32e9
-	QUAD $0x0000000000013824
-	QUAD $0x000001fc2484c700
-	QUAD $0x248c8b4c00000000
-	QUAD $0x00080be900000250
-	QUAD $0x850f00587f834900
-	QUAD $0x48028b4900000324
-	QUAD $0x4838408b4820408b
-	QUAD $0x407883480b74c085
-	QUAD $0x4900000309850f00
-	QUAD $0x840f403140f6028b
-	QUAD $0x3f7f804100000392
-	QUAD $0x4900000387850f00
-	QUAD $0xb60f60578b49378b
-	QUAD $0x50248c8b4cdb841e
-	QUAD $0x0004f7840f000002
-	QUAD $0x6824848b4cff3100
-	QUAD $0x0000e08149000002
-	QUAD $0x80c031f38949fe00
-	QUAD $0x69f901cbb60fdfe3
-	QUAD $0xb60f419e3779b1f9
-	QUAD $0xc7840fdb8401035c
-	QUAD $0x8348c0ff48000004
-	QUAD $0x80888b49db7515f8
-	QUAD $0x49ebc18348000001
-	QUAD $0x0149000001808889
-	QUAD $0x8b4cbf7fc98548c3
-	QUAD $0x89480000026824a4
-	QUAD $0x89480000026024b4
-	QUAD $0x89480000023824bc
-	QUAD $0x9c88000002582494
-	QUAD $0x84894c0000023024
-	QUAD $0x9c894c0000021024
-	QUAD $0x24894c0000022824
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x00000228249c8b4c
-	QUAD $0x0000021024848b4c
-	QUAD $0x00000230249cb60f
-	QUAD $0x0000025824948b48
-	QUAD $0x0000023824bc8b48
-	QUAD $0x0000026024b48b48
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x428d4cffffff32e9
-	QUAD $0xc98548604a8b4850
-	QUAD $0xf8890000026e840f
-	QUAD $0xe2c14830f741d231
-	QUAD $0x44c88949d1014804
-	QUAD $0x66840ff68545318b
-	QUAD $0x4c08c0834900004c
-	QUAD $0x4900000268249c8b
-	QUAD $0x8b49fe000000e381
-	BYTE $0x83
-	BYTE $0x80
-	BYTE $0x01
-	BYTE $0x00
-	BYTE $0x00
-	LEAQ ·engine_rodata+656(SB), R12
-	LEAQ ·engine_rodata+10112(SB), BX
-	QUAD $0x0f20783b41008b4d
-	QUAD $0xceff41000000a484
-	QUAD $0xff48000005a3840f
-	QUAD $0x8b4ce27fc08548c8
-	QUAD $0x89480000026824a4
-	QUAD $0x89480000026024b4
-	QUAD $0x894c0000023824bc
-	QUAD $0x894c000002302484
-	QUAD $0x894400000210249c
-	QUAD $0x894c0000022824b4
-	BYTE $0x24
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	LEAQ ·engine_rodata+656(SB), R12
-	QUAD $0x0000022824b48b44
-	LEAQ ·engine_rodata+10112(SB), BX
-	QUAD $0x00000210249c8b4c
-	QUAD $0x0000023024848b4c
-	QUAD $0x0000023824bc8b48
-	QUAD $0x0000026024b48b48
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0xe900000180838b49
-	QUAD $0x18688b4dffffff4f
-	QUAD $0x00154cb60f41d231
-	QUAD $0x0000025824948948
-	QUAD $0x1e75d1381614b60f
-	QUAD $0x0004e0840fc98548
-	QUAD $0x7ec08548c8ff4800
-	QUAD $0x00025824948b481e
-	QUAD $0x0f42ccebc2ff4800
-	QUAD $0x0f220c3a42210cb6
-	QUAD $0x4cdaebffffff1385
-	QUAD $0x480000026824a48b
-	QUAD $0x480000026024b489
-	QUAD $0x4c0000023824bc89
-	QUAD $0x4c00000230248489
-	QUAD $0x4400000210249c89
-	QUAD $0x4c0000022824b489
-	QUAD $0x4c0000022024ac89
-	BYTE $0x89
-	BYTE $0x24
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x0000022024ac8b4c
-	LEAQ ·engine_rodata+656(SB), R12
-	QUAD $0x0000022824b48b44
-	LEAQ ·engine_rodata+10112(SB), BX
-	QUAD $0x00000210249c8b4c
-	QUAD $0x0000023024848b4c
-	QUAD $0x0000023824bc8b48
-	QUAD $0x0000026024b48b48
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0xe900000180838b49
-	QUAD $0x2742f641ffffff3f
-	QUAD $0x48fffffcec850f01
-	QUAD $0x4c0000026824848b
-	QUAD $0x894d000000e0a08d
-	QUAD $0x0081bf41fe894dd5
-	QUAD $0x894cf631ff310000
-	QUAD $0x4c08246c894c2424
-	QUAD $0x247c894c10247489
-	QUAD $0x894820247c894818
-	BYTE $0x74
-	BYTE $0x24
-	BYTE $0x28
-	CALL ·triggersReallyExist(SB)
-	QUAD $0x0000024824948b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x0000013824848948
-	QUAD $0xfffc8a840fc08548
-	QUAD $0x0002772484b60fff
-	QUAD $0x50248c8b4c053c00
-	QUAD $0x0003ee840f000002
-	QUAD $0x8348000006bae900
-	QUAD $0xfd97e9d1894854c2
-	QUAD $0x01382484c748ffff
-	QUAD $0xc748000000000000
-	QUAD $0x0000000001682484
-	QUAD $0x4cfffffc06e90000
-	QUAD $0x4800000238248c89
-	QUAD $0x490000026024bc89
-	QUAD $0x8548000001c8b58b
-	QUAD $0x410000011e850ff6
-	QUAD $0x8b48000001c085ff
-	QUAD $0x8d4c000002682484
-	QUAD $0x948948000000e0a0
-	QUAD $0xd689490000025824
-	QUAD $0x246c894c2424894c
-	BYTE $0x08
-	BYTE $0x4c
-	BYTE $0x89
-	BYTE $0x74
-	BYTE $0x24
-	BYTE $0x10
-	CALL ·dbMallocRawFinish(SB)
-	QUAD $0x8b4cf68548c68948
-	QUAD $0x8b4c0000024024bc
-	QUAD $0x8b4c000002482494
-	QUAD $0x8b48000001d824ac
-	QUAD $0x8b4c0000026024bc
-	QUAD $0x8b4800000238248c
-	QUAD $0x850f000002582494
-	QUAD $0x00434be9fffff66a
-	QUAD $0x80000100828d4800
-	QUAD $0x820f800001013d48
-	QUAD $0x248c894c00004338
-	QUAD $0x24bc894800000238
-	BYTE $0x60
-	BYTE $0x02
-	BYTE $0x00
-	BYTE $0x00
+	QUAD $0x000001a024948b48
+	QUAD $0x000001d024a48b4c
+	QUAD $0x000001c824b48b48
+	QUAD $0x0000022824bc8b48
+	QUAD $0x0000022024848b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	BYTE $0xe9
+	BYTE $0x5e
+	BYTE $0xf0
+	BYTE $0xff
+	BYTE $0xff
 	LEAQ ·engine_rodata+4080(SB), AX
-	QUAD $0x5824948948003883
-	QUAD $0x004a20850f000002
-	QUAD $0x8c8b4820408b4800
-	QUAD $0xa18d4c0000026824
-	QUAD $0x4cd58941000000e0
+	QUAD $0x4c00000080808b48
+	QUAD $0x4c000001e824a48b
 	QUAD $0x08246c894c242489
 	CALL AX
-	QUAD $0xff59e91024448b48
-	QUAD $0x0001bc85ff41ffff
-	QUAD $0xc748fffff5ade900
-	QUAD $0x0000000001382484
-	QUAD $0x01682484c7480000
-	QUAD $0x84c7000000000000
-	QUAD $0x000000000001fc24
-	QUAD $0x8b48000002fae900
-	QUAD $0x000001d885894906
-	QUAD $0x068b48fffff5b5e9
-	QUAD $0x4c000001c8858949
-	QUAD $0x4c0000024024bc8b
-	QUAD $0x480000024824948b
-	QUAD $0x4c0000026024bc8b
-	QUAD $0xe900000238248c8b
-	QUAD $0x8d4cff31fffff586
-	QUAD $0x8548604a8b485042
-	QUAD $0x8900004495840fc9
-	QUAD $0xc14830f741d231f8
-	QUAD $0xc88949d1014804e2
-	QUAD $0x840ff68545318b44
-	QUAD $0x08c083490000484f
-	QUAD $0x00000268249c8b4c
-	QUAD $0x49fe000000e38149
-	BYTE $0x8b
-	BYTE $0x83
-	BYTE $0x80
-	BYTE $0x01
-	BYTE $0x00
-	BYTE $0x00
-	LEAQ ·engine_rodata+656(SB), R12
-	LEAQ ·engine_rodata+10112(SB), BX
-	QUAD $0x0f20783b41008b4d
-	QUAD $0xceff41000000a484
-	QUAD $0xff480000018c840f
-	QUAD $0x8b4ce27fc08548c8
-	QUAD $0x89480000026824a4
-	QUAD $0x89480000026024b4
-	QUAD $0x894c0000023824bc
-	QUAD $0x894c000002302484
-	QUAD $0x894400000210249c
-	QUAD $0x894c0000022824b4
-	BYTE $0x24
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	LEAQ ·engine_rodata+656(SB), R12
-	QUAD $0x0000022824b48b44
-	LEAQ ·engine_rodata+10112(SB), BX
-	QUAD $0x00000210249c8b4c
-	QUAD $0x0000023024848b4c
-	QUAD $0x0000023824bc8b48
-	QUAD $0x0000026024b48b48
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0xe900000180838b49
-	QUAD $0x18688b4dffffff4f
-	QUAD $0x00154cb60f41d231
-	QUAD $0x0000025824948948
-	QUAD $0x1e75d1381614b60f
-	QUAD $0x0000c9840fc98548
-	QUAD $0x7ec08548c8ff4800
-	QUAD $0x00025824948b481e
-	QUAD $0x0f42ccebc2ff4800
-	QUAD $0x0f220c3a42210cb6
-	QUAD $0x4cdaebffffff1385
-	QUAD $0x480000026824a48b
-	QUAD $0x480000026024b489
-	QUAD $0x4c0000023824bc89
-	QUAD $0x4c00000230248489
-	QUAD $0x4400000210249c89
-	QUAD $0x4c0000022824b489
-	QUAD $0x4c0000022024ac89
+	QUAD $0x248c8bfffffed0e9
+	QUAD $0x940fc98500000148
+	QUAD $0x0000015824bc83c0
+	QUAD $0x8400000127850f00
+	QUAD $0xf600000167850fc0
+	QUAD $0x0f01000001682484
+	QUAD $0x7ec9850000015984
+	QUAD $0x7874603046f6417f
+	QUAD $0x0000023824848b48
+	QUAD $0x4d000000e0a08d4c
+	QUAD $0x01c024b48b44f789
+	QUAD $0x000148248c890000
+	QUAD $0x6c894c2424894c00
+	QUAD $0x4c102474894c0824
 	BYTE $0x89
-	BYTE $0x24
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x0000022024ac8b4c
-	LEAQ ·engine_rodata+656(SB), R12
-	QUAD $0x0000022824b48b44
-	LEAQ ·engine_rodata+10112(SB), BX
-	QUAD $0x00000210249c8b4c
-	QUAD $0x0000023024848b4c
-	QUAD $0x0000023824bc8b48
-	QUAD $0x0000026024b48b48
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0xe900000180838b49
-	QUAD $0x49c3894cffffff3f
-	QUAD $0x8348000001808389
-	QUAD $0x772484b60f00107b
-	QUAD $0x7f83492f75000002
-	QUAD $0x2484c74828750048
-	QUAD $0x0000000000000138
-	QUAD $0x000001682484c748
-	QUAD $0xfc2484c700000000
-	QUAD $0xe900000000000001
-	QUAD $0x2484c74800000085
-	QUAD $0x0000000000000138
-	QUAD $0x000002d1850f053c
-	QUAD $0x8941c7ff3c7a8b41
-	QUAD $0x0000908163493c7a
-	QUAD $0x0000009481394100
-	QUAD $0x0f000001fc24bc89
-	QUAD $0x01488d000040ea8e
-	QUAD $0x4900000090898941
-	QUAD $0x8d4800000088898b
-	QUAD $0x0048c104c7484004
-	QUAD $0x44c708c17c890000
-	QUAD $0xc748000000000cc1
-	QUAD $0x410000000010c144
-	QUAD $0x848948c8ff4c428b
-	QUAD $0x4289410000016824
-	QUAD $0x0002772484b60f4c
-	QUAD $0x0001a82484c74800
-	QUAD $0x24bc800000000000
-	QUAD $0xf0840f00000001c4
-	QUAD $0x00000000b9000001
-	QUAD $0x00000130248c8948
-	QUAD $0x8c894800000000b9
-	QUAD $0x0000b90000011024
-	QUAD $0x0158248c89480000
-	QUAD $0x0001c82484c70000
-	QUAD $0x2484c70000000000
-	QUAD $0x00000000000001f0
-	QUAD $0x8c894800000000b9
-	QUAD $0x2484c7000001e024
-	QUAD $0x00000000000001cc
-	QUAD $0x000001d024bc8348
-	QUAD $0x410000087d850f00
-	QUAD $0x58248c89484c4a8b
-	QUAD $0x8941ff798d000002
-	QUAD $0x0f4110750b3c4c7a
-	QUAD $0x02b80bf9803e4fb6
-	QUAD $0x0f44c1450f000000
-	QUAD $0x01582484c748f0b6
-	QUAD $0x8b48000000000000
-	QUAD $0x8548000001482484
-	QUAD $0x480000026d840fc0
-	QUAD $0x480000026824948b
-	QUAD $0x8948fe000000e281
-	QUAD $0xc748000001e02484
-	QUAD $0x8c8b48ffffffefc0
-	QUAD $0x398348000001e024
-	QUAD $0x4800000098840f00
-	QUAD $0x008d840f00387983
-	QUAD $0x894820498b480000
-	QUAD $0x8548000001e0248c
-	QUAD $0x4800004438840fc9
-	QUAD $0x80828b48c975c0ff
-	QUAD $0x48efc08348000001
-	QUAD $0x8548000001808289
-	QUAD $0x6824a48b4cab7fc0
-	QUAD $0x6024b4894c000002
-	QUAD $0x023824bc89000002
-	QUAD $0x0230249489480000
-	BYTE $0x00
-	BYTE $0x00
-	BYTE $0x4c
-	BYTE $0x89
-	BYTE $0x24
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x0000023024948b48
-	QUAD $0x4c0000023824bc8b
-	QUAD $0x4c0000026024b48b
-	QUAD $0x4c0000024824948b
-	QUAD $0x4c00000250248c8b
-	QUAD $0xe90000024024bc8b
-	QUAD $0x7980c031ffffff4f
-	QUAD $0x348d44c0950f0028
-	QUAD $0x8c89480000000445
-	QUAD $0x8c3b48000001e024
-	QUAD $0x84b60f0000014824
-	QUAD $0xb0840f0000027724
-	QUAD $0x0090818b41000001
-	QUAD $0x0000948139410000
-	QUAD $0x8900003f908e0f00
-	QUAD $0x9848000001c82484
-	QUAD $0x009089894101488d
-	QUAD $0x000088898b490000
-	QUAD $0x6e0f6640048d4800
-	QUAD $0x7f0ff30000478405
-	QUAD $0x0010c144c748c104
-	QUAD $0x00000140e9000000
-	QUAD $0x000001302484c748
-	QUAD $0x2484c74800000000
-	QUAD $0x0000000000000110
-	QUAD $0x000001582484c748
-	QUAD $0xc82484c700000000
-	QUAD $0xc700000000000001
-	QUAD $0x0000000001f02484
-	QUAD $0x01e02484c7480000
-	QUAD $0x84c7000000000000
-	QUAD $0x000000000001cc24
-	QUAD $0x0b3c0000069be900
-	QUAD $0xbc80000000f5850f
-	QUAD $0x167400000001c424
-	QUAD $0x000001d024bc8348
-	QUAD $0x053e7f80410b7500
-	QUAD $0x8b49fffffd07840f
-	QUAD $0xc8840fc98548104f
-	QUAD $0x6824948b48000000
-	QUAD $0x0000e28148000002
-	QUAD $0xffffebc0c748fe00
-	QUAD $0xda840f05627980ff
-	QUAD $0x4828498b48fffffc
-	QUAD $0x00004102840fc985
-	QUAD $0x828b48e475c0ff48
-	QUAD $0xebc0834800000180
-	QUAD $0x4800000180828948
-	QUAD $0x24a48b4cc67fc085
-	QUAD $0x248c894800000268
-	QUAD $0x2494894800000258
-	QUAD $0x2424894c00000260
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x0000026024948b48
-	QUAD $0x00000258248c8b48
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0xe9ffffffebc0c748
-	QUAD $0xc82484c7ffffff78
-	QUAD $0x4800000000000001
-	QUAD $0x00000001e02484c7
-	QUAD $0x772484b60f000000
-	QUAD $0x7405fe8341000002
-	QUAD $0x84c700000095e926
-	QUAD $0x000000000001fc24
-	QUAD $0x84c7fffffc93e900
-	QUAD $0x000000000001c824
-	QUAD $0x3c747505fe834100
-	QUAD $0x00107f8349707405
-	QUAD $0x0001c824848b6974
-	QUAD $0x48c0ff0c74c08500
-	QUAD $0xeb00000158248489
-	QUAD $0x0000009081634947
-	QUAD $0x0f00000094813941
-	QUAD $0x01488d000040a28e
-	QUAD $0x00000158248c8948
-	QUAD $0x4900000090898941
-	QUAD $0x8d4800000088898b
-	QUAD $0x45a2056e0f664004
-	QUAD $0x48c1047f0ff30000
-	QUAD $0x0000000010c144c7
-	QUAD $0x00000001c82484c7
-	QUAD $0x0090818b41000000
-	QUAD $0x00014024bc830000
-	QUAD $0x948139416e740000
-	QUAD $0x003ba48e0f000000
-	QUAD $0x894101488d984800
-	QUAD $0x898b490000009089
-	QUAD $0x40048d4800000088
-	QUAD $0x4800000036c104c7
-	QUAD $0x890000017024948b
-	QUAD $0x4808c17c8904c154
-	QUAD $0x890000014024948b
-	QUAD $0x10c144c7480cc154
-	QUAD $0x9081634900000000
-	QUAD $0x127ec08548000000
-	QUAD $0x4800000088898b49
-	QUAD $0xead144c76640148d
-	QUAD $0x0000948139410090
-	QUAD $0x8d000001758e0f00
-	QUAD $0x0000908989410148
-	QUAD $0x00000088898b4900
-	QUAD $0x04c740048d489848
-	QUAD $0x24948b0000001ec1
-	QUAD $0x04c15489000001ec
-	QUAD $0x24948b4808c17c89
-	QUAD $0x0cc1548900000170
-	QUAD $0x00000010c144c748
-	QUAD $0x05f883ff468d4100
-	QUAD $0x8d4800000239870f
-	QUAD $0x046348000044bf0d
-	QUAD $0xbc83e0ffc8014881
-	QUAD $0x840f00000001fc24
-	QUAD $0x90828b4900003d05
-	QUAD $0x0f49c08548000000
-	QUAD $0x8b4c012040c6c244
-	QUAD $0x894d0000026824ac
-	QUAD $0x8b48087d894d0055
-	QUAD $0x8949000001382484
-	QUAD $0x0001ec24848b1045
-	QUAD $0x848b481845894100
-	QUAD $0x458941000000f824
-	QUAD $0x00017024848b4820
-	QUAD $0x45c7412845894100
-	QUAD $0x45c7410000000130
-	QUAD $0x45c7410000000038
-	QUAD $0x45c7410000000540
-	QUAD $0x45c7410000000148
-	QUAD $0xa58d4dffffffff50
-	QUAD $0x24a4894c000000e0
-	QUAD $0x2424894c00000260
-	BYTE $0x4c
-	BYTE $0x89
-	BYTE $0x6c
-	BYTE $0x24
-	BYTE $0x08
-	CALL ·sqlite3GenerateRowDelete_block(SB)
-	QUAD $0x00000250248c8b4c
-	QUAD $0x4100000090816349
-	QUAD $0x8e0f000000948139
-	QUAD $0x4101488d00003f4a
-	QUAD $0x8b49000000908989
-	QUAD $0x048d480000008889
-	QUAD $0x00000057c104c740
-	QUAD $0x89000001fc24948b
-	QUAD $0x08c144c74804c154
-	QUAD $0xc144c74800000001
-	QUAD $0x0001b80000000010
-	QUAD $0x0130248489480000
-	QUAD $0x0001cc2484c70000
-	QUAD $0x0162e90000000100
-	QUAD $0x026824848b480000
-	QUAD $0x0000e0a08d4c0000
-	QUAD $0x24b4894ccd894d00
-	QUAD $0x001ebe4100000260
-	QUAD $0x01ec24bc8b440000
-	QUAD $0x017024b48b480000
-	QUAD $0x894c2424894c0000
-	QUAD $0x102474894c08246c
-	QUAD $0x7c894818247c894c
-	BYTE $0x24
-	BYTE $0x20
-	BYTE $0x48
-	BYTE $0x89
-	BYTE $0x74
-	BYTE $0x24
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x0000026024b48b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x848b48fffffe56e9
-	QUAD $0xa08d4c0000026824
-	QUAD $0x4cd5894d000000e0
-	QUAD $0x310000014824b48b
-	QUAD $0x000001ec24b48bff
-	QUAD $0x246c894c2424894c
-	QUAD $0x894c102474894c08
-	QUAD $0x20247c894818247c
-	BYTE $0x48
-	BYTE $0x89
-	BYTE $0x74
-	BYTE $0x24
-	BYTE $0x28
-	CALL ·sqlite3UpsertDoUpdate(SB)
-	QUAD $0x00000250248c8b4c
-	QUAD $0x4100000090816349
-	QUAD $0x8e0f000000948139
-	QUAD $0x4101488d00003c9a
-	QUAD $0x8b49000000908989
-	QUAD $0x048d480000008889
-	QUAD $0x000009c104c74840
-	QUAD $0x0000018424948b00
-	QUAD $0x0cc144c708c15489
-	QUAD $0xc144c74800000000
-	QUAD $0x4138eb0000000010
-	QUAD $0x848b4800000002be
-	QUAD $0xa08d4c0000026824
-	QUAD $0x4cd5894d000000e0
-	QUAD $0x08246c894c242489
-	QUAD $0x7c894c102474894c
+	BYTE $0x7c
 	BYTE $0x24
 	BYTE $0x18
-	CALL ·sqlite3RowidConstraint(SB)
-	QUAD $0x00000250248c8b4c
-	QUAD $0x000001302484c748
-	QUAD $0xcc2484c700000000
-	QUAD $0x4d00000000000001
-	QUAD $0x5824bc8b4c18698b
-	QUAD $0x8b41dff741000002
-	QUAD $0x8b48504503414c45
-	QUAD $0x1378000001e024b4
-	QUAD $0x4900000090818b41
-	QUAD $0x0489d76349584d8b
-	QUAD $0x6824848b483aeb91
-	QUAD $0x00e0a08d4c000002
-	QUAD $0x24894cce894d0000
-	QUAD $0x894c08246c894c24
-	QUAD $0x18247c894c102474
-	CALL ·resizeResolveLabel(SB)
-	QUAD $0x000001e024b48b48
-	QUAD $0x00000250248c8b4c
-	QUAD $0x000000015824bc83
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x8b4100000083840f
-	QUAD $0x8139410000009081
-	QUAD $0x384b8e0f00000094
-	QUAD $0x01518dc863480000
-	QUAD $0x4900000090918941
-	QUAD $0x8d4800000088918b
-	QUAD $0x4166056e0f66490c
-	QUAD $0x48ca047f0ff30000
-	QUAD $0x0000000010ca44c7
-	QUAD $0x4900000090898b41
-	QUAD $0x850f00677a80118b
-	QUAD $0x88918b4900003d9c
-	QUAD $0x5824b46348000000
-	QUAD $0x4876348d48000001
-	QUAD $0x89e8c28348f2148d
-	QUAD $0x248489489848084a
-	QUAD $0x00008ce900000110
-	QUAD $0x00014824848b4800
-	QUAD $0x39486774c0854800
-	QUAD $0x0090818b416274c6
-	QUAD $0x0000948139410000
-	QUAD $0x8900003b4a8e0f00
-	QUAD $0x9848000001f02484
-	QUAD $0x009089894101488d
-	QUAD $0x000088898b490000
-	QUAD $0x6e0f6640048d4800
-	QUAD $0x7f0ff3000040cb05
-	QUAD $0x0010c144c748c104
-	QUAD $0x102484c748000000
-	QUAD $0x4800000000000001
-	QUAD $0x00000001582484c7
-	QUAD $0x84c74823eb000000
-	QUAD $0x0000000000011024
-	QUAD $0x0001582484c74800
-	QUAD $0x2484c70000000000
-	QUAD $0x00000000000001f0
-	QUAD $0x000000010824bc80
-	QUAD $0x8b4800003492840f
-	QUAD $0x0548000002682484
-	QUAD $0x4d188b4c000000d0
-	QUAD $0x0000310e840fdb85
-	QUAD $0x0000014024948b48
-	QUAD $0xb46348c0950fd285
-	QUAD $0x8c8b48000001c824
-	QUAD $0x01798d0000017024
-	QUAD $0xf70000015024bc89
-	QUAD $0x00000128248c89d1
-	QUAD $0x00000001c424bc80
-	QUAD $0x8c89014a8dc3940f
-	QUAD $0xbc8348000000b424
-	QUAD $0x950f000000013824
-	QUAD $0x0167248c88c120c1
-	QUAD $0x8d70247489480000
-	QUAD $0x0000d4248c89014e
-	QUAD $0x01f380c931c32000
-	QUAD $0x24848b4860245c88
-	QUAD $0xb824848900000168
-	QUAD $0xa824946348000001
-	QUAD $0xd824848b48000001
-	QUAD $0xd824948948000000
-	QUAD $0x0f00903c83000001
-	QUAD $0x848b4800002b2d84
-	QUAD $0xc085480000014824
-	QUAD $0x000001b0248c8948
-	QUAD $0x00000220249c894c
-	QUAD $0x8948000000fa840f
-	QUAD $0xc748000001e02484
-	QUAD $0x8c8b48ffffffefc0
-	QUAD $0x398348000001e024
-	QUAD $0x4c0000008f840f00
-	QUAD $0x000085840f385939
-	QUAD $0x0001e024948b4800
-	QUAD $0x94894820528b4800
-	QUAD $0xd28548000001e024
-	QUAD $0x48c675c0ff486074
-	QUAD $0x480000026824848b
-	QUAD $0x888b48fe00000025
-	QUAD $0xefc1834800000180
-	QUAD $0x4800000180888948
-	QUAD $0x24a48b4c9a7fc985
-	QUAD $0x2424894c00000268
+	CALL ·sqlite3ComputeGeneratedColumns(SB)
+	QUAD $0x4c00000148248c8b
+	QUAD $0x48000001d024a48b
+	QUAD $0x4c000001c824b48b
+	QUAD $0x4c000001f8249c8b
+	QUAD $0x4c0000022824ac8b
+	QUAD $0x4c0000022024848b
+	QUAD $0x4c0000023024948b
+	QUAD $0x490000021824b48b
+	QUAD $0x480000018024848b
+	QUAD $0x018024848949c8ff
+	QUAD $0x0001682484c70000
+	QUAD $0xc085480000000000
+	QUAD $0x8b4cffffed138f0f
+	QUAD $0x8c890000023824a4
+	QUAD $0x24894c0000014824
+	BYTE $0x24
 #ifdef GOOS_windows
 	CALL ·host_poll_room(SB)
 #else
 	CALL ·host_poll(SB)
 #endif
-	QUAD $0x00000220249c8b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x84c748ffffff64e9
-	QUAD $0x000000000001e024
-	QUAD $0x000001c824bc8300
-	QUAD $0x00014824848b4800
-	QUAD $0xe024843948387400
-	QUAD $0x018b492e75000001
-	BYTE $0x80
-	BYTE $0x78
-	BYTE $0x67
+	QUAD $0x4c00000148248c8b
+	QUAD $0x48000001d024a48b
+	QUAD $0x4c000001c824b48b
+	QUAD $0x4c000001f8249c8b
+	QUAD $0x4c0000022824ac8b
+	QUAD $0x4c0000022024848b
+	QUAD $0x4c0000023024948b
+	QUAD $0xc70000021824b48b
+	QUAD $0x0000000001682484
+	QUAD $0x31ffffecace90000
+	QUAD $0xfed6e94275c084c0
+	QUAD $0x8948104e8b49ffff
+	QUAD $0xb70f00000140248c
+	QUAD $0xf8836603e0836341
+	QUAD $0x4800004807850f02
+	QUAD $0x0f0000014024848b
+	QUAD $0xb8248489485e40b7
+	QUAD $0x000800c7f7000000
+	QUAD $0x49ffffec15850f00
+	QUAD $0x850fd2854820568b
+	QUAD $0x2484c74800003f7e
+	QUAD $0x00000000000001a0
+	QUAD $0x248c8b4810468b49
+	QUAD $0xd081894800000238
+	QUAD $0x248c8901b1000000
+	QUAD $0x2484c748000001d8
+	QUAD $0x0000000000000168
+	QUAD $0x0003ad850fdb854d
+	QUAD $0x0000e82484c74800
+	QUAD $0xdb31450000000000
+	QUAD $0xe024bc8b48c1894d
+	QUAD $0xa930478b48000001
+	QUAD $0x249c894c00006000
+	QUAD $0x048a840f000001f8
+	QUAD $0x0f00002000a90000
+	QUAD $0x458b490000518a85
+	QUAD $0x46840f403140f600
+	QUAD $0x003f7e8041000003
+	QUAD $0x8b490000033b850f
+	QUAD $0x1eb60f60568b4936
+	QUAD $0x00f0840fdb84ff31
+	QUAD $0x023824848b4c0000
+	QUAD $0x000000e081490000
+	QUAD $0xe380c031f78949fe
+	QUAD $0xf969f901cbb60fdf
+	QUAD $0x5cb60f419e3779b1
+	QUAD $0x00c0840fdb840107
+	QUAD $0xf88348c0ff480000
+	QUAD $0x0180888b49db7515
+	QUAD $0x8949ebc183480000
+	QUAD $0xc701490000018088
+	QUAD $0xa48b4cbf7fc98548
+	QUAD $0xb489480000023824
+	QUAD $0xbc8948000001e024
+	QUAD $0x948948000001f024
+	QUAD $0x249c880000020824
+	QUAD $0x2484894c00000210
+	QUAD $0x24bc894c000001e8
+	QUAD $0x2424894c000001c0
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x000001c024bc8b4c
+	QUAD $0x000001e824848b4c
+	QUAD $0x00000210249cb60f
+	QUAD $0x0000020824948b48
+	QUAD $0x000001f024bc8b48
+	QUAD $0x000001e024b48b48
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x7a8d4cffffff22e9
+	QUAD $0xc98548604a8b4850
+	QUAD $0xf88900000345840f
+	QUAD $0xe2c14837f741d231
+	QUAD $0x8bcf8949d1014804
+	QUAD $0x0061d2840fc98509
+	QUAD $0x848b4c08c7834900
+	QUAD $0xe081490000023824
+	QUAD $0x80808b49fe000000
+	BYTE $0x01
 	BYTE $0x00
-	LEAQ ·engine_rodata+33192(SB), AX
-	QUAD $0x487024448b481475
-	QUAD $0x4903e0c14840048d
-	QUAD $0x8b41000000888103
-	QUAD $0x0848890000009089
-	QUAD $0x248489484c428b41
-	QUAD $0x8489c8ff000000e0
-	QUAD $0x428941000001c424
-	QUAD $0x0000020024bc804c
-	QUAD $0x00487b83490c7400
-	QUAD $0x48000001f1e96f75
-	QUAD $0x4c0000026824848b
-	QUAD $0x894d000000e0a08d
-	QUAD $0x24bc8b44fe894dcd
-	QUAD $0x2424894c00000150
+	BYTE $0x00
+	LEAQ ·engine_rodata+10112(SB), R12
+	QUAD $0x0f207f3b413f8b4d
+	QUAD $0x0fc9ff000000aa84
+	QUAD $0xc8ff48000001b784
+	QUAD $0xa48b4ce37fc08548
+	QUAD $0xb489480000023824
+	QUAD $0xbc8948000001e024
+	QUAD $0xbc894c000001f024
+	QUAD $0x84894c000001c024
+	QUAD $0x248c89000001d024
+	QUAD $0x2424894c00000210
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	BYTE $0x8b
+	BYTE $0x8c
+	BYTE $0x24
+	BYTE $0x10
+	BYTE $0x02
+	BYTE $0x00
+	BYTE $0x00
+	LEAQ ·engine_rodata+10112(SB), R12
+	QUAD $0x000001d024848b4c
+	QUAD $0x000001c024bc8b4c
+	QUAD $0x000001f024bc8b48
+	QUAD $0x000001e024b48b48
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0xe900000180808b49
+	QUAD $0x10248c89ffffff49
+	QUAD $0x31185f8b49000002
+	QUAD $0x948948130cb60fd2
+	QUAD $0x14b60f0000020824
+	QUAD $0xc985481e75d13816
+	QUAD $0xff48000000e8840f
+	QUAD $0x8b48337ec08548c8
+	QUAD $0xff48000002082494
+	QUAD $0xe8249c8948ceebc2
+	BYTE $0x01
+	BYTE $0x00
+	BYTE $0x00
+	LEAQ ·engine_rodata+656(SB), BX
+	QUAD $0x481a0c3a190cb60f
+	QUAD $0x0f000001e8249c8b
+	QUAD $0x4cc5eb0000009e85
+	QUAD $0x480000023824a48b
+	QUAD $0x48000001e024b489
+	QUAD $0x4c000001f024bc89
+	QUAD $0x4c000001c024bc89
+	QUAD $0x48000001d0248489
+	QUAD $0x4c000001e8249c89
+	BYTE $0x89
+	BYTE $0x24
+	BYTE $0x24
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x000001e8249c8b48
+	LEAQ ·engine_rodata+10112(SB), R12
+	QUAD $0x000001d024848b4c
+	QUAD $0x000001c024bc8b4c
+	QUAD $0x000001f024bc8b48
+	QUAD $0x000001e024b48b48
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0xe900000180808b49
+	QUAD $0x10248c8bffffff31
+	QUAD $0x4e850fc9ff000002
+	QUAD $0xfc894d03ebfffffe
+	QUAD $0x4900000180808949
+	QUAD $0x29850f0010247c83
+	QUAD $0x00487e8349000056
+	QUAD $0xc7480000561e850f
+	QUAD $0x0000000000f82484
+	QUAD $0x01682484c7480000
+	QUAD $0x1ae9000000000000
+	QUAD $0x4d003b8349000001
+	QUAD $0x00003a0d840fc189
+	QUAD $0x004678840fc08548
+	QUAD $0x0001b828488b4800
+	QUAD $0xbc8b48c985480000
+	QUAD $0x1a840f000001e024
+	QUAD $0xb828518b4800003a
+	QUAD $0x0fd2854800000002
+	QUAD $0xb48b4800003a0884
+	QUAD $0xe681480000023824
+	QUAD $0xc389c931fe000000
+	QUAD $0x0fd2854828528b48
+	QUAD $0xc9ff48000039e484
+	QUAD $0xe875e4f98348c3ff
+	QUAD $0x48000001808e8b48
+	QUAD $0x01808e8948e4c183
+	QUAD $0x000208249c890000
+	QUAD $0xc47fc98548d88900
+	QUAD $0x0000023824a48b4c
+	QUAD $0x000001f8249c894c
+	QUAD $0x0000021024948948
+	QUAD $0x000001d824b48948
+	BYTE $0x4c
+	BYTE $0x89
+	BYTE $0x24
+	BYTE $0x24
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x000001d824b48b48
+	QUAD $0x0000021024948b48
+	QUAD $0x000001e024bc8b48
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0xe90000020824848b
+	QUAD $0x54c28348ffffff4f
+	QUAD $0xfffffcc0e9d18948
+	QUAD $0x000000f82484c748
+	QUAD $0xc02484c700000000
+	QUAD $0x3100000000000001
+	QUAD $0x000001bf24bc80c9
+	QUAD $0xb8000001b2840f00
+	QUAD $0x2484894800000000
+	QUAD $0x000000b800000148
+	QUAD $0x0000c02484894800
+	QUAD $0x894800000000b800
+	QUAD $0x00b8000001d02484
+	QUAD $0xb024848948000000
+	QUAD $0x00882484c7000000
+	QUAD $0x00b8000000000000
+	QUAD $0x5824848948000000
+	QUAD $0x01c82484c7000001
+	QUAD $0x8348000000000000
+	QUAD $0x0f000000014024bc
+	QUAD $0x458b410000019e85
+	QUAD $0x000208248489484c
+	QUAD $0x4c7d8941ff788d00
+	QUAD $0x00000207248cb60f
+	QUAD $0x4110750bf980c889
+	QUAD $0xb80bf9803e4eb60f
+	QUAD $0x0fc1450f00000002
+	QUAD $0x01d02484c748f0b6
+	QUAD $0x854d000000000000
+	QUAD $0x31000042d6850fdb
+	QUAD $0x0001582484c748d2
+	QUAD $0x05fe830000000000
+	QUAD $0x00020724bc800e75
+	QUAD $0x00004e5c850f0500
+	QUAD $0x000000b024948948
+	QUAD $0x8300000090828b41
+	QUAD $0x0f000000012824bc
+	QUAD $0x82394100004d3a85
+	QUAD $0x41418e0f00000094
+	QUAD $0x8a894101488d0000
+	QUAD $0x888a8b4900000090
+	QUAD $0x048d489848000000
+	QUAD $0x0000001ec104c740
+	QUAD $0x890000018c24948b
+	QUAD $0x4808c17c8904c154
+	QUAD $0x890000015024948b
+	QUAD $0x10c144c7480cc154
+	QUAD $0x83ff468d00000000
+	QUAD $0x00004e06870f05f8
+	QUAD $0x48000061650d8d48
+	QUAD $0xe0ffc80148810463
+	QUAD $0x0000023824848b48
+	QUAD $0x4d000000e0a08d4c
+	QUAD $0x24894cf68941f789
+	QUAD $0x894c08246c894c24
+	QUAD $0x18247c894c102474
+	CALL ·sqlite3RowidConstraint(SB)
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x000001482484c748
+	QUAD $0xc82484c700000000
+	QUAD $0xe900000000000001
+	QUAD $0x2484c74800003872
+	QUAD $0x0000000000000148
+	QUAD $0x000000c02484c748
+	QUAD $0x2484c74800000000
+	QUAD $0x00000000000001d0
+	QUAD $0x000000b02484c748
+	QUAD $0x882484c700000000
+	QUAD $0x4800000000000000
+	QUAD $0x00000001582484c7
+	QUAD $0x01c82484c7000000
+	QUAD $0xbc80000000000000
+	QUAD $0x840f00000001d824
+	QUAD $0x24848b4800003573
+	QUAD $0x00d0054800000238
+	QUAD $0xf68548308b480000
+	QUAD $0xc7480000494d840f
+	QUAD $0x4800000000582444
+	QUAD $0x480000023824848b
+	QUAD $0x848948fe00000025
+	QUAD $0x848b480000021024
+	QUAD $0x89c0ff0000015024
+	QUAD $0x8b48000001e82484
+	QUAD $0x8489000001682484
+	QUAD $0xe1634c0000013824
+	QUAD $0x38840f00a13c8343
+	QUAD $0x8948db854d000014
+	QUAD $0x894800000198248c
+	QUAD $0x894c000001f024b4
+	QUAD $0x840f000001a824a4
+	QUAD $0x249c894c000000d0
+	QUAD $0xefc0c74800000158
+	QUAD $0x58248c8b48ffffff
+	QUAD $0x0f00398348000001
+	QUAD $0x713948000000a184
+	QUAD $0x4800000097840f38
+	QUAD $0x480000015824948b
+	QUAD $0x582494894820528b
+	QUAD $0x7274d28548000001
+	QUAD $0x8c8b48c675c0ff48
+	QUAD $0x818b480000021024
+	QUAD $0xefc0834800000180
+	QUAD $0x4800000180818948
+	QUAD $0x24a48b4ca07fc085
+	QUAD $0x2424894c00000238
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x000001a824a48b4c
+	QUAD $0x000001f024b48b48
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x84c748ffffff52e9
+	QUAD $0x0000000000015824
+	QUAD $0x000000b024bc8300
+	QUAD $0x410000223f850f00
+	QUAD $0x78248489484c458b
+	QUAD $0x248489c8ff000001
+	QUAD $0x4c45894100000134
+	QUAD $0x00000001a024bc80
+	QUAD $0x023824848b487475
+	QUAD $0x0000e0a08d4c0000
+	QUAD $0x24bc8b44d5894d00
+	QUAD $0x2424894c000001e8
 	QUAD $0x74894c08246c894c
 	BYTE $0x24
 	BYTE $0x10
@@ -11135,49 +10186,539 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 	BYTE $0x24
 	BYTE $0x18
 	CALL ·sqlite3TableAffinity(SB)
-	QUAD $0x00000220249c8b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x02002484894801b0
-	QUAD $0x0f00487b83490000
-	QUAD $0x848b480000018784
-	QUAD $0x8c8b48000000d824
-	QUAD $0x883c8b000001d824
-	QUAD $0x4100000090816349
-	QUAD $0x8e0f000000948139
-	QUAD $0x4101488d0000102f
-	QUAD $0x8b49000000908989
-	QUAD $0x048d480000008889
-	QUAD $0x00004cc104c74840
-	QUAD $0xc144c708c17c8900
-	QUAD $0x44c748000000000c
-	QUAD $0x848b0000000010c1
-	QUAD $0x4289410000012824
-	QUAD $0x2a8b4d48738b4d44
-	QUAD $0x5824ac894cf6854d
-	QUAD $0x000fc7840f000002
-	QUAD $0x00026824848b4800
-	QUAD $0x000000e0a08d4c00
-	QUAD $0x0000025824ac8b4c
-	QUAD $0x24894cff31ff3145
-	QUAD $0x894c08246c894c24
-	QUAD $0x18247c894c102474
-	BYTE $0x48
+	QUAD $0x000001a824a48b4c
+	QUAD $0x000001f024b48b48
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x01a02484894801b0
+	QUAD $0x0f00487e83480000
+	QUAD $0x0c8b4300000dc285
+	QUAD $0x607e836601418da1
+	QUAD $0x0001602484894800
+	QUAD $0x0000c8248c894800
+	QUAD $0x8900002172840f00
+	QUAD $0x0001e024848948c0
+	QUAD $0x00021024848b4800
+	QUAD $0x00000180808b4c00
+	QUAD $0xb70f084e8b48d231
+	QUAD $0x0000ffffff81513c
+	QUAD $0x0000020824948948
+	QUAD $0x0000fffeff816d74
+	QUAD $0x416600000217840f
+	QUAD $0x46f6415a74347e3b
+	QUAD $0x000003df850f2030
+	QUAD $0x24bc0344ffbf0f44
+	QUAD $0x248c8b48000001e8
+	QUAD $0x0a3c8d48000001e0
+	QUAD $0x41000000908a6349
+	QUAD $0x8e0f000000948a39
+	QUAD $0x4101518d00000111
+	QUAD $0x8b49000000909289
+	QUAD $0x0c8d480000008892
+	QUAD $0x00000052ca04c749
+	QUAD $0x4848eb04ca7c8944
+	QUAD $0x48000001e0248c8b
+	QUAD $0x00908a63490a3c8d
+	QUAD $0x0000948a39410000
+	QUAD $0x8d000000f78e0f00
+	QUAD $0x0000909289410151
+	QUAD $0x00000088928b4900
+	QUAD $0x53ca04c7490c8d48
+	QUAD $0x5024848b48000000
+	QUAD $0x8904ca4489000001
+	QUAD $0x000cca44c708ca7c
+	QUAD $0x10ca44c748000000
+	QUAD $0x24948b4800000000
+	QUAD $0x0fc2ff4800000208
+	QUAD $0x830ffa3948607eb7
+	QUAD $0x4dc8ff4900000abe
+	QUAD $0xfffffefa8f0fc085
+	QUAD $0x0000023824a48b4c
+	QUAD $0x0000020824948948
+	BYTE $0x4c
+	BYTE $0x89
+	BYTE $0x24
+	BYTE $0x24
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x0000020824948b48
+	QUAD $0x000001a824a48b4c
+	QUAD $0x000001f024b48b48
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x0000021024848b48
+	QUAD $0xe900000180808b4c
+	QUAD $0x248c8b48fffffe8d
+	QUAD $0xe0a18d4c00000238
+	QUAD $0x1024848b48000000
+	QUAD $0x018080894c000002
+	QUAD $0x52be41d5894d0000
+	QUAD $0x8c8b482feb000000
+	QUAD $0xa18d4c0000023824
+	QUAD $0x24848b48000000e0
+	QUAD $0x8080894c00000210
+	QUAD $0xbe41d5894d000001
+	QUAD $0x24bc8b4c00000053
+	QUAD $0x894cf63100000150
+	QUAD $0x4c08246c894c2424
+	QUAD $0x247c894c10247489
+	QUAD $0x894820247c894818
+	BYTE $0x74
+	BYTE $0x24
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x000001a824a48b4c
+	QUAD $0x000001f024b48b48
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x0000021024848b48
+	QUAD $0xe900000180808b4c
+	QUAD $0x24848b48fffffea7
+	QUAD $0xd1f7c18900000150
+	QUAD $0x504e8b48444d8941
+	QUAD $0xd1748b4c52148d48
+	QUAD $0x006d8b4de9894c08
+	QUAD $0xb024ac894cf6854d
+	QUAD $0x000623840f000001
+	QUAD $0x000238248c8b4800
+	QUAD $0x000000e0a18d4c00
+	QUAD $0x0000021024848b48
+	QUAD $0x4c0000018080894c
+	QUAD $0x45000001b024ac8b
+	QUAD $0x2424894cff31ff31
+	QUAD $0x74894c08246c894c
+	QUAD $0x4818247c894c1024
 	BYTE $0x89
 	BYTE $0x7c
 	BYTE $0x24
 	BYTE $0x20
 	CALL ·exprDup(SB)
-	QUAD $0x0000025824ac8b4c
-	QUAD $0x00000250248c8b4c
+	QUAD $0x000001b024ac8b4c
+	QUAD $0x00000228248c8b48
+	QUAD $0x1024848b48c68949
+	QUAD $0x0180808b4c000002
+	QUAD $0x4800677d80410000
+	QUAD $0x0f0000020824948b
+	QUAD $0x7983480000009685
+	QUAD $0x000008aa840f0010
+	QUAD $0x60248c8b48cd8949
+	QUAD $0x44113c8d44000001
+	QUAD $0x480000018024bc89
+	QUAD $0x4c00000238248c8b
+	QUAD $0x8b48000000e0a18d
+	QUAD $0x894c000002102484
+	QUAD $0xa4894c0000018080
+	QUAD $0xb4894c0000019024
+	QUAD $0x24894c0000017024
+	QUAD $0x894c08246c894c24
+	QUAD $0x18247c894c102474
+	CALL ·sqlite3ExprCodeTarget(SB)
+	QUAD $0x4800000180248c8b
+	QUAD $0x4c0000021024948b
+	QUAD $0xc83900000180828b
+	QUAD $0x8b4c0000066c850f
+	QUAD $0x8b4c000001b024ac
+	QUAD $0x854d0000017024b4
+	QUAD $0x38248c8b484074f6
+	QUAD $0x00e0a18d4c000002
+	QUAD $0x021024848b480000
+	QUAD $0x00018080894c0000
+	QUAD $0x6c894c2424894c00
+	BYTE $0x24
+	BYTE $0x08
+	BYTE $0x4c
+	BYTE $0x89
+	BYTE $0x74
+	BYTE $0x24
+	BYTE $0x10
+	CALL ·sqlite3ExprDeleteNN(SB)
+	QUAD $0x0000021024848b48
+	QUAD $0x4c00000180808b4c
+	QUAD $0x4c0000021824b48b
+	QUAD $0x4c0000023024948b
+	QUAD $0x4c00000220248c8b
+	QUAD $0x48000001f8249c8b
+	QUAD $0x4c000001f024b48b
+	QUAD $0x48000001a824a48b
+	QUAD $0x4c0000020824948b
+	QUAD $0x410000022824ac8b
+	QUAD $0xe9000000004445c7
+	QUAD $0x0fff8566fffffcd5
+	QUAD $0xbf0f48fffffc1888
+	QUAD $0xf4840f087e8b4dcf
+	QUAD $0x4805ff8366000006
+	QUAD $0x4c00000170248c89
+	QUAD $0x0f0000018024bc89
+	QUAD $0xff8366000006ea82
+	QUAD $0x89000006ea820f11
+	QUAD $0x0fc7f6400fe083c8
+	QUAD $0x00000010b9cf8949
+	QUAD $0x48f9894cc1440f48
+	QUAD $0x4800000190248489
+	QUAD $0x01b0248c8948c129
+	QUAD $0x8b48f0478d490000
+	QUAD $0x8d4c00000180248c
+	QUAD $0xef0f66000000feb9
+	QUAD $0xb70f41c0ef0f66c9
+	QUAD $0x0f41d16e0f66804f
+	QUAD $0x0f66ffffff708fb7
+	QUAD $0x0f41da610f66d96e
+	QUAD $0x0f66ffffff608fb7
+	QUAD $0xff508fb70f41d16e
+	QUAD $0x0f66e16e0f66ffff
+	QUAD $0x0f41e3620f66e261
+	QUAD $0x0f66ffffff408fb7
+	QUAD $0xff308fb70f41d16e
+	QUAD $0x0f66d96e0f66ffff
+	QUAD $0xff208fb70f41da61
+	QUAD $0x0f41d16e0f66ffff
+	QUAD $0x0f66ffffff108fb7
+	QUAD $0x0f66ea610f66e96e
+	QUAD $0x0f41ec6c0f66eb62
+	QUAD $0x0f41d16e0f660fb7
+	QUAD $0x66d96e0f66f04fb7
+	QUAD $0xe04fb70f41da610f
+	QUAD $0x4fb70f41d16e0f66
+	QUAD $0x610f66e16e0f66d0
+	QUAD $0xb70f41e3620f66e2
+	QUAD $0x0f41d16e0f66c04f
+	QUAD $0x66d96e0f66b04fb7
+	QUAD $0xa04fb70f41da610f
+	QUAD $0x4fb70f41d16e0f66
+	QUAD $0x610f66f16e0f6690
+	QUAD $0x6c0f66f3620f66f2
+	QUAD $0xef0f66d2760f66f4
+	QUAD $0x0f6605d5710f66ea
+	QUAD $0x6605d6710f66f2ef
+	QUAD $0x66000058b8156f0f
+	QUAD $0x66e9fd0f66eadb0f
+	QUAD $0x48f0fd0f66f2db0f
+	QUAD $0x4800000190248c8b
+	QUAD $0x000000cb840fc139
+	QUAD $0x00010024b47f0ff3
+	QUAD $0x4c48246c7f0ff300
+	QUAD $0x48000000d824bc89
+	QUAD $0x4800000118248489
+	QUAD $0x490000011024bc89
+	QUAD $0x48777ec0854dc8ff
+	QUAD $0x480000011824848b
+	QUAD $0xd824bc8b4cf0c083
+	QUAD $0x0100c78149000000
+	QUAD $0x021824b48b4c0000
+	QUAD $0x023024948b4c0000
+	QUAD $0x0220248c8b4c0000
+	QUAD $0x022824ac8b4c0000
+	QUAD $0x01f8249c8b4c0000
+	QUAD $0x01f024b48b480000
+	QUAD $0x01a824a48b4c0000
+	QUAD $0x020824948b480000
+	QUAD $0x011024bc8b480000
+	QUAD $0x48244c6f0ff30000
+	QUAD $0x00010024846f0ff3
+	QUAD $0x8b4cfffffe3fe900
+	QUAD $0x894c0000023824a4
+	BYTE $0x24
+	BYTE $0x24
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x0000021024848b48
+	QUAD $0xe900000180808b4c
+	QUAD $0xf5fd0f66ffffff64
+	QUAD $0xfd0f66eec6700f66
+	QUAD $0x0f6655c8700f66c6
+	QUAD $0x0f66c16f0f66c8fd
+	QUAD $0x66c1fd0f6610d072
+	QUAD $0x8b4c05f983c37e0f
+	QUAD $0x820f000001b024bc
+	QUAD $0x4cf9894c00000169
+	QUAD $0x440000017024bc8b
+	QUAD $0xc7f64003e083f889
+	QUAD $0x0f4800000004ba03
+	QUAD $0xc22948fa894cc244
+	QUAD $0x000001b024948948
+	QUAD $0x48c26e0f66d3b70f
+	QUAD $0xc08348f8294cc801
+	QUAD $0x948b4804e1c14804
+	QUAD $0xca01480000018024
+	QUAD $0xd04ab70f3ec28348
+	QUAD $0x52c40f66d16e0f66
+	QUAD $0x02f052c40f6601e0
+	QUAD $0x760f660312c40f66
+	QUAD $0x710f66d1ef0f66c9
+	QUAD $0x572615db0f6605d2
+	QUAD $0x8548d0fd0f660000
+	QUAD $0x48000000b4840fc0
+	QUAD $0xf3000000d8249489
+	QUAD $0x0000011824947f0f
+	QUAD $0x0000019024848948
+	QUAD $0x0000011024bc8948
+	QUAD $0x667ec0854dc8ff49
+	QUAD $0x0000019024848b48
+	QUAD $0x24948b4804c08348
+	QUAD $0x40c28348000000d8
+	QUAD $0x0000021824b48b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x000001f024b48b48
+	QUAD $0x000001a824a48b4c
+	QUAD $0x0000011024bc8b48
+	QUAD $0x00011824846f0ff3
+	QUAD $0x8b4cffffff36e900
+	QUAD $0x894c0000023824a4
+	BYTE $0x24
+	BYTE $0x24
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x0000021024848b48
+	QUAD $0xe900000180808b4c
+	QUAD $0xc2700f66ffffff75
+	QUAD $0x6f0f66c2fd0f6655
+	QUAD $0x0f6610d1720f66c8
+	QUAD $0x8b48cb7e0f66c8fd
+	QUAD $0x8b4c000002082494
+	QUAD $0x894c000001b024bc
+	QUAD $0x848b4804e1c148f9
+	QUAD $0x4cb60f0000018024
+	QUAD $0x01f98020e1800e08
+	QUAD $0x014f8d4900d38366
+	QUAD $0x00000170248c3b48
+	QUAD $0x000190249c890f75
+	QUAD $0x000154e9c7894900
+	QUAD $0x4cb60f04e1c14800
+	QUAD $0x01f98020e1800e08
+	QUAD $0x90249c8900d38366
+	QUAD $0x4c02c78349000001
+	QUAD $0x48000001b024bc89
+	QUAD $0x4900000170248c8b
+	QUAD $0xe9c789491075cf39
+	QUAD $0xe9f6314500000121
+	QUAD $0xb8c28948fffffa3f
+	QUAD $0x48c8294800000001
+	QUAD $0x1824b489480e728d
+	QUAD $0xb024bc8b4c000001
+	QUAD $0x4c380c8d4a000001
+	QUAD $0x014804e2c148fa89
+	QUAD $0xe3801ab60ff631f2
+	QUAD $0x90249c8b01fb8020
+	QUAD $0x8900d38366000001
+	QUAD $0x394800000190249c
+	QUAD $0x48000000a6840ff1
+	QUAD $0x834810c28348ceff
+	QUAD $0xeec08349cf75eefe
+	QUAD $0xb024bc894cf72949
+	QUAD $0x8b48c0854d000001
+	QUAD $0x9b7f0000011824b4
+	QUAD $0x0000023824a48b4c
+	QUAD $0x0000011024bc8948
+	QUAD $0x000000d824848948
+	BYTE $0x4c
+	BYTE $0x89
+	BYTE $0x24
+	BYTE $0x24
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x0000011824b48b48
+	QUAD $0x0000011024bc8b48
+	QUAD $0x000001a824a48b4c
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x0000021024848b48
+	QUAD $0x4800000180808b4c
+	QUAD $0xe9000000d824848b
+	QUAD $0x24b48b48ffffff1e
+	QUAD $0x24948b48000001f0
+	QUAD $0x24bc8b4c00000208
+	QUAD $0x248c8b4800000180
+	QUAD $0x04e1c14800000170
+	QUAD $0x0e75200e0f44f641
+	QUAD $0x8900000190248c8b
+	QUAD $0xbc2bfffff668e9cf
+	QUAD $0x0341660000019024
+	QUAD $0x89fffff657e9387e
+	QUAD $0x8348000001102484
+	QUAD $0x0f000000017024bc
+	QUAD $0x848b48000000b884
+	QUAD $0x8489480000017024
+	QUAD $0x848b480000011824
+	QUAD $0x04488b0000011824
+	QUAD $0x7a7400082000c1f7
+	QUAD $0x587500080000c1f7
+	QUAD $0x0000011824848b48
+	QUAD $0x8483486575723880
+	QUAD $0x8b48100000011824
+	QUAD $0x8b48000001182484
+	QUAD $0x0001182484894800
+	QUAD $0xff495f74c0854800
+	QUAD $0x8b4caf7fc0854dc8
+	QUAD $0x894c0000023824a4
+	BYTE $0x24
+	BYTE $0x24
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x0000021024848b48
+	QUAD $0xeb00000180808b4c
+	QUAD $0x00011824848b488d
+	QUAD $0xc0834820408b4800
+	QUAD $0x0001182484894808
+	QUAD $0x000051be41a4eb00
+	QUAD $0x7500400000c1f700
+	QUAD $0x00011824848b4813
+	QUAD $0xbe410674b0388000
+	QUAD $0x248c8b4800000052
+	QUAD $0x10698b4c00000228
+	QUAD $0x41000000908d6349
+	QUAD $0x757e000000948d39
+	QUAD $0x009095894101518d
+	QUAD $0x000088958b490000
+	QUAD $0x348844490c8d4800
+	QUAD $0x000002ca44c766ca
+	QUAD $0x890000011024848b
+	QUAD $0x018024b48b04ca44
+	QUAD $0x44c708ca74890000
+	QUAD $0xc748000000000cca
+	QUAD $0xc60000000010ca44
+	QUAD $0xfff853e90001ca44
+	QUAD $0x000001902484c7ff
+	QUAD $0xfffe84e900000000
+	QUAD $0xe3e9db31ff3145ff
+	QUAD $0xdb31ff3145fffffc
+	QUAD $0x848b48fffffb70e9
+	QUAD $0x80894c0000021024
+	QUAD $0x24a48b4c00000180
+	QUAD $0x24bc8b4400000190
+	QUAD $0x8024bc8b00000110
+	QUAD $0x24894cf631000001
+	QUAD $0x894c08246c894c24
+	QUAD $0x18247c894c102474
+	QUAD $0x74894820247c8948
+	BYTE $0x24
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x0000021024848b48
+	QUAD $0xe900000180808b4c
+	QUAD $0x24ac8b4cfffff7d1
+	QUAD $0x0ff6854d000001b0
+	QUAD $0xf810e9fffff7d585
+	QUAD $0x0210248c8b48ffff
+	QUAD $0x00018081894c0000
+	QUAD $0x826349a1348b4300
+	QUAD $0x9482394100000090
+	QUAD $0x00038e8e0f000000
+	QUAD $0x908a894101488d00
+	QUAD $0x00888a8b49000000
+	QUAD $0x04c740048d480000
+	QUAD $0x948b4800000062c1
+	QUAD $0xc154890000016024
+	QUAD $0xc1748908c17c8904
+	QUAD $0x000010c144c7480c
+	QUAD $0x00012824bc830000
+	QUAD $0x01f024bc8b480000
+	QUAD $0x017824bc8b4c0000
+	QUAD $0xbf24bc8014740000
+	QUAD $0x39480a7500000001
+	QUAD $0x08740000014024bc
+	QUAD $0x4175c0846247b60f
+	QUAD $0x41186a8b4dee894c
+	QUAD $0x03414c458b41dff7
+	QUAD $0x000002a8880f5045
+	QUAD $0x4900000090828b41
+	QUAD $0x0489d76349584d8b
+	QUAD $0x0001f8249c8b4c91
+	QUAD $0x000198248c8b4800
+	QUAD $0x0005d9e9f5894900
+	QUAD $0x02b8c8b60f0b3c00
+	QUAD $0xb60fc8440f000000
+	QUAD $0x0b3c000002072484
+	QUAD $0x8b48c1440fc0b60f
+	QUAD $0x854800000158248c
+	QUAD $0x8000000760840fc9
+	QUAD $0x98248c8b48002879
+	QUAD $0x001585840f000001
+	QUAD $0x4800000006bc4100
+	QUAD $0x8d0000009824848b
+	QUAD $0x8b415e57b70f011c
+	QUAD $0x8239410000009082
+	QUAD $0x25188e0f00000094
+	QUAD $0x0001a82484890000
+	QUAD $0x894101488d984800
+	QUAD $0x8a8b49000000908a
+	QUAD $0x40048d4800000088
+	QUAD $0x890000fd1ac104c7
+	QUAD $0x013424b48b04c15c
+	QUAD $0x8b4808c174890000
+	QUAD $0x74890000016024b4
+	QUAD $0xf08910c154890cc1
+	QUAD $0x0000020824848948
+	QUAD $0x0000014024bc3948
+	QUAD $0x8b48000002a9840f
+	QUAD $0xf983000000b8248c
+	QUAD $0x4100000277850f01
+	QUAD $0x850fc0841f45b60f
+	QUAD $0x3c458b4100000639
+	QUAD $0x020824848948c0ff
+	QUAD $0x4300000274e90000
+	QUAD $0x0090826349a13c8b
+	QUAD $0x0000948239410000
+	QUAD $0x8d000004398e0f00
+	QUAD $0x0000908a89410148
+	QUAD $0x000000888a8b4900
+	QUAD $0xc104c74840048d48
+	QUAD $0x08c17c890000004c
+	QUAD $0x000000000cc144c7
+	QUAD $0x00000010c144c748
+	QUAD $0x00015024848b4800
+	QUAD $0x4c44458941d0f700
+	QUAD $0x4d006d8b4d48768b
+	QUAD $0x020824ac894cf685
+	QUAD $0x000003cd840f0000
+	QUAD $0x0000023824848b48
+	QUAD $0x4c000000e0a08d4c
+	QUAD $0x450000020824ac8b
+	QUAD $0x2424894cff31ff31
+	QUAD $0x74894c08246c894c
+	QUAD $0x4818247c894c1024
+	BYTE $0x89
+	BYTE $0x7c
+	BYTE $0x24
+	BYTE $0x20
+	CALL ·exprDup(SB)
+	QUAD $0x0000020824ac8b4c
 	QUAD $0x00677d8041c68949
-	QUAD $0x026824848b486975
+	QUAD $0x023824848b486175
 	QUAD $0x0000e0a08d4c0000
-	QUAD $0x00024824ac8b4c00
-	QUAD $0x00026024b4894c00
-	QUAD $0x00026024b48b4c00
-	QUAD $0x0001c424bc8b4400
+	QUAD $0x00022824ac8b4c00
+	QUAD $0x0001e024b4894c00
+	QUAD $0x0001e024b48b4c00
+	QUAD $0x00013424bc8b4400
 	QUAD $0x894c00000010bf00
 	QUAD $0x4c08246c894c2424
 	QUAD $0x247c894c10247489
@@ -11188,552 +10729,124 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 	BYTE $0x24
 	BYTE $0x20
 	CALL ·sqlite3ExprIfFalse(SB)
-	QUAD $0x0000026024b48b4c
-	QUAD $0x0000025824ac8b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x848b482a74f6854d
-	QUAD $0xa08d4c0000026824
+	QUAD $0x000001e024b48b4c
+	QUAD $0x0000020824ac8b4c
+	QUAD $0x848b482274f6854d
+	QUAD $0xa08d4c0000023824
 	QUAD $0x2424894c000000e0
 	QUAD $0x74894c08246c894c
 	BYTE $0x24
 	BYTE $0x10
 	CALL ·sqlite3ExprDeleteNN(SB)
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x000000004442c741
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x00000220249c8b4c
-	QUAD $0x000000d824848b48
-	QUAD $0x000001d8248c8b48
-	QUAD $0x416601418d880c8b
-	QUAD $0x2484894800607b83
-	QUAD $0x248c894800000190
-	QUAD $0x0c07840f00000090
-	QUAD $0x24848948c0890000
-	QUAD $0x24848b4800000230
-	QUAD $0x0000254800000268
-	QUAD $0x025824848948fe00
-	QUAD $0x000180808b480000
-	QUAD $0x084b8b49c0314500
-	QUAD $0xffff81413cb70f42
-	QUAD $0x0001d8840f0000ff
-	QUAD $0x0f0000fffeff8100
-	QUAD $0x248c8b000001c585
-	QUAD $0x444a894100000128
-	QUAD $0x40148d4b504b8b49
-	QUAD $0x2a8b4d08d1748b4c
-	QUAD $0x602484894cf6854d
-	QUAD $0x3824ac894c000002
-	QUAD $0x0002ab840f000002
-	QUAD $0x000268248c8b4800
-	QUAD $0x000000e0a18d4c00
-	QUAD $0x00000258248c8b48
-	QUAD $0x4500000180818948
-	QUAD $0x2424894cff31ff31
-	QUAD $0x74894c08246c894c
-	QUAD $0x4818247c894c1024
-	BYTE $0x89
-	BYTE $0x7c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x000000004445c741
+	QUAD $0x0000021824b48b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x000001f024b48b48
+	QUAD $0x000001a824a48b4c
+	QUAD $0x848b48fffff0b5e9
+	QUAD $0xa08d4c0000023824
+	QUAD $0x4cd6894d000000e0
+	QUAD $0x08246c894c242489
+	QUAD $0x7c894c102474894c
 	BYTE $0x24
-	BYTE $0x20
-	CALL ·exprDup(SB)
-	QUAD $0x0000023824ac8b4c
-	QUAD $0x0000026024848b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x5824848b48c68949
-	QUAD $0x0180808b48000002
-	QUAD $0x0f00677d80410000
-	QUAD $0x7a8349000000a285
-	QUAD $0x00000097840f0010
-	QUAD $0x00000190248c8b48
-	QUAD $0x24bc8944013c8d46
-	QUAD $0x248c8b4800000228
-	QUAD $0xe0a18d4c00000268
-	QUAD $0x58248c8b48000000
-	QUAD $0x0180818948000002
-	QUAD $0x020824a4894c0000
-	QUAD $0xb4894cd5894d0000
-	QUAD $0x24894c0000021024
-	QUAD $0x894c08246c894c24
-	QUAD $0x18247c894c102474
-	CALL ·sqlite3ExprCodeTarget(SB)
-	QUAD $0x410000022824bc8b
-	QUAD $0x025824848b48c789
-	QUAD $0x000180808b480000
-	QUAD $0x02bb850fff394100
-	QUAD $0x024824948b4c0000
-	QUAD $0x023824ac8b4c0000
-	QUAD $0x021024b48b4c0000
-	QUAD $0x484874f6854d0000
-	QUAD $0x4c00000268248c8b
-	QUAD $0x8b48000000e0a18d
-	QUAD $0x894800000258248c
-	QUAD $0x24894c0000018081
-	QUAD $0x894c08246c894c24
-	BYTE $0x74
-	BYTE $0x24
-	BYTE $0x10
-	CALL ·sqlite3ExprDeleteNN(SB)
-	QUAD $0x0000024824948b4c
-	QUAD $0x0000025824848b48
-	QUAD $0x4c00000180808b48
-	QUAD $0x4c0000024024bc8b
-	QUAD $0x4c00000250248c8b
-	QUAD $0x4c00000220249c8b
-	QUAD $0x410000026024848b
-	QUAD $0xe9000000004442c7
-	QUAD $0x7f3b4166000001b7
-	QUAD $0x30248c8b48627534
-	QUAD $0x49083c8d49000002
-	QUAD $0x3941000000908963
-	QUAD $0xba8e0f0000009489
-	QUAD $0x894101518d000000
-	QUAD $0x918b490000009091
-	QUAD $0x490c8d4800000088
-	QUAD $0x4800000053ca04c7
-	QUAD $0x890000017024b48b
-	QUAD $0xc708ca7c8904ca74
-	QUAD $0x48000000000cca44
-	QUAD $0x0000000010ca44c7
-	QUAD $0x47f6410000014ee9
-	QUAD $0x000003bb850f2030
-	QUAD $0x44ffbf0f44fd894d
-	QUAD $0x480000015024bc03
-	QUAD $0x4900000230248c8b
-	QUAD $0x0090896349083c8d
-	QUAD $0x0000948939410000
-	QUAD $0x8d0000008a8e0f00
-	QUAD $0x0000909189410151
-	QUAD $0x00000088918b4900
-	QUAD $0x52ca04c7490c8d48
-	QUAD $0x04ca7c8944000000
-	QUAD $0x0cca44c708ca7c89
-	QUAD $0xca44c74800000000
-	QUAD $0xef894d0000000010
-	QUAD $0x8c8b48000000d6e9
-	QUAD $0xa18d4c0000026824
-	QUAD $0x248c8b48000000e0
-	QUAD $0x8081894800000258
-	QUAD $0x602484894c000001
-	QUAD $0xbe41cd894d000002
-	QUAD $0x24bc8b4c00000053
-	QUAD $0x314542eb00000170
-	QUAD $0x840f00677d8041f6
-	QUAD $0xfffe59e9fffffdbc
-	QUAD $0x000268248c8b48ff
-	QUAD $0x000000e0a18d4c00
-	QUAD $0x00000258248c8b48
-	QUAD $0x4c00000180818948
-	QUAD $0x4d00000260248489
-	QUAD $0x00000052be41cd89
-	QUAD $0x894c2424894cf631
-	QUAD $0x102474894c08246c
-	QUAD $0x7c894818247c894c
-	BYTE $0x24
-	BYTE $0x20
-	BYTE $0x48
-	BYTE $0x89
-	BYTE $0x74
-	BYTE $0x24
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x0000026024848b4c
-	QUAD $0x00000220249c8b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x0000025824848b48
-	QUAD $0x4900000180808b48
-	QUAD $0x49607bb70f41c0ff
-	QUAD $0x0000080b830ff839
-	QUAD $0x8f0fc08548c8ff48
-	QUAD $0x24a48b4cfffffc46
-	QUAD $0x2484894c00000268
-	QUAD $0x2424894c00000260
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x0000026024848b4c
-	QUAD $0x00000220249c8b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x0000025824848b48
-	QUAD $0xe900000180808b48
-	QUAD $0x24b48b48fffffbf1
-	QUAD $0x0ff6854800000210
-	QUAD $0xf289480000075884
-	QUAD $0x0000024824948b4c
-	QUAD $0x0000020824a48b4c
-	QUAD $0x082000c1f7044a8b
-	QUAD $0x44000000f8840f00
-	QUAD $0xf70000018824bc89
-	QUAD $0xd7850f00080000c1
-	QUAD $0x8b4c723a80000000
-	QUAD $0x8b48000002482494
-	QUAD $0xbc8b0000021024b4
-	QUAD $0xbc8b440000022824
-	QUAD $0xa48b4c0000018824
-	QUAD $0xb4850f0000020824
-	QUAD $0x4810c28348000000
-	QUAD $0x019824948948128b
-	QUAD $0xef840fd285480000
-	QUAD $0x8548c8ff48000006
-	QUAD $0x00024824948b4cc0
-	QUAD $0x00021024b48b4800
-	QUAD $0x0000022824bc8b00
-	QUAD $0x0000018824bc8b44
-	QUAD $0x0000020824a48b4c
-	QUAD $0x0000019824948b48
-	QUAD $0x8b4cffffff5a8f0f
-	QUAD $0x894c0000026824a4
-	BYTE $0x24
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x0000019824948b48
-	QUAD $0x0000020824a48b4c
-	QUAD $0x0000018824bc8b44
-	QUAD $0x480000022824bc8b
-	QUAD $0x4c0000021024b48b
-	QUAD $0x480000024824948b
-	QUAD $0x480000025824848b
-	QUAD $0x06e900000180808b
-	QUAD $0x4820528b48ffffff
-	QUAD $0xffffff50e908c283
-	QUAD $0xc1f700000051be41
-	QUAD $0x3a800b7500400000
-	QUAD $0x000052be410674b0
-	QUAD $0x8d6349106a8b4d00
-	QUAD $0x948d394100000090
-	QUAD $0x01518d4f7e000000
-	QUAD $0x4900000090958941
-	QUAD $0x8d4800000088958b
-	QUAD $0xc766ca348844490c
-	QUAD $0x7c8944000002ca44
-	QUAD $0x44c708ca7c8904ca
-	QUAD $0xc748000000000cca
-	QUAD $0xc60000000010ca44
-	QUAD $0x24ac8b4c0001ca44
-	QUAD $0xe9f6894900000238
-	QUAD $0x248c8b48fffffbb6
-	QUAD $0x8081894800000258
-	QUAD $0x24894cf631000001
+	BYTE $0x18
+	CALL ·resizeResolveLabel(SB)
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x00000198248c8b48
+	QUAD $0x848b48000002fbe9
+	QUAD $0xa08d4c0000023824
+	QUAD $0x41d5894d000000e0
+	QUAD $0xbc8b4c00000062be
+	QUAD $0x24894c0000016024
 	QUAD $0x894c08246c894c24
 	QUAD $0x18247c894c102474
 	QUAD $0x74894820247c8948
 	BYTE $0x24
 	BYTE $0x28
 	CALL ·growOp3(SB)
-	QUAD $0x0000021024b48b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x0000025824848b48
-	QUAD $0x4c00000180808b48
-	QUAD $0xe90000023824ac8b
-	QUAD $0x0fff8566fffffb57
-	QUAD $0xbf0f4cfffffc3c88
-	QUAD $0x087f8b4dfd894df7
-	QUAD $0x836600000514840f
-	QUAD $0x0000052b820f05ff
-	QUAD $0x052b820f11ff8366
-	QUAD $0x0fe283f289440000
-	QUAD $0x000010b90fc7f640
-	QUAD $0xf4894dd1440f4800
-	QUAD $0x49f0768d49d42949
-	QUAD $0x0f66000000fe9f8d
-	QUAD $0xb70fc0ef0f66c9ef
-	QUAD $0xb70fd16e0f66804b
-	QUAD $0x6e0f66ffffff708b
-	QUAD $0x8bb70fda610f66d9
-	QUAD $0xd16e0f66ffffff60
-	QUAD $0x66ffffff508bb70f
-	QUAD $0x66e2610f66e16e0f
-	QUAD $0xff408bb70fe3620f
-	QUAD $0xb70fd16e0f66ffff
-	QUAD $0x6e0f66ffffff308b
-	QUAD $0x8bb70fda610f66d9
-	QUAD $0xd16e0f66ffffff20
-	QUAD $0x66ffffff108bb70f
-	QUAD $0x66ea610f66e96e0f
-	QUAD $0x0fec6c0f66eb620f
-	QUAD $0xb70fd16e0f660bb7
-	QUAD $0x0f66d96e0f66f04b
-	QUAD $0x0f66e04bb70fda61
-	QUAD $0x0f66d04bb70fd16e
-	QUAD $0x0f66e2610f66e16e
-	QUAD $0x0f66c04bb70fe362
-	QUAD $0x0f66b04bb70fd16e
-	QUAD $0xb70fda610f66d96e
-	QUAD $0xb70fd16e0f66a04b
-	QUAD $0x0f66f16e0f66904b
-	QUAD $0x0f66f3620f66f261
-	QUAD $0x0f66d2760f66f46c
-	QUAD $0x6605d5710f66eaef
-	QUAD $0x05d6710f66f2ef0f
-	QUAD $0x000034a3156f0f66
-	QUAD $0xe9fd0f66eadb0f66
-	QUAD $0xf0fd0f66f2db0f66
-	QUAD $0x000105840ff23948
-	QUAD $0x008024b47f0ff300
-	QUAD $0xc024ac7f0ff30000
-	QUAD $0x28249c8948000000
-	QUAD $0x1024b48948000002
-	QUAD $0x3824948948000002
-	QUAD $0x7824a4894c000002
-	QUAD $0x9824bc894c000001
-	QUAD $0x8824b4894c000001
-	QUAD $0x0824bc8948000001
-	QUAD $0x602484894c000002
-	QUAD $0x8548c8ff48000002
-	QUAD $0x48000000828e0fc0
-	QUAD $0x480000021024b48b
-	QUAD $0x28249c8b48f0c683
-	QUAD $0x0100c38148000002
-	QUAD $0x024024ac8b4c0000
-	QUAD $0x0250248c8b4c0000
-	QUAD $0x024824948b4c0000
-	QUAD $0x0220249c8b4c0000
-	QUAD $0x026024848b4c0000
-	QUAD $0x020824bc8b480000
-	QUAD $0x018824b48b4c0000
-	QUAD $0x019824bc8b4c0000
-	QUAD $0x017824a48b4c0000
-	QUAD $0x023824948b480000
-	QUAD $0xc0248c6f0ff30000
-	QUAD $0x24846f0ff3000000
-	QUAD $0xfffe1de900000080
-	QUAD $0x00026824a48b4cff
-	BYTE $0x00
-	BYTE $0x4c
-	BYTE $0x89
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x458b41fffffc3ce9
+	QUAD $0x0016228d0fc8292c
+	QUAD $0x01708d3c458b4100
+	QUAD $0x0000020824b48948
+	QUAD $0xbc833c458941c801
+	QUAD $0x850f000000012824
+	QUAD $0x05fc83410000045a
+	QUAD $0x8b4100000450840f
+	QUAD $0xfc8341000000908a
+	QUAD $0x0001e0248c894806
+	QUAD $0x480000039b850f00
+	QUAD $0x4c0000023824848b
+	QUAD $0x894d000000e0a08d
+	QUAD $0x894cde89de894df7
+	QUAD $0x4c08246c894c2424
+	QUAD $0x247c894c10247489
+	QUAD $0x894820247c894818
+	BYTE $0x74
 	BYTE $0x24
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x0000025824848b48
-	QUAD $0xe900000180808b48
-	QUAD $0xf5fd0f66ffffff59
-	QUAD $0xfd0f66eec6700f66
-	QUAD $0x0f6655c8700f66c6
-	QUAD $0x0f66c16f0f66c8fd
-	QUAD $0x66c1fd0f6610d072
-	QUAD $0x820f05fa83c67e0f
-	QUAD $0x44e1894c0000016a
-	QUAD $0xc7f64003e383f389
-	QUAD $0x0f4800000004ba03
-	QUAD $0xdc2949f4894dda44
-	QUAD $0x48c26e0f66d6b70f
-	QUAD $0xc38348f3294ccb01
-	QUAD $0x148d4904e1c14804
-	QUAD $0x4ab70f3ec283480f
-	QUAD $0xc40f66d16e0f66d0
-	QUAD $0xf052c40f6601e052
-	QUAD $0x0f660312c40f6602
-	QUAD $0x0f66d1ef0f66c976
-	QUAD $0xfe15db0f6605d271
-	QUAD $0x48d0fd0f66000032
-	QUAD $0x000000dc840fdb85
-	QUAD $0x0000022824948948
-	QUAD $0x00021024947f0ff3
-	QUAD $0x000238249c894800
-	QUAD $0x00017824a4894c00
-	QUAD $0x00019824bc894c00
-	QUAD $0x00018824b4894c00
-	QUAD $0x00020824bc894800
-	QUAD $0x0002602484894c00
-	QUAD $0x7ec08548c8ff4800
-	QUAD $0x000238249c8b486e
-	QUAD $0x948b4804c3834800
-	QUAD $0xc283480000022824
-	QUAD $0x00024024ac8b4c40
-	QUAD $0x000250248c8b4c00
-	QUAD $0x00024824948b4c00
-	QUAD $0x000220249c8b4c00
-	QUAD $0x00026024848b4c00
-	QUAD $0x00020824bc8b4800
-	QUAD $0x00018824b48b4c00
-	QUAD $0x00019824bc8b4c00
-	QUAD $0x00017824a48b4c00
-	QUAD $0x021024846f0ff300
-	QUAD $0x4cffffff0ee90000
-	QUAD $0x4c0000026824a48b
-	BYTE $0x89
-	BYTE $0x24
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x0000025824848b48
-	QUAD $0xe900000180808b48
-	QUAD $0xc2700f66ffffff6d
-	QUAD $0x6f0f66c2fd0f6655
-	QUAD $0x0f6610d1720f66c8
-	QUAD $0x01b9ce7e0f66c8fd
-	QUAD $0x8d49f1294c000000
-	QUAD $0x0210248c89480e5f
-	QUAD $0x0228249c89480000
-	QUAD $0x00023824b4890000
-	QUAD $0x48e2894ce1014c00
-	QUAD $0xf631da014804e2c1
-	QUAD $0xfb8020e3801ab60f
-	QUAD $0x00000238249c8b01
-	QUAD $0x0ff1394800d38366
-	QUAD $0x249c89000000e584
-	QUAD $0x48ceff4800000238
-	QUAD $0x75eefe834810c283
-	QUAD $0xf42949eec08348cf
-	QUAD $0x023824b48bc08548
-	QUAD $0x0210248c8b480000
-	QUAD $0x0228249c8b480000
-	QUAD $0x24a4894c967f0000
-	QUAD $0x24a48b4c00000178
-	QUAD $0x2484894c00000268
-	QUAD $0x24bc894800000260
-	QUAD $0x24b4894c00000208
-	QUAD $0x24bc894c00000188
-	QUAD $0x2424894c00000198
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x00000228249c8b48
-	QUAD $0x00000210248c8b48
-	QUAD $0x4c0000023824b48b
-	QUAD $0x4c0000017824a48b
-	QUAD $0x4c0000019824bc8b
-	QUAD $0x480000018824b48b
-	QUAD $0x4c0000020824bc8b
-	QUAD $0x4c0000026024848b
-	QUAD $0x4c00000220249c8b
-	QUAD $0x4c0000024824948b
-	QUAD $0x4c00000250248c8b
-	QUAD $0x480000024024ac8b
-	QUAD $0x480000025824848b
-	QUAD $0xeae900000180808b
-	QUAD $0xe6c149db31fffffe
-	QUAD $0x75200e3744f64304
-	QUAD $0xfffff705e9df8907
-	QUAD $0xe9387d034166df29
-	QUAD $0x31e43145fffff6f9
-	QUAD $0x3145fffffea3e9f6
-	QUAD $0xfffffd2fe9f631e4
-	QUAD $0x0000024824948b4c
-	QUAD $0x0000020824a48b4c
-	QUAD $0x948b4cfffff9c0e9
-	QUAD $0xb48b480000024824
-	QUAD $0x24bc8b0000021024
-	QUAD $0x24bc8b4400000228
-	QUAD $0x24a48b4c00000188
-	QUAD $0xfff994e900000208
-	QUAD $0x000258248c8b48ff
-	QUAD $0x0000018081894800
-	QUAD $0x000000d824848b48
-	QUAD $0x000001d8248c8b48
-	QUAD $0x89ff3104eb88348b
-	QUAD $0x00000090816349ce
-	QUAD $0x0f00000094813941
-	QUAD $0x01488d000001338e
-	QUAD $0x4900000090898941
-	QUAD $0x8d4800000088898b
-	QUAD $0x000062c104c74004
-	QUAD $0x00019024948b4800
-	QUAD $0xc17c8904c1548900
-	QUAD $0x44c7480cc1748908
-	QUAD $0x394c0000000010c1
-	QUAD $0x950f000001d0249c
-	QUAD $0x414f746024440ac0
-	QUAD $0x4674c0846243b60f
-	QUAD $0x0002b8c8b60f0b3c
-	QUAD $0x84b60fc8440f0000
-	QUAD $0x0f0b3c0000027724
-	QUAD $0x8c8b48c1440fc0b6
-	QUAD $0xfb894c000001e024
-	QUAD $0x000116840fc98548
-	QUAD $0x0f00287980c03100
-	QUAD $0x00000445048dc095
-	QUAD $0x894c00000104e900
-	QUAD $0xbc8b4c18698b4dfe
-	QUAD $0xdff741000000e024
-	QUAD $0x504503414c458b41
-	QUAD $0x000090818b412878
-	QUAD $0xd76349584d8b4900
-	QUAD $0x01f024848b910489
-	QUAD $0x01b0248c8b480000
-	QUAD $0x1acbe9f789490000
-	QUAD $0x026824848b480000
-	QUAD $0x0000e0a08d4c0000
-	QUAD $0x2424894cce894d00
-	QUAD $0x74894c08246c894c
-	BYTE $0x24
-	BYTE $0x10
-	BYTE $0x4c
-	BYTE $0x89
-	BYTE $0x7c
-	BYTE $0x24
+	BYTE $0x28
+	CALL ·sqlite3UpsertDoUpdate(SB)
+	QUAD $0x0000017824bc8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x4100000090828b41
+	QUAD $0x8e0f000000948239
+	QUAD $0x4101488d000002d0
+	QUAD $0x8b49000000908a89
+	QUAD $0x489848000000888a
+	QUAD $0x09c104c74840048d
+	QUAD $0x013024948b000000
+	QUAD $0x44c708c154890000
+	QUAD $0xc748000000000cc1
+	QUAD $0x830000000010c144
+	QUAD $0x0f00000001c024bc
+	QUAD $0xb48b4c00000daa85
+	QUAD $0xb48b480000021824
+	QUAD $0x6a8b4d0000022824
+	QUAD $0x4c458b41dff74118
+	QUAD $0x8b41167850450341
+	QUAD $0x4d8b490000009082
+	QUAD $0x49910489d7634958
+	QUAD $0x24848b484aebf589
+	QUAD $0xe0a08d4c00000238
+	QUAD $0x894cd6894d000000
+	QUAD $0x4c08246c894c2424
+	QUAD $0x247c894c10247489
 	BYTE $0x18
 	CALL ·resizeResolveLabel(SB)
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x48000001f024848b
-	QUAD $0xe9000001b0248c8b
-	QUAD $0x24848b4800001a75
-	QUAD $0xe0a08d4c00000268
-	QUAD $0xbe41cd894d000000
-	QUAD $0x24bc8b4c00000062
-	QUAD $0x2424894c00000190
-	QUAD $0x74894c08246c894c
-	QUAD $0x4818247c894c1024
-	QUAD $0x2474894820247c89
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x00000220249c8b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0xc0b60ffffffe9fe9
-	QUAD $0x000000c024848948
-	QUAD $0x000000f824848b48
-	QUAD $0x000001a8248c8b48
-	QUAD $0x53b70f41013c8d44
-	QUAD $0x00000090818b415e
-	QUAD $0x4400000094813941
-	QUAD $0x0f0000017824bc89
-	QUAD $0x24848900001e818e
-	QUAD $0x488d984800000080
-	QUAD $0x0000009089894101
-	QUAD $0x4800000088898b49
-	QUAD $0xfd1ac104c740048d
-	QUAD $0x8b04c17c89440000
-	QUAD $0x7489000001c424b4
-	QUAD $0x019024b48b4808c1
-	QUAD $0x54890cc174890000
-	QUAD $0x24848948f08910c1
-	QUAD $0x249c394c00000208
-	QUAD $0x248c8b48000001d0
-	QUAD $0x0fd88949000000f0
-	QUAD $0x01f983000000b984
-	QUAD $0x0f410000008f850f
-	QUAD $0x5a850fc0841f42b6
-	QUAD $0xff3c428b4100000e
-	QUAD $0x00020824848948c0
-	QUAD $0x31450000008ce900
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x0000020824948b48
+	QUAD $0x4c0000016024943b
+	QUAD $0x48000001f8249c8b
+	QUAD $0x0f00000198248c8b
+	QUAD $0x24bc83000000c684
+	QUAD $0x9a850f01000000b8
+	QUAD $0xb0840fd285000000
+	QUAD $0x1f45b60f41000000
+	QUAD $0x00a1870f07f88348
+	QUAD $0x4d884101488d0000
+	QUAD $0x000198248c8b481f
+	QUAD $0x0000b08594894100
+	QUAD $0x314500000085e900
 	QUAD $0x840f00677d8041f6
-	QUAD $0xfff0e2e9fffff07e
-	QUAD $0x00026824848b48ff
+	QUAD $0xfffccce9fffffc70
+	QUAD $0x00023824848b48ff
 	QUAD $0x000000e0a08d4c00
-	QUAD $0x00004cbe41cd894d
+	QUAD $0x00004cbe41d5894d
 	QUAD $0x894cf631ff314500
 	QUAD $0x4c08246c894c2424
 	QUAD $0x247c894c10247489
@@ -11742,82 +10855,585 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 	BYTE $0x24
 	BYTE $0x28
 	CALL ·growOp3(SB)
-	QUAD $0x00000220249c8b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x428b41ffffefa7e9
-	QUAD $0x001d5a8d0fc8292c
-	QUAD $0x01708d3c428b4100
-	QUAD $0x0000020824b48948
-	QUAD $0xbc833c428941c801
-	QUAD $0x8b4c000000014024
-	QUAD $0x2275000000c024b4
-	QUAD $0x8b411c7405fe8341
-	QUAD $0x8489480000009081
-	QUAD $0xbc8b440000025824
-	QUAD $0x0dd0e90000017824
-	QUAD $0x0f803040f6410000
-	QUAD $0x8163490000010585
-	QUAD $0x9481394100000090
-	QUAD $0x7824bc8b44000000
-	QUAD $0x001b478e0f000001
-	QUAD $0x9089894101488d00
-	QUAD $0x0088898b49000000
+	QUAD $0x000001f024b48b48
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x848b48fffffba5e9
+	QUAD $0x453b41000000b824
+	QUAD $0xb824848b48107e2c
+	QUAD $0x412c458941000000
+	QUAD $0x008824bc83305589
+	QUAD $0x8348c0950f000000
+	QUAD $0x75000000015824bc
+	QUAD $0x3c850fc084c03102
+	QUAD $0x01d824bc8000000f
+	QUAD $0x0000a5840f000000
+	QUAD $0x3824948b48c1ff00
+	QUAD $0x00d0828b48000002
+	QUAD $0x894828708b480000
+	QUAD $0xf68548000000d0b2
+	QUAD $0x8b48000020b1840f
+	QUAD $0x8b48000002102494
+	QUAD $0xc8ff480000018082
+	QUAD $0x4800000180828948
+	QUAD $0xffffeb658f0fc085
+	QUAD $0x0000023824a48b4c
+	QUAD $0x00000198248c8948
+	QUAD $0x000001f024b48948
+	BYTE $0x4c
+	BYTE $0x89
+	BYTE $0x24
+	BYTE $0x24
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x000001f024b48b48
+	QUAD $0x00000198248c8b48
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x4c8b48ffffeb07e9
+	QUAD $0x24848b48c1ff5824
+	QUAD $0x00d0883b00000238
+	QUAD $0x000020168d0f0000
+	QUAD $0xc1634858244c8948
+	QUAD $0x248c8b4804e0c148
+	QUAD $0x0801548b000000e8
+	QUAD $0x48d1894801348b48
+	QUAD $0xffffff3d850ff685
+	QUAD $0x848b4800001fe9e9
+	QUAD $0xa08d4c0000023824
+	QUAD $0x41d5894d000000e0
+	QUAD $0xff314500000009be
+	QUAD $0x310000013024bc8b
+	QUAD $0x6c894c2424894cf6
+	QUAD $0x4c102474894c0824
+	QUAD $0x247c894818247c89
+	BYTE $0x20
+	BYTE $0x48
+	BYTE $0x89
+	BYTE $0x74
+	BYTE $0x24
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x1f458841c8fe55eb
+	QUAD $0xb085848b41c0b60f
+	QUAD $0x0824848948000000
+	QUAD $0xfffffc34e9000002
+	QUAD $0x03f883ff24448d41
+	QUAD $0x023824848b485b73
+	QUAD $0xa08d4ce6894d0000
+	QUAD $0x4cff8949000000e0
+	QUAD $0x08246c894c242489
+	QUAD $0x7c894c102474894c
+	BYTE $0x24
+	BYTE $0x18
+	CALL ·sqlite3UniqueConstraint(SB)
+	QUAD $0x0000017824bc8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0xb60f44fffffcb1e9
+	QUAD $0x000198248c8b48e0
+	QUAD $0xc889fffff8a7e900
+	QUAD $0xfc4c840f04fc8341
+	QUAD $0x0001c024bc83ffff
+	QUAD $0x00000c01850f0000
+	QUAD $0x0000021824948b48
+	QUAD $0x0000023824ac8b4c
+	QUAD $0x0000022824b48b48
+	QUAD $0x46f64100000c20e9
+	QUAD $0x00000aee840f8030
+	QUAD $0x0000014024bc3948
+	QUAD $0x8b4100000de1850f
+	QUAD $0x24bc83000000908a
+	QUAD $0x89840f0000000128
+	QUAD $0x4024848b48fffffb
+	QUAD $0x855e40b70f000001
+	QUAD $0x4cfffffb75840fc0
+	QUAD $0x890000011824a489
+	QUAD $0x894800000190249c
+	QUAD $0x000128248c8b48ce
+	QUAD $0x00d8248c89c1ff00
+	QUAD $0xe183634fb70f0000
+	QUAD $0x948b4802f9836603
+	QUAD $0x94440f0000020824
+	QUAD $0x5489480000016024
+	QUAD $0x24b48948c6014824
+	QUAD $0x24848b48000001e0
+	QUAD $0x80888b4800000210
+	QUAD $0x01702484c7000001
+	QUAD $0xff31000000350000
+	QUAD $0x0000014024848b48
+	QUAD $0x24bc894840408b48
+	QUAD $0xf83c8b4c000001b0
+	QUAD $0x75b60f45006d8b4d
+	QUAD $0x0000cdbdb60f4164
+	QUAD $0x0000018024bc8900
+	QUAD $0x0000023824848b48
+	QUAD $0x48000000e0a08d4c
+	QUAD $0x480000021024848b
+	QUAD $0x894c000001808889
+	QUAD $0x89440000011024a4
+	QUAD $0x894c0000013c24b4
+	QUAD $0x894c0000010024bc
+	QUAD $0x4c08246c894c2424
+	QUAD $0x247c894c10247489
+	BYTE $0x18
+	BYTE $0x48
+	BYTE $0x89
+	BYTE $0x7c
+	BYTE $0x24
+	BYTE $0x20
+	CALL ·sqlite3FindCollSeq(SB)
+	QUAD $0x1024848b48c18949
+	QUAD $0x0180888b48000002
+	QUAD $0x00018024bc830000
+	QUAD $0x48c9854d7f750000
+	QUAD $0x740000021824948b
+	QUAD $0x7375001879834907
+	QUAD $0x0000021024848b48
+	QUAD $0x4c00000180888948
+	QUAD $0x4c0000011024a48b
+	QUAD $0x440000022824ac8b
+	QUAD $0x4d0000013c24b48b
+	QUAD $0x010024bc8b48cf89
+	QUAD $0x894c2424894c0000
+	QUAD $0x102474894c08246c
+	QUAD $0x7c894818247c894c
+	BYTE $0x24
+	BYTE $0x20
+	CALL ·sqlite3GetCollSeq(SB)
+	QUAD $0x0000021824948b48
+	QUAD $0x1024848b48c18949
+	QUAD $0x0180888b48000002
+	QUAD $0x24948b4808eb0000
+	QUAD $0x24948b4c00000218
+	QUAD $0x24b48b4400000230
+	QUAD $0x24bc8b4800000170
+	QUAD $0x24b48b48000001b0
+	QUAD $0x08468b4800000140
+	QUAD $0x5e46b70f781cb70f
+	QUAD $0x848b48c73948c8ff
+	QUAD $0x84440f000001e024
+	QUAD $0x8489480000013424
+	QUAD $0x0036b8000001e024
+	QUAD $0x42f6f0440f440000
+	QUAD $0x017024b489442030
+	QUAD $0x00000239850f0000
+	QUAD $0x24bc0344fbbf0f44
+	QUAD $0x24448b48000000d8
+	QUAD $0x90828b4138348d48
+	QUAD $0x0094823941000000
+	QUAD $0x000001388e0f0000
+	QUAD $0x8941017a8dd06348
+	QUAD $0xba8b4900000090ba
+	QUAD $0x52148d4800000088
+	QUAD $0xd744c766d7348844
+	QUAD $0x04d77c8944000002
+	QUAD $0x000001e024848b4c
+	QUAD $0xd7748908d7448944
+	QUAD $0x000010d744c7480c
+	QUAD $0x490001d744c60000
+	QUAD $0x327500677a80128b
+	QUAD $0x000001ab880fc085
+	QUAD $0x4800000088928b49
+	QUAD $0x348d4c40048d4898
+	QUAD $0x850f0001c27c80c2
+	QUAD $0x74c9854d00000134
+	QUAD $0x46c641104e894d09
+	QUAD $0x0220248c8b4cfe01
+	QUAD $0x022824ac8b4c0000
+	QUAD $0x01f8249c8b4c0000
+	QUAD $0x000190249c8b0000
+	QUAD $0x00011824a48b4c00
+	QUAD $0x0001b024bc8b4800
+	QUAD $0x0000009082634900
+	QUAD $0x928b49127ec08548
+	QUAD $0x40348d4800000088
+	QUAD $0x480090eaf244c766
+	QUAD $0x014024948b48c7ff
+	QUAD $0x39485e52b70f0000
+	QUAD $0x00017824bc8b4cd7
+	QUAD $0x4800000e33830f00
+	QUAD $0x538f0fc98548c9ff
+	QUAD $0x3824a48b4cfffffd
+	QUAD $0xb024bc8948000002
+	BYTE $0x01
+	BYTE $0x00
+	BYTE $0x00
+	BYTE $0x4c
+	BYTE $0x89
+	BYTE $0x24
+	BYTE $0x24
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x000001b024bc8b48
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x0000021024848b48
+	QUAD $0xe900000180888b48
+	QUAD $0x24848b48fffffd16
+	QUAD $0x8088894800000210
+	QUAD $0x1024a48b4c000001
+	QUAD $0x8b48d5894d000001
+	QUAD $0x894c000001e024bc
+	QUAD $0x894c00000180248c
+	QUAD $0x4c08246c894c2424
+	QUAD $0x247c894c10247489
+	QUAD $0x894820247c894818
+	BYTE $0x74
+	BYTE $0x24
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x00000180248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x00000210248c8b48
+	QUAD $0xe900000180898b48
+	QUAD $0x24848b48fffffe9f
+	QUAD $0x8088894800000210
+	QUAD $0x1024a48b4c000001
+	QUAD $0x894dd5894d000001
+	QUAD $0x894cfffffffebfcf
+	QUAD $0x4c08246c894c2424
+	QUAD $0x247c894c10247489
+	BYTE $0x18
+	BYTE $0x48
+	BYTE $0x89
+	BYTE $0x7c
+	BYTE $0x24
+	BYTE $0x20
+	CALL ·vdbeChangeP4Full(SB)
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021024848b48
+	QUAD $0xe900000180888b48
+	QUAD $0x90828b41fffffe7f
+	QUAD $0xfe47e9c8ff000000
+	QUAD $0x0180248c894cffff
+	QUAD $0x00013c249c890000
+	QUAD $0x00b1880fdb856600
+	QUAD $0x3c2484bf0f480000
+	QUAD $0xa024848948000001
+	QUAD $0x1824848b48000000
+	QUAD $0x4808408b48000002
+	QUAD $0x0f000000a8248489
+	QUAD $0xbc8366000000b284
+	QUAD $0x820f050000013c24
+	QUAD $0x24bc8366000000b3
+	QUAD $0xc0820f110000013c
+	QUAD $0xa024948b48000000
+	QUAD $0x0fe683d689000000
+	QUAD $0x0f0000013c2484f6
+	QUAD $0x440f4800000010b8
+	QUAD $0x24b48948d08948f0
+	QUAD $0x48f02948000000d0
+	QUAD $0x48000000e0248489
+	QUAD $0x6824448948f0428d
+	QUAD $0x000000a824848b48
+	QUAD $0x8948000000fe0548
+	QUAD $0xf3c0ef0f66702444
+	QUAD $0x0000010024847f0f
+	QUAD $0xabe97824447f0ff3
+	QUAD $0x3024948b4c000000
+	QUAD $0x7024b48b44000002
+	QUAD $0xb024bc8b48000001
+	QUAD $0x80248c8b4c000001
+	QUAD $0x013c249c8b000001
+	QUAD $0xc7fffffcd2e90000
+	QUAD $0x0000000001002484
+	QUAD $0x4800000399e90000
+	QUAD $0x00000000e02484c7
+	QUAD $0x01002484c7000000
+	QUAD $0xf8e9000000000000
+	QUAD $0xe02484c748000002
+	QUAD $0xc700000000000000
+	QUAD $0x0000000001002484
+	QUAD $0x48000001b0e90000
+	QUAD $0x4c207fc98548c9ff
+	QUAD $0x4c0000023824a48b
+	BYTE $0x89
+	BYTE $0x24
+	BYTE $0x24
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x0000021024848b48
+	QUAD $0x4800000180888b48
+	QUAD $0x448148f068244483
+	QUAD $0x0ff3000001007024
+	QUAD $0x8c6f0ff37824446f
+	QUAD $0x548b480000010024
+	QUAD $0x0f668042b70f7024
+	QUAD $0xffff7082b70fd06e
+	QUAD $0x610f66d86e0f66ff
+	QUAD $0xffffff6082b70fda
+	QUAD $0x5082b70fd06e0f66
+	QUAD $0x66e06e0f66ffffff
+	QUAD $0x0fe3620f66e2610f
+	QUAD $0x0f66ffffff4082b7
+	QUAD $0xffff3082b70fd06e
+	QUAD $0x610f66d86e0f66ff
+	QUAD $0xffffff2082b70fda
+	QUAD $0x1082b70fd06e0f66
+	QUAD $0x66e86e0f66ffffff
+	QUAD $0x66eb620f66ea610f
+	QUAD $0x0f6602b70fec6c0f
+	QUAD $0x0f66f042b70fd06e
+	QUAD $0xb70fda610f66d86e
+	QUAD $0xb70fd06e0f66e042
+	QUAD $0x0f66e06e0f66d042
+	QUAD $0xb70fe3620f66e261
+	QUAD $0xb70fd06e0f66c042
+	QUAD $0x0f66d86e0f66b042
+	QUAD $0x0f66a042b70fda61
+	QUAD $0x0f669042b70fd06e
+	QUAD $0x0f66f2610f66f06e
+	QUAD $0x0f66f46c0f66f362
+	QUAD $0x0f66eaef0f66d276
+	QUAD $0x66f2ef0f6605d571
+	QUAD $0x156f0f6605d6710f
+	QUAD $0xeadb0f6600004303
+	QUAD $0xac7f0ff3e9fd0f66
+	QUAD $0xdb0f660000010024
+	QUAD $0x7f0ff3f0fd0f66f2
+	QUAD $0x6824448b48782474
+	QUAD $0x000000d024843948
+	QUAD $0x0ff3fffffe99850f
+	QUAD $0xf30000010024846f
+	QUAD $0xfd0f6678244c6f0f
+	QUAD $0x0f66eec1700f66c8
+	QUAD $0x6655c8700f66c1fd
+	QUAD $0x66c16f0f66c8fd0f
+	QUAD $0xc1fd0f6610d0720f
+	QUAD $0x00010024847e0f66
+	QUAD $0x000000d024bc8300
+	QUAD $0x480000012c820f05
+	QUAD $0x48000000e024848b
+	QUAD $0x89000000a024b48b
+	QUAD $0x3c2484f603e783f7
+	QUAD $0x000004ba03000001
+	QUAD $0xf28948fa440f4800
+	QUAD $0xe024948948fa2948
+	QUAD $0x002494b70f000000
+	QUAD $0xf3c26e0f66000001
+	QUAD $0x0000010024847f0f
+	QUAD $0x8348f72948c70148
+	QUAD $0x4878247c894804c7
+	QUAD $0xa824948b4804e0c1
+	QUAD $0x8348d00148000000
+	QUAD $0x00d0248489483ec0
+	QUAD $0x48c9ff4837eb0000
+	QUAD $0x24a48b4c207fc985
+	QUAD $0x2424894c00000238
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x0000021024848b48
+	QUAD $0x4800000180888b48
+	QUAD $0x8483480478244483
+	QUAD $0x0ff340000000d024
+	QUAD $0x480000010024846f
+	QUAD $0x0f000000d024948b
+	QUAD $0x66d06e0f66d042b7
+	QUAD $0xc40f6601e052c40f
+	QUAD $0x0312c40f6602f052
+	QUAD $0xd1ef0f66c9760f66
+	QUAD $0xdb0f6605d2710f66
+	QUAD $0xfd0f66000041ad15
+	QUAD $0x010024947f0ff3d0
+	QUAD $0x0078247c83480000
+	QUAD $0x0ff3ffffff71850f
+	QUAD $0x6600000100248c6f
+	QUAD $0xc1fd0f6655c1700f
+	QUAD $0xd1720f66c86f0f66
+	QUAD $0x7e0f66c8fd0f6610
+	QUAD $0x8b4800000100248c
+	QUAD $0x8948000000e024b4
+	QUAD $0x948b4804e0c148f0
+	QUAD $0x44b60f000000a824
+	QUAD $0x848b013c20240e02
+	QUAD $0xd083660000010024
+	QUAD $0x0000010024848900
+	QUAD $0x24843b4801468d48
+	QUAD $0xc1484574000000a0
+	QUAD $0x00a824948b4804e0
+	QUAD $0x240e0244b60f0000
+	QUAD $0x010024848b013c20
+	QUAD $0x848900d083660000
+	QUAD $0x848b480000010024
+	QUAD $0xc08348000000e024
+	QUAD $0x0000e02484894802
+	QUAD $0x0000a024843b4800
+	QUAD $0xa024848b484b7500
+	QUAD $0x4804e0c148000000
+	QUAD $0xf6000000a824948b
+	QUAD $0x00d7850f200e0244
+	QUAD $0x000100249c8b0000
+	QUAD $0x00023024948b4c00
+	QUAD $0x00017024b48b4400
+	QUAD $0x0001b024bc8b4800
+	QUAD $0x000180248c8b4c00
+	QUAD $0x01b8fffff8dee900
+	QUAD $0xa024842b48000000
+	QUAD $0x7824448948000000
+	QUAD $0x000000a824848b48
+	QUAD $0x248489480ec08348
+	QUAD $0x24948b48000000d0
+	QUAD $0x24448b48000000e0
+	QUAD $0x04e2c148d0014878
+	QUAD $0x000000d024940348
+	QUAD $0x20e3801ab60ff631
+	QUAD $0x010024bc8b01fb80
+	QUAD $0xbc8900d783660000
+	QUAD $0xf039480000010024
+	QUAD $0xff48ffffff4d840f
+	QUAD $0xfe834810c28348ce
+	QUAD $0x48eec18348cf75ee
+	QUAD $0x48000000e024b429
+	QUAD $0x24a48b4ca07fc985
+	QUAD $0x2424894c00000238
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x0000021024848b48
+	QUAD $0xe900000180888b48
+	QUAD $0x3c249c8bffffff7b
+	QUAD $0x0100249c2b000001
+	QUAD $0x021824848b480000
+	QUAD $0x11e9385803660000
+	QUAD $0x0090826349ffffff
+	QUAD $0x0000948239410000
+	QUAD $0x8d00000b428e0f00
+	QUAD $0x0000908a89410148
+	QUAD $0x000000888a8b4900
+	QUAD $0x57c104c740048d48
+	QUAD $0x01c024948b000000
+	QUAD $0xc74804c154890000
+	QUAD $0x480000000108c144
+	QUAD $0x0000000010c144c7
+	QUAD $0x00000228249c8b4c
+	QUAD $0x4100000090828b41
+	QUAD $0x8b44000000948239
+	QUAD $0x8b480000013824bc
+	QUAD $0x8e0f000001f024b4
+	QUAD $0x3424848900000b33
+	QUAD $0x01488d9848000001
+	QUAD $0x49000000908a8941
+	QUAD $0x8d48000000888a8b
+	QUAD $0x3f43056e0f664004
+	QUAD $0x48c1047f0ff30000
+	QUAD $0x0000000010c144c7
+	QUAD $0x41d7f741186a8b4d
+	QUAD $0x0f504503414c458b
+	QUAD $0x828b41000006dd88
+	QUAD $0x584d8b4900000090
+	QUAD $0x09e9910489d76349
+	QUAD $0x0090826349000007
+	QUAD $0x0000948239410000
+	QUAD $0x00020824948b4800
+	QUAD $0x8d00000b258e0f00
+	QUAD $0x0000908a89410148
+	QUAD $0x000000888a8b4900
+	QUAD $0x8fc104c740048d48
+	QUAD $0x8904c15c89000000
+	QUAD $0x000cc144c708c154
+	QUAD $0x10c144c748000000
+	QUAD $0x908a8b4100000000
+	QUAD $0x012824bc83000000
+	QUAD $0xfff058840f000000
+	QUAD $0x000000948a3941ff
+	QUAD $0x634800000bd78e0f
+	QUAD $0x908a894101488dc1
+	QUAD $0x00888a8b49000000
 	QUAD $0x04c740048d480000
-	QUAD $0x7c89440000008fc1
-	QUAD $0x020824948b4804c1
-	QUAD $0x44c708c154890000
-	QUAD $0xc748000000000cc1
-	QUAD $0x410000000010c144
-	QUAD $0xbc8300000090818b
-	QUAD $0x8b4c000000014024
-	QUAD $0x840f000000c024b4
-	QUAD $0x94813941ffffff69
-	QUAD $0x001b488e0f000000
-	QUAD $0x894101488d984800
-	QUAD $0x898b490000009089
-	QUAD $0x40048d4800000088
-	QUAD $0x4800000036c104c7
-	QUAD $0x890000020824948b
-	QUAD $0x01c424948b04c154
-	QUAD $0x8b4808c154890000
-	QUAD $0x5489000001402494
-	QUAD $0x0010c144c7480cc1
-	QUAD $0x0090896349000000
-	QUAD $0xbc8b44c985480000
-	QUAD $0x8c89480000017824
-	QUAD $0xcf8e0f0000025824
-	QUAD $0x0088818b4900000c
-	QUAD $0xc766490c8d480000
-	QUAD $0x0cb8e90090eac844
-	QUAD $0x01d0249c394c0000
-	QUAD $0x017824bc8b440000
-	QUAD $0x00000299840f0000
-	QUAD $0x000001d024848b48
-	QUAD $0x86840f005e788366
-	QUAD $0x020824948b000002
-	QUAD $0x948948c031450000
-	QUAD $0xb70f410000026024
-	QUAD $0x48ffffffffbf6073
-	QUAD $0x00000102840ff685
-	QUAD $0x000001d024848b48
-	QUAD $0x34b70f4608408b48
-	QUAD $0xceff4808638b4d40
-	QUAD $0x0000002eb8ed3145
-	QUAD $0xd4840f6c343b4766
-	QUAD $0x840fee394c000000
-	QUAD $0x48c5ff49000000ce
-	QUAD $0x848b48e375fec083
-	QUAD $0x0025480000026824
-	QUAD $0x0180888b48fe0000
-	QUAD $0x8948e9c183480000
-	QUAD $0xc985480000018088
-	QUAD $0x021024a4894cb97f
-	QUAD $0x026824a48b4c0000
-	QUAD $0x02582484894c0000
-	QUAD $0x023824b489480000
-	QUAD $0x3024b48944660000
-	QUAD $0x2824ac894c000002
+	QUAD $0x948b4800000036c1
+	QUAD $0xc154890000020824
+	QUAD $0x0000013424948b04
+	QUAD $0x24948b4808c15489
+	QUAD $0x0cc1548900000128
+	QUAD $0x00000010c144c748
+	QUAD $0x000000908a634900
+	QUAD $0xffeff08e0fc98548
+	QUAD $0x00000088828b49ff
+	QUAD $0x66490c8d48ca8948
+	QUAD $0x89480090eac844c7
+	QUAD $0x8b48ffffefd3e9d1
+	QUAD $0x8b480000022824b4
+	QUAD $0xc085480000009086
+	QUAD $0x012040c6c6440f48
+	QUAD $0x0000014824848b48
+	QUAD $0x014824848948c0ff
+	QUAD $0x021824948b480000
+	QUAD $0x023824ac8b4c0000
+	QUAD $0x018c24bc8b440000
+	QUAD $0x00b824848b480000
+	QUAD $0x01e0248c8b480000
+	QUAD $0x24bc83f8bf0f0000
+	QUAD $0x480f740000000128
+	QUAD $0x00000000f824bc83
+	QUAD $0xc03100000805850f
+	QUAD $0x000001f0248c8b48
+	QUAD $0x00000140248c3948
+	QUAD $0x4900758949c0940f
+	QUAD $0xf8248c8b48085589
+	QUAD $0x45104d8949000000
+	QUAD $0x98248c8b48187d89
+	QUAD $0x48204d8941000000
+	QUAD $0x4100000208248c8b
+	QUAD $0x41307d8941284d89
+	QUAD $0x41000000003845c7
+	QUAD $0x41000000054045c7
+	QUAD $0x4d505d8941484589
+	QUAD $0x894c000000e0a58d
+	BYTE $0x24
+	BYTE $0x24
+	BYTE $0x4c
+	BYTE $0x89
+	BYTE $0x6c
+	BYTE $0x24
+	BYTE $0x08
+	CALL ·sqlite3GenerateRowDelete_block(SB)
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x01000001c82484c7
+	QUAD $0x7824bc8b4c000000
+	QUAD $0xffffef77e9000001
+	QUAD $0xffea6be9ce89ff31
+	QUAD $0x000158249c394cff
+	QUAD $0x49ffffddb3850f00
+	BYTE $0x8b
+	BYTE $0x02
+	BYTE $0x80
+	BYTE $0x78
+	BYTE $0x67
+	BYTE $0x00
+	LEAQ ·engine_rodata+33176(SB), AX
+	QUAD $0x00b0248463481775
+	QUAD $0xc14840048d480000
+	QUAD $0x00008882034903e0
+	QUAD $0x000000908a8b4100
+	QUAD $0xffffdd7de9084889
+	QUAD $0x0000021024848b48
+	QUAD $0x4800000180808b48
+	QUAD $0x480000015824948b
+	QUAD $0x840fd2854820528b
+	QUAD $0x003a834800000373
+	QUAD $0x834800000369840f
+	QUAD $0x00035e840f00387a
+	QUAD $0xad840f00297a8000
+	QUAD $0x8548c8ff48000009
+	QUAD $0x3824a48b4ccc7fc0
+	QUAD $0x0824948948000002
 	BYTE $0x02
 	BYTE $0x00
 	BYTE $0x00
@@ -11830,38 +11446,47 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 #else
 	CALL ·host_poll(SB)
 #endif
+	QUAD $0x0000020824948b48
+	QUAD $0x00000198248c8b48
+	QUAD $0x000001f8249c8b4c
 	QUAD $0x0000022824ac8b4c
-	QUAD $0x0000021024a48b4c
-	QUAD $0x00023024b4b70f44
-	QUAD $0x00023824b48b4800
-	QUAD $0x8b4cffffffffbf00
-	QUAD $0x8b48000002582484
-	QUAD $0x8b44000002602494
-	QUAD $0x8b4c0000017824bc
-	QUAD $0x8b4c00000220249c
-	QUAD $0x8b4c000002482494
-	QUAD $0x8b4800000250248c
-	QUAD $0x1ce900000240249c
-	QUAD $0x8d49ef8944ffffff
-	QUAD $0x0000908163491034
-	QUAD $0x0000009481394100
-	QUAD $0x488d000000c88e0f
-	QUAD $0x0000009089894101
-	QUAD $0x4800000088898b49
-	QUAD $0x005fc104c740048d
-	QUAD $0x8904c17c89440000
-	QUAD $0x480cc1748908c17c
-	QUAD $0x0000000010c144c7
-	QUAD $0xd024848b48c0ff49
-	QUAD $0x495e40b70f000001
-	QUAD $0x000000fd830fc039
-	QUAD $0x0000026824848b48
-	QUAD $0x8b48fe0000002548
-	QUAD $0xc9ff480000018088
-	QUAD $0x4800000180888948
-	QUAD $0xfffffe618f0fc985
-	QUAD $0x0000026824a48b4c
-	QUAD $0x000002582484894c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x0000021024848b48
+	QUAD $0xe900000180808b48
+	QUAD $0x0004bc41ffffff67
+	QUAD $0x48ffffea76e90000
+	QUAD $0x660000014024848b
+	QUAD $0xf20c840f005e7883
+	QUAD $0x00020824848bffff
+	QUAD $0x0001702484894800
+	QUAD $0x0190249c89f63100
+	QUAD $0x011824a4894c0000
+	QUAD $0x41607fb70f440000
+	QUAD $0xff854dffffffffb8
+	QUAD $0x000001e024b48948
+	QUAD $0x8b4800000109840f
+	QUAD $0x8b48000001402484
+	QUAD $0x8b48700cb70f0840
+	QUAD $0x84c748cfff49087f
+	QUAD $0x000000000001b024
+	QUAD $0x8b480000002eb800
+	QUAD $0x3b66000001b02494
+	QUAD $0x000000cc840f570c
+	QUAD $0x0000c6840fd73949
+	QUAD $0xfec08348c2ff4800
+	QUAD $0x01b024948948e475
+	QUAD $0x0180248c89660000
+	QUAD $0x0210248c8b480000
+	QUAD $0x000180818b480000
+	QUAD $0x818948e9c0834800
+	QUAD $0x248cb70f00000180
+	QUAD $0x7fc0854800000180
+	QUAD $0x00023824a48b4ca0
+	QUAD $0x00011024bc894c00
+	QUAD $0x0000d824bc894800
+	BYTE $0x00
 	BYTE $0x4c
 	BYTE $0x89
 	BYTE $0x24
@@ -11871,83 +11496,513 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 #else
 	CALL ·host_poll(SB)
 #endif
-	QUAD $0x0000025824848b4c
-	QUAD $0x0000026024948b48
-	QUAD $0x0000017824bc8b44
-	QUAD $0x00000220249c8b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x00000240249c8b48
-	QUAD $0x848b48fffffe0be9
-	QUAD $0xa08d4c0000026824
-	QUAD $0x41cd894d000000e0
-	QUAD $0x84894c0000005fbe
-	QUAD $0x24894c0000025824
-	QUAD $0x894c08246c894c24
-	QUAD $0x18247c894c102474
-	QUAD $0x74894820247c8948
+	QUAD $0x000000d824bc8b48
+	QUAD $0x00000180248cb70f
+	QUAD $0x0000011024bc8b4c
+	QUAD $0x8b48ffffffffb841
+	QUAD $0x8b4c000001e024b4
+	QUAD $0x9c8b0000011824a4
+	QUAD $0x9c8b4c0000019024
+	QUAD $0xac8b4c000001f824
+	QUAD $0x8c8b4c0000022824
+	QUAD $0x948b4c0000022024
+	QUAD $0xb48b4c0000023024
+	QUAD $0xff1de90000021824
+	QUAD $0x848b48d08941ffff
+	QUAD $0xc601480000017024
+	QUAD $0x4100000090826349
+	QUAD $0x8e0f000000948239
+	QUAD $0x4101488d000000e9
+	QUAD $0x8b49000000908a89
+	QUAD $0x048d48000000888a
+	QUAD $0x0000005fc104c740
+	QUAD $0xc144894404c15c89
+	QUAD $0x44c7480cc1748908
+	QUAD $0x8b480000000010c1
+	QUAD $0xff48000001e024b4
+	QUAD $0x00014024848b48c6
+	QUAD $0xc639485e40b70f00
+	QUAD $0x000001f024bc8b48
+	QUAD $0x0000017824bc8b4c
+	QUAD $0x8b48fffff046830f
+	QUAD $0x8b4800000210248c
+	QUAD $0xc8ff480000018081
+	QUAD $0x4800000180818948
+	QUAD $0xfffffe388f0fc085
+	QUAD $0x0000023824a48b4c
+	QUAD $0x000001e024b48948
+	BYTE $0x4c
+	BYTE $0x89
+	BYTE $0x24
+	BYTE $0x24
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x000001e024b48b48
+	QUAD $0x0000011824a48b4c
+	QUAD $0x4800000190249c8b
+	QUAD $0x4c000001f024bc8b
+	QUAD $0x4c000001f8249c8b
+	QUAD $0x4c0000022824ac8b
+	QUAD $0x4c00000220248c8b
+	QUAD $0x4c0000023024948b
+	QUAD $0xe90000021824b48b
+	QUAD $0x24848b48fffffdd3
+	QUAD $0xe0a08d4c00000238
+	QUAD $0xbe41d5894d000000
+	QUAD $0x44df89410000005f
+	QUAD $0x894c2424894cc789
+	QUAD $0x102474894c08246c
+	QUAD $0x7c894818247c894c
+	BYTE $0x24
+	BYTE $0x20
+	BYTE $0x48
+	BYTE $0x89
+	BYTE $0x74
 	BYTE $0x24
 	BYTE $0x28
 	CALL ·growOp3(SB)
-	QUAD $0x0000025824848b4c
-	QUAD $0x0000026024948b48
-	QUAD $0x0000017824bc8b44
-	QUAD $0x00000220249c8b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x00000240249c8b48
-	QUAD $0x818b41fffffeebe9
-	QUAD $0x2484894800000090
-	QUAD $0x4024bc8300000258
-	QUAD $0x09ec840f00000001
-	QUAD $0x01d024848b480000
-	QUAD $0xc0855e40b70f0000
-	QUAD $0x0f41000009d8840f
-	QUAD $0x836603e183634bb7
-	QUAD $0x0208248c8b4802f9
-	QUAD $0x0190248c440f0000
-	QUAD $0x01d8248c89480000
-	QUAD $0x0258248c8b480000
-	QUAD $0x248c8948c1010000
-	QUAD $0x24848b4800000258
-	QUAD $0x0000254800000268
-	QUAD $0x026024848948fe00
-	QUAD $0x000180888b480000
-	QUAD $0x000002302484c700
-	QUAD $0x4ced314500000035
-	QUAD $0x49000001d024848b
-	QUAD $0x3824ac894c40408b
-	QUAD $0x4de83c8b4e000002
-	QUAD $0x416475b60f452a8b
-	QUAD $0x89000000cdbdb60f
-	QUAD $0x8b480000021024bc
-	QUAD $0x8d4c000002682484
-	QUAD $0x848b48000000e0a0
-	QUAD $0x8889480000026024
-	QUAD $0x24a4894c00000180
-	QUAD $0x24b4894400000228
-	QUAD $0x24bc894c00000198
-	QUAD $0x2424894c00000188
+	QUAD $0x0000011824a48b4c
+	QUAD $0x4c00000190249c8b
+	QUAD $0x4c000001f8249c8b
+	QUAD $0x4c0000022824ac8b
+	QUAD $0x4c00000220248c8b
+	QUAD $0x4c0000023024948b
+	QUAD $0xe90000021824b48b
+	QUAD $0x248c8b48fffffecd
+	QUAD $0x8081894800000210
+	QUAD $0xb024848b48000001
+	QUAD $0x634901788d000000
+	QUAD $0x8239410000009082
+	QUAD $0x07cd8e0f00000094
+	QUAD $0x8a894101488d0000
+	QUAD $0x888a8b4900000090
+	QUAD $0x4840048d48000000
+	QUAD $0x8900000009c104c7
+	QUAD $0x000cc144c708c17c
+	QUAD $0x10c144c748000000
+	QUAD $0x90828b4100000000
+	QUAD $0x79800a8b49000000
+	BYTE $0x67
+	BYTE $0x00
+	LEAQ ·engine_rodata+33176(SB), CX
+	QUAD $0x0088248c63481775
+	QUAD $0xc148490c8d480000
+	QUAD $0x0000888a034903e1
+	QUAD $0x882484c708418900
+	QUAD $0x4800000000000000
+	QUAD $0xe900000198248c8b
+	QUAD $0x24948b48ffffec84
+	QUAD $0x808a894800000210
+	QUAD $0xb48b4cc189000001
+	QUAD $0xbc8b480000021824
+	QUAD $0xea12e9000001f024
+	QUAD $0x894830758b41ffff
+	QUAD $0xf1010000020824b4
+	QUAD $0x2c458941304d8941
+	QUAD $0x848b48ffffe9d8e9
+	QUAD $0xa08d4c0000023824
+	QUAD $0x4cd6894d000000e0
+	QUAD $0x08246c894c242489
+	QUAD $0x7c894c102474894c
+	BYTE $0x24
+	BYTE $0x18
+	CALL ·resizeResolveLabel(SB)
+	QUAD $0x000001f024b48b48
+	QUAD $0x00000228249c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x8941cfff4c7b8b41
+	QUAD $0x4c00487e83484c7b
+	QUAD $0x8900000238248c8b
+	QUAD $0x8b480000013824bc
+	QUAD $0x8c8b000001e02484
+	QUAD $0x496074000001a824
+	QUAD $0x3941000000908263
+	QUAD $0xf88e0f0000009482
+	QUAD $0x894101488d000006
+	QUAD $0x8a8b49000000908a
+	QUAD $0x40048d4800000088
+	QUAD $0x4800000033c104c7
+	QUAD $0x89000000c824948b
+	QUAD $0xc708c17c8904c154
+	QUAD $0x48000000000cc144
+	QUAD $0x0000000010c144c7
+	QUAD $0x000001e024848b48
+	QUAD $0x29000001a8248c8b
+	QUAD $0x0005ad8e0fc085c8
+	QUAD $0x0001e02484894800
+	QUAD $0x800a8b49c1634800
+	BYTE $0x79
+	BYTE $0x67
+	BYTE $0x00
+	BYTE $0x4c
+	BYTE $0x8d
+	BYTE $0x24
+	BYTE $0x40
+	LEAQ ·engine_rodata+33176(SB), AX
+	QUAD $0x0000e5048d4a0f75
+	QUAD $0x0000888203490000
+	QUAD $0x0250b70f08b60f00
+	QUAD $0x000000012824bc83
+	QUAD $0x57840f8ff9800975
+	QUAD $0xa824948966000005
+	BYTE $0x01
+	BYTE $0x00
+	BYTE $0x00
+	BYTE $0x44
+	BYTE $0x0f
+	BYTE $0xb6
+	BYTE $0xf1
+	LEAQ ·engine_rodata+12736(SB), DX
+	QUAD $0x8b0375011604f641
+	QUAD $0x8b4410708b480878
+	QUAD $0x94890150be0f0478
+	QUAD $0xfdfa83000000c824
+	QUAD $0xb024b48948d66348
+	QUAD $0x48d6450f48000001
+	QUAD $0x8b00000170249489
+	QUAD $0x000090828b410c70
+	QUAD $0x0000009482394100
+	QUAD $0x6348000003928e0f
+	QUAD $0x909a8941015a8dd0
+	QUAD $0x0088828b4d000000
+	QUAD $0x884152148d480000
+	QUAD $0x02d044c74166d00c
+	QUAD $0x4104d07c89450000
+	QUAD $0xd074894108d07c89
+	QUAD $0x000010d044c7490c
+	QUAD $0x0001d044c6410000
+	QUAD $0x00677d80412a8b4d
+	QUAD $0x0f000000c824bc8b
+	QUAD $0x0fc08500000acb85
+	QUAD $0x4c98480000044c88
+	QUAD $0x4d03e6c14940348d
+	QUAD $0x844000000088b203
+	QUAD $0x00017e80414479ff
+	QUAD $0x840ffdff80403d75
+	QUAD $0x24848b4800000433
+	QUAD $0x48c08548000001b0
+	QUAD $0x0f000001f024b48b
+	QUAD $0x4689490000043384
+	QUAD $0xff8040017e884110
+	QUAD $0xff00000421850ff4
+	QUAD $0x4c00000419e91840
+	QUAD $0x4d0000018024a489
+	QUAD $0x894d000000e0a18d
+	QUAD $0x00017024bc8b4cd5
+	QUAD $0x6c894c2424894c00
+	QUAD $0x4c102474894c0824
+	QUAD $0x247c894818247c89
+	BYTE $0x20
+	CALL ·vdbeChangeP4Full(SB)
+	QUAD $0x0000018024a48b4c
+	QUAD $0x00000228249c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x00000238248c8b4c
+	QUAD $0x8a3941000003b5e9
+	QUAD $0x053f8e0f00000094
+	QUAD $0x82894101418d0000
+	QUAD $0x88828b4900000090
+	QUAD $0x8d48c96348000000
+	QUAD $0x0000a8c804c7490c
+	QUAD $0x0f6604c87c894400
+	QUAD $0x08c8447f0ff3c0ef
+	QUAD $0x01f0248c8b48c031
+	QUAD $0x0140248c39480000
+	QUAD $0x758949c0940f0000
+	QUAD $0x8c8b480855894900
+	QUAD $0x4d8949000000f824
+	QUAD $0x8c8b48187d894510
+	QUAD $0x4d89410000009824
+	QUAD $0x000208248c8b4820
+	QUAD $0x7d8941284d894100
+	QUAD $0x0000003845c74130
+	QUAD $0x0000054045c74100
+	QUAD $0x5d89414845894100
+	QUAD $0x000000e0a58d4d50
+	QUAD $0x000001c824a4894c
+	QUAD $0x246c894c2424894c
+	BYTE $0x08
+	CALL ·sqlite3GenerateRowDelete_block(SB)
+	QUAD $0x0000023024948b4c
+	QUAD $0x4100000090826349
+	QUAD $0x8e0f000000948239
+	QUAD $0x4101488d000004ee
+	QUAD $0x8b49000000908a89
+	QUAD $0x048d48000000888a
+	QUAD $0x000000a9c104c740
+	QUAD $0x890000018c24948b
+	QUAD $0xf3c0ef0f6604c154
+	QUAD $0x2484c708c1447f0f
+	QUAD $0x00000001000001c8
+	QUAD $0x00000220248c8b4c
+	QUAD $0x848b48fffff76ee9
+	QUAD $0xa08d4c0000023824
+	QUAD $0x41d5894d000000e0
+	QUAD $0xbc8b4400000057be
+	QUAD $0x0001bf000001c024
+	QUAD $0x2424894cf6310000
 	QUAD $0x74894c08246c894c
 	QUAD $0x4818247c894c1024
-	BYTE $0x89
-	BYTE $0x7c
+	QUAD $0x2474894820247c89
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x0000023024948b4c
+	QUAD $0x848b48fffff4a1e9
+	QUAD $0xa08d4c0000023824
+	QUAD $0x41d5894d000000e0
+	QUAD $0xff314500000009be
+	QUAD $0x2424894cf631ff31
+	QUAD $0x74894c08246c894c
+	QUAD $0x4818247c894c1024
+	QUAD $0x2474894820247c89
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x000001f024b48b48
+	QUAD $0x0000013824bc8b44
+	QUAD $0x00000228249c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0xe900000134248489
+	QUAD $0x24848b48fffff494
+	QUAD $0x24a4894c00000238
+	QUAD $0xe0a08d4c00000118
+	QUAD $0xbe41d5894d000000
+	QUAD $0x89df89410000008f
+	QUAD $0x0190249c89f631d7
+	QUAD $0x894c2424894c0000
+	QUAD $0x102474894c08246c
+	QUAD $0x7c894818247c894c
 	BYTE $0x24
 	BYTE $0x20
-	CALL ·sqlite3FindCollSeq(SB)
-	QUAD $0x6024848b48c48949
-	QUAD $0x0180888b48000002
-	QUAD $0x00021024bc830000
-	QUAD $0x00000080850f0000
-	QUAD $0x4024948b4ce4854d
-	QUAD $0x7c83490874000002
-	QUAD $0x848b487375001824
-	QUAD $0x8889480000026024
-	QUAD $0x4ce7894d00000180
-	QUAD $0x4c0000022824a48b
-	QUAD $0x440000024824ac8b
-	QUAD $0x480000019824b48b
-	QUAD $0x4c0000018824bc8b
+	BYTE $0x48
+	BYTE $0x89
+	BYTE $0x74
+	BYTE $0x24
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x0000011824a48b4c
+	QUAD $0x4c00000190249c8b
+	QUAD $0x480000017824bc8b
+	QUAD $0x4c000001f024bc8b
+	QUAD $0x4c000001f8249c8b
+	QUAD $0x4c0000022824ac8b
+	QUAD $0x4c00000220248c8b
+	QUAD $0x4c0000023024948b
+	QUAD $0xe90000021824b48b
+	QUAD $0x24a4894cfffff474
+	QUAD $0xe0a18d4d00000180
+	QUAD $0x894cd5894d000000
+	QUAD $0x4c08246c894c2424
+	QUAD $0x247c894c10247489
+	QUAD $0x894820247c894818
+	BYTE $0x74
+	BYTE $0x24
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x0000018024a48b4c
+	QUAD $0x00000228249c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x00000238248c8b4c
+	QUAD $0x948b48fffffc57e9
+	QUAD $0x8289480000021024
+	QUAD $0xffe6c0e900000180
+	QUAD $0x00023824848b48ff
+	QUAD $0x00011824a4894c00
+	QUAD $0x000000e0a08d4c00
+	QUAD $0x000036be41d5894d
+	QUAD $0x00020824bc8b4c00
+	QUAD $0x0000013424bc8b00
+	QUAD $0x0000012824b48b48
+	QUAD $0x4c00000190249c89
+	QUAD $0x08246c894c242489
+	QUAD $0x7c894c102474894c
+	QUAD $0x4820247c89481824
+	BYTE $0x89
+	BYTE $0x74
+	BYTE $0x24
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x0000011824a48b4c
+	QUAD $0x4c00000190249c8b
+	QUAD $0x480000017824bc8b
+	QUAD $0x4c000001f024bc8b
+	QUAD $0x4c000001f8249c8b
+	QUAD $0x4c0000022824ac8b
+	QUAD $0x4c00000220248c8b
+	QUAD $0x4c0000023024948b
+	QUAD $0xe90000021824b48b
+	QUAD $0x90828b41fffff3c8
+	QUAD $0xfba6e9c8ff000000
+	QUAD $0x01b024848b48ffff
+	QUAD $0xc641104689410000
+	QUAD $0xf024b48b48fd0146
+	QUAD $0x0090826349000001
+	QUAD $0x94b70fc085480000
+	QUAD $0x49107e000001a824
+	QUAD $0x8d48000000888a8b
+	QUAD $0x83eac15489664004
+	QUAD $0x0f01000001e024bc
+	QUAD $0xa18d4d0000022085
+	QUAD $0x41dd894d000000e0
+	QUAD $0xf7894900000002be
+	QUAD $0x246c894c2424894c
+	QUAD $0x894c102474894c08
+	BYTE $0x7c
+	BYTE $0x24
+	BYTE $0x18
+	CALL ·sqlite3UniqueConstraint(SB)
+	QUAD $0x0000023024948b4c
+	QUAD $0x4900000090828b41
+	BYTE $0x8b
+	BYTE $0x0a
+	BYTE $0x80
+	BYTE $0x79
+	BYTE $0x67
+	BYTE $0x00
+	LEAQ ·engine_rodata+33176(SB), CX
+	QUAD $0x0134248c63481775
+	QUAD $0xc148490c8d480000
+	QUAD $0x0000888a034903e1
+	QUAD $0x24b48b4c08418900
+	QUAD $0x248c8b4c00000218
+	QUAD $0x24b48b4800000220
+	QUAD $0x24bc8b4c00000228
+	QUAD $0xffe3b6e900000178
+	QUAD $0x00023824848b48ff
+	QUAD $0x000000e0a08d4c00
+	QUAD $0x000009be41d5894d
+	QUAD $0x894cf631ff314500
+	QUAD $0x4c08246c894c2424
+	QUAD $0x247c894c10247489
+	QUAD $0x894820247c894818
+	BYTE $0x74
+	BYTE $0x24
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0xa18d4dfffff7f9e9
+	QUAD $0x41d5894d000000e0
+	QUAD $0xbc8b4c00000033be
+	QUAD $0x4cf631000000c824
+	QUAD $0x08246c894c242489
+	QUAD $0x7c894c102474894c
+	QUAD $0x4820247c89481824
+	BYTE $0x89
+	BYTE $0x74
+	BYTE $0x24
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x000001f024b48b48
+	QUAD $0x4c0000013824bc8b
+	QUAD $0x4c00000228249c8b
+	QUAD $0x4c0000023024948b
+	QUAD $0xe900000238248c8b
+	QUAD $0xe0a58d4dfffff8dd
+	QUAD $0xbe41d5894d000000
+	QUAD $0xc824bc89000000a8
+	QUAD $0x89f631ff31000001
+	QUAD $0x894c00000190249c
+	QUAD $0x4c08246c894c2424
+	QUAD $0x247c894c10247489
+	QUAD $0x894820247c894818
+	BYTE $0x74
+	BYTE $0x24
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x8b000001c824bc8b
+	QUAD $0x8b4400000190249c
+	QUAD $0x8b480000018c24bc
+	QUAD $0x8b4c0000022824b4
+	QUAD $0x8b480000023824ac
+	QUAD $0x78e9000002182494
+	QUAD $0xc824a48b4cfffffa
+	QUAD $0xbe41d5894d000001
+	QUAD $0x24bc8b44000000a9
+	QUAD $0xf631ff310000018c
+	QUAD $0x246c894c2424894c
+	QUAD $0x894c102474894c08
+	QUAD $0x20247c894818247c
+	BYTE $0x48
+	BYTE $0x89
+	BYTE $0x74
+	BYTE $0x24
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x0000023024948b4c
+	QUAD $0x048d4afffffaf7e9
+	QUAD $0x84894800000018e5
+	QUAD $0x848b48000000c824
+	QUAD $0x008b480000023024
+	BYTE $0x80
+	BYTE $0x78
+	BYTE $0x67
+	BYTE $0x00
+	LEAQ ·engine_rodata+33176(SB), AX
+	QUAD $0x023024848b481775
+	QUAD $0x000088808b480000
+	QUAD $0x0000c82484034800
+	QUAD $0x0250b70f08b60f00
+	QUAD $0x0000017024948966
+	QUAD $0x000000012824bc83
+	QUAD $0x21840f8ff9800975
+	BYTE $0x02
+	BYTE $0x00
+	BYTE $0x00
+	BYTE $0x44
+	BYTE $0x0f
+	BYTE $0xb6
+	BYTE $0xf1
+	LEAQ ·engine_rodata+12736(SB), DX
+	QUAD $0x24bc8b011604f641
+	QUAD $0x788b037500000138
+	QUAD $0x788b4410708b4808
+	QUAD $0x2494890150be0f04
+	QUAD $0x48fdfa83000001a8
+	QUAD $0x01b024b48948d663
+	QUAD $0x8948d6450f480000
+	QUAD $0x708b000001802494
+	QUAD $0x00023024948b480c
+	QUAD $0x3900000090828b00
+	QUAD $0x238e0f0000009482
+	QUAD $0x5a8dd06348000001
+	QUAD $0x00023024848b4c01
+	QUAD $0x0000009098894100
+	QUAD $0x4800000088808b4d
+	QUAD $0x66d00c884152148d
+	QUAD $0x45000002d044c741
+	QUAD $0xd07c894104d07c89
+	QUAD $0xc7490cd074894108
+	QUAD $0x410000000010d044
+	QUAD $0x8c8b480001d044c6
+	QUAD $0x298b4c0000023024
+	QUAD $0xbf850f00677d8041
+	QUAD $0xf9880fc085000001
+	QUAD $0x348d4c9848000000
+	QUAD $0x848b4803e6c14940
+	QUAD $0xb0034c0000023024
+	QUAD $0xa824bc8000000088
+	QUAD $0x8041537900000001
+	QUAD $0x24bc804c7500017e
+	QUAD $0xd6840ffd000001a8
+	QUAD $0xb024bc8348000000
+	QUAD $0x00d8840f00000001
+	QUAD $0x01b024848b480000
+	QUAD $0x848b104689490000
+	QUAD $0x468841000001a824
+	QUAD $0x0000b9850ff43c01
+	QUAD $0x0001b024848b4800
+	QUAD $0x0000a9e91840ff00
+	QUAD $0x00023824848b4800
+	QUAD $0x000000e0a08d4c00
+	QUAD $0x0000023024ac8b4c
+	QUAD $0x0000018024bc8b4c
+	QUAD $0x4c000001a824bc8b
 	QUAD $0x08246c894c242489
 	QUAD $0x7c894c102474894c
 	BYTE $0x24
@@ -11957,57 +12012,542 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 	BYTE $0x7c
 	BYTE $0x24
 	BYTE $0x20
-	CALL ·sqlite3GetCollSeq(SB)
-	QUAD $0x0000024024948b4c
-	QUAD $0x6024848b48c48949
-	QUAD $0x0180888b48000002
-	QUAD $0x24948b4c08eb0000
-	QUAD $0x24848b4c00000240
-	QUAD $0x08408b49000001d0
-	QUAD $0x0000023824ac8b4c
-	QUAD $0xb70f416834b70f46
-	QUAD $0x48c53949c8ff5e40
-	QUAD $0x0f0000025824bc8b
-	QUAD $0xb8000001c424bc44
-	QUAD $0x249c8b4400000036
-	QUAD $0xd8440f4400000230
-	QUAD $0x8c8b4c203042f641
-	QUAD $0xbc89480000025024
-	QUAD $0x9c89440000025824
-	QUAD $0x32850f0000023024
-	QUAD $0x44febf0f45000002
-	QUAD $0x48000000b424bc03
-	QUAD $0x42000001d824848b
-	QUAD $0x0090818b4128348d
-	QUAD $0x0000948139410000
-	QUAD $0x480000010d8e0f00
-	QUAD $0x998941015a8dd063
-	QUAD $0x88918b4d00000090
-	QUAD $0x4552148d48000000
-	QUAD $0xd244c74166d21c88
-	QUAD $0x04d27c8945000002
-	QUAD $0x74894108d27c8941
-	QUAD $0x0010d244c7490cd2
-	QUAD $0x01d244c641000000
-	QUAD $0x00677a80118b4900
-	QUAD $0x01a5880fc0853275
-	QUAD $0x000088918b490000
-	QUAD $0x4c40048d48984800
-	QUAD $0x0001c27c80c2348d
-	QUAD $0x854d0000011e850f
-	QUAD $0x411066894d0974e4
-	QUAD $0x24948b4cfe0146c6
-	QUAD $0x249c8b4c00000248
-	QUAD $0x9081634900000220
-	QUAD $0x127ec08548000000
-	QUAD $0x4800000088918b49
-	QUAD $0xeaf244c76640348d
-	QUAD $0xb70f41c5ff490090
-	QUAD $0xd7830fd539495e50
-	QUAD $0x8548c9ff48000006
-	QUAD $0x4cfffffd838f0fc9
-	QUAD $0x4c0000026824a48b
-	QUAD $0x4c0000023824ac89
+	CALL ·vdbeChangeP4Full(SB)
+	QUAD $0x023824848b4864eb
+	QUAD $0x0000e0a08d4c0000
+	QUAD $0x00023024ac8b4c00
+	QUAD $0x6c894c2424894c00
+	QUAD $0x4c102474894c0824
+	QUAD $0x247c894818247c89
+	BYTE $0x20
+	BYTE $0x48
+	BYTE $0x89
+	BYTE $0x74
+	BYTE $0x24
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x848b48fffffee9e9
+	QUAD $0x90808b0000023024
+	QUAD $0xfef2e9c8ff000000
+	QUAD $0x01b024848b48ffff
+	QUAD $0xc641104689410000
+	QUAD $0x3024848b48fd0146
+	QUAD $0x0090806348000002
+	QUAD $0x48207ec085480000
+	QUAD $0x4800000230248c8b
+	QUAD $0x8d4800000088898b
+	QUAD $0x01702494b70f4004
+	QUAD $0x83eac15489660000
+	QUAD $0x4c03000001e024bc
+	QUAD $0x4c00000238248c8b
+	QUAD $0x4800000228249c8b
+	QUAD $0x0f000001f024b48b
+	QUAD $0x8c8b48fffffb3882
+	QUAD $0x818b480000021024
+	QUAD $0x48c8ff4800000180
+	QUAD $0x8548000001808189
+	QUAD $0xc8248483486a7ec0
+	QUAD $0x24848b4818000000
+	QUAD $0x8948c8ff000001e0
+	QUAD $0x2ae9000001e02484
+	QUAD $0x01a824bc80fffffd
+	QUAD $0xffff5a840ff40000
+	QUAD $0x00023824848b48ff
+	QUAD $0x000000e0a08d4c00
+	QUAD $0x000001a824b48b44
+	QUAD $0x0000018024bc8b4c
+	QUAD $0x246c894c2424894c
+	QUAD $0x894c102474894c08
+	BYTE $0x7c
+	BYTE $0x24
+	BYTE $0x18
+	CALL ·freeP4(SB)
+	QUAD $0xa48b4cffffff1ee9
+	QUAD $0x24894c0000023824
+	BYTE $0x24
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x023824848b4883eb
+	QUAD $0x011824a4894c0000
+	QUAD $0x0000e0a08d4c0000
+	QUAD $0x001abe41d5894d00
+	QUAD $0x24bc8bdf89410000
+	QUAD $0x24b48b4800000134
+	QUAD $0x90249c8900000160
+	QUAD $0x4c2424894c000001
+	QUAD $0x2474894c08246c89
+	QUAD $0x894818247c894c10
+	QUAD $0x282474894820247c
+	BYTE $0x48
+	BYTE $0x89
+	BYTE $0x54
+	BYTE $0x24
+	BYTE $0x30
+	CALL ·addOp4IntSlow(SB)
+	QUAD $0x0000016024b48b48
+	QUAD $0x0000011824a48b4c
+	QUAD $0x4c00000190249c8b
+	QUAD $0x480000017824bc8b
+	QUAD $0x4c000001f024bc8b
+	QUAD $0x4c000001f8249c8b
+	QUAD $0x4c0000022824ac8b
+	QUAD $0x4c00000220248c8b
+	QUAD $0x4c0000023024948b
+	QUAD $0x890000021824b48b
+	QUAD $0x71e9000001a82484
+	QUAD $0x48f4ff8040ffffda
+	QUAD $0x0f000001f024b48b
+	QUAD $0xa4894cfffff99e84
+	QUAD $0xa18d4d0000018024
+	QUAD $0x4cfe8941000000e0
+	QUAD $0x4c0000017024bc8b
+	QUAD $0x08246c894c242489
+	QUAD $0x7c894c102474894c
+	BYTE $0x24
+	BYTE $0x18
+	CALL ·freeP4(SB)
+	QUAD $0x0000018024a48b4c
+	QUAD $0x000001f024b48b48
+	QUAD $0x00000228249c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x00000238248c8b4c
+	QUAD $0x848b48fffff93fe9
+	QUAD $0x08488b000000e824
+	QUAD $0xbc8b48ffffca8be9
+	QUAD $0x48ff85000001d024
+	QUAD $0x0f0000014824948b
+	QUAD $0x0fd285000013e085
+	QUAD $0x24bc830000146485
+	QUAD $0x4f850f00000001c0
+	QUAD $0x803046f641000021
+	QUAD $0x6348000000a2850f
+	QUAD $0x848b4881348b41c1
+	QUAD $0x48c0ff0000015024
+	QUAD $0x4100000150248489
+	QUAD $0x90826349387ebf0f
+	QUAD $0x0094823941000000
+	QUAD $0x000000838e0f0000
+	QUAD $0x00908a894101488d
+	QUAD $0x0000888a8b490000
+	QUAD $0xc104c740048d4800
+	QUAD $0x24948b4800000062
+	QUAD $0x04c1548900000150
+	QUAD $0x0cc1748908c17c89
+	QUAD $0x00000010c144c748
+	QUAD $0x000001a024bc8000
+	QUAD $0x3824a48b4c2d7500
+	QUAD $0x00e0c48149000002
+	QUAD $0xff3145d5894d0000
+	QUAD $0x246c894c2424894c
+	QUAD $0x894c102474894c08
+	BYTE $0x7c
+	BYTE $0x24
+	BYTE $0x18
+	CALL ·sqlite3TableAffinity(SB)
+	QUAD $0x248c8b4024448b48
+	QUAD $0x07e90889000001c8
+	QUAD $0x3824848b4800002a
+	QUAD $0x00e0a08d4c000002
+	QUAD $0x62be41d5894d0000
+	QUAD $0x5024bc8b4c000000
+	QUAD $0x4c2424894c000001
+	QUAD $0x2474894c08246c89
+	QUAD $0x894818247c894c10
+	QUAD $0x282474894820247c
+	CALL ·growOp3(SB)
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x00000001a024bc80
+	QUAD $0x8bebffffff60840f
+	QUAD $0x0f00287b8041c931
+	QUAD $0x4800000000b8c295
+	QUAD $0x4c000000e8248489
+	QUAD $0x04ca80d200d9440f
+	QUAD $0xe900000207249488
+	QUAD $0xc0ffc829ffffc21f
+	QUAD $0x00000238248c8b48
+	QUAD $0x8941000000d08189
+	QUAD $0x148d483f048d4bc7
+	QUAD $0x1d73840fff8548c0
+	QUAD $0x0001ac87b70f0000
+	QUAD $0x0b3f870fc2394800
+	QUAD $0x870f07ff83410000
+	QUAD $0xe0878b4800000c87
+	QUAD $0x840fc08548000001
+	QUAD $0x2484894800000c67
+	QUAD $0x48008b48000000e8
+	QUAD $0x82e9000001e08789
+	QUAD $0x01c024bc8300000c
+	QUAD $0x00163a850f000000
+	QUAD $0x0000009082634900
+	QUAD $0x4400000094823941
+	QUAD $0x0f0000018c24bc8b
+	QUAD $0x01488d00000bc88e
+	QUAD $0x49000000908a8941
+	QUAD $0x8d48000000888a8b
+	QUAD $0x000083c104c74004
+	QUAD $0xc74804c17c894400
+	QUAD $0x480000004008c144
+	QUAD $0x0000000010c144c7
+	QUAD $0x4c00677880028b49
+	QUAD $0x7500000220248c8b
+	QUAD $0x00000088828b491c
+	QUAD $0x48000000908a6349
+	QUAD $0xfbe9c844c6490c8d
+	QUAD $0x2484c7f8c874894c
+	QUAD $0x00000001000001c8
+	QUAD $0xbb850f00107e8349
+	QUAD $0x482484c748000016
+	QUAD $0x4d00000000000001
+	QUAD $0x0824bc8b4c186a8b
+	QUAD $0x8b41dff741000002
+	QUAD $0x8b48504503414c45
+	QUAD $0x880f000001d024b4
+	QUAD $0x90828b4100000751
+	QUAD $0x49584d8b49000000
+	QUAD $0x077de9910489d763
+	QUAD $0x01e024848b480000
+	QUAD $0x850f023140f60000
+	QUAD $0x248c8b48ffffc070
+	QUAD $0xd0f7c88900000150
+	QUAD $0x0f003a8344458941
+	QUAD $0x01418d000022408e
+	QUAD $0x0f000001c0248489
+	QUAD $0x3c000002072484b6
+	QUAD $0x000002b9c0b60f0b
+	QUAD $0x89c0b60fc1440f00
+	QUAD $0x8d48000001d82484
+	QUAD $0x4800000001b81072
+	QUAD $0x4800000168248489
+	QUAD $0x00000001a02484c7
+	QUAD $0x3824848b48000000
+	QUAD $0x0000e00548000002
+	QUAD $0x0002082484894800
+	QUAD $0x000210248c8b4800
+	QUAD $0x0001e82494894800
+	QUAD $0x0001f8249c894c00
+	QUAD $0x0001d024b4894800
+	QUAD $0xc98548f8768b4800
+	QUAD $0x000001f024b48948
+	QUAD $0x8b48000000cf840f
+	QUAD $0xc748000002382484
+	QUAD $0x80c7000000007040
+	QUAD $0x0000000000000094
+	QUAD $0x407f0ff3c0ef0f66
+	QUAD $0x000084807f0ff37c
+	BYTE $0x00
+	LEAQ ·checkConstraintExprNode(SB), DX
+	QUAD $0x9888894878508948
+	QUAD $0x840ff68548000000
+	QUAD $0x24848b4800000490
+	QUAD $0x70688d4c00000238
+	QUAD $0x0000020824a48b4c
+	QUAD $0x4c2424894cf68949
+	QUAD $0x2474894c08246c89
+	BYTE $0x10
+	CALL ·sqlite3WalkExprNN(SB)
+	QUAD $0x0000023824848b48
+	QUAD $0x800000009480b70f
+	QUAD $0x7500000001bf24bc
+	QUAD $0x8b4c0000fffd2505
+	QUAD $0x8b4c0000021824b4
+	QUAD $0x8b4c000002302494
+	QUAD $0x8b4c000002202484
+	QUAD $0x8b4c0000022824ac
+	QUAD $0x8b48000001f8249c
+	QUAD $0x8b48000001e82494
+	QUAD $0x8566000001f024b4
+	QUAD $0x800000038e840fc0
+	QUAD $0x7500000001a024bc
+	QUAD $0x00020824a48b4c3b
+	QUAD $0x24bc8b44d5894d00
+	QUAD $0x2424894c000001c0
+	QUAD $0x74894c08246c894c
+	BYTE $0x24
+	BYTE $0x10
+	BYTE $0x4c
+	BYTE $0x89
+	BYTE $0x7c
+	BYTE $0x24
+	BYTE $0x18
+	CALL ·sqlite3TableAffinity(SB)
+	QUAD $0x000001f024b48b48
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x248489484c458b41
+	QUAD $0xff788d44000001c8
+	QUAD $0x0ff685484c7d8945
+	QUAD $0xa48b4c0000039e84
+	QUAD $0xac8b4c0000020824
+	QUAD $0xf68949000001e024
+	QUAD $0x000001a024bc8944
+	QUAD $0x24894cff31ff3145
+	QUAD $0x894c08246c894c24
+	QUAD $0x18247c894c102474
+	BYTE $0x48
+	BYTE $0x89
+	BYTE $0x7c
+	BYTE $0x24
+	BYTE $0x20
+	CALL ·exprDup(SB)
+	QUAD $0x000001a024bc8b44
+	QUAD $0x000001e024ac8b4c
+	QUAD $0x4c527500677d8041
+	QUAD $0x4c0000020824a48b
+	QUAD $0x480000022824ac8b
+	QUAD $0x4c000001a0248489
+	QUAD $0xbf000001a024b48b
+	QUAD $0x2424894c00000010
+	QUAD $0x74894c08246c894c
+	QUAD $0x4818247c894c1024
+	BYTE $0x89
+	BYTE $0x7c
+	BYTE $0x24
+	BYTE $0x20
+	CALL ·sqlite3ExprIfTrue(SB)
+	QUAD $0x000001a024848b48
+	QUAD $0x000001e024ac8b4c
+	QUAD $0xa48b4c1e74c08548
+	QUAD $0xc689490000020824
+	QUAD $0x246c894c2424894c
+	BYTE $0x08
+	BYTE $0x4c
+	BYTE $0x89
+	BYTE $0x74
+	BYTE $0x24
+	BYTE $0x10
+	CALL ·sqlite3ExprDeleteNN(SB)
+	QUAD $0x83000001d824bc8b
+	QUAD $0x000002e1840f04ff
+	QUAD $0x000001d024848b48
+	QUAD $0x02b805ff83388b4c
+	QUAD $0x8b4cf8440f000000
+	QUAD $0x8b4d0000022824ac
+	QUAD $0xb48b4cc9854d104d
+	QUAD $0x948b4c0000021824
+	QUAD $0x848b4c0000023024
+	QUAD $0x24bc890000022024
+	QUAD $0x894c5f75000001d8
+	QUAD $0x8349000001f024bc
+	QUAD $0x05750000000090bd
+	QUAD $0xa48b4c80274d8041
+	QUAD $0x24894c0000020824
+	BYTE $0x24
+	BYTE $0x4c
+	BYTE $0x89
+	BYTE $0x6c
+	BYTE $0x24
+	BYTE $0x08
+	CALL ·sqlite3VdbeCreate(SB)
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x1824b48b4cc18949
+	QUAD $0x3024948b4c000002
+	QUAD $0x2024848b4c000002
+	QUAD $0x01d824bc8b000002
+	QUAD $0x01f024bc8b4c0000
+	QUAD $0x49177502ff830000
+	QUAD $0x894c00000090858b
+	QUAD $0x039a850fc08548e9
+	QUAD $0x8b41022749800000
+	QUAD $0x8139410000009081
+	QUAD $0x248c894c00000094
+	QUAD $0x02898e0f000001a0
+	QUAD $0x01518dc863480000
+	QUAD $0x4900000090918941
+	QUAD $0x8d4800000088918b
+	QUAD $0x00000047be48490c
+	QUAD $0xca34894800000113
+	QUAD $0x0cca44c708ca7c89
+	QUAD $0xca44c74800000000
+	QUAD $0x098b490000000010
+	QUAD $0xc0856b7500677980
+	QUAD $0x9848000002bc880f
+	QUAD $0x03e6c14940348d4c
+	QUAD $0x4c00000088b1034d
+	QUAD $0x4d0000020824a48b
+	QUAD $0x2424894cff31cd89
+	QUAD $0x74894c08246c894c
+	QUAD $0x4818247c894c1024
+	BYTE $0x89
+	BYTE $0x7c
+	BYTE $0x24
+	BYTE $0x20
+	CALL ·vdbeChangeP4Full(SB)
+	QUAD $0x000001a0248c8b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000022024848b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x4800000090816349
+	QUAD $0x01c824bc8b4cc085
+	QUAD $0x49127eee894c0000
+	QUAD $0x8d4800000088898b
+	QUAD $0x03eac144c7664004
+	QUAD $0xdff741186a8b4d00
+	QUAD $0x504503414c458b41
+	QUAD $0x000090828b413078
+	QUAD $0xd76349584d8b4900
+	QUAD $0x84894801b0910489
+	QUAD $0x9c8b4c000001a024
+	QUAD $0x948b48000001f824
+	QUAD $0xf58949000001e824
+	QUAD $0x020824a48b4c5deb
+	QUAD $0x24894cd6894d0000
+	QUAD $0x894c08246c894c24
+	QUAD $0x18247c894c102474
+	CALL ·resizeResolveLabel(SB)
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x0000022024848b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x01a02484894801b0
+	QUAD $0x01f8249c8b4c0000
+	QUAD $0x01e824948b480000
+	QUAD $0x8439480263480000
+	QUAD $0x4d8d0f0000016824
+	QUAD $0x3824848b4800001d
+	QUAD $0x0000002548000002
+	QUAD $0x00000180888b48fe
+	QUAD $0x0180888948c9ff48
+	QUAD $0xd38e0fc985480000
+	QUAD $0x682484ff48000001
+	QUAD $0xd024b48b48000001
+	QUAD $0x4c18c68348000001
+	QUAD $0x4c0000021824b48b
+	QUAD $0x4c0000023024948b
+	QUAD $0x480000022824ac8b
+	QUAD $0xe900000210248c8b
+	QUAD $0xa0e9c031fffffb14
+	QUAD $0x24bc80c031fffffc
+	QUAD $0xa3840f00000001bf
+	QUAD $0xfffffba3e9fffffb
+	QUAD $0x0000023024948b4c
+	QUAD $0x4100000090826349
+	QUAD $0x8b4c000000948239
+	QUAD $0x8b4c0000021824b4
+	QUAD $0x8b48000002202484
+	QUAD $0x8e0f0000022824b4
+	QUAD $0x4101488d000000de
+	QUAD $0x8b49000000908a89
+	QUAD $0x048d48000000888a
+	QUAD $0x000009c104c74840
+	QUAD $0x0000013024948b00
+	QUAD $0x0cc144c708c15489
+	QUAD $0xc144c74800000000
+	QUAD $0x2484c70000000010
+	QUAD $0x00000004000001d8
+	QUAD $0x000001c824bc8b4c
+	QUAD $0xa48b4cfffffe4fe9
+	QUAD $0xcd894d0000020824
+	QUAD $0x894c00000047be41
+	QUAD $0xbf41000001f024bc
+	QUAD $0xd824bc8b00000113
+	QUAD $0x24894cf631000001
+	QUAD $0x894c08246c894c24
+	QUAD $0x18247c894c102474
+	QUAD $0x74894820247c8948
+	BYTE $0x24
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x000001a0248c8b4c
+	QUAD $0x000001f024bc8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x0000022024848b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x818b41fffffd33e9
+	QUAD $0x36e9c8ff00000090
+	QUAD $0x0824a48b4cfffffd
+	QUAD $0xbe41d5894d000002
+	QUAD $0x8bff314500000009
+	QUAD $0xf6310000013024bc
+	QUAD $0x246c894c2424894c
+	QUAD $0x894c102474894c08
+	QUAD $0x20247c894818247c
+	BYTE $0x48
+	BYTE $0x89
+	BYTE $0x74
+	BYTE $0x24
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x0000022824b48b48
+	QUAD $0x0000022024848b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0xc18948fffffef7e9
+	QUAD $0xa48b4cfffffc5ee9
+	QUAD $0x24894c0000023824
+	BYTE $0x24
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x848b48fffffe17e9
+	QUAD $0xa08d4c0000023824
+	QUAD $0x4cd6894d000000e0
+	QUAD $0x08246c894c242489
+	QUAD $0x7c894c102474894c
+	BYTE $0x24
+	BYTE $0x18
+	CALL ·resizeResolveLabel(SB)
+	QUAD $0x000001d024b48b48
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x021824b48b4cf685
+	QUAD $0x022824ac8b4c0000
+	QUAD $0x01f8249c8b4c0000
+	QUAD $0x0f00000000b90000
+	QUAD $0xdb854d00000c9e85
+	QUAD $0x0158249c394c0e74
+	QUAD $0x00000f86850f0000
+	QUAD $0x000000c02484c748
+	QUAD $0x2484c74800000000
+	QUAD $0x00000000000001d0
+	QUAD $0x00000000882484c7
+	QUAD $0xffffbfc8e9000000
+	QUAD $0x0000023824848b48
+	QUAD $0x4d000000e0a08d4c
+	QUAD $0x0000001ebe41d589
+	QUAD $0x0000018c24bc8b44
+	QUAD $0x0000021024b48948
+	QUAD $0x0000015024b48b48
+	QUAD $0x246c894c2424894c
+	QUAD $0x894c102474894c08
+	QUAD $0x20247c894818247c
+	BYTE $0x48
+	BYTE $0x89
+	BYTE $0x74
+	BYTE $0x24
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x0000021024b48b48
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x8c8b4cffffbe82e9
+	QUAD $0xe181490000023824
+	QUAD $0xe9c0c748fe000000
+	QUAD $0x4024948b48ffffff
+	QUAD $0x4828528b48000001
+	QUAD $0x0f00000140249489
+	QUAD $0x836603e183634ab7
+	QUAD $0xffffb7be840f02f9
+	QUAD $0x818b49d675c0ff48
+	QUAD $0xe9c0834800000180
+	QUAD $0x4800000180818949
+	QUAD $0x24a48b4cb87fc085
+	QUAD $0x249c894c00000238
+	QUAD $0x24b48948000001f8
+	QUAD $0x0824bc89000001c8
+	QUAD $0xd8248c894c000002
+	BYTE $0x01
+	BYTE $0x00
+	BYTE $0x00
+	BYTE $0x4c
 	BYTE $0x89
 	BYTE $0x24
 	BYTE $0x24
@@ -12016,123 +12556,204 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 #else
 	CALL ·host_poll(SB)
 #endif
-	QUAD $0x0000023824ac8b4c
-	QUAD $0x000001d024848b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x0000026024848b48
-	QUAD $0xe900000180888b48
-	QUAD $0x24848b48fffffd3e
-	QUAD $0x8088894800000260
-	QUAD $0x1024a4894c000001
-	QUAD $0x2824a48b4c000002
-	QUAD $0x8b44cd894d000002
-	QUAD $0x894c0000023024b4
-	QUAD $0x4c08246c894c2424
-	QUAD $0x247c894c10247489
-	QUAD $0x894820247c894818
+	QUAD $0x000001d8248c8b4c
+	QUAD $0x480000020824bc8b
+	QUAD $0x4c000001c824b48b
+	QUAD $0x4c000001f8249c8b
+	QUAD $0x4c0000022824ac8b
+	QUAD $0x4c0000022024848b
+	QUAD $0x4c0000023024948b
+	QUAD $0xe90000021824b48b
+	QUAD $0x24948b48ffffff44
+	QUAD $0x00e2814800000238
+	QUAD $0x58249c894cfe0000
+	QUAD $0xffefc0c748000001
+	QUAD $0x0158248c8b48ffff
+	QUAD $0x840f003983480000
+	QUAD $0x38798348000000a8
+	QUAD $0x480000009d840f00
+	QUAD $0x58248c894820498b
+	QUAD $0x840fc98548000001
+	QUAD $0x75c0ff48000019f1
+	QUAD $0x00000180828b48c9
+	QUAD $0x80828948efc08348
+	QUAD $0xab7fc08548000001
+	QUAD $0x0000023824a48b4c
+	QUAD $0x0000021024b48948
+	QUAD $0x48000001e824bc89
+	QUAD $0x4c000001e0249489
+	BYTE $0x89
+	BYTE $0x24
+	BYTE $0x24
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x000001e024948b48
+	QUAD $0x48000001e824bc8b
+	QUAD $0x4c0000021024b48b
+	QUAD $0x4c000001f8249c8b
+	QUAD $0x4c0000022824ac8b
+	QUAD $0x4c00000220248c8b
+	QUAD $0x4c0000023024948b
+	QUAD $0xe90000021824b48b
+	QUAD $0x7980c031ffffff3f
+	QUAD $0x45348dc0950f0028
+	QUAD $0x248c894800000004
+	QUAD $0x0fd9394c00000158
+	QUAD $0xe9d23100000cd485
+	QUAD $0x01a8bf83ffffbc38
+	QUAD $0x00155b840f000000
+	QUAD $0xe1850f00677f8000
+	QUAD $0x0824bc894cfffff3
+	QUAD $0xf8249c894c000002
+	QUAD $0x00000641e9000001
+	QUAD $0x0000023824848b48
+	QUAD $0x4d000000e0a08d4c
+	QUAD $0x01f824b48b4cf789
+	QUAD $0x8c24b48bff310000
+	QUAD $0x4c2424894c000001
+	QUAD $0x2474894c08246c89
+	QUAD $0x894818247c894c10
+	QUAD $0x282474894820247c
+	CALL ·sqlite3UpsertDoUpdate(SB)
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x4100000090826349
+	QUAD $0x8e0f000000948239
+	QUAD $0x4101488d00000a3e
+	QUAD $0x8b49000000908a89
+	QUAD $0x048d48000000888a
+	QUAD $0x000009c104c74840
+	QUAD $0x0000013024948b00
+	QUAD $0x0cc144c708c15489
+	QUAD $0xc144c74800000000
+	QUAD $0xbc3de90000000010
+	QUAD $0x00e82484c748ffff
+	QUAD $0xc6e9000000000000
+	QUAD $0x3824848b48ffffb5
+	QUAD $0x00e0a08d4c000002
+	QUAD $0x83be41d5894d0000
+	QUAD $0x00000040bf000000
+	QUAD $0x894c2424894cf631
+	QUAD $0x102474894c08246c
+	QUAD $0x7c894818247c894c
+	BYTE $0x24
+	BYTE $0x20
+	BYTE $0x48
+	BYTE $0x89
 	BYTE $0x74
 	BYTE $0x24
 	BYTE $0x28
 	CALL ·growOp3(SB)
-	QUAD $0x0000021024a48b4c
-	QUAD $0x0000023824ac8b4c
-	QUAD $0x000001d024848b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x00000260248c8b48
-	QUAD $0xe900000180898b48
-	QUAD $0x24848b48fffffeb5
-	QUAD $0x8088894800000260
-	QUAD $0x8b4ce7894d000001
-	QUAD $0x894d0000022824a4
-	QUAD $0x894cfffffffebfcd
-	QUAD $0x4c08246c894c2424
-	QUAD $0x247c894c10247489
-	BYTE $0x18
-	BYTE $0x48
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x878b48fffff40de9
+	QUAD $0x0fc08548000001d8
+	QUAD $0x878b480000188685
+	QUAD $0x0fc08548000001d0
+	QUAD $0x848948000004e584
+	QUAD $0x008b48000000e824
+	QUAD $0xff000001d0878948
+	QUAD $0x8c8b48000001b887
+	QUAD $0x0001c6000000e824
+	QUAD $0x41c76600ff1144c6
+	QUAD $0xfd1144c766000001
+	QUAD $0x44c6000341c60000
+	QUAD $0x83d8f7c88900fc11
+	QUAD $0x294801348d4803e0
+	QUAD $0x0ffffffffcb849c2
+	QUAD $0x04c7d02149000000
+	QUAD $0x44c7410000000001
+	QUAD $0xc74800000000fc30
+	QUAD $0x4900000000040144
+	QUAD $0x00000000f43044c7
+	QUAD $0x0f663b7219f88349
+	QUAD $0xf30c467f0ff3c0ef
+	QUAD $0xf089e406447f0f42
+	QUAD $0x4918c8834804e083
+	QUAD $0x197220f88349c029
+	QUAD $0x7f0ff306047f0ff3
+	QUAD $0x49e0c08349100644
+	QUAD $0x00185c830f20f883
+	QUAD $0x848b4804e7c14900
+	QUAD $0xc70149000000e824
+	QUAD $0x24a48b4c30438949
+	QUAD $0x00e4814900000238
+	QUAD $0x8024948b49fe0000
+	QUAD $0xd8894cf631000001
+	QUAD $0x0000020824bc894c
+	QUAD $0x0265840f00388348
+	QUAD $0x854838588b480000
+	QUAD $0x45104e8b497774db
+	QUAD $0x948948c98548c031
+	QUAD $0x481d740000021024
+	QUAD $0x28498b481874d939
+	QUAD $0x854800000001b841
+	QUAD $0x850fd939480974c9
+	QUAD $0x41c28944000000f5
+	QUAD $0xc641347500173c80
+	QUAD $0x8948f66348011704
+	QUAD $0xe3894c04e2c148f2
+	QUAD $0x8b48f08948c48949
+	QUAD $0x8948000000e824b4
+	QUAD $0x480816448944160c
+	QUAD $0xdc8949e0894cc689
+	QUAD $0x021024948b48c6ff
+	QUAD $0x854820408b480000
+	QUAD $0x48000001d0840fc0
+	QUAD $0xbc8b4cd28548caff
+	QUAD $0x558f0f0000020824
+	QUAD $0xd824a4894cffffff
+	QUAD $0x3824a48b4c000001
+	QUAD $0xf8249c894c000002
+	QUAD $0xe824b48948000001
+	QUAD $0xc024848948000001
+	BYTE $0x01
+	BYTE $0x00
+	BYTE $0x00
+	BYTE $0x4c
 	BYTE $0x89
-	BYTE $0x7c
 	BYTE $0x24
-	BYTE $0x20
-	CALL ·vdbeChangeP4Full(SB)
-	QUAD $0x0000023824ac8b4c
-	QUAD $0x000001d024848b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000026024848b48
-	QUAD $0xe900000180888b48
-	QUAD $0x90818b41fffffe85
-	QUAD $0xfe4de9c8ff000000
-	QUAD $0x880ff6854566ffff
-	QUAD $0xc6bf0f49fffffdc4
-	QUAD $0x0000018824848948
-	QUAD $0x0537840f087a8b4d
-	QUAD $0x4c05fe8341660000
-	QUAD $0x0f000000b824bc89
-	QUAD $0x8341660000052882
-	QUAD $0x00000527820f11fe
-	QUAD $0x0000018824b48b48
-	QUAD $0xc6f6410fe283f289
-	QUAD $0x0f4800000010b80f
-	QUAD $0xd32948f38948d044
-	QUAD $0x24848948f0468d48
-	QUAD $0xfeb78d4900000198
-	QUAD $0x66c9ef0f66000000
-	QUAD $0x668046b70fc0ef0f
-	QUAD $0xff7086b70fd06e0f
-	QUAD $0x0f66d86e0f66ffff
-	QUAD $0xffff6086b70fda61
-	QUAD $0x86b70fd06e0f66ff
-	QUAD $0xe06e0f66ffffff50
-	QUAD $0xe3620f66e2610f66
-	QUAD $0x66ffffff4086b70f
-	QUAD $0xff3086b70fd06e0f
-	QUAD $0x0f66d86e0f66ffff
-	QUAD $0xffff2086b70fda61
-	QUAD $0x86b70fd06e0f66ff
-	QUAD $0xe86e0f66ffffff10
-	QUAD $0xeb620f66ea610f66
-	QUAD $0x6606b70fec6c0f66
-	QUAD $0x66f046b70fd06e0f
-	QUAD $0x0fda610f66d86e0f
-	QUAD $0x0fd06e0f66e046b7
-	QUAD $0x66e06e0f66d046b7
-	QUAD $0x0fe3620f66e2610f
-	QUAD $0x0fd06e0f66c046b7
-	QUAD $0x66d86e0f66b046b7
-	QUAD $0x66a046b70fda610f
-	QUAD $0x669046b70fd06e0f
-	QUAD $0x66f2610f66f06e0f
-	QUAD $0x66f46c0f66f3620f
-	QUAD $0x66eaef0f66d2760f
-	QUAD $0xf2ef0f6605d5710f
-	QUAD $0x6f0f6605d6710f66
-	QUAD $0xdb0f660000236115
-	QUAD $0xdb0f66e9fd0f66ea
-	QUAD $0x848b48f0fd0f66f2
-	QUAD $0xc239480000019824
-	QUAD $0x0ff3000000da840f
-	QUAD $0x6c7f0ff35024747f
-	QUAD $0x010024b489484024
-	QUAD $0x00a0249489480000
-	QUAD $0x0118249c89480000
-	QUAD $0x012424b489440000
-	QUAD $0x021024a4894c0000
-	QUAD $0xc98548c9ff480000
-	QUAD $0x019824848348797e
-	QUAD $0x0024b48b48f00000
-	QUAD $0x0100c68148000001
-	QUAD $0x024024948b4c0000
-	QUAD $0x0250248c8b4c0000
-	QUAD $0x01d024848b4c0000
-	QUAD $0x025824bc8b480000
-	QUAD $0x0230249c8b440000
-	QUAD $0x023824ac8b4c0000
-	QUAD $0x021024a48b4c0000
-	QUAD $0x012424b48b440000
-	QUAD $0x0118249c8b480000
-	QUAD $0x00a024948b480000
-	QUAD $0x40244c6f0ff30000
-	QUAD $0x40e95024446f0ff3
-	QUAD $0x6824a48b4cfffffe
+	BYTE $0x24
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x000001c024848b48
+	QUAD $0x000001e824b48b48
+	QUAD $0x000001d824a48b4c
+	QUAD $0x0000020824bc8b4c
+	QUAD $0x000001e024bc8b48
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x0000018024948b49
+	QUAD $0x9c8948fffffec7e9
+	QUAD $0x8c8948000001d024
+	QUAD $0x848948000001f024
+	QUAD $0xb48948000001c024
+	QUAD $0xa4894c000001e824
+	QUAD $0x9c894c000001d824
+	QUAD $0x44d231000001f824
+	QUAD $0x48000001c8248489
+	QUAD $0x48000001f024848b
+	QUAD $0xf02484894828408b
+	QUAD $0x7874c08548000001
+	QUAD $0x000001d024848b48
+	QUAD $0x000001f024843948
+	QUAD $0x2484ffcaff486674
+	QUAD $0xe9fa8348000001c8
+	QUAD $0x021024848b48c575
+	QUAD $0x8b44e9c083480000
+	QUAD $0x8948000001c82484
+	QUAD $0x8548000002102484
+	QUAD $0x3824a48b4c9a7fc0
 	BYTE $0x02
 	BYTE $0x00
 	BYTE $0x00
@@ -12145,52 +12766,386 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 #else
 	CALL ·host_poll(SB)
 #endif
-	QUAD $0x0000026024848b48
-	QUAD $0xe900000180888b48
-	QUAD $0xf5fd0f66ffffff62
-	QUAD $0xfd0f66eec6700f66
-	QUAD $0x0f6655c8700f66c6
-	QUAD $0x0f66c16f0f66c8fd
-	QUAD $0x66c1fd0f6610d072
-	QUAD $0x0f05fa83c77e0f41
-	QUAD $0xd889480000016b82
-	QUAD $0x0000018824b48b48
-	QUAD $0xc6f64103e383f389
-	QUAD $0x0f4800000004ba03
-	QUAD $0xda2948f28948da44
-	QUAD $0x0000011824948948
-	QUAD $0xc26e0f66d7b70f41
-	QUAD $0x8348f32948c30148
-	QUAD $0x8b4804e0c14804c3
-	QUAD $0x8d48000000b82494
-	QUAD $0xb70f3ec683480234
-	QUAD $0x0f66d06e0f66d046
-	QUAD $0x56c40f6601e056c4
-	QUAD $0x660316c40f6602f0
-	QUAD $0x66d1ef0f66c9760f
-	QUAD $0x15db0f6605d2710f
-	QUAD $0xd0fd0f66000021c6
-	QUAD $0x0000bc840fdb8548
-	QUAD $0x00010024b4894800
-	QUAD $0x00a024947f0ff300
-	QUAD $0x0198249c89480000
-	QUAD $0x012424b489440000
-	QUAD $0x021024a4894c0000
-	QUAD $0xc98548c9ff480000
-	QUAD $0x0198249c8b48667e
-	QUAD $0x8b4804c383480000
-	QUAD $0x83480000010024b4
-	QUAD $0x024024948b4c40c6
-	QUAD $0x0250248c8b4c0000
-	QUAD $0x01d024848b4c0000
-	QUAD $0x025824bc8b480000
-	QUAD $0x0230249c8b440000
-	QUAD $0x023824ac8b4c0000
-	QUAD $0x021024a48b4c0000
-	QUAD $0x012424b48b440000
-	QUAD $0xa024846f0ff30000
-	QUAD $0xffffff2ee9000000
-	QUAD $0x0000026824a48b4c
+	QUAD $0x000001d824848b48
+	QUAD $0x4800000180808b48
+	QUAD $0x4400000210248489
+	QUAD $0xe9000001c824848b
+	QUAD $0x41d02941ffffff65
+	QUAD $0x021824b48b4cc0ff
+	QUAD $0x023024948b4c0000
+	QUAD $0x0220248c8b4c0000
+	QUAD $0x022824ac8b4c0000
+	QUAD $0x01f8249c8b4c0000
+	QUAD $0x01e024bc8b480000
+	QUAD $0x020824bc8b4c0000
+	QUAD $0x01d824a48b4c0000
+	QUAD $0x01e824b48b480000
+	QUAD $0x01c024848b480000
+	QUAD $0x01f0248c8b480000
+	QUAD $0x4cfffffddde90000
+	QUAD $0x490000020824bc8b
+	QUAD $0x4900000180249489
+	QUAD $0x840fc0854810468b
+	QUAD $0x003f80410000015e
+	QUAD $0xf18948f663482075
+	QUAD $0x24948b4804e1c148
+	QUAD $0x0a048948000000e8
+	QUAD $0x00000000080a44c7
+	QUAD $0x854828408b48c6ff
+	QUAD $0x410000012b840fc0
+	QUAD $0x6348207500017f80
+	QUAD $0x04e1c148f18948f6
+	QUAD $0x000000e824948b48
+	QUAD $0x080a44c70a048948
+	QUAD $0x8b4cc6ff00000001
+	QUAD $0xf7840fc0854d2840
+	QUAD $0x8024848b49000000
+	QUAD $0x00000002bb000001
+	QUAD $0x481c75001f3c8041
+	QUAD $0xe1c148f18948f663
+	QUAD $0x0000e824948b4804
+	QUAD $0x0a5c890a04894c00
+	QUAD $0x4d28408b4dc6ff08
+	QUAD $0x000000b2840fc085
+	QUAD $0x0c7ec08548c8ff48
+	QUAD $0x001f3c8041c3ff48
+	QUAD $0x24a4894cc3ebe175
+	QUAD $0x24a48b4c000001d8
+	QUAD $0x249c894c00000238
+	QUAD $0x24b48948000001f8
+	QUAD $0x2484894c000001e8
+	QUAD $0x249c894800000210
+	QUAD $0x2424894c000001f0
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x000001f0249c8b48
+	QUAD $0x0000021024848b4c
+	QUAD $0x000001e824b48b48
+	QUAD $0x000001d824a48b4c
+	QUAD $0x0000020824bc8b4c
+	QUAD $0x000001e024bc8b48
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x0000018024848b49
+	QUAD $0x848949ffffff56e9
+	QUAD $0x2484c70000018024
+	QUAD $0x00000000000001d8
+	QUAD $0xbc894cffffb06be9
+	QUAD $0x9c894c0000020824
+	QUAD $0x878b48000001f824
+	QUAD $0x0fc08548000001c8
+	QUAD $0xc087ff000013a085
+	QUAD $0x3824848b48000001
+	QUAD $0x8d4cfd8949000002
+	QUAD $0x948948000000e0a0
+	QUAD $0xd689490000021024
+	QUAD $0x246c894c2424894c
+	BYTE $0x08
+	BYTE $0x4c
+	BYTE $0x89
+	BYTE $0x74
+	BYTE $0x24
+	BYTE $0x10
+	CALL ·dbMallocRawFinish(SB)
+	QUAD $0x000000e824848948
+	QUAD $0x1824b48b4cc08548
+	QUAD $0x3024948b4c000002
+	QUAD $0x20248c8b4c000002
+	QUAD $0x2824ac8b4c000002
+	QUAD $0xf8249c8b4c000002
+	QUAD $0xe024bc8b48000001
+	QUAD $0x0824bc8b4c000001
+	QUAD $0x1024948b48000002
+	QUAD $0xfffa8c850f000002
+	QUAD $0x8b48ffffed05e9ff
+	QUAD $0x8489000001682484
+	QUAD $0xec08e90000013824
+	QUAD $0x0198248c8948ffff
+	QUAD $0x0000908263490000
+	QUAD $0x0000009482394100
+	QUAD $0x488d00000e508e0f
+	QUAD $0x000000908a894101
+	QUAD $0x48000000888a8b49
+	QUAD $0x09c104c74840048d
+	QUAD $0xc708c17c89000000
+	QUAD $0x48000000000cc144
+	QUAD $0x0000000010c144c7
+	QUAD $0x4900000090828b41
+	QUAD $0x850f006779800a8b
+	QUAD $0x248c8b48000012f9
+	QUAD $0x490c8d48000000c0
+	QUAD $0x888a034903e1c148
+	QUAD $0x8b48084189000000
+	QUAD $0xd28500000198248c
+	QUAD $0x8948ffffeb9c840f
+	QUAD $0x634900000198248c
+	QUAD $0x8239410000009082
+	QUAD $0x0b5f8e0f00000094
+	QUAD $0x8a894101488d0000
+	QUAD $0x888a8b4900000090
+	QUAD $0xc740048d48000000
+	QUAD $0x948b00000011c104
+	QUAD $0xc15489000001c024
+	QUAD $0x0000013824948b04
+	QUAD $0x0cc144c708c15489
+	QUAD $0xc144c74800000000
+	QUAD $0xb48b480000000010
+	QUAD $0x828b410000023824
+	QUAD $0x48c8634800000090
+	QUAD $0x000000014024bc83
+	QUAD $0x394100000780840f
+	QUAD $0xff8e0f0000009482
+	QUAD $0x828941c0ff00000b
+	QUAD $0x88828b4900000090
+	QUAD $0x48490c8d48000000
+	QUAD $0x4800000009c804c7
+	QUAD $0x890000016824948b
+	QUAD $0x000cc844c708c854
+	QUAD $0x10c844c748000000
+	QUAD $0x000c18e900000000
+	QUAD $0x850f00587e834900
+	QUAD $0x00458b4900000a21
+	QUAD $0x38408b4820408b48
+	QUAD $0x7883480b74c08548
+	QUAD $0x00000a05850f0040
+	QUAD $0x403140f600458b49
+	QUAD $0x8041ffffb195840f
+	QUAD $0xffb18a850f003f7e
+	QUAD $0x60568b49368b49ff
+	QUAD $0x0fdb84ff311eb60f
+	QUAD $0x848b4c000004c984
+	QUAD $0xe081490000023824
+	QUAD $0x31f78949fe000000
+	QUAD $0x01cbb60fdfe380c0
+	QUAD $0x419e3779b1f969f9
+	QUAD $0x0fdb8401075cb60f
+	QUAD $0xc0ff480000049984
+	QUAD $0x8b49db7515f88348
+	QUAD $0xc183480000018088
+	QUAD $0x00000180888949eb
+	QUAD $0xbf7fc98548c70149
+	QUAD $0x0000023824a48b4c
+	QUAD $0x000001e024b48948
+	QUAD $0x000001f024bc8948
+	QUAD $0x0000020824948948
+	QUAD $0x4c00000210249c88
+	QUAD $0x4c000001e8248489
+	QUAD $0x4c000001c024bc89
+	BYTE $0x89
+	BYTE $0x24
+	BYTE $0x24
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x000001c024bc8b4c
+	QUAD $0x000001e824848b4c
+	QUAD $0x00000210249cb60f
+	QUAD $0x0000020824948b48
+	QUAD $0x000001f024bc8b48
+	QUAD $0x000001e024b48b48
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x823941ffffff22e9
+	QUAD $0x0c308e0f00000094
+	QUAD $0x4101488d98480000
+	QUAD $0x8b49000000908a89
+	QUAD $0x048d48000000888a
+	QUAD $0x00000036c104c740
+	QUAD $0x0000015024948b48
+	QUAD $0x08c17c8904c15489
+	QUAD $0x0000012824948b48
+	QUAD $0xc144c7480cc15489
+	QUAD $0x8263490000000010
+	QUAD $0x0fc0854800000090
+	QUAD $0x8a8b49ffffb2668e
+	QUAD $0x40148d4800000088
+	QUAD $0xe90090ead144c766
+	QUAD $0x90828b41ffffb24f
+	QUAD $0x0094823941000000
+	QUAD $0x00000c468e0f0000
+	QUAD $0x894101518dc86348
+	QUAD $0x928b490000009092
+	QUAD $0x490c8d4800000088
+	QUAD $0x000013de056e0f66
+	QUAD $0x44c748ca047f0ff3
+	QUAD $0x8b410000000010ca
+	QUAD $0x128b49000000908a
+	QUAD $0x0fff850f00677a80
+	QUAD $0x000088928b490000
+	QUAD $0x0001d024b4634800
+	QUAD $0x148d4876348d4800
+	QUAD $0x084a89e8c28348f2
+	QUAD $0x00c0248489489848
+	QUAD $0x0000882484c70000
+	QUAD $0x02cde90000000000
+	QUAD $0x0f00107e83490000
+	QUAD $0x0fd285ffffb19984
+	QUAD $0x48c2ff00000a6084
+	QUAD $0xe9000001d0249489
+	QUAD $0x000002be00000a98
+	QUAD $0x8b48ffffb200e900
+	QUAD $0x8d4c000002382484
+	QUAD $0x84c748000000e0a0
+	QUAD $0x0000000000014824
+	QUAD $0x0009be41d5894d00
+	QUAD $0x24bc8bff31450000
+	QUAD $0x894cf63100000130
+	QUAD $0x4c08246c894c2424
+	QUAD $0x247c894c10247489
+	QUAD $0x894820247c894818
+	BYTE $0x74
+	BYTE $0x24
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x858b49ffffb1e2e9
+	QUAD $0x49c0854800000090
+	QUAD $0x4c012040c6c5440f
+	QUAD $0x023824ac8b4ce889
+	QUAD $0x894d004589490000
+	QUAD $0x00f824848b480875
+	QUAD $0x848b104589490000
+	QUAD $0x4589410000018c24
+	QUAD $0x00009824848b4818
+	QUAD $0x848b482045894100
+	QUAD $0x4589410000015024
+	QUAD $0x0000013045c74128
+	QUAD $0x0000003845c74100
+	QUAD $0x0000054045c74100
+	QUAD $0x0000014845c74100
+	QUAD $0xffffff5045c74100
+	QUAD $0x000000e0a58d4dff
+	QUAD $0x0000021024a4894c
+	QUAD $0x246c894c2424894c
+	BYTE $0x08
+	CALL ·sqlite3GenerateRowDelete_block(SB)
+	QUAD $0x0000023024948b4c
+	QUAD $0x4100000090826349
+	QUAD $0x8e0f000000948239
+	QUAD $0x4101488d00000af2
+	QUAD $0x8b49000000908a89
+	QUAD $0x048d48000000888a
+	QUAD $0x00000057c104c740
+	QUAD $0x89000001c024948b
+	QUAD $0x08c144c74804c154
+	QUAD $0xc144c74800000001
+	QUAD $0x0001b80000000010
+	QUAD $0x0148248489480000
+	QUAD $0x0001c82484c70000
+	QUAD $0x8c8b4c0000000100
+	QUAD $0xe951e90000022024
+	QUAD $0x000090858b49ffff
+	QUAD $0xc5440f49c0854800
+	QUAD $0x24848b48012040c6
+	QUAD $0xe0a08d4c00000238
+	QUAD $0x482484c748000000
+	QUAD $0x4400000000000001
+	QUAD $0x480000018c24bc8b
+	QUAD $0x310000009824bc8b
+	QUAD $0x894cffffffffbaf6
+	QUAD $0x4c08246c894c2424
+	QUAD $0x247c894c10247489
+	QUAD $0x894820247c894818
+	QUAD $0x3024548948282474
+	CALL ·sqlite3GenerateRowIndexDelete(SB)
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x928b41ffffe8d1e9
+	QUAD $0x9492394100000090
+	QUAD $0x000a5c8e0f000000
+	QUAD $0x4101488dc2634800
+	QUAD $0x8b49000000908a89
+	QUAD $0x048d48000000888a
+	QUAD $0x00112a056e0f6640
+	QUAD $0xc748c1047f0ff300
+	QUAD $0xe90000000010c144
+	QUAD $0x90828b41ffffaf24
+	QUAD $0x0094823941000000
+	QUAD $0x00000a9b8e0f0000
+	QUAD $0x4800000088248489
+	QUAD $0x908a894101488d98
+	QUAD $0x00888a8b49000000
+	QUAD $0x0f6640048d480000
+	QUAD $0x0ff3000010dd056e
+	QUAD $0x10c144c748c1047f
+	QUAD $0x2484c74800000000
+	QUAD $0x00000000000000c0
+	QUAD $0x000001d02484c748
+	QUAD $0x03e9c93100000000
+	QUAD $0x48507a8d4cffffb0
+	QUAD $0x840fc98548604a8b
+	QUAD $0xd231f88900000b33
+	QUAD $0x4804e2c14837f741
+	QUAD $0x85098bcf8949d101
+	QUAD $0x4900000ca7840fc9
+	QUAD $0x3824848b4c08c783
+	QUAD $0x0000e08149000002
+	QUAD $0x000180808b49fe00
+	BYTE $0x00
+	LEAQ ·engine_rodata+10112(SB), DX
+	QUAD $0x0000020824948948
+	QUAD $0x0f207f3b413f8b4d
+	QUAD $0x0fc9ff000000a384
+	QUAD $0xc8ff480000024784
+	QUAD $0xa48b4ce37fc08548
+	QUAD $0xb489480000023824
+	QUAD $0xbc8948000001e024
+	QUAD $0xbc894c000001f024
+	QUAD $0x84894c000001c024
+	QUAD $0x248c89000001d024
+	QUAD $0x2424894c00000210
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x4c00000210248c8b
+	QUAD $0x4c000001d024848b
+	QUAD $0x48000001c024bc8b
+	QUAD $0x48000001f024bc8b
+	QUAD $0x4c000001e024b48b
+	QUAD $0x4c000001f8249c8b
+	QUAD $0x4c0000022824ac8b
+	QUAD $0x4c00000220248c8b
+	QUAD $0x4c0000023024948b
+	QUAD $0x490000021824b48b
+	QUAD $0x50e900000180808b
+	QUAD $0x0210248c89ffffff
+	QUAD $0x3145185f8b490000
+	QUAD $0x0f42230cb60f42e4
+	QUAD $0x481675d1382614b6
+	QUAD $0x0000017f840fc985
+	QUAD $0x2d7ec08548c8ff48
+	QUAD $0xa4894cdcebc4ff49
+	BYTE $0x24
+	BYTE $0xe8
+	BYTE $0x01
+	BYTE $0x00
+	BYTE $0x00
+	LEAQ ·engine_rodata+656(SB), R12
+	QUAD $0x0c3a42210cb60f42
+	QUAD $0x0001e824a48b4c22
+	QUAD $0xeb000000a7850f00
+	QUAD $0x0001e824a4894ccb
+	QUAD $0x00023824a48b4c00
+	QUAD $0x0001e024b4894800
+	QUAD $0x0001f024bc894800
+	QUAD $0x0001c024bc894c00
+	QUAD $0x0001d02484894c00
+	QUAD $0x0001c8249c894800
+	BYTE $0x00
 	BYTE $0x4c
 	BYTE $0x89
 	BYTE $0x24
@@ -12200,36 +13155,65 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 #else
 	CALL ·host_poll(SB)
 #endif
-	QUAD $0x0000026024848b48
-	QUAD $0xe900000180888b48
-	QUAD $0xc2700f66ffffff75
-	QUAD $0x6f0f66c2fd0f6655
-	QUAD $0x0f6610d1720f66c8
-	QUAD $0x48cf7e0f4166c8fd
-	QUAD $0x4400000118249c8b
-	QUAD $0x410000019824bc89
-	QUAD $0xbc2b4c00000001bf
-	QUAD $0x848b480000018824
-	QUAD $0x708d48000000b824
-	QUAD $0x0000a024b489480e
-	QUAD $0x9c89481f048d4900
-	QUAD $0xda89480000011824
-	QUAD $0x31f2014804e2c148
-	QUAD $0x8020e3801ab60ff6
-	QUAD $0x000198249c8b01fb
-	QUAD $0xf0394800d3836600
-	QUAD $0x9c89000000cd840f
-	QUAD $0xceff480000019824
-	QUAD $0xeefe834810c28348
-	QUAD $0x8b48eec18348cf75
-	QUAD $0x294800000118249c
-	QUAD $0x24b48b48c98548f3
-	QUAD $0x894c9b7f000000a0
-	QUAD $0x8b4c0000021024a4
-	QUAD $0x89440000026824a4
-	QUAD $0x89480000012424b4
-	QUAD $0x894c00000118249c
-	QUAD $0x894c0000010024bc
+	QUAD $0x000001e824a48b4c
+	QUAD $0x000001c8249c8b48
+	QUAD $0x000001d024848b4c
+	QUAD $0x000001c024bc8b4c
+	QUAD $0x000001f024bc8b48
+	QUAD $0x000001e024b48b48
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0xe900000180808b49
+	QUAD $0x10248c8bffffff2e
+	QUAD $0x57850fc9ff000002
+	QUAD $0x00000099e9fffffe
+	QUAD $0x000000012824bc83
+	QUAD $0x3941000003e5840f
+	QUAD $0x24bc8b0000009482
+	QUAD $0x09168e0f0000018c
+	QUAD $0x90828941c0ff0000
+	QUAD $0x0088828b49000000
+	QUAD $0x04c7490c8d480000
+	QUAD $0x948b4800000036c8
+	QUAD $0xc854890000015024
+	QUAD $0x00016824948b4804
+	QUAD $0x948b4808c8548900
+	QUAD $0xc854890000012824
+	QUAD $0x000010c844c7480c
+	QUAD $0x0000908263490000
+	QUAD $0x03808e0fc0854800
+	QUAD $0x0000888a8b490000
+	QUAD $0x44c76640148d4800
+	QUAD $0x000369e90090ead1
+	QUAD $0x00020824bc894c00
+	QUAD $0x0000018080894900
+	QUAD $0x0000020824848b48
+	QUAD $0xd7840f0010788348
+	QUAD $0xf82484c748ffffa9
+	QUAD $0x8000000000000000
+	QUAD $0x0f050000020724bc
+	QUAD $0x24bc80000000f184
+	QUAD $0xf1850f0b00000207
+	QUAD $0x01bf24bc80ffffaa
+	QUAD $0x0000bb850f000000
+	QUAD $0xc98548104e8b4900
+	QUAD $0x8b48ffffaad6840f
+	QUAD $0x8148000002382494
+	QUAD $0xc0c748fe000000e2
+	QUAD $0x05627980ffffffeb
+	QUAD $0x8b48000000a8840f
+	QUAD $0xa9840fc985482849
+	QUAD $0xe475c0ff48ffffaa
+	QUAD $0x4800000180828b48
+	QUAD $0x0180828948ebc083
+	QUAD $0x4cc67fc085480000
+	QUAD $0x480000023824a48b
+	QUAD $0x4800000208248c89
+	QUAD $0x4c00000210249489
+	BYTE $0x89
 	BYTE $0x24
 	BYTE $0x24
 #ifdef GOOS_windows
@@ -12237,348 +13221,155 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 #else
 	CALL ·host_poll(SB)
 #endif
-	QUAD $0x000000a024b48b48
-	QUAD $0x0000010024bc8b4c
-	QUAD $0x00000118249c8b48
-	QUAD $0x0000012424b48b44
-	QUAD $0x0000021024a48b4c
-	QUAD $0x0000023824ac8b4c
-	QUAD $0x00000230249c8b44
-	QUAD $0x0000025824bc8b48
-	QUAD $0x000001d024848b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024948b4c
-	QUAD $0x0000026024848b48
-	QUAD $0xe900000180888b48
-	QUAD $0x24bc8b4cfffffefe
-	QUAD $0x24848b48000000b8
-	QUAD $0x04e0c14800000188
-	QUAD $0x0875200e0744f641
-	QUAD $0xfffff884e9de8941
-	QUAD $0x3872034566de2941
-	QUAD $0xebdb31fffff877e9
-	QUAD $0x95e9ff3145db31d3
-	QUAD $0xff3145db31fffffe
-	QUAD $0x41c8fefffffd20e9
-	QUAD $0x8b41c0b60f1f4288
-	QUAD $0x8948000000b08284
-	QUAD $0x2be9000002082484
-	QUAD $0x6024948b48fffff2
-	QUAD $0x01808a8948000002
-	QUAD $0x0258248489480000
-	QUAD $0x0240249c8b480000
-	QUAD $0x017824bc8b440000
-	QUAD $0x00c024b48b4c0000
-	QUAD $0xf883ff468d410000
-	QUAD $0x6824848b483a7303
-	QUAD $0x00e0a08d4c000002
-	QUAD $0xd5894ddf894d0000
-	QUAD $0x246c894c2424894c
-	QUAD $0x894c102474894c08
-	BYTE $0x7c
-	BYTE $0x24
-	BYTE $0x18
-	CALL ·sqlite3UniqueConstraint(SB)
-	QUAD $0x00000250248c8b4c
-	QUAD $0x848b48000002abe9
-	QUAD $0xfe83410000025824
-	QUAD $0x0f06fe8341637404
-	QUAD $0x848b48000000a685
-	QUAD $0xa08d4c0000026824
-	QUAD $0x4cd5894d000000e0
-	QUAD $0x440000014824b48b
-	QUAD $0xbc8b48df8949fe89
-	QUAD $0x24894c0000022024
+	QUAD $0x0000021024948b48
+	QUAD $0x00000208248c8b48
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0xe9ffffffebc0c748
+	QUAD $0x24bc8348ffffff68
+	QUAD $0x36850f0000000140
+	QUAD $0x053e7e8041ffffff
+	QUAD $0x8b41ffffff2b850f
+	QUAD $0x3c7d8941c7ff3c7d
+	QUAD $0x4100000090826349
+	QUAD $0xbc89000000948239
+	QUAD $0x8d497e000001c024
+	QUAD $0x0000908a89410148
+	QUAD $0x000000888a8b4900
+	QUAD $0xc104c74840048d48
+	QUAD $0x08c17c8900000048
+	QUAD $0x000000000cc144c7
+	QUAD $0x00000010c144c748
+	QUAD $0x48c8ff4c458b4100
+	QUAD $0x4100000168248489
+	QUAD $0xffffa9afe94c4589
+	QUAD $0x0000023824848b48
+	QUAD $0x4d000000e0a08d4c
+	QUAD $0x00000048be41d589
+	QUAD $0x24894cf631ff3145
 	QUAD $0x894c08246c894c24
 	QUAD $0x18247c894c102474
 	QUAD $0x74894820247c8948
 	BYTE $0x24
 	BYTE $0x28
-	CALL ·sqlite3UpsertDoUpdate(SB)
-	QUAD $0x00000250248c8b4c
-	QUAD $0x4100000090818b41
-	QUAD $0x8e0f000000948139
-	QUAD $0x4101488d00000c92
-	QUAD $0x8b49000000908989
-	QUAD $0x4898480000008889
-	QUAD $0x09c104c74840048d
-	QUAD $0x018424948b000000
-	QUAD $0x44c708c154890000
-	QUAD $0xc748000000000cc1
-	QUAD $0xe90000000010c144
-	QUAD $0xfc24bc83000001ed
-	QUAD $0x8b49247400000001
-	QUAD $0xc085480000009082
-	QUAD $0x012040c6c2440f49
-	QUAD $0x0000013024848b48
-	QUAD $0x013024848948c0ff
-	QUAD $0x00f02494bf0f0000
-	QUAD $0x00016724bc800000
-	QUAD $0x00000119840f0000
-	QUAD $0x00000258248c8b48
-	QUAD $0x0f00000094893941
-	QUAD $0x01418d00000d238e
-	QUAD $0x4900000090818941
-	QUAD $0x634800000088818b
-	QUAD $0xc804c7490c8d48c9
-	QUAD $0xec24b48b000000a8
-	QUAD $0x6604c87489000001
-	QUAD $0xc8447f0ff3c0ef0f
-	QUAD $0xd0249c394cc03108
-	QUAD $0x8b4cc0940f000001
-	QUAD $0x894d0000026824ac
-	QUAD $0x8b48085d89490055
-	QUAD $0x894900000138248c
-	QUAD $0x8b4818758941104d
-	QUAD $0x8941000000f8248c
-	QUAD $0x0208248c8b48204d
-	QUAD $0x8941284d89410000
-	QUAD $0x00003845c7413055
-	QUAD $0x00054045c7410000
-	QUAD $0x8945484589410000
-	QUAD $0x0000e0a58d4d507d
-	QUAD $0x00026024a4894c00
-	QUAD $0x6c894c2424894c00
+	CALL ·growOp3(SB)
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x000100828d4880eb
+	QUAD $0x0f800001013d4880
+	QUAD $0xbc894cffffe1c182
+	QUAD $0x9c894c0000020824
 	BYTE $0x24
-	BYTE $0x08
-	CALL ·sqlite3GenerateRowDelete_block(SB)
-	QUAD $0x00000250248c8b4c
-	QUAD $0x4100000090816349
-	QUAD $0x8e0f000000948139
-	QUAD $0x4101488d00000cd5
-	QUAD $0x8b49000000908989
-	QUAD $0x048d480000008889
-	QUAD $0x000000a9c104c740
-	QUAD $0x89000001ec24948b
-	QUAD $0xf3c0ef0f6604c154
-	QUAD $0x0085e908c1447f0f
-	QUAD $0x249c394cc0310000
-	QUAD $0x4cc0940f000001d0
-	QUAD $0x4d0000026824ac8b
-	QUAD $0x48085d8949005589
-	QUAD $0x4900000138248c8b
-	QUAD $0x01ec248c8b104d89
-	QUAD $0x8b48184d89410000
-	QUAD $0x8941000000f8248c
-	QUAD $0x0208248c8b48204d
-	QUAD $0x8941284d89410000
-	QUAD $0x00003845c7413055
-	QUAD $0x00054045c7410000
-	QUAD $0x8945484589410000
-	QUAD $0x0000e0a58d4d507d
-	QUAD $0x6c894c2424894c00
-	BYTE $0x24
-	BYTE $0x08
-	CALL ·sqlite3GenerateRowDelete_block(SB)
-	QUAD $0x00000250248c8b4c
-	QUAD $0x01000001cc2484c7
-	QUAD $0xfc24bc8b44000000
-	QUAD $0x8b48ff8545000001
-	QUAD $0x8b4c000000e02494
-	QUAD $0x8b4c000000902484
-	QUAD $0x840f00000258249c
-	QUAD $0x90816349000000c3
-	QUAD $0x0094813941000000
-	QUAD $0x0000088f8e0f0000
-	QUAD $0x009089894101488d
-	QUAD $0x000088898b490000
-	QUAD $0xc104c740048d4800
-	QUAD $0xc17c894400000057
-	QUAD $0x000108c144c74804
-	QUAD $0x0010c144c7480000
-	QUAD $0x4824948b4c000000
-	QUAD $0xb824bc8b44000002
-	QUAD $0x0090818b41000001
-	QUAD $0x0000948139410000
-	QUAD $0x89000008968e0f00
-	QUAD $0x9848000001d82484
-	QUAD $0x009089894101488d
-	QUAD $0x000088898b490000
-	QUAD $0x6e0f6640048d4800
-	QUAD $0x7f0ff300001b8005
-	QUAD $0x0010c144c748c104
-	QUAD $0x4118698b4d000000
-	QUAD $0x03414c458b41d7f7
-	QUAD $0x90818b4128785045
-	QUAD $0x49584d8b49000000
-	QUAD $0x4c5feb910489d763
-	QUAD $0x4c0000024024bc8b
-	QUAD $0xe90000024824948b
-	QUAD $0x24848b4800000470
-	QUAD $0xe0a08d4c00000268
-	QUAD $0x894cce894d000000
+	BYTE $0xf8
+	BYTE $0x01
+	BYTE $0x00
+	BYTE $0x00
+	LEAQ ·engine_rodata+4080(SB), AX
+	QUAD $0x1024948948003883
+	QUAD $0x000911850f000002
+	QUAD $0x8c8b4820408b4800
+	QUAD $0xa18d4c0000023824
+	QUAD $0x4cd58941000000e0
+	QUAD $0x08246c894c242489
+	CALL AX
+	QUAD $0xf413e91024448b48
+	QUAD $0x0f012745f641ffff
+	QUAD $0x848b48fffff5f085
+	QUAD $0xa08d4c0000023824
+	QUAD $0x0081bf41000000e0
+	QUAD $0x894cf631ff310000
 	QUAD $0x4c08246c894c2424
 	QUAD $0x247c894c10247489
-	BYTE $0x18
-	CALL ·resizeResolveLabel(SB)
-	QUAD $0x00000258249c8b4c
-	QUAD $0x0000009024848b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x8489c8ff4c428b41
-	QUAD $0x428941000001b824
-	QUAD $0x00022024848b484c
-	QUAD $0x8b4c004878834800
-	QUAD $0x51740000026824a4
-	QUAD $0x4100000090816349
-	QUAD $0x8e0f000000948139
-	QUAD $0x4101488d00000818
-	QUAD $0x8b49000000908989
-	QUAD $0x048d480000008889
-	QUAD $0x00000033c104c740
-	QUAD $0x24948b04c1448944
-	QUAD $0x08c15489000001b8
-	QUAD $0x000000000cc144c7
-	QUAD $0x00000010c144c748
-	QUAD $0x0000008024848b00
-	QUAD $0x8e0fdb8545c32941
-	QUAD $0xc148984800000319
-	QUAD $0x8b4940148d4803e0
-	BYTE $0x01
-	BYTE $0x80
-	BYTE $0x78
-	BYTE $0x67
-	BYTE $0x00
-	LEAQ ·engine_rodata+33192(SB), AX
-	QUAD $0x000088818b490a75
-	QUAD $0x0f08b60fd0014800
-	QUAD $0x014024bc830270b7
-	QUAD $0x8ff9800975000000
-	QUAD $0x89660000021e840f
-	QUAD $0x89480000023824b4
-	QUAD $0x0f44000002602494
-	BYTE $0xb6
-	BYTE $0xf1
-	LEAQ ·engine_rodata+12752(SB), DX
-	QUAD $0x24bc8b011604f641
-	QUAD $0x788b0375000001b8
-	QUAD $0x788b4410708b4808
-	QUAD $0x2494890150be0f04
-	QUAD $0x48fdfa8300000230
-	QUAD $0x021024b48948d663
-	QUAD $0x8948d6450f480000
-	QUAD $0x708b000002282494
-	QUAD $0x00000090818b410c
-	QUAD $0x0f00000094813941
-	QUAD $0xd063480000010a8e
-	QUAD $0x0090998941015a8d
-	QUAD $0x000088818b4d0000
-	QUAD $0x0c884152148d4800
-	QUAD $0x0002d044c74166d0
-	QUAD $0x894104d07c894500
-	QUAD $0x0cd074894108d07c
-	QUAD $0x00000010d044c749
-	QUAD $0x4d0001d044c64100
-	QUAD $0x0f00677d8041298b
-	QUAD $0x0fc0850000019385
-	QUAD $0x4c98480000010b88
-	QUAD $0x4d03e6c14940348d
-	QUAD $0xbc8b00000088b103
-	QUAD $0xff84400000023024
-	QUAD $0x7500017e80413c79
-	QUAD $0xeb840ffdff804035
-	QUAD $0x1024848b48000000
-	QUAD $0x840fc08548000002
-	QUAD $0x10468949000000eb
-	QUAD $0xf4ff8040017e8841
-	QUAD $0x40ff000000d9850f
-	QUAD $0x8149000000d1e918
-	QUAD $0xcd894d000000e0c4
-	QUAD $0x0000022824bc8b4c
-	QUAD $0x00000258249c894c
-	QUAD $0x246c894c2424894c
-	QUAD $0x894c102474894c08
-	QUAD $0x20247c894818247c
-	CALL ·vdbeChangeP4Full(SB)
-	QUAD $0x00000258249c8b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000026824a48b4c
-	QUAD $0x0000e0c4814978eb
-	QUAD $0x249c894ccd894d00
-	QUAD $0x2424894c00000258
-	QUAD $0x74894c08246c894c
-	QUAD $0x4818247c894c1024
-	QUAD $0x2474894820247c89
+	QUAD $0x894820247c894818
+	BYTE $0x74
+	BYTE $0x24
+	BYTE $0x28
+	CALL ·triggersReallyExist(SB)
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x000000f824848948
+	QUAD $0xfffd49850fc08548
+	QUAD $0x8b48fffff577e9ff
+	QUAD $0x8d4c000002382484
+	QUAD $0xd5894d000000e0a0
+	QUAD $0x8b4400000011be41
+	QUAD $0xbc8b000001c024bc
+	QUAD $0x4cf6310000013824
+	QUAD $0x08246c894c242489
+	QUAD $0x7c894c102474894c
+	QUAD $0x4820247c89481824
+	BYTE $0x89
+	BYTE $0x74
+	BYTE $0x24
 	BYTE $0x28
 	CALL ·growOp3(SB)
-	QUAD $0x00000258249c8b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000026824a48b4c
-	QUAD $0x818b41fffffedfe9
-	QUAD $0xe7e9c8ff00000090
-	QUAD $0x1024848b48fffffe
-	QUAD $0x4110468941000002
-	QUAD $0x90816349fd0146c6
-	QUAD $0x8b48c08548000000
-	QUAD $0xb70f000002602494
-	QUAD $0x107e0000023824b4
-	QUAD $0x4800000088898b49
-	QUAD $0xeac174896640048d
-	QUAD $0x00b38c0f02fb8341
-	QUAD $0x002548e0894c0000
-	QUAD $0x0180888b48fe0000
-	QUAD $0x888948c9ff480000
-	QUAD $0x7ec9854800000180
-	QUAD $0xcbff4118c283484e
-	QUAD $0xb48b44fffffd79e9
-	QUAD $0xfe80410000023024
-	QUAD $0x00e0c481499174f4
-	QUAD $0x022824bc8b4c0000
-	QUAD $0x0258249c894c0000
-	QUAD $0x894c2424894c0000
-	QUAD $0x102474894c08246c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000023824b48b48
+	QUAD $0x0000021824b48b4c
+	QUAD $0x24bc8bfffff474e9
+	QUAD $0x948239410000018c
+	QUAD $0x0004c38e0f000000
+	QUAD $0x4101488df7894d00
+	QUAD $0x8b49000000908a89
+	QUAD $0x489848000000888a
+	QUAD $0x001ec104c740048d
+	QUAD $0x8b4804c17c890000
+	QUAD $0x5489000001682494
+	QUAD $0x015024948b4808c1
+	QUAD $0xc7480cc154890000
+	QUAD $0x4c0000000010c144
+	QUAD $0xbe41000000e0a68d
+	QUAD $0x2424894c00000002
+	QUAD $0x74894c08246c894c
+	BYTE $0x24
+	BYTE $0x10
 	BYTE $0x4c
 	BYTE $0x89
 	BYTE $0x7c
 	BYTE $0x24
 	BYTE $0x18
-	CALL ·freeP4(SB)
-	QUAD $0x9c894cfffffec3e9
-	QUAD $0x9489480000025824
-	QUAD $0x24894c0000026024
+	CALL ·sqlite3RowidConstraint(SB)
+	QUAD $0x0000021824b48b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000e0a68d4c57eb
+	QUAD $0x0009be41d5894d00
+	QUAD $0xbc8b48ff31450000
+	QUAD $0x4cf6310000016824
+	QUAD $0x08246c894c242489
+	QUAD $0x7c894c102474894c
+	QUAD $0x4820247c89481824
+	BYTE $0x89
+	BYTE $0x74
 	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x0000026024948b48
-	QUAD $0x00000258249c8b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000026824a48b4c
-	QUAD $0xc48149ffffff6ce9
-	QUAD $0x41d5894d000000e0
-	QUAD $0xbc8b4c00000002be
-	QUAD $0x24894c0000022024
-	QUAD $0x894c08246c894c24
-	QUAD $0x18247c894c102474
-	CALL ·sqlite3UniqueConstraint(SB)
-	QUAD $0x00000250248c8b4c
-	QUAD $0x4900000090818b41
-	BYTE $0x8b
-	BYTE $0x09
-	BYTE $0x80
-	BYTE $0x79
-	BYTE $0x67
-	BYTE $0x00
-	LEAQ ·engine_rodata+33192(SB), CX
-	QUAD $0x01d8248c63481775
-	QUAD $0xc148490c8d480000
-	QUAD $0x00008889034903e1
-	QUAD $0x24bc8b4c08418900
-	QUAD $0x24948b4c00000240
-	QUAD $0x24948b4800000248
-	QUAD $0x18698b4d000000e0
-	QUAD $0x03414c458b41daf7
-	QUAD $0x90818b4113785045
-	QUAD $0x48584d8b49000000
-	QUAD $0x4845eb910489d263
-	QUAD $0x4c0000026824848b
-	QUAD $0x894d000000e0a08d
-	QUAD $0x2424894cd78941ce
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x00000198248c8b48
+	QUAD $0x00000001c024bc83
+	QUAD $0x8948ffffdeb1840f
+	QUAD $0x8b4d00000198248c
+	QUAD $0x013824bc8b44186a
+	QUAD $0x458b41d7f7410000
+	QUAD $0x411378504503414c
+	QUAD $0x8b4900000090828b
+	QUAD $0x910489d76349584d
+	QUAD $0x023824848b4842eb
+	QUAD $0x0000e0a08d4c0000
+	QUAD $0x2424894cd6894d00
 	QUAD $0x74894c08246c894c
 	BYTE $0x24
 	BYTE $0x10
@@ -12588,399 +13379,27 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 	BYTE $0x24
 	BYTE $0x18
 	CALL ·resizeResolveLabel(SB)
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x0000020824848b48
-	QUAD $0x480000019024843b
-	QUAD $0x74000001b0248c8b
-	QUAD $0x0000f024848b4861
-	QUAD $0xbc83367501f88300
-	QUAD $0x4a74000000020824
-	QUAD $0xf883481f42b60f41
-	QUAD $0x884101488d3f7707
-	QUAD $0x01b0248c8b481f4a
-	QUAD $0x020824948b480000
-	QUAD $0x00b0829489410000
-	QUAD $0x2c423b411eeb0000
-	QUAD $0x00f024848b48187e
-	QUAD $0x8b482c4289410000
-	QUAD $0x8941000002082484
-	QUAD $0x01e024bc83483042
-	QUAD $0x000152840f000000
-	QUAD $0x000001f024848b00
-	QUAD $0x0000014a840fc085
-	QUAD $0x0000026824948b48
-	QUAD $0x48fe000000e28148
-	QUAD $0x8b4800000180828b
-	QUAD $0x8b48000001e024b4
-	QUAD $0x8b48000001b0248c
-	QUAD $0x487c74f685482076
-	QUAD $0x7e83487674003e83
-	QUAD $0x00297e806f740038
-	QUAD $0xff48000000f6840f
-	QUAD $0x8b4cd87fc08548c8
-	QUAD $0x89480000026824a4
-	QUAD $0x8948000002582494
-	QUAD $0x894c0000026024b4
-	BYTE $0x24
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x0000026024b48b48
-	QUAD $0x0000025824948b48
-	QUAD $0x000001b0248c8b48
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0xe900000180828b48
-	QUAD $0x80828948ffffff7b
-	QUAD $0x0090816349000001
-	QUAD $0x0000948139410000
-	QUAD $0x8d000002cb8e0f00
-	QUAD $0x0000908989410148
-	QUAD $0x00000088898b4900
-	QUAD $0xc104c74840048d48
-	QUAD $0xd424948b00000009
-	QUAD $0xc708c15489000000
-	QUAD $0x48000000000cc144
-	QUAD $0x0000000010c144c7
-	QUAD $0x4900000090818b41
-	BYTE $0x8b
-	BYTE $0x09
-	BYTE $0x80
-	BYTE $0x79
-	BYTE $0x67
-	BYTE $0x00
-	LEAQ ·engine_rodata+33192(SB), CX
-	QUAD $0x01f0248c63481775
-	QUAD $0xc148490c8d480000
-	QUAD $0x00008889034903e1
-	QUAD $0x8b48c03108418900
-	QUAD $0x0eeb000001b0248c
-	QUAD $0x8b00000180828948
-	QUAD $0xbc80000001f02484
-	QUAD $0x8489000000010824
-	QUAD $0xb3840f000001f024
-	QUAD $0xa824848b48000000
-	QUAD $0x848948c0ff000001
-	QUAD $0x948b48000001a824
-	QUAD $0x828b480000026824
-	QUAD $0x28588b4c000000d0
-	QUAD $0x4d000000d09a894c
-	QUAD $0x000004fa840fdb85
-	QUAD $0x0000026824848b48
-	QUAD $0x8948fe0000002548
-	QUAD $0x8b48000001b0248c
-	QUAD $0xc9ff480000018088
-	QUAD $0x4800000180888948
-	QUAD $0x01b0248c8b48c985
-	QUAD $0xffffd4288f0f0000
-	QUAD $0x0000026824a48b4c
-	QUAD $0x00000220249c894c
-	BYTE $0x4c
-	BYTE $0x89
-	BYTE $0x24
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x00000220249c8b4c
-	QUAD $0x000001b0248c8b48
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x48c1ffffffd3e2e9
-	QUAD $0x3b0000026824948b
-	QUAD $0xff8d0f000000d08a
-	QUAD $0xc148c16348000004
-	QUAD $0x8c8b48ce894804e0
-	QUAD $0x01548b000001a024
-	QUAD $0x0001a82494894808
-	QUAD $0xf18948011c8b4c00
-	QUAD $0xffff3e850fdb854d
-	QUAD $0x8b4800000433e9ff
-	QUAD $0x8d4c000002682484
-	QUAD $0xcd894d000000e0a0
-	QUAD $0x01bf00000057be41
-	QUAD $0x24894cf631000000
-	QUAD $0x894c08246c894c24
-	QUAD $0x18247c894c102474
-	QUAD $0x74894820247c8948
-	BYTE $0x24
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x00000258249c8b4c
-	QUAD $0x0000009024848b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x848b48fffff746e9
-	QUAD $0xa08d4c0000026824
-	QUAD $0x41cd894d000000e0
-	QUAD $0xff314500000009be
-	QUAD $0x2424894cf631ff31
-	QUAD $0x74894c08246c894c
-	QUAD $0x4818247c894c1024
-	QUAD $0x2474894820247c89
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x00000258249c8b4c
-	QUAD $0x0000009024848b4c
-	QUAD $0x000001b824bc8b44
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0xe9000001d8248489
-	QUAD $0xe0c48149fffff729
-	QUAD $0xbe41cd894d000000
-	QUAD $0x8bc7894500000033
-	QUAD $0xf631000001b824bc
-	QUAD $0x246c894c2424894c
-	QUAD $0x894c102474894c08
-	QUAD $0x20247c894818247c
-	BYTE $0x48
-	BYTE $0x89
-	BYTE $0x74
-	BYTE $0x24
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x00000258249c8b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000026824a48b4c
-	QUAD $0x848b48fffff7c2e9
-	QUAD $0xa08d4c0000026824
-	QUAD $0x41cd894d000000e0
-	QUAD $0xff314500000009be
-	QUAD $0x31000000d424bc8b
-	QUAD $0x6c894c2424894cf6
-	QUAD $0x4c102474894c0824
-	QUAD $0x247c894818247c89
-	BYTE $0x20
-	BYTE $0x48
-	BYTE $0x89
-	BYTE $0x74
-	BYTE $0x24
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x848b48fffffd0be9
-	QUAD $0xa08d4c0000026824
-	QUAD $0x41cd894d000000e0
-	QUAD $0xff314500000009be
-	QUAD $0x310000018424bc8b
-	QUAD $0x6c894c2424894cf6
-	QUAD $0x4c102474894c0824
-	QUAD $0x247c894818247c89
-	BYTE $0x20
-	BYTE $0x48
-	BYTE $0x89
-	BYTE $0x74
-	BYTE $0x24
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x848b48fffff298e9
-	QUAD $0xa08d4c0000026824
-	QUAD $0x41cd894d000000e0
-	QUAD $0xbc8b480000008fbe
-	QUAD $0x4cf6310000020824
-	QUAD $0x08246c894c242489
-	QUAD $0x7c894c102474894c
-	QUAD $0x4820247c89481824
-	BYTE $0x89
-	BYTE $0x74
-	BYTE $0x24
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x00000220249c8b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x00000240249c8b48
-	QUAD $0x848b48ffffe48ee9
-	QUAD $0xa08d4c0000026824
-	QUAD $0x41cd894d000000e0
-	QUAD $0xbc8b4c00000036be
-	QUAD $0x24bc8b0000020824
-	QUAD $0x24b48b48000001c4
-	QUAD $0x2424894c00000140
-	QUAD $0x74894c08246c894c
-	QUAD $0x4818247c894c1024
-	QUAD $0x2474894820247c89
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x00000220249c8b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x00000240249c8b48
-	QUAD $0x848b48ffffe48ce9
-	QUAD $0xa08d4c0000026824
-	QUAD $0x41cd894d000000e0
-	QUAD $0xbc8b44000000a8be
-	QUAD $0x31ff31000001ec24
-	QUAD $0x00000260249489f6
-	QUAD $0x246c894c2424894c
-	QUAD $0x894c102474894c08
-	QUAD $0x20247c894818247c
-	BYTE $0x48
-	BYTE $0x89
-	BYTE $0x74
-	BYTE $0x24
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x8b000001ec24b48b
-	QUAD $0x8b44000002602494
-	QUAD $0x8b4c0000017824bc
-	QUAD $0x8b4c00000220249c
-	QUAD $0x8b48000002482494
-	QUAD $0x91e900000240249c
-	QUAD $0x6024a48b4cfffff2
-	QUAD $0xbe41cd894d000002
-	QUAD $0x24bc8b44000000a9
-	QUAD $0xf631ff31000001ec
-	QUAD $0x246c894c2424894c
-	QUAD $0x894c102474894c08
-	QUAD $0x20247c894818247c
-	BYTE $0x48
-	BYTE $0x89
-	BYTE $0x74
-	BYTE $0x24
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x728b41fffff39ae9
-	QUAD $0x00020824b4894830
-	QUAD $0x41304a8941f10100
-	QUAD $0xffffe2a0e92c4289
-	QUAD $0x0000026824848b48
-	QUAD $0x4d000000e0a08d4c
-	QUAD $0x0000001abe41cd89
-	QUAD $0x48000001c424bc8b
-	QUAD $0x4c0000019024b48b
-	QUAD $0x08246c894c242489
-	QUAD $0x7c894c102474894c
-	QUAD $0x4820247c89481824
-	QUAD $0x2454894828247489
-	BYTE $0x30
-	CALL ·addOp4IntSlow(SB)
-	QUAD $0x0000019024b48b48
-	QUAD $0x00000220249c8b4c
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x00000240249c8b48
-	QUAD $0xe900000080248489
-	QUAD $0x24848b48ffffe142
-	QUAD $0xb824848900000168
-	QUAD $0x015824bc83000001
-	QUAD $0x0000a3840f000000
-	QUAD $0x0000009081634900
-	QUAD $0x0f00000094813941
-	QUAD $0x01488d0000026d8e
-	QUAD $0x4900000090898941
-	QUAD $0x8d4800000088898b
-	QUAD $0x0009c104c7484004
-	QUAD $0x015824948b480000
-	QUAD $0x44c708c154890000
-	QUAD $0xc748000000000cc1
-	QUAD $0x410000000010c144
-	QUAD $0x8b4900000090818b
-	QUAD $0x17850f0067798009
-	QUAD $0x10248c8b4800000b
-	QUAD $0x48490c8d48000001
-	QUAD $0x008889034903e1c1
-	QUAD $0x24bc830841890000
-	QUAD $0xe92b750000000130
-	QUAD $0x8948c88900000331
-	QUAD $0xbc83000001a82484
-	QUAD $0x850f000000015824
-	QUAD $0x3024bc83ffffff5d
-	QUAD $0x030b840f00000001
-	QUAD $0x0000908163490000
-	QUAD $0x0000009481394100
-	QUAD $0x488d000002208e0f
-	QUAD $0x0000009089894101
-	QUAD $0x4800000088898b49
-	QUAD $0x0011c104c740048d
-	QUAD $0x0001fc24948b0000
-	QUAD $0x24948b04c1548900
-	QUAD $0x08c15489000001b8
-	QUAD $0x000000000cc144c7
-	QUAD $0x00000010c144c748
-	QUAD $0x00000090818b4100
-	QUAD $0xd024bc8348c86348
-	QUAD $0x39414b7400000001
-	QUAD $0x3b8e0f0000009481
-	QUAD $0x818941c0ff000002
-	QUAD $0x88818b4900000090
-	QUAD $0x48490c8d48000000
-	QUAD $0x4800000009c804c7
-	QUAD $0x890000016824948b
-	QUAD $0x000cc844c708c854
-	QUAD $0x10c844c748000000
-	QUAD $0x000254e900000000
-	QUAD $0x0000014024bc8300
-	QUAD $0x0094813941737400
-	QUAD $0x000007298e0f0000
-	QUAD $0x000090818941c0ff
-	QUAD $0x00000088818b4900
-	QUAD $0x36c804c7490c8d48
-	QUAD $0x7024948b48000000
-	QUAD $0x4804c85489000001
-	QUAD $0x890000016824948b
-	QUAD $0x4024948b4808c854
-	QUAD $0x480cc85489000001
-	QUAD $0x0000000010c844c7
-	QUAD $0x4800000090816349
-	QUAD $0x88898b49127ec085
-	QUAD $0x6640148d48000000
-	QUAD $0x39410090ead144c7
-	QUAD $0xba8e0f0000009481
-	QUAD $0x894101488d000004
-	QUAD $0x898b490000009089
-	QUAD $0x8d48984800000088
-	QUAD $0x00001ec104c74004
-	QUAD $0x000001ec24948b00
-	QUAD $0x24948b4804c15489
-	QUAD $0x08c1548900000168
-	QUAD $0x0000017024948b48
-	QUAD $0xc144c7480cc15489
-	QUAD $0x848b480000000010
-	QUAD $0xa08d4c0000026824
-	QUAD $0x41d5894d000000e0
-	QUAD $0x24894c00000002be
-	QUAD $0x894c08246c894c24
-	QUAD $0x18247c894c102474
-	CALL ·sqlite3RowidConstraint(SB)
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x848b480000013be9
-	QUAD $0xa08d4c0000026824
-	QUAD $0x41cd894d000000e0
-	QUAD $0xff314500000009be
-	QUAD $0x0000015824bc8b48
-	QUAD $0x894c2424894cf631
-	QUAD $0x102474894c08246c
-	QUAD $0x7c894818247c894c
-	BYTE $0x24
-	BYTE $0x20
-	BYTE $0x48
-	BYTE $0x89
-	BYTE $0x74
-	BYTE $0x24
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x848b48fffffd69e9
-	QUAD $0xa08d4c0000026824
-	QUAD $0x41cd894d000000e0
-	QUAD $0xbc8b4400000011be
-	QUAD $0x24bc8b000001fc24
-	QUAD $0x894cf631000001b8
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x00000198248c8b48
+	QUAD $0x33840f803046f641
+	QUAD $0xffffded0e9ffffde
+	QUAD $0x4100000090826349
+	QUAD $0x8e0f000000948239
+	QUAD $0x4801488d0000041a
+	QUAD $0x41000001d0248c89
+	QUAD $0x8b49000000908a89
+	QUAD $0x048d48000000888a
+	QUAD $0x0008d8056e0f6640
+	QUAD $0xc748c1047f0ff300
+	QUAD $0x310000000010c144
+	QUAD $0x87ffffffa6e3e9d2
+	QUAD $0xffeaa4e9000001bc
+	QUAD $0x00023824848b48ff
+	QUAD $0x000000e0a08d4c00
+	QUAD $0x000009be41d5894d
+	QUAD $0x894cf631ff314500
 	QUAD $0x4c08246c894c2424
 	QUAD $0x247c894c10247489
 	QUAD $0x894820247c894818
@@ -12988,130 +13407,50 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 	BYTE $0x24
 	BYTE $0x28
 	CALL ·growOp3(SB)
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x848b48fffffdbbe9
-	QUAD $0x08488b000001a024
-	QUAD $0x000001a8248c8948
-	QUAD $0x848b48ffffcb64e9
-	QUAD $0xa08d4c0000026824
-	QUAD $0x41cd894d000000e0
-	QUAD $0xff314500000009be
-	QUAD $0x0000016824bc8b48
-	QUAD $0x894c2424894cf631
-	QUAD $0x102474894c08246c
-	QUAD $0x7c894818247c894c
-	BYTE $0x24
-	BYTE $0x20
-	BYTE $0x48
-	BYTE $0x89
-	BYTE $0x74
-	BYTE $0x24
-	BYTE $0x28
+	QUAD $0x0000014824948b48
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x848b48fffff176e9
+	QUAD $0xa08d4c0000023824
+	QUAD $0x41d5894d000000e0
+	QUAD $0xbc8b4c00000036be
+	QUAD $0x24bc890000015024
+	QUAD $0xe824bc8b000001e8
+	QUAD $0x1024b48948000001
+	QUAD $0x2824b48b48000002
+	QUAD $0x4c2424894c000001
+	QUAD $0x2474894c08246c89
+	QUAD $0x894818247c894c10
+	QUAD $0x282474894820247c
 	CALL ·growOp3(SB)
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x01fc24bc83fe894d
-	QUAD $0x7024bc8b4c000000
-	QUAD $0x698b4d2c74000001
-	QUAD $0x000001b824948b18
-	QUAD $0x03414c458b41d2f7
-	QUAD $0x000000bd880f5045
-	QUAD $0x4900000090818b41
-	QUAD $0x0489d26348584d8b
-	QUAD $0x850f803046f64191
-	QUAD $0x248463480000014b
-	QUAD $0x248c8b48000001a8
-	QUAD $0x4181348b000000d8
-	QUAD $0x49387ebf0f41c7ff
-	QUAD $0x3941000000908163
-	QUAD $0xc48e0f0000009481
-	QUAD $0x894101488d000000
-	QUAD $0x898b490000009089
-	QUAD $0x40048d4800000088
-	QUAD $0x4400000062c104c7
-	QUAD $0x08c17c8904c17c89
-	QUAD $0xc144c7480cc17489
-	QUAD $0x24bc800000000010
-	QUAD $0xdc850f0000000200
-	QUAD $0x6824a48b4c000000
-	QUAD $0x00e0c48149000002
-	QUAD $0xff3145cd894d0000
-	QUAD $0x246c894c2424894c
-	QUAD $0x894c102474894c08
-	BYTE $0x7c
-	BYTE $0x24
-	BYTE $0x18
-	CALL ·sqlite3TableAffinity(SB)
-	QUAD $0x848b48000000aae9
-	QUAD $0xd789410000026824
-	QUAD $0x4d000000e0a08d4c
-	QUAD $0x894c2424894cce89
-	QUAD $0x102474894c08246c
-	BYTE $0x4c
-	BYTE $0x89
-	BYTE $0x7c
-	BYTE $0x24
-	BYTE $0x18
-	CALL ·resizeResolveLabel(SB)
-	QUAD $0x0000017024bc8b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024b48b4c
-	QUAD $0x0f840f803046f641
-	QUAD $0x848b4858ebffffff
-	QUAD $0xa08d4c0000026824
-	QUAD $0x41cd894d000000e0
-	QUAD $0x24894c00000062be
-	QUAD $0x894c08246c894c24
-	QUAD $0x18247c894c102474
-	QUAD $0x74894820247c8948
-	BYTE $0x24
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024b48b4c
-	QUAD $0x000000020024bc80
-	QUAD $0x8b48ffffff24840f
-	QUAD $0x01cc248c8b782444
-	QUAD $0x0009a3e908890000
-	QUAD $0x00026824848b4800
-	QUAD $0x000000e0a08d4c00
-	QUAD $0x6024b4894ccd894d
-	QUAD $0x000036be41000002
-	QUAD $0x00017024bc8b4c00
-	QUAD $0x0000023824bc8900
-	QUAD $0x480000023824bc8b
-	QUAD $0x4c0000014024b48b
-	QUAD $0x08246c894c242489
-	QUAD $0x7c894c102474894c
-	QUAD $0x4820247c89481824
-	BYTE $0x89
-	BYTE $0x74
-	BYTE $0x24
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x4c0000023824bc8b
-	QUAD $0x4c0000026024b48b
-	QUAD $0x4c0000024824948b
-	QUAD $0x4c00000250248c8b
-	QUAD $0xe90000024024bc8b
-	QUAD $0x24848b48ffffc413
-	QUAD $0xe0a08d4c00000268
-	QUAD $0xbe41cd894d000000
+	QUAD $0x48000001e824bc8b
+	QUAD $0x4c0000021024b48b
+	QUAD $0x4c0000022824ac8b
+	QUAD $0x4c00000220248c8b
+	QUAD $0x4c0000023024948b
+	QUAD $0xe90000021824b48b
+	QUAD $0x24848b48fffff37f
+	QUAD $0xe0a08d4c00000238
+	QUAD $0xbe41d5894d000000
 	QUAD $0x31ff314500000009
 	QUAD $0x4c2424894cf631ff
 	QUAD $0x2474894c08246c89
 	QUAD $0x894818247c894c10
 	QUAD $0x282474894820247c
 	CALL ·growOp3(SB)
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x848b48ffffc785e9
-	QUAD $0xa08d4c0000026824
-	QUAD $0x41cd894d000000e0
-	QUAD $0xff314500000048be
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0x0001b8fffff37ae9
+	QUAD $0x0148248489480000
+	QUAD $0x021024a48b4c0000
+	QUAD $0x57be41d5894d0000
+	QUAD $0xc024bc8b44000000
+	QUAD $0x00000001bf000001
 	QUAD $0x894c2424894cf631
 	QUAD $0x102474894c08246c
 	QUAD $0x7c894818247c894c
@@ -13123,116 +13462,54 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 	BYTE $0x24
 	BYTE $0x28
 	CALL ·growOp3(SB)
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x848b48ffffbeece9
-	QUAD $0xa08d4c0000026824
-	QUAD $0x41cd894d000000e0
-	QUAD $0xbc8b440000001ebe
-	QUAD $0xbc8b48000001ec24
-	QUAD $0xb48b480000016824
-	QUAD $0x24894c0000017024
-	QUAD $0x894c08246c894c24
-	QUAD $0x18247c894c102474
-	QUAD $0x74894820247c8948
-	BYTE $0x24
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x0000024824948b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x848b48fffffb29e9
-	QUAD $0xa08d4c0000026824
-	QUAD $0x4ccd894d000000e0
-	QUAD $0x410000026024b489
+	QUAD $0x0000023024948b4c
+	QUAD $0x848b48fffff4f8e9
+	QUAD $0xa08d4c0000023824
+	QUAD $0x41d5894d000000e0
 	QUAD $0xff314500000009be
-	QUAD $0x310000023824bc89
-	QUAD $0x4c2424894cf631ff
+	QUAD $0x31000001e824bc89
+	QUAD $0x00021024b48948ff
+	QUAD $0x4c2424894cf63100
 	QUAD $0x2474894c08246c89
 	QUAD $0x894818247c894c10
 	QUAD $0x282474894820247c
 	CALL ·growOp3(SB)
-	QUAD $0x4c0000023824bc8b
-	QUAD $0x4c0000026024b48b
-	QUAD $0x4c0000024824948b
-	QUAD $0x4c00000250248c8b
-	QUAD $0x890000024024bc8b
-	QUAD $0x66e9000001c82484
-	QUAD $0x4854c28348ffffc1
-	QUAD $0x49ffffbb70e9d189
-	QUAD $0x3941000000908163
-	QUAD $0x518e0f0000009481
-	QUAD $0x894101488d000003
-	QUAD $0x898b490000009089
-	QUAD $0x40048d4800000088
-	QUAD $0x8b00000083c104c7
-	QUAD $0x5489000001ec2494
-	QUAD $0x4008c144c74804c1
-	QUAD $0x10c144c748000000
-	QUAD $0x80018b4900000000
-	QUAD $0x818b491c75006778
-	QUAD $0x9089634900000088
-	QUAD $0xc6490c8d48000000
-	QUAD $0xc87c894cfbe9c844
-	QUAD $0x000001cc2484c7f8
-	QUAD $0x107f834900000001
-	QUAD $0x49000001cd840f00
-	QUAD $0x854800000090828b
-	QUAD $0x2040c6c2440f49c0
-	QUAD $0x00026824848b4801
-	QUAD $0x000000e0a08d4c00
-	QUAD $0x000001302484c748
-	QUAD $0x4dd5894d00000000
-	QUAD $0x01ec24bc8b44fe89
-	QUAD $0x00f824bc8b480000
-	QUAD $0xffffffbaf6310000
-	QUAD $0x6c894c2424894cff
+	QUAD $0x48000001e824bc8b
+	QUAD $0x4c0000021024b48b
+	QUAD $0x4c0000022824ac8b
+	QUAD $0x4c00000220248c8b
+	QUAD $0x4c0000023024948b
+	QUAD $0x890000021824b48b
+	QUAD $0x8b48ffffa475e9c2
+	QUAD $0x8d4c000002382484
+	QUAD $0x84c748000000e0a0
+	QUAD $0x000000000000c024
+	QUAD $0x0009be41d5894d00
+	QUAD $0x31ff31ff31450000
+	QUAD $0x6c894c2424894cf6
 	QUAD $0x4c102474894c0824
 	QUAD $0x247c894818247c89
-	QUAD $0x8948282474894820
-	BYTE $0x54
-	BYTE $0x24
-	BYTE $0x30
-	CALL ·sqlite3GenerateRowIndexDelete(SB)
-	QUAD $0x00000250248c8b4c
-	QUAD $0x848b48ffffc45fe9
-	QUAD $0xa08d4c0000026824
-	QUAD $0x41cd894d000000e0
-	QUAD $0xbc8b4c00000036be
-	QUAD $0xbc8b480000017024
-	QUAD $0xb48b480000016824
-	QUAD $0x24894c0000014024
-	QUAD $0x894c08246c894c24
-	QUAD $0x18247c894c102474
-	QUAD $0x74894820247c8948
+	BYTE $0x20
+	BYTE $0x48
+	BYTE $0x89
+	BYTE $0x74
 	BYTE $0x24
 	BYTE $0x28
 	CALL ·growOp3(SB)
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0x848b48fffff8b0e9
-	QUAD $0xa08d4c0000026824
-	QUAD $0x2484c748000000e0
-	QUAD $0x0000000000000130
-	QUAD $0x000009be41cd894d
-	QUAD $0x8424bc8bff314500
-	QUAD $0x24894cf631000001
-	QUAD $0x894c08246c894c24
-	QUAD $0x18247c894c102474
-	QUAD $0x74894820247c8948
-	BYTE $0x24
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x00000250248c8b4c
-	QUAD $0x2484c7ffffc386e9
-	QUAD $0x00000000000001fc
-	QUAD $0x848b48ffffbc24e9
-	QUAD $0xa08d4c0000026824
-	QUAD $0x2484c748000000e0
-	QUAD $0x0000000000000110
-	QUAD $0x000009be41cd894d
-	QUAD $0xf631ff31ff314500
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x0000021824b48b4c
+	QUAD $0xe900000088248489
+	QUAD $0x2484c748fffff524
+	QUAD $0x00000000000001a0
+	QUAD $0x000000004445c741
+	QUAD $0xa68d4cffff9e0ae9
+	QUAD $0x41d5894d000000e0
+	QUAD $0xff89410000001ebe
+	QUAD $0x0000016824bc8b48
+	QUAD $0x0000015024b48b48
 	QUAD $0x246c894c2424894c
 	QUAD $0x894c102474894c08
 	QUAD $0x20247c894818247c
@@ -13242,110 +13519,121 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 	BYTE $0x24
 	BYTE $0x28
 	CALL ·growOp3(SB)
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	QUAD $0xe9000001f0248489
-	QUAD $0x2484c748ffffc485
-	QUAD $0x0000000000000130
-	QUAD $0x848b48ffffc2ffe9
-	QUAD $0xa08d4c0000026824
-	QUAD $0xc82484c7000000e0
-	QUAD $0x4d00000000000001
-	QUAD $0x026024b4894ccd89
-	QUAD $0x00000009be410000
-	QUAD $0x023824bc89ff3145
-	QUAD $0x894cf631ff310000
-	QUAD $0x4c08246c894c2424
-	QUAD $0x247c894c10247489
-	QUAD $0x894820247c894818
-	BYTE $0x74
-	BYTE $0x24
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x4c0000023824bc8b
-	QUAD $0x4c0000026024b48b
-	QUAD $0x4c0000024824948b
-	QUAD $0x4c00000250248c8b
-	QUAD $0xff0000024024bc8b
-	QUAD $0x00015824848948c0
-	QUAD $0x01b8ffffbf0be900
-	QUAD $0x3024848948000000
-	QUAD $0x6024a48b4c000001
-	QUAD $0xbe41cd894d000002
-	QUAD $0x24bc8b4400000057
-	QUAD $0x000001bf000001fc
-	QUAD $0x4c2424894cf63100
-	QUAD $0x2474894c08246c89
-	QUAD $0x894818247c894c10
-	QUAD $0x282474894820247c
-	CALL ·growOp3(SB)
-	QUAD $0x00000250248c8b4c
-	QUAD $0x01000001cc2484c7
-	QUAD $0xffffc207e9000000
-	QUAD $0x48ffffbc4ae9c931
-	QUAD $0x4c0000026824848b
-	QUAD $0x894d000000e0a08d
-	QUAD $0x4400000083be41cd
-	QUAD $0xbf000001ec24bc8b
-	QUAD $0x894cf63100000040
-	QUAD $0x4c08246c894c2424
-	QUAD $0x247c894c10247489
-	QUAD $0x894820247c894818
-	BYTE $0x74
-	BYTE $0x24
-	BYTE $0x28
-	CALL ·growOp3(SB)
-	QUAD $0x0000024824948b4c
-	QUAD $0x00000250248c8b4c
-	QUAD $0x0000024024bc8b4c
-	BYTE $0xe9
-	BYTE $0x82
-	BYTE $0xfc
-	BYTE $0xff
-	BYTE $0xff
-	LEAQ ·engine_rodata+10112(SB), BX
-	BYTE $0xe9
-	BYTE $0x76
-	BYTE $0xb9
-	BYTE $0xff
-	BYTE $0xff
-	LEAQ ·engine_rodata+33192(SB), CX
-	BYTE $0xe9
-	BYTE $0xf4
-	BYTE $0xf4
-	BYTE $0xff
-	BYTE $0xff
-	LEAQ ·engine_rodata+33192(SB), DX
-	QUAD $0x84894cffffc273e9
-	QUAD $0x8c894c0000023024
-	QUAD $0xbc89480000023824
-	QUAD $0xb489480000026024
-	QUAD $0xc10148000001a024
-	QUAD $0x00000258248c8948
-	QUAD $0x0258248c8b48c031
-	QUAD $0x0ff3c0ef0f660000
-	QUAD $0x447f0ff32001447f
-	QUAD $0x0230248c8b483001
-	QUAD $0x8348e0c183480000
-	QUAD $0x024024bc8b4c20f9
-	QUAD $0x024824948b4c0000
-	QUAD $0x01a024b48b480000
-	QUAD $0x01d824ac8b4c0000
-	QUAD $0x026024bc8b480000
-	QUAD $0x0238248c8b4c0000
-	QUAD $0xffffacfb820f0000
-	QUAD $0x00000230248c8948
-	QUAD $0x02203d4820c08348
-	QUAD $0x24948b488e750000
-	QUAD $0x808a8b4800000260
-	QUAD $0x48efc18348000001
-	QUAD $0x0148000001808a89
-	QUAD $0x8548000002582484
-	QUAD $0x4cffffff618f0fc9
-	QUAD $0x4c0000026824a48b
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x0000023824b48b48
+	QUAD $0x0000021824bc8b4c
+	QUAD $0xc28348fffffb21e9
+	QUAD $0xfff4d2e9d1894854
+	QUAD $0x000000e0a68d4cff
+	QUAD $0x000036be41d5894d
+	QUAD $0x00015024bc8b4c00
+	QUAD $0x00016824bc8b4800
+	QUAD $0x00012824b48b4800
+	QUAD $0x6c894c2424894c00
+	QUAD $0x4c102474894c0824
+	QUAD $0x247c894818247c89
+	BYTE $0x20
+	BYTE $0x48
 	BYTE $0x89
+	BYTE $0x74
 	BYTE $0x24
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x4c0000018c24bc8b
+	QUAD $0x4c0000022824ac8b
+	QUAD $0x480000023024948b
+	QUAD $0x4c0000023824b48b
+	QUAD $0xe90000021824b48b
+	QUAD $0xa0e9c931fffff6bc
+	QUAD $0x3824848b48ffffe6
+	QUAD $0x00e0a08d4c000002
+	QUAD $0x09be41d5894d0000
+	QUAD $0xbc89ff3145000000
+	QUAD $0x48ff31000001e824
+	QUAD $0x310000021024b489
+	QUAD $0x6c894c2424894cf6
+	QUAD $0x4c102474894c0824
+	QUAD $0x247c894818247c89
+	BYTE $0x20
+	BYTE $0x48
+	BYTE $0x89
+	BYTE $0x74
+	BYTE $0x24
+	BYTE $0x28
+	CALL ·growOp3(SB)
+	QUAD $0x48000001e824bc8b
+	QUAD $0x310000021024b48b
+	QUAD $0x00022824ac8b4cd2
+	QUAD $0x000220248c8b4c00
+	QUAD $0x00023024948b4c00
+	QUAD $0x00021824b48b4c00
+	QUAD $0xd024848948c0ff00
+	QUAD $0xffffa273e9000001
+	QUAD $0x000000e824848948
+	QUAD $0x01d8878948008b48
+	BYTE $0x00
+	BYTE $0x00
+	BYTE $0xe9
+	BYTE $0x85
+	BYTE $0xe7
+	BYTE $0xff
+	BYTE $0xff
+	LEAQ ·engine_rodata+10112(SB), R12
+	QUAD $0x840f0010247c8349
+	QUAD $0xfff63fe9ffffa01b
+	QUAD $0x0000e824848948ff
+	QUAD $0xc8878948008b4800
+	QUAD $0x1824b48b4c000001
+	QUAD $0x3024948b4c000002
+	QUAD $0x20248c8b4c000002
+	QUAD $0x2824ac8b4c000002
+	QUAD $0xf8249c8b4c000002
+	QUAD $0x0824bc8b4c000001
+	QUAD $0xffffe726e9000002
+	LEAQ ·engine_rodata+10112(SB), AX
+	QUAD $0x0000020824848948
+	BYTE $0xe9
+	BYTE $0xd1
+	BYTE $0xf5
+	BYTE $0xff
+	BYTE $0xff
+	LEAQ ·engine_rodata+33176(SB), CX
+	BYTE $0xe9
+	BYTE $0x12
+	BYTE $0xed
+	BYTE $0xff
+	BYTE $0xff
+	LEAQ ·engine_rodata+33176(SB), DX
+	QUAD $0x84894cfffff010e9
+	QUAD $0xbc894c000001d824
+	QUAD $0x9c894c0000020824
+	QUAD $0xc60148000001f824
+	QUAD $0x0000021024b48948
+	QUAD $0x0000023824848b48
+	QUAD $0x8948fe0000002548
+	QUAD $0xc031000001e82484
+	QUAD $0x00000210248c8b48
+	QUAD $0x447f0ff3c0ef0f66
+	QUAD $0x3001447f0ff32001
+	QUAD $0x000001d8248c8b48
+	QUAD $0x20f98348e0c18348
+	QUAD $0x0000021824b48b4c
+	QUAD $0x0000023024948b4c
+	QUAD $0x00000220248c8b4c
+	QUAD $0x0000022824ac8b4c
+	QUAD $0x000001f8249c8b4c
+	QUAD $0x000001e024bc8b48
+	QUAD $0x0000020824bc8b4c
+	QUAD $0x8948ffffe703820f
+	QUAD $0x8348000001d8248c
+	QUAD $0x000002203d4820c0
+	QUAD $0x01e824948b488675
+	QUAD $0x0001808a8b480000
+	QUAD $0x8a8948efc1834800
+	QUAD $0x2484014800000180
+	QUAD $0x0fc9854800000210
+	QUAD $0xa48b4cffffff598f
+	QUAD $0x24894c0000023824
 	BYTE $0x24
 #ifdef GOOS_windows
 	CALL ·host_poll_room(SB)
@@ -13353,21 +13641,21 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 	CALL ·host_poll(SB)
 #endif
 	BYTE $0xe9
-	BYTE $0x4b
+	BYTE $0x43
 	BYTE $0xff
 	BYTE $0xff
 	BYTE $0xff
 	LEAQ ·engine_rodata+4520(SB), AX
 	QUAD $0x850fed854d288b4c
-	BYTE $0xb8
+	BYTE $0xb4
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
 	LEAQ ·engine_rodata+4080(SB), AX
 	QUAD $0x248c8b4840408b48
-	QUAD $0xe0a18d4c00000268
-	QUAD $0x1024a4894c000000
-	QUAD $0x5824ac8b4c000002
+	QUAD $0xe0a18d4c00000238
+	QUAD $0xe824a4894c000000
+	QUAD $0x1024ac8b4c000001
 	QUAD $0x4c2424894c000002
 	BYTE $0x89
 	BYTE $0x6c
@@ -13375,19 +13663,19 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 	BYTE $0x08
 	CALL AX
 	QUAD $0x2484891024448b48
-	BYTE $0x30
-	BYTE $0x02
+	BYTE $0xd8
+	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
 	LEAQ ·engine_rodata+8(SB), AX
-	QUAD $0x00000258248c8b48
-	QUAD $0x018b8c0f78483948
+	QUAD $0x00000210248c8b48
+	QUAD $0x020f8c0f78483948
 	BYTE $0x00
 	BYTE $0x00
 	LEAQ ·engine_rodata+4520(SB), AX
 	QUAD $0x7ec0854808408b48
-	QUAD $0x000230248c634871
-	QUAD $0x000228248c894800
+	QUAD $0x0001d8248c634871
+	QUAD $0x0001f0248c894800
 	BYTE $0x00
 	BYTE $0x48
 	BYTE $0x29
@@ -13403,21 +13691,21 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 	BYTE $0x42
 	LEAQ ·engine_rodata+4520(SB), AX
 	QUAD $0x4c000000011840c7
-	QUAD $0x4a850fed854d288b
+	QUAD $0x5c850fed854d288b
 	BYTE $0x01
 	BYTE $0x00
 	BYTE $0x00
 	LEAQ ·engine_rodata+4520(SB), AX
 	QUAD $0x74c0854810408b48
-	QUAD $0x00022824842b4818
+	QUAD $0x0001f024842b4818
 	BYTE $0x00
 	LEAQ ·engine_rodata+8(SB), CX
 	QUAD $0x0000a48d0f013948
 	BYTE $0x00
 	LEAQ ·engine_rodata+4080(SB), AX
 	QUAD $0x24a48b4c20408b48
-	QUAD $0x24ac8b4400000210
-	QUAD $0x2424894c00000230
+	QUAD $0x24ac8b44000001e8
+	QUAD $0x2424894c000001d8
 	BYTE $0x4c
 	BYTE $0x89
 	BYTE $0x6c
@@ -13425,13 +13713,13 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 	BYTE $0x08
 	CALL AX
 	QUAD $0x8489481024448b48
-	QUAD $0xc08548000001a024
+	QUAD $0xc08548000000e824
 	BYTE $0x74
 	BYTE $0x6c
 	LEAQ ·engine_rodata+4080(SB), AX
 	QUAD $0x24a48b4c38408b48
-	QUAD $0x24ac8b4c00000210
-	QUAD $0x2424894c000001a0
+	QUAD $0x24ac8b4c000001e8
+	QUAD $0x2424894c000000e8
 	BYTE $0x4c
 	BYTE $0x89
 	BYTE $0x6c
@@ -13450,7 +13738,7 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 	BYTE $0x41
 	BYTE $0x50
 	BYTE $0x7f
-	BYTE $0x58
+	BYTE $0x54
 	LEAQ ·engine_rodata+8(SB), DX
 	QUAD $0x01418d48484a8b48
 	QUAD $0x988a3b4848428948
@@ -13461,16 +13749,19 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 	BYTE $0x1c
 	LEAQ ·engine_rodata+8(SB), CX
 	QUAD $0xeb00000098818948
-	QUAD $0x0001a02484c7480c
+	QUAD $0x0000e82484c7480c
 	BYTE $0x00
 	BYTE $0x00
 	BYTE $0x00
 	BYTE $0x00
 	BYTE $0x00
 	LEAQ ·engine_rodata+4520(SB), AX
-	QUAD $0x850fed854d288b4c
-	QUAD $0x24b48b48000000b9
-	QUAD $0xffb3a9e9000001a0
+	QUAD $0x4775ed854d288b4c
+	QUAD $0x000000e824848b48
+	BYTE $0xe9
+	BYTE $0x73
+	BYTE $0xe9
+	BYTE $0xff
 	BYTE $0xff
 	LEAQ ·engine_rodata+8(SB), CX
 	BYTE $0x48
@@ -13478,10 +13769,10 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 	BYTE $0x41
 	BYTE $0x50
 	BYTE $0xeb
-	BYTE $0x9b
+	BYTE $0x9f
 	LEAQ ·engine_rodata+4080(SB), AX
 	QUAD $0x4800000080808b48
-	QUAD $0x4c00000268248c8b
+	QUAD $0x4c00000238248c8b
 	QUAD $0x894c000000e0a18d
 	BYTE $0x24
 	BYTE $0x24
@@ -13491,54 +13782,58 @@ TEXT ·sqlite3GenerateConstraintChecks_block(SB), $640-16
 	BYTE $0x24
 	BYTE $0x08
 	CALL AX
-	QUAD $0x848b48fffffe1be9
-	BYTE $0x24
-	BYTE $0x58
-	BYTE $0x02
-	BYTE $0x00
-	BYTE $0x00
-	LEAQ ·engine_rodata+8(SB), CX
-	QUAD $0xfffe5de978418948
+	BYTE $0xe9
+	BYTE $0x1f
+	BYTE $0xfe
+	BYTE $0xff
 	BYTE $0xff
 	LEAQ ·engine_rodata+4080(SB), AX
 	QUAD $0x4c00000090808b48
-	QUAD $0x4c0000021024a48b
+	QUAD $0x4c000001e824a48b
+	QUAD $0x08246c894c242489
+	CALL AX
+	QUAD $0x000000e824848b48
+	BYTE $0xe9
+	BYTE $0x0b
+	BYTE $0xe9
+	BYTE $0xff
+	BYTE $0xff
+	LEAQ ·engine_rodata+4080(SB), AX
+	QUAD $0x4c00000090808b48
+	QUAD $0x4c000001e824a48b
 	QUAD $0x08246c894c242489
 	CALL AX
 	LEAQ ·engine_rodata+4520(SB), AX
 	QUAD $0x840fed854d288b4c
-	BYTE $0x82
+	BYTE $0x70
 	BYTE $0xfe
 	BYTE $0xff
 	BYTE $0xff
 	LEAQ ·engine_rodata+4080(SB), AX
 	QUAD $0x4c00000080808b48
-	QUAD $0x4c0000021024a48b
+	QUAD $0x4c000001e824a48b
 	QUAD $0x08246c894c242489
 	CALL AX
-	BYTE $0xe9
-	BYTE $0x5c
-	BYTE $0xfe
-	BYTE $0xff
-	BYTE $0xff
-	LEAQ ·engine_rodata+4080(SB), AX
-	QUAD $0x4c00000090808b48
-	QUAD $0x4c0000021024a48b
-	QUAD $0x08246c894c242489
-	CALL AX
-	QUAD $0x000001a024b48b48
-	QUAD $0x6652ebffffb2cfe9
-	BYTE $0x90
+	QUAD $0x848b48fffffe4ae9
+	BYTE $0x24
+	BYTE $0x10
+	BYTE $0x02
+	BYTE $0x00
+	BYTE $0x00
+	LEAQ ·engine_rodata+8(SB), CX
+	QUAD $0xfffdd9e978418948
+	QUAD $0x0000441f0f41ebff
 	QUAD $0x0001000100010001
 	QUAD $0x0001000100010001
 	QUAD $0x0001000100010001
 	QUAD $0x0000000000000000
-	QUAD $0xffff955b00000009
-	QUAD $0xffff955bffff953f
-	QUAD $0xffff999dffff9bdb
-	QUAD $0xffffbd79ffffbd79
-	QUAD $0xffffbd24ffffbd79
-	QUAD $0xffffbcd7ffffbb4a
+	QUAD $0xffff9ea400000009
+	QUAD $0xffff9ea4ffff9ea4
+	QUAD $0xffffd6c3ffffe252
+	BYTE $0xfd
+	BYTE $0xe1
+	BYTE $0xff
+	BYTE $0xff
 	RET
 
 TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
@@ -13555,139 +13850,151 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x0000017824ac8b4c
 	QUAD $0x08758b4d00458b49
 	QUAD $0x187d8b45107d8b49
-	QUAD $0x70244c89204d8b41
-	QUAD $0xc4248c89284d8b41
-	QUAD $0x304db70f41000000
-	QUAD $0x000000b6248c8966
-	QUAD $0x248c88384db60f41
-	QUAD $0x5db60f41000000a8
-	QUAD $0x8b45484db60f4140
-	QUAD $0x408b4cc589495055
-	QUAD $0x89ff428d4c508b10
-	QUAD $0x8941000000ec2484
-	QUAD $0x3046f641c0314c45
-	QUAD $0x8340048dc0940f80
-	QUAD $0x00009c2484891bc0
-	QUAD $0x000000c8248c8800
-	QUAD $0x00f024948948c984
-	QUAD $0x01282484894c0000
-	QUAD $0x014024ac894c0000
-	QUAD $0x011024b4894c0000
-	QUAD $0x015024a4894c0000
-	QUAD $0x010024bc89480000
-	QUAD $0x000137249c880000
-	QUAD $0x00011824bc894400
-	QUAD $0x49000003ee840f00
-	QUAD $0x0f403140f600458b
-	QUAD $0x7e8041000003a884
-	QUAD $0x0000039d850f003f
-	QUAD $0x0f604e8b4d368b49
-	QUAD $0x840fc984c0310eb6
-	QUAD $0x48e2894c00000136
-	QUAD $0x8948fe000000e281
-	QUAD $0x8948000001482494
-	QUAD $0xd2310000013824b4
-	QUAD $0xc101c9b60fdfe180
-	QUAD $0x8b489e3779b1c169
-	QUAD $0xb60f00000138248c
-	QUAD $0xf7840fc98401114c
-	QUAD $0x8348c2ff48000000
-	QUAD $0xf8248c88d47515fa
-	QUAD $0x48248c8b48000000
-	QUAD $0x0180898b48000001
-	QUAD $0x8948ebc183480000
-	QUAD $0x8b4800000108248c
-	QUAD $0x8b4c00000148248c
-	QUAD $0x894c00000108249c
-	QUAD $0x9401480000018099
-	QUAD $0xbc83480000013824
-	QUAD $0xb60f000000010824
-	QUAD $0x8f0f000000f8248c
-	QUAD $0x24a48b4cffffff7a
-	QUAD $0x2494894400000150
-	QUAD $0x24b4894800000120
-	QUAD $0x24848948000000e0
-	QUAD $0x248c894c000000a0
-	QUAD $0x2424894c00000108
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x000000f8248cb60f
-	QUAD $0x00000108248c8b4c
-	QUAD $0x000000a024848b48
-	QUAD $0x000000e024b48b48
-	QUAD $0x0000012024948b44
-	QUAD $0x0000011824bc8b44
-	QUAD $0x00000137249cb60f
-	QUAD $0x0000010024bc8b48
-	QUAD $0x0000015024a48b4c
-	QUAD $0x0000011024b48b4c
-	QUAD $0x0000014024ac8b4c
-	QUAD $0x0000012824848b4c
-	QUAD $0x598d4dfffffee4e9
-	QUAD $0xc9854860498b4950
-	QUAD $0x000000a024848948
-	QUAD $0xd23100000266840f
-	QUAD $0x4804e2c14833f741
-	QUAD $0x89018bcb8949d101
-	QUAD $0xc085000001082484
-	QUAD $0x8349000002be840f
-	QUAD $0xe18149e1894d08c3
-	QUAD $0x80818b49fe000000
-	QUAD $0xa0248c8b48000001
-	QUAD $0x3b411b8b4d000000
-	QUAD $0x000000b2840f204b
-	QUAD $0x0f00000108248cff
-	QUAD $0xc8ff48000001b584
-	QUAD $0xa48b4cde7fc08548
-	QUAD $0x9489440000015024
-	QUAD $0xb489480000012024
-	QUAD $0x9c894c000000e024
-	QUAD $0x8c894c000000f824
-	QUAD $0x24894c000000b824
+	QUAD $0x284d8b41205d8b45
+	QUAD $0x41000000bc248c89
+	QUAD $0x248c8966304db70f
+	QUAD $0x4db60f41000000ae
+	QUAD $0x000000a0248c8838
+	QUAD $0xb60f41405db60f41
+	QUAD $0x894950558b45484d
+	QUAD $0x4c508b10408b4cc5
+	QUAD $0x00e4248489ff428d
+	QUAD $0xc0314c4589410000
+	QUAD $0xc0940f803046f641
+	QUAD $0x84891bc08340048d
+	QUAD $0x248c880000009424
+	QUAD $0x8948c984000000c0
+	QUAD $0x894c000000e82494
+	QUAD $0x894c000001182484
+	QUAD $0x894c0000014024ac
+	QUAD $0x894c0000011024b4
+	QUAD $0x89480000015024a4
+	QUAD $0x9c88000000f824bc
+	QUAD $0xbc89440000013724
+	QUAD $0x3e840f0000012024
+	QUAD $0xf600458b49000004
+	QUAD $0x0003f8840f403140
+	QUAD $0x850f003f7e804100
+	QUAD $0x4d368b49000003ed
+	QUAD $0xc0310eb60f604e8b
+	QUAD $0x00000154840fc984
+	QUAD $0x0000e28148e2894c
+	QUAD $0x014824948948fe00
+	QUAD $0x013824b489480000
+	QUAD $0x0fdfe180d2310000
+	QUAD $0x79b1c169c101c9b6
+	QUAD $0x0138248c8b489e37
+	QUAD $0x8401114cb60f0000
+	QUAD $0x4800000115840fc9
+	QUAD $0xd47515fa8348c2ff
+	QUAD $0x4800000108248c88
+	QUAD $0x4800000148248c8b
+	QUAD $0x834800000180898b
+	QUAD $0x0100248c8948ebc1
+	QUAD $0x0148248c8b480000
+	QUAD $0x9c8b48df89410000
+	QUAD $0x9989480000010024
+	QUAD $0x44fb894400000180
+	QUAD $0x480000012024bc8b
+	QUAD $0x4800000138249401
+	QUAD $0x000000010024bc83
+	QUAD $0x00000108248cb60f
+	QUAD $0x8b4cffffff6c8f0f
+	QUAD $0x89440000015024a4
+	QUAD $0x8944000001282494
+	QUAD $0x8948000000f4249c
+	QUAD $0x8948000000d824b4
+	QUAD $0x894c000000982484
+	QUAD $0x894c00000100248c
+	BYTE $0x24
 	BYTE $0x24
 #ifdef GOOS_windows
 	CALL ·host_poll_room(SB)
 #else
 	CALL ·host_poll(SB)
 #endif
-	QUAD $0x000000b8248c8b4c
-	QUAD $0x000000f8249c8b4c
-	QUAD $0x000000a0248c8b48
-	QUAD $0x000000e024b48b48
-	QUAD $0x0000012024948b44
-	QUAD $0x0000011824bc8b44
+	QUAD $0x00000108248cb60f
+	QUAD $0x00000100248c8b4c
+	QUAD $0x0000009824848b48
+	QUAD $0x000000d824b48b48
+	QUAD $0x000000f4249c8b44
+	QUAD $0x0000012824948b44
+	QUAD $0x0000012024bc8b44
 	QUAD $0x00000137249cb60f
-	QUAD $0x0000010024bc8b48
+	QUAD $0x000000f824bc8b48
 	QUAD $0x0000015024a48b4c
 	QUAD $0x0000011024b48b4c
 	QUAD $0x0000014024ac8b4c
-	QUAD $0x0000012824848b4c
+	QUAD $0x0000011824848b4c
+	QUAD $0x518d49fffffec6e9
+	QUAD $0xc9854860498b4950
+	QUAD $0x0000009824848948
+	QUAD $0x894500000298840f
+	QUAD $0xf741d231d38949d9
+	QUAD $0x04e2c148cb894533
+	QUAD $0x018bca8948d10148
+	QUAD $0x8500000100248489
+	QUAD $0x48000002e7840fc0
+	QUAD $0x8149e1894d08c283
+	QUAD $0x818b49fe000000e1
+	QUAD $0x248c8b4800000180
+	QUAD $0x3b128b4800000098
+	QUAD $0x000000c2840f204a
+	QUAD $0x0f00000100248cff
+	QUAD $0xc8ff48000001df84
+	QUAD $0xa48b4cdf7fc08548
+	QUAD $0x9489440000015024
+	QUAD $0x9c89440000012824
+	QUAD $0xb48948000000f424
+	QUAD $0x948948000000d824
+	QUAD $0x8c894c0000010824
+	QUAD $0x24894c000000b024
+	BYTE $0x24
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x000000b0248c8b4c
+	QUAD $0x0000010824948b48
+	QUAD $0x00000098248c8b48
+	QUAD $0x000000d824b48b48
+	QUAD $0x000000f4249c8b44
+	QUAD $0x0000012824948b44
+	QUAD $0x0000012024bc8b44
+	QUAD $0x00000137249cb60f
+	QUAD $0x000000f824bc8b48
+	QUAD $0x0000015024a48b4c
+	QUAD $0x0000011024b48b4c
+	QUAD $0x0000014024ac8b4c
+	QUAD $0x0000011824848b4c
 	QUAD $0xe900000180818b49
-	QUAD $0x249c894cffffff41
-	QUAD $0x184b8b49000000f8
+	QUAD $0x24948948ffffff32
+	QUAD $0x184a8b4800000108
 	QUAD $0x00000148248c8948
 	QUAD $0x0148248c8b48d231
 	QUAD $0x8948110cb60f0000
 	QUAD $0xb60f000001382494
 	QUAD $0x85481e75d1381614
-	QUAD $0x48000000de840fc9
-	QUAD $0x482b7ec08548c8ff
+	QUAD $0x48000000f8840fc9
+	QUAD $0x48357ec08548c8ff
 	QUAD $0x480000013824948b
-	BYTE $0xff
-	BYTE $0xc2
-	BYTE $0xeb
-	BYTE $0xc6
-	LEAQ ·engine_rodata+656(SB), BX
-	QUAD $0x0f1a0c3a190cb60f
-	QUAD $0x0f00000137249cb6
-	QUAD $0x4ccdeb0000008785
-	QUAD $0x440000015024a48b
-	QUAD $0x4800000120249489
-	QUAD $0x4c000000e024b489
-	QUAD $0x4c000000b8248c89
+	QUAD $0x24948944c6ebc2ff
+	BYTE $0x28
+	BYTE $0x01
+	BYTE $0x00
+	BYTE $0x00
+	LEAQ ·engine_rodata+656(SB), R10
+	QUAD $0x0c3a42110cb60f42
+	QUAD $0x00012824948b4412
+	QUAD $0xeb00000097850f00
+	QUAD $0x00015024a48b4cc3
+	QUAD $0x0001282494894400
+	QUAD $0x0000f4249c894400
+	QUAD $0x0000d824b4894800
+	QUAD $0x0000b0248c894c00
+	BYTE $0x00
+	BYTE $0x4c
 	BYTE $0x89
 	BYTE $0x24
 	BYTE $0x24
@@ -13696,66 +14003,68 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 #else
 	CALL ·host_poll(SB)
 #endif
-	QUAD $0x000000b8248c8b4c
-	QUAD $0x000000e024b48b48
-	QUAD $0x0000012024948b44
-	QUAD $0x0000011824bc8b44
+	QUAD $0x000000b0248c8b4c
+	QUAD $0x000000d824b48b48
+	QUAD $0x000000f4249c8b44
+	QUAD $0x0000012824948b44
+	QUAD $0x0000012024bc8b44
 	QUAD $0x00000137249cb60f
-	QUAD $0x0000010024bc8b48
+	QUAD $0x000000f824bc8b48
 	QUAD $0x0000015024a48b4c
 	QUAD $0x0000011024b48b4c
 	QUAD $0x0000014024ac8b4c
-	QUAD $0x0000012824848b4c
+	QUAD $0x0000011824848b4c
 	QUAD $0xe900000180818b49
-	QUAD $0x248c8b48ffffff50
-	QUAD $0x249c8b4c000000a0
-	QUAD $0x08248cff000000f8
-	QUAD $0xfffe4b850f000001
+	QUAD $0x248c8b48ffffff36
+	QUAD $0x24948b4800000098
+	QUAD $0x00248cff00000108
+	QUAD $0xfffe21850f000001
 	BYTE $0xff
 	LEAQ ·engine_rodata+10112(SB), CX
-	QUAD $0x00f8248c8b4808eb
+	QUAD $0x0108248c8b4808eb
 	QUAD $0x0001808189490000
 	QUAD $0x850f001079834800
 	QUAD $0x487e8349000000c1
 	QUAD $0xc7000000b6850f00
-	QUAD $0x0000000000a02484
-	QUAD $0x6f850fff85480000
-	QUAD $0x01082484c7000001
+	QUAD $0x0000000000982484
+	QUAD $0x7f850fff85480000
+	QUAD $0x01002484c7000001
 	QUAD $0x8b48000000000000
-	QUAD $0x27e9000000f0249c
+	QUAD $0x65e9000000e8249c
 	QUAD $0x4c54c1834900000f
-	QUAD $0x0ffffffd9de9c989
-	QUAD $0x49000000b62494bf
+	QUAD $0x0ffffffd74e9c989
+	QUAD $0x49000000ae2494bf
 	QUAD $0x3941000000908063
 	QUAD $0x998e0f0000009480
 	QUAD $0x894101488d000000
 	QUAD $0x888b490000009088
 	QUAD $0x40048d4800000088
-	QUAD $0x400000009c24b48b
+	QUAD $0x400000009424b48b
 	QUAD $0x02c144c766c13488
 	QUAD $0x8b04c17c89440000
-	QUAD $0x7489000000ec24b4
-	QUAD $0x0000c424b48b08c1
+	QUAD $0x7489000000e424b4
+	QUAD $0x0000bc24b48b08c1
 	QUAD $0xc154890cc1748900
-	QUAD $0xa6e9fd01c144c610
+	QUAD $0x56e9fd01c144c610
 	BYTE $0xfb
 	BYTE $0xff
 	BYTE $0xff
 	LEAQ ·engine_rodata+10112(SB), CX
 	QUAD $0x3f840f0010798348
 	QUAD $0xc3b60ff631ffffff
-	QUAD $0x48000000b8248489
+	QUAD $0x48000000b0248489
 	QUAD $0x248489c0950fff85
-	QUAD $0x0316840f000000a0
+	QUAD $0x0356840f00000098
 	QUAD $0xe08149e0894d0000
 	QUAD $0x80888b4dfe000000
-	QUAD $0x0141e9f631000001
-	QUAD $0x9c24b4b60f440000
+	QUAD $0x0161e9f631000001
+	QUAD $0x9424b4b60f440000
 	QUAD $0x5024a48b4c000000
 	QUAD $0xbc8bc5894d000001
-	QUAD $0x24b48b000000ec24
-	QUAD $0x24948944000000c4
-	QUAD $0x2424894c00000120
+	QUAD $0x24b48b000000e424
+	QUAD $0x24948944000000bc
+	QUAD $0x249c894400000128
+	QUAD $0x2424894c000000f4
 	QUAD $0x74894c08246c894c
 	QUAD $0x4818247c894c1024
 	QUAD $0x2474894820247c89
@@ -13766,25 +14075,27 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	BYTE $0x24
 	BYTE $0x30
 	CALL ·addOp4IntSlow(SB)
-	QUAD $0x0000012024948b44
-	QUAD $0x0000011824bc8b44
+	QUAD $0x000000f4249c8b44
+	QUAD $0x0000012824948b44
+	QUAD $0x0000012024bc8b44
 	QUAD $0x00000137249cb60f
-	QUAD $0x0000010024bc8b48
+	QUAD $0x000000f824bc8b48
 	QUAD $0x0000015024a48b4c
 	QUAD $0x0000011024b48b4c
 	QUAD $0x0000014024ac8b4c
-	QUAD $0x0000012824848b4c
-	QUAD $0x7e8041fffffac7e9
+	QUAD $0x0000011824848b4c
+	QUAD $0x7e8041fffffa67e9
 	QUAD $0x01372484b60f023f
-	QUAD $0x0000b82484890000
+	QUAD $0x0000b02484890000
 	QUAD $0x01b0ffffffffbe00
-	QUAD $0x48000000a0248489
-	QUAD $0x0f0000010024bc8b
-	QUAD $0xff1de90000023884
+	QUAD $0x4800000098248489
+	QUAD $0x0f000000f824bc8b
+	QUAD $0xff0de90000026884
 	QUAD $0xc9854dc9ff49ffff
-	QUAD $0x015024a48b4c6e7f
-	QUAD $0x0120249489440000
-	QUAD $0x0000f824b4890000
+	QUAD $0x015024a48b4c7e7f
+	QUAD $0x0128249489440000
+	QUAD $0x00f4249c89440000
+	QUAD $0x00010824b4890000
 	QUAD $0x0001382484894c00
 	QUAD $0x00014824bc894800
 	BYTE $0x00
@@ -13799,32 +14110,34 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 #endif
 	QUAD $0x0000014824bc8b48
 	QUAD $0x0000013824848b4c
-	QUAD $0x44000000f824b48b
-	QUAD $0x4c0000012024948b
+	QUAD $0x440000010824b48b
+	QUAD $0x44000000f4249c8b
+	QUAD $0x4c0000012824948b
 	QUAD $0x4c0000015024a48b
 	QUAD $0x4c0000011024b48b
 	QUAD $0x4d0000014024ac8b
 	QUAD $0x7f8000000180888b
-	QUAD $0x0000019f850f8110
-	QUAD $0x0195840f031147f6
+	QUAD $0x000001bf850f8110
+	QUAD $0x01b5840f031147f6
 	QUAD $0x850f00127f800000
-	QUAD $0x908d8b49000000d8
+	QUAD $0x908d8b49000000e8
 	QUAD $0x0f49c98548000000
 	QUAD $0x0000a0818b48cd44
-	QUAD $0x00c4840fc0854800
+	QUAD $0x00d4840fc0854800
 	QUAD $0xffffefc1c7480000
 	QUAD $0x948b1075383948ff
-	QUAD $0x185039000000b824
-	QUAD $0x8b480000014e840f
+	QUAD $0x185039000000b024
+	QUAD $0x8b480000016e840f
 	QUAD $0x948944c085480840
-	QUAD $0x24b4890000012024
-	QUAD $0x009b840f000000f8
-	QUAD $0x49ca75c1ff480000
-	QUAD $0xba7fc9854defc183
+	QUAD $0x9c89440000012824
+	QUAD $0x24b489000000f424
+	QUAD $0x00ab840f00000108
+	QUAD $0x49c275c1ff480000
+	QUAD $0xb27fc9854defc183
 	QUAD $0x0000015024a48b4c
 	QUAD $0x000001382484894c
 	QUAD $0x0000014824bc8948
-	QUAD $0x0000010824848948
+	QUAD $0x0000010024848948
 	BYTE $0x4c
 	BYTE $0x89
 	BYTE $0x24
@@ -13834,24 +14147,26 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 #else
 	CALL ·host_poll(SB)
 #endif
-	QUAD $0x0000010824848b48
+	QUAD $0x0000010024848b48
 	QUAD $0x0000014824bc8b48
 	QUAD $0x0000013824848b4c
-	QUAD $0x44000000f824b48b
-	QUAD $0x4c0000012024948b
+	QUAD $0x440000010824b48b
+	QUAD $0x44000000f4249c8b
+	QUAD $0x4c0000012824948b
 	QUAD $0x4c0000015024a48b
 	QUAD $0x4c0000011024b48b
 	QUAD $0x4d0000014024ac8b
-	QUAD $0x46e900000180888b
+	QUAD $0x36e900000180888b
 	QUAD $0xffffffffbeffffff
-	QUAD $0x24b489000000a9e9
-	QUAD $0x24948944000000f8
-	QUAD $0x48f7894d00000120
+	QUAD $0x24b489000000b9e9
+	QUAD $0x249c894400000108
+	QUAD $0x24948944000000f4
+	QUAD $0x48f7894d00000128
 	QUAD $0x4c0000014824bc89
 	QUAD $0x4d00000138248489
 	QUAD $0x8b4c000001808889
 	QUAD $0x89490000015024a4
-	QUAD $0x000000b824bc8bfe
+	QUAD $0x000000b024bc8bfe
 	QUAD $0x246c894c2424894c
 	QUAD $0x894c102474894c08
 	QUAD $0x20247c894818247c
@@ -13864,13 +14179,15 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x4900000180888b4d
 	QUAD $0xffff5441c7004d8b
 	QUAD $0x948b44c08548ffff
-	QUAD $0x24b48b0000012024
-	QUAD $0x700b0374000000f8
+	QUAD $0x9c8b440000012824
+	QUAD $0x24b48b000000f424
+	QUAD $0x700b037400000108
 	QUAD $0xff8548407f8b481c
-	QUAD $0x894dfffffdd4850f
+	QUAD $0x894dfffffda4850f
 	QUAD $0x24b4890000018088
-	QUAD $0x24948944000000f8
-	QUAD $0x2424894c00000120
+	QUAD $0x249c894400000108
+	QUAD $0x24948944000000f4
+	QUAD $0x2424894c00000128
 	QUAD $0x74894c08246c894c
 	BYTE $0x24
 	BYTE $0x10
@@ -13881,22 +14198,22 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x24948948364abf0f
 	QUAD $0x010a4c8d00000138
 	QUAD $0x24ac8b4c3c488941
-	QUAD $0x9095634900000128
+	QUAD $0x9095634900000118
 	QUAD $0x0094953941000000
-	QUAD $0x00010824bc890000
-	QUAD $0x8d000008878e0f00
+	QUAD $0x00010024bc890000
+	QUAD $0x8d000008758e0f00
 	QUAD $0x0000908d8941014a
 	QUAD $0x000000888d8b4900
 	QUAD $0x51f104c752348d48
-	QUAD $0x00c424948b000000
+	QUAD $0x00bc24948b000000
 	QUAD $0x7c8904f154890000
 	QUAD $0x00000cf144c708f1
 	QUAD $0x0010f144c7480000
 	QUAD $0x3652b70f41000000
 	QUAD $0x5024a48b4cd28566
-	QUAD $0x00248c8b4c000001
-	QUAD $0x0006b08e0f000001
-	QUAD $0x000000f824840b00
+	QUAD $0xf8248c8b4c000001
+	QUAD $0x00069e8e0f000000
+	QUAD $0x0000010824840b00
 	QUAD $0x00000138248c8b48
 	QUAD $0x38248c894802c183
 	QUAD $0x8149e3894d000001
@@ -13904,18 +14221,18 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0xf0c6c74800000180
 	QUAD $0x248489ff31ffffff
 	QUAD $0x249c894c00000148
-	QUAD $0x74fff883000000d0
+	QUAD $0x74fff883000000c8
 	QUAD $0xc1870f1fff834813
 	QUAD $0x830ff8a30f000000
 	QUAD $0x3042f641000000b8
-	QUAD $0x0000f824bc894820
-	QUAD $0x0000e024b4894800
+	QUAD $0x00010824bc894820
+	QUAD $0x0000d824b4894800
 	QUAD $0x41000000ca850f00
 	QUAD $0xb403f4bf0f41fc89
 	QUAD $0xb3894d0000013824
 	QUAD $0x24a48b4c00000180
 	QUAD $0x44d6894d00000150
-	QUAD $0x4c0000011824bc8b
+	QUAD $0x4c0000012024bc8b
 	QUAD $0x08246c894c242489
 	QUAD $0x7c894c102474894c
 	QUAD $0x4820247c89481824
@@ -13924,27 +14241,27 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	BYTE $0x24
 	BYTE $0x28
 	CALL ·sqlite3ExprCodeGetColumnOfTable(SB)
-	QUAD $0x000000f824bc8b48
-	QUAD $0x000000d0249c8b4c
+	QUAD $0x0000010824bc8b48
+	QUAD $0x000000c8249c8b4c
 	QUAD $0x0000015024a48b4c
 	QUAD $0x0000011024948b4c
-	QUAD $0x0000012824ac8b4c
+	QUAD $0x0000011824ac8b4c
 	QUAD $0x4100000180b38b4d
 	QUAD $0x24848b4c3652b70f
 	QUAD $0x248c8b4c00000140
-	QUAD $0x4824848b00000100
-	QUAD $0xe024b48b48000001
+	QUAD $0x4824848b000000f8
+	QUAD $0xd824b48b48000001
 	QUAD $0x0f48c7ff48000000
-	QUAD $0x868d0fcf3948cabf
+	QUAD $0x748d0fcf3948cabf
 	QUAD $0x854dceff49000005
-	QUAD $0x48000004f68e0ff6
+	QUAD $0x48000004e48e0ff6
 	QUAD $0x0d850ffff883c6ff
 	QUAD $0xffffff1be9ffffff
 	QUAD $0x4910e0c149f88949
 	QUAD $0x85084a8b4d10f8c1
-	QUAD $0x48000004b3840fff
-	QUAD $0x0004ae820f05ff83
-	QUAD $0xaf820f11ff834800
+	QUAD $0x48000004a1840fff
+	QUAD $0x00049c820f05ff83
+	QUAD $0x9d820f11ff834800
 	QUAD $0x0fe283fa89000004
 	QUAD $0x440f4800000010b9
 	QUAD $0x49d72949ff8949d1
@@ -13978,32 +14295,33 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x760f66f46c0f66f3
 	QUAD $0x710f66eaef0f66d2
 	QUAD $0x0f66f2ef0f6605d5
-	QUAD $0x92156f0f6605d671
+	QUAD $0x8e156f0f6605d671
 	QUAD $0x66eadb0f6600002a
 	QUAD $0x66f2db0f66e9fd0f
 	QUAD $0x840fe2394cf0fd0f
-	QUAD $0x747f0ff3000000c9
+	QUAD $0x747f0ff3000000c3
 	QUAD $0x40246c7f0ff35024
 	QUAD $0x9c8948602464894c
-	QUAD $0x9489480000009024
-	QUAD $0xbc894c0000008824
-	QUAD $0x8c894c0000008024
-	QUAD $0x44894c000000d824
-	QUAD $0xf6854dceff497824
-	QUAD $0x496024648b4c667e
-	QUAD $0x90249c8b48f0c483
-	QUAD $0x0100c38148000000
-	QUAD $0x012824ac8b4c0000
-	QUAD $0x011024948b4c0000
-	QUAD $0x00d0249c8b4c0000
-	QUAD $0x00f824bc8b480000
-	QUAD $0x4c7824448b4c0000
-	QUAD $0x4c000000d8248c8b
-	QUAD $0x480000008024bc8b
-	QUAD $0xf30000008824948b
-	QUAD $0x6f0ff340244c6f0f
-	QUAD $0xfffffe59e9502444
-	QUAD $0x0000015024a48b4c
+	QUAD $0x9489480000008824
+	QUAD $0x7c894c0000008024
+	QUAD $0x00d0248c894c7824
+	QUAD $0x49702444894c0000
+	QUAD $0x4c637ef6854dceff
+	QUAD $0xf0c483496024648b
+	QUAD $0x00000088249c8b48
+	QUAD $0x4c00000100c38148
+	QUAD $0x4c0000011824ac8b
+	QUAD $0x4c0000011024948b
+	QUAD $0x48000000c8249c8b
+	QUAD $0x4c0000010824bc8b
+	QUAD $0x248c8b4c7024448b
+	QUAD $0x247c8b4c000000d0
+	QUAD $0x00008024948b4878
+	QUAD $0xf340244c6f0ff300
+	QUAD $0xfe5fe95024446f0f
+	QUAD $0x015024a48b4cffff
+	BYTE $0x00
+	BYTE $0x00
 	BYTE $0x4c
 	BYTE $0x89
 	BYTE $0x24
@@ -14013,15 +14331,15 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 #else
 	CALL ·host_poll(SB)
 #endif
-	QUAD $0x000000d024848b48
+	QUAD $0x000000c824848b48
 	QUAD $0xe900000180b08b4c
-	QUAD $0xf5fd0f66ffffff75
+	QUAD $0xf5fd0f66ffffff78
 	QUAD $0xfd0f66eec6700f66
 	QUAD $0x0f6655c8700f66c6
 	QUAD $0x0f66c16f0f66c8fd
 	QUAD $0x66c1fd0f6610d072
 	QUAD $0x0f05fa83c47e0f41
-	QUAD $0x83f9890000013582
+	QUAD $0x83f9890000012f82
 	QUAD $0x4800000004ba03e1
 	QUAD $0x8d4afa894cca440f
 	QUAD $0xc14804c38348391c
@@ -14033,62 +14351,26 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x0312c40f6602f052
 	QUAD $0xd1ef0f66c9760f66
 	QUAD $0xdb0f6605d2710f66
-	QUAD $0xfd0f660000292f15
-	QUAD $0x00ad840fdf3948d0
+	QUAD $0xfd0f660000293115
+	QUAD $0x00a7840fdf3948d0
 	QUAD $0x6024547f0ff30000
-	QUAD $0x0000009024948948
-	QUAD $0x00000088249c8948
-	QUAD $0x0000008024bc894c
-	QUAD $0x000000d8248c894c
-	QUAD $0xceff49782444894c
-	QUAD $0x9c8b48587ef6854d
-	QUAD $0xc383480000008824
-	QUAD $0x00009024948b4804
-	QUAD $0xac8b4c40c2834800
-	QUAD $0x948b4c0000012824
-	QUAD $0x9c8b4c0000011024
-	QUAD $0xbc8b48000000d024
-	QUAD $0x448b4c000000f824
-	QUAD $0x00d8248c8b4c7824
-	QUAD $0x008024bc8b4c0000
-	QUAD $0x6024446f0ff30000
-	QUAD $0xa48b4cffffff3ae9
-	QUAD $0x24894c0000015024
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	QUAD $0x000000d024848b48
-	QUAD $0xeb00000180b08b4c
-	QUAD $0x0f6655c2700f6686
-	QUAD $0x0f66c86f0f66c2fd
-	QUAD $0x66c8fd0f6610d172
-	QUAD $0x48f9894ccc7e0f41
-	QUAD $0x094cb60f4104e1c1
-	QUAD $0x6601f98020e1800e
-	QUAD $0x014f8d4900d48341
-	QUAD $0x000100840fc1394c
-	QUAD $0xb60f4104e1c14800
-	QUAD $0xf98020e1800e094c
-	QUAD $0x834900d483416601
-	QUAD $0xde840fc7394d02c7
-	QUAD $0x782444894c000000
-	QUAD $0x248c894cff478d48
-	QUAD $0x48f9894c000000d8
-	QUAD $0xc748c9014c04e1c1
-	QUAD $0x9cb60ffffffee0c2
-	QUAD $0x20e3800000012e11
-	QUAD $0x00d483416601fb80
-	QUAD $0xc7ff497774f8394c
-	QUAD $0x8349df7510c28348
-	QUAD $0x8c8b4cf6854deec6
-	QUAD $0x44bd7f000000d824
-	QUAD $0x4c0000008824a489
+	QUAD $0x0000008824948948
+	QUAD $0x00000080249c8948
+	QUAD $0x8c894c78247c894c
+	QUAD $0x44894c000000d024
+	QUAD $0xf6854dceff497024
+	QUAD $0x0080249c8b48557e
+	QUAD $0x8b4804c383480000
+	QUAD $0x8348000000882494
+	QUAD $0x011824ac8b4c40c2
+	QUAD $0x011024948b4c0000
+	QUAD $0x00c8249c8b4c0000
+	QUAD $0x010824bc8b480000
+	QUAD $0x4c7024448b4c0000
+	QUAD $0x4c000000d0248c8b
+	QUAD $0x446f0ff378247c8b
+	QUAD $0x4cffffff40e96024
 	QUAD $0x4c0000015024a48b
-	QUAD $0x480000008024bc89
-	QUAD $0x4c00000090248489
 	BYTE $0x89
 	BYTE $0x24
 	BYTE $0x24
@@ -14097,30 +14379,68 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 #else
 	CALL ·host_poll(SB)
 #endif
-	QUAD $0x0000008824a48b44
-	QUAD $0x0000008024bc8b4c
-	QUAD $0x000000d8248c8b4c
-	QUAD $0x000000d024848b48
-	QUAD $0x4800000180b08b4c
-	QUAD $0xe90000009024848b
-	QUAD $0x24ac8b4cffffff60
-	QUAD $0x24948b4c00000128
-	QUAD $0x249c8b4c00000110
-	QUAD $0x24bc8b48000000d0
-	QUAD $0x24448b4c000000f8
-	QUAD $0x0000d8248c8b4c78
-	QUAD $0x44f64304e0c14900
-	QUAD $0xfffa81840f200e01
-	QUAD $0x4166e12944f989ff
-	QUAD $0x6fe9cc8941384a03
-	QUAD $0xd9ebe43145fffffa
-	QUAD $0xa9e9e43145ff3145
-	QUAD $0x3145ff3145fffffe
-	QUAD $0x8b4cfffffd69e9e4
-	QUAD $0x89480000015024a4
-	QUAD $0x8948000000e024b4
-	QUAD $0x8966000000f824bc
-	QUAD $0x894c000000d82494
+	QUAD $0x000000c824848b48
+	QUAD $0xeb00000180b08b4c
+	QUAD $0x0f6655c2700f6689
+	QUAD $0x0f66c86f0f66c2fd
+	QUAD $0x66c8fd0f6610d172
+	QUAD $0x48f9894ccc7e0f41
+	QUAD $0x094cb60f4104e1c1
+	QUAD $0x6601f98020e1800e
+	QUAD $0x014f8d4900d48341
+	QUAD $0x0000fa840fc1394c
+	QUAD $0xb60f4104e1c14800
+	QUAD $0xf98020e1800e094c
+	QUAD $0x834900d483416601
+	QUAD $0xd8840fc7394d02c7
+	QUAD $0x702444894c000000
+	QUAD $0x248c894cff478d48
+	QUAD $0x48f9894c000000d0
+	QUAD $0xc748c9014c04e1c1
+	QUAD $0x9cb60ffffffee0c2
+	QUAD $0x20e3800000012e11
+	QUAD $0x00d483416601fb80
+	QUAD $0xc7ff497174f8394c
+	QUAD $0x8349df7510c28348
+	QUAD $0x8c8b4cf6854deec6
+	QUAD $0x44bd7f000000d024
+	QUAD $0x4c0000008024a489
+	QUAD $0x4c0000015024a48b
+	QUAD $0x2484894878247c89
+	QUAD $0x2424894c00000088
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	QUAD $0x0000008024a48b44
+	QUAD $0x8c8b4c78247c8b4c
+	QUAD $0x848b48000000d024
+	QUAD $0xb08b4c000000c824
+	QUAD $0x24848b4800000180
+	QUAD $0xffff66e900000088
+	QUAD $0x00011824ac8b4cff
+	QUAD $0x00011024948b4c00
+	QUAD $0x0000c8249c8b4c00
+	QUAD $0x00010824bc8b4800
+	QUAD $0x8b4c7024448b4c00
+	QUAD $0xc149000000d0248c
+	QUAD $0x200e0144f64304e0
+	QUAD $0xf989fffffa93840f
+	QUAD $0x384a034166e12944
+	QUAD $0xfffffa81e9cc8941
+	QUAD $0xff3145d9ebe43145
+	QUAD $0xfffffeafe9e43145
+	QUAD $0x75e9e43145ff3145
+	QUAD $0x5024a48b4cfffffd
+	QUAD $0xd824b48948000001
+	QUAD $0x0824bc8948000000
+	QUAD $0xd024948966000001
+	BYTE $0x00
+	BYTE $0x00
+	BYTE $0x00
+	BYTE $0x4c
+	BYTE $0x89
 	BYTE $0x24
 	BYTE $0x24
 #ifdef GOOS_windows
@@ -14128,25 +14448,25 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 #else
 	CALL ·host_poll(SB)
 #endif
-	QUAD $0x000000d82494b70f
-	QUAD $0x000000f824bc8b48
-	QUAD $0x000000e024b48b48
-	QUAD $0x000000d0249c8b4c
+	QUAD $0x000000d02494b70f
+	QUAD $0x0000010824bc8b48
+	QUAD $0x000000d824b48b48
+	QUAD $0x000000c8249c8b4c
 	QUAD $0x4c0000014824848b
-	QUAD $0x4c00000100248c8b
+	QUAD $0x4c000000f8248c8b
 	QUAD $0x4c0000015024a48b
 	QUAD $0x4c0000011024948b
 	QUAD $0x4c0000014024848b
-	QUAD $0x4d0000012824ac8b
-	QUAD $0x86e900000180b38b
+	QUAD $0x4d0000011824ac8b
+	QUAD $0x98e900000180b38b
 	QUAD $0x0180b3894dfffffa
-	QUAD $0x99840fc9854d0000
+	QUAD $0xac840fc9854d0000
 	QUAD $0x0090b58b4100001c
 	QUAD $0x8981107980410000
 	QUAD $0x850f0000013824b4
 	QUAD $0x1179804100000334
 	QUAD $0x4100000329850f01
-	QUAD $0x1bdf850f00127980
+	QUAD $0x1bf2850f00127980
 	QUAD $0x854810588b490000
 	QUAD $0x0090b883495a75db
 	QUAD $0x4880410575000000
@@ -14161,10 +14481,10 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	CALL ·sqlite3VdbeCreate(SB)
 	QUAD $0x0000015024a48b4c
 	QUAD $0x0000014024848b4c
-	QUAD $0x2824ac8b4cc38948
+	QUAD $0x1824ac8b4cc38948
 	QUAD $0x1024948b4c000001
-	QUAD $0x00248c8b4c000001
-	QUAD $0x013824b48b000001
+	QUAD $0xf8248c8b4c000001
+	QUAD $0x013824b48b000000
 	QUAD $0x000090808b490000
 	QUAD $0xc0440f49c0854800
 	QUAD $0x48000000a0808b48
@@ -14172,7 +14492,7 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x0000e78148e7894c
 	QUAD $0xffffefc2c748fe00
 	QUAD $0x8c8b107508394cff
-	QUAD $0x184839000000b824
+	QUAD $0x184839000000b024
 	QUAD $0x8b480000018a840f
 	QUAD $0xf6840fc085480840
 	QUAD $0xd975c2ff48000000
@@ -14180,9 +14500,9 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x01808f8948efc183
 	QUAD $0x4cbb7fc985480000
 	QUAD $0x480000015024a48b
-	QUAD $0x48000000f8249c89
+	QUAD $0x4800000108249c89
 	QUAD $0x4800000148248489
-	QUAD $0x4c000000e024bc89
+	QUAD $0x4c000000d824bc89
 	BYTE $0x89
 	BYTE $0x24
 	BYTE $0x24
@@ -14191,18 +14511,18 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 #else
 	CALL ·host_poll(SB)
 #endif
-	QUAD $0x000000e024bc8b48
+	QUAD $0x000000d824bc8b48
 	QUAD $0x0000014824848b48
-	QUAD $0x000000f8249c8b48
+	QUAD $0x00000108249c8b48
 	QUAD $0x4c0000013824b48b
-	QUAD $0x4c00000100248c8b
+	QUAD $0x4c000000f8248c8b
 	QUAD $0x4c0000015024a48b
 	QUAD $0x4c0000011024948b
 	QUAD $0x4c0000014024848b
-	QUAD $0xe90000012824ac8b
+	QUAD $0xe90000011824ac8b
 	QUAD $0x24a48b4cffffff46
 	QUAD $0x0051be4100000150
-	QUAD $0x00c424bc8b440000
+	QUAD $0x00bc24bc8b440000
 	QUAD $0x0001482484890000
 	QUAD $0x4c2424894cf63100
 	QUAD $0x2474894c08246c89
@@ -14212,12 +14532,12 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x4c0000014824848b
 	QUAD $0x4c0000011024948b
 	QUAD $0x4c0000014024848b
-	QUAD $0xe90000012824ac8b
-	QUAD $0x249c8948fffff750
-	QUAD $0x24a48b4c000000f8
+	QUAD $0xe90000011824ac8b
+	QUAD $0x249c8948fffff762
+	QUAD $0x24a48b4c00000108
 	QUAD $0x4dc5894d00000150
 	QUAD $0x24bc8bd7894dce89
-	QUAD $0x2424894c000000b8
+	QUAD $0x2424894c000000b0
 	QUAD $0x74894c08246c894c
 	QUAD $0x4818247c894c1024
 	BYTE $0x89
@@ -14225,49 +14545,49 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	BYTE $0x24
 	BYTE $0x20
 	CALL ·codeRowTrigger(SB)
-	QUAD $0x000000f8249c8b48
+	QUAD $0x00000108249c8b48
 	QUAD $0x4c0000013824b48b
-	QUAD $0x4c00000100248c8b
+	QUAD $0x4c000000f8248c8b
 	QUAD $0x4c0000015024a48b
 	QUAD $0x4c0000011024948b
 	QUAD $0x4c0000014024848b
-	QUAD $0x490000012824ac8b
+	QUAD $0x490000011824ac8b
 	QUAD $0xffffff5441c7088b
 	QUAD $0x00ed840fc08548ff
 	QUAD $0x398349d6894d0000
-	QUAD $0x4100000b88840f00
+	QUAD $0x4100000b9b840f00
 	QUAD $0xdb3145088b49f289
 	QUAD $0xc3940f41203141f6
 	QUAD $0x8941c6ff3c708b41
 	QUAD $0x894810408b483c70
 	QUAD $0x838b000001482484
 	QUAD $0x0094833900000090
-	QUAD $0x000007398e0f0000
+	QUAD $0x0000074c8e0f0000
 	QUAD $0x938901518dc86348
 	QUAD $0x88938b4800000090
 	QUAD $0xc7490c8d48000000
 	QUAD $0xbc8b00000031ca04
-	QUAD $0xca7c890000010824
-	QUAD $0x000000ec24bc8b04
+	QUAD $0xca7c890000010024
+	QUAD $0x000000e424bc8b04
 	QUAD $0x0cca748908ca7c89
 	QUAD $0x00000010ca44c748
 	QUAD $0x48f2894dd6894400
 	QUAD $0x8b4c006779800b8b
 	QUAD $0x32750000014824bc
-	QUAD $0x000009e2880fc085
+	QUAD $0x000009f5880fc085
 	QUAD $0x48000000888b8b48
 	QUAD $0x348d4c40048d4898
 	QUAD $0x850f0001c17c80c1
-	QUAD $0x74ff854d00000945
+	QUAD $0x74ff854d00000958
 	QUAD $0x46c641107e894d09
 	QUAD $0x000090836348fc01
 	QUAD $0x8b48117ec0854800
 	QUAD $0x048d48000000888b
 	QUAD $0x4deac15c89446640
 	QUAD $0x8b44c9854d40498b
-	QUAD $0x850f0000010824bc
-	QUAD $0x9085634900000c19
-	QUAD $0x048c0fc639000000
+	QUAD $0x850f0000010024bc
+	QUAD $0x9085634900000c2c
+	QUAD $0x178c0fc639000000
 	QUAD $0x5024a48b4c000007
 	QUAD $0x894dc5894d000001
 	QUAD $0x4cd231f631ff31d6
@@ -14280,48 +14600,48 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x0000015024a48b4c
 	QUAD $0x0000011024b48b4c
 	QUAD $0x0000014024ac8b4c
-	QUAD $0x0000012824848b4c
-	QUAD $0x000000f0249c8b48
-	QUAD $0x0000011824bc8b44
-	QUAD $0x0000012024948b44
-	QUAD $0x8e840f023f7e8041
-	QUAD $0x3170247c8b000001
-	QUAD $0x00012024948944f6
-	QUAD $0x2424894cd2894400
-	QUAD $0x74894c08246c894c
-	QUAD $0x4818247c894c1024
-	QUAD $0x2474894820247c89
-	BYTE $0x28
+	QUAD $0x0000011824848b4c
+	QUAD $0x000000e8249c8b48
+	QUAD $0x0000012024bc8b44
+	QUAD $0x0000012824948b44
+	QUAD $0x000000f4249c8b44
+	QUAD $0x8d840f023f7e8041
+	QUAD $0xf631df8944000001
+	QUAD $0x0000012824948944
+	QUAD $0x4c2424894cd28944
+	QUAD $0x2474894c08246c89
+	QUAD $0x894818247c894c10
+	QUAD $0x282474894820247c
 	BYTE $0x48
 	BYTE $0x89
 	BYTE $0x54
 	BYTE $0x24
 	BYTE $0x30
 	CALL ·sqlite3GenerateRowIndexDelete(SB)
-	QUAD $0x0000012824848b4c
-	QUAD $0x000000a824bcb60f
+	QUAD $0x0000011824848b4c
+	QUAD $0x000000a024bcb60f
 	QUAD $0x4100000090806349
 	QUAD $0x8e0f000000948039
-	QUAD $0x4101488d000004d0
+	QUAD $0x4101488d000004dc
 	QUAD $0x8b49000000908889
 	QUAD $0x048d480000008888
 	QUAD $0x00000083c104c740
-	QUAD $0x890000011824b48b
+	QUAD $0x890000012024b48b
 	QUAD $0xc708c17c8904c174
 	QUAD $0x48000000000cc144
 	QUAD $0x0000000010c144c7
 	QUAD $0x0000014024ac8b4c
 	QUAD $0x9c8b48001e7d8041
-	QUAD $0xb48b4c000000f024
+	QUAD $0xb48b4c000000e824
 	QUAD $0xa48b4c0000011024
 	QUAD $0x24bc8b0000015024
-	QUAD $0x083c850f00000120
+	QUAD $0x0848850f00000128
 	QUAD $0x677880008b490000
 	QUAD $0x0088808b491c7500
 	QUAD $0x0000908863490000
 	QUAD $0xc844c6490c8d4800
 	QUAD $0x80f8c874894cfbe9
-	QUAD $0x7400000000c824bc
+	QUAD $0x7400000000c024bc
 	QUAD $0x000000908063491e
 	QUAD $0x888b49127ec08548
 	QUAD $0x40048d4800000088
@@ -14329,7 +14649,7 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x940ff739c0980fff
 	QUAD $0x8063493e75c108c1
 	QUAD $0x9480394100000090
-	QUAD $0x0004448e0f000000
+	QUAD $0x0004508e0f000000
 	QUAD $0x9088894101488d00
 	QUAD $0x0088888b49000000
 	QUAD $0x04c740048d480000
@@ -14337,13 +14657,13 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x7f0ff3c0ef0f6604
 	QUAD $0x009080634908c144
 	QUAD $0x311f7ec085480000
-	QUAD $0x000000c824bc80c9
+	QUAD $0x000000c024bc80c9
 	QUAD $0x8b49c901c1940f02
 	QUAD $0x048d480000008890
 	QUAD $0x8b49eac24c896640
 	QUAD $0x8b4c403140f60045
-	QUAD $0x840f00000100248c
-	QUAD $0x49368b4900000334
+	QUAD $0x840f000000f8248c
+	QUAD $0x49368b4900000340
 	QUAD $0x3116b60f4460568b
 	QUAD $0x00f8840fd28445ff
 	QUAD $0xe38149e3894d0000
@@ -14357,12 +14677,12 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x808b8949ebc18348
 	QUAD $0x8548c70149000001
 	QUAD $0x5024a48b4cbc7fc9
-	QUAD $0x2024b48948000001
-	QUAD $0xc824bc8948000001
+	QUAD $0x2824b48948000001
+	QUAD $0xc024bc8948000001
 	QUAD $0x3824948948000000
 	QUAD $0x4824948844000001
-	QUAD $0x18249c894c000001
-	QUAD $0xa824bc894c000001
+	QUAD $0x20249c894c000001
+	QUAD $0xa024bc894c000001
 	BYTE $0x00
 	BYTE $0x00
 	BYTE $0x00
@@ -14375,24 +14695,24 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 #else
 	CALL ·host_poll(SB)
 #endif
-	QUAD $0x000000a824bc8b4c
-	QUAD $0x00000118249c8b4c
+	QUAD $0x000000a024bc8b4c
+	QUAD $0x00000120249c8b4c
 	QUAD $0x0001482494b60f44
 	QUAD $0x00013824948b4800
-	QUAD $0x0000c824bc8b4800
-	QUAD $0x00012024b48b4800
-	QUAD $0x000100248c8b4c00
+	QUAD $0x0000c024bc8b4800
+	QUAD $0x00012824b48b4800
+	QUAD $0x0000f8248c8b4c00
 	QUAD $0x00015024a48b4c00
 	QUAD $0x00011024b48b4c00
 	QUAD $0x00014024ac8b4c00
-	QUAD $0x00012824848b4c00
-	QUAD $0x0000f0249c8b4800
+	QUAD $0x00011824848b4c00
+	QUAD $0x0000e8249c8b4800
 	QUAD $0x8d4cffffff15e900
 	QUAD $0x8548604a8b485052
-	QUAD $0x8900000321840fc9
+	QUAD $0x890000032d840fc9
 	QUAD $0xc14832f741d231f8
 	QUAD $0xca8949d1014804e2
-	QUAD $0x1f04840fc985098b
+	QUAD $0x1f10840fc985098b
 	QUAD $0x894d08c283490000
 	QUAD $0xfe000000e38149e3
 	BYTE $0x49
@@ -14404,14 +14724,61 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	BYTE $0x00
 	LEAQ ·engine_rodata+10112(SB), R15
 	QUAD $0x0f207a3b41128b4d
-	QUAD $0x0fc9ff000000ac84
-	QUAD $0xc8ff48000001b584
+	QUAD $0x0fc9ff000000b284
+	QUAD $0xc8ff48000001c184
 	QUAD $0xa48b4ce37fc08548
 	QUAD $0xb489480000015024
-	QUAD $0xbc89480000012024
-	QUAD $0x94894c000000c824
-	QUAD $0x5c894c000000a824
-	QUAD $0x000118248c897024
+	QUAD $0xbc89480000012824
+	QUAD $0x94894c000000c024
+	QUAD $0x9c894c000000a024
+	QUAD $0x248c890000010824
+	QUAD $0x2424894c00000120
+#ifdef GOOS_windows
+	CALL ·host_poll_room(SB)
+#else
+	CALL ·host_poll(SB)
+#endif
+	BYTE $0x8b
+	BYTE $0x8c
+	BYTE $0x24
+	BYTE $0x20
+	BYTE $0x01
+	BYTE $0x00
+	BYTE $0x00
+	LEAQ ·engine_rodata+10112(SB), R15
+	QUAD $0x00000108249c8b4c
+	QUAD $0x000000a024948b4c
+	QUAD $0x000000c024bc8b48
+	QUAD $0x0000012824b48b48
+	QUAD $0x000000f8248c8b4c
+	QUAD $0x0000015024a48b4c
+	QUAD $0x0000011024b48b4c
+	QUAD $0x0000014024ac8b4c
+	QUAD $0x0000011824848b4c
+	QUAD $0x000000e8249c8b48
+	QUAD $0xe900000180838b49
+	QUAD $0x20248c89ffffff41
+	QUAD $0x48184a8b49000001
+	QUAD $0x3100000148248c89
+	QUAD $0x000148248c8b48d2
+	QUAD $0x948948110cb60f00
+	QUAD $0x14b60f0000013824
+	QUAD $0xc985481e75d13816
+	QUAD $0xff48000000da840f
+	QUAD $0x8b482d7ec08548c8
+	QUAD $0xff48000001382494
+	BYTE $0xc2
+	BYTE $0xeb
+	BYTE $0xc6
+	LEAQ ·engine_rodata+656(SB), R9
+	QUAD $0x0c3a42090cb60f42
+	QUAD $0x0000f8248c8b4c0a
+	QUAD $0xeb00000096850f00
+	QUAD $0x00015024a48b4ccb
+	QUAD $0x00012824b4894800
+	QUAD $0x0000c024bc894800
+	QUAD $0x0000a02494894c00
+	QUAD $0x000108249c894c00
 	BYTE $0x00
 	BYTE $0x4c
 	BYTE $0x89
@@ -14422,77 +14789,35 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 #else
 	CALL ·host_poll(SB)
 #endif
-	BYTE $0x8b
-	BYTE $0x8c
-	BYTE $0x24
-	BYTE $0x18
-	BYTE $0x01
-	BYTE $0x00
-	BYTE $0x00
 	LEAQ ·engine_rodata+10112(SB), R15
-	QUAD $0x948b4c70245c8b4c
-	QUAD $0xbc8b48000000a824
-	QUAD $0xb48b48000000c824
-	QUAD $0x8c8b4c0000012024
-	QUAD $0xa48b4c0000010024
-	QUAD $0xb48b4c0000015024
-	QUAD $0xac8b4c0000011024
-	QUAD $0x848b4c0000014024
-	QUAD $0x9c8b480000012824
-	QUAD $0x838b49000000f024
-	QUAD $0xffff47e900000180
-	QUAD $0x00000118248c89ff
-	QUAD $0x248c8948184a8b49
-	QUAD $0x8b48d23100000148
-	QUAD $0xb60f00000148248c
-	QUAD $0x013824948948110c
-	QUAD $0xd1381614b60f0000
-	QUAD $0xd4840fc985481e75
-	QUAD $0x8548c8ff48000000
-	QUAD $0x3824948b482d7ec0
-	QUAD $0xc6ebc2ff48000001
-	LEAQ ·engine_rodata+656(SB), R9
-	QUAD $0x0c3a42090cb60f42
-	QUAD $0x000100248c8b4c0a
-	QUAD $0xeb00000090850f00
-	QUAD $0x00015024a48b4ccb
-	QUAD $0x00012024b4894800
-	QUAD $0x0000c824bc894800
-	QUAD $0x0000a82494894c00
-	QUAD $0x894c70245c894c00
-	BYTE $0x24
-	BYTE $0x24
-#ifdef GOOS_windows
-	CALL ·host_poll_room(SB)
-#else
-	CALL ·host_poll(SB)
-#endif
-	LEAQ ·engine_rodata+10112(SB), R15
-	QUAD $0x948b4c70245c8b4c
-	QUAD $0xbc8b48000000a824
-	QUAD $0xb48b48000000c824
-	QUAD $0x8c8b4c0000012024
-	QUAD $0xa48b4c0000010024
-	QUAD $0xb48b4c0000015024
-	QUAD $0xac8b4c0000011024
-	QUAD $0x848b4c0000014024
-	QUAD $0x9c8b480000012824
-	QUAD $0x838b49000000f024
-	QUAD $0xffff45e900000180
-	QUAD $0x00000118248c8bff
-	QUAD $0xfffffe50850fc9ff
-	QUAD $0x838949d7894d03eb
-	QUAD $0x10478b4900000180
-	QUAD $0x000224850fc08548
-	QUAD $0x000000a024bc8000
-	QUAD $0x4d0000052b850f00
-	QUAD $0x458b41dbf718688b
-	QUAD $0x411378504503414c
-	QUAD $0x8b4900000090808b
-	QUAD $0x910489d36348584d
-	QUAD $0xdf8941c6894d1eeb
-	QUAD $0x246c894c2424894c
-	QUAD $0x894c102474894c08
+	QUAD $0x00000108249c8b4c
+	QUAD $0x000000a024948b4c
+	QUAD $0x000000c024bc8b48
+	QUAD $0x0000012824b48b48
+	QUAD $0x000000f8248c8b4c
+	QUAD $0x0000015024a48b4c
+	QUAD $0x0000011024b48b4c
+	QUAD $0x0000014024ac8b4c
+	QUAD $0x0000011824848b4c
+	QUAD $0x000000e8249c8b48
+	QUAD $0xe900000180838b49
+	QUAD $0x20248c8bffffff3f
+	QUAD $0x44850fc9ff000001
+	QUAD $0xd7894d03ebfffffe
+	QUAD $0x4900000180838949
+	QUAD $0x850fc0854810478b
+	QUAD $0x9824bc8000000224
+	QUAD $0x052b850f00000000
+	QUAD $0xdbf718688b4d0000
+	QUAD $0x504503414c458b41
+	QUAD $0x000090808b411378
+	QUAD $0xd36348584d8b4900
+	QUAD $0xc6894d1eeb910489
+	QUAD $0x4c2424894cdf8941
+	QUAD $0x2474894c08246c89
+	BYTE $0x10
+	BYTE $0x4c
+	BYTE $0x89
 	BYTE $0x7c
 	BYTE $0x24
 	BYTE $0x18
@@ -14500,7 +14825,7 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0xa48b4c00001d2de9
 	QUAD $0xc5894d0000015024
 	QUAD $0x8b4400000083be41
-	QUAD $0xf6310000011824bc
+	QUAD $0xf6310000012024bc
 	QUAD $0x246c894c2424894c
 	QUAD $0x894c102474894c08
 	QUAD $0x20247c894818247c
@@ -14510,9 +14835,9 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	BYTE $0x24
 	BYTE $0x28
 	CALL ·growOp3(SB)
-	QUAD $0x0000012824848b4c
-	QUAD $0xe90000011824b48b
-	QUAD $0x24a48b4cfffffb1b
+	QUAD $0x0000011824848b4c
+	QUAD $0xe90000012024b48b
+	QUAD $0x24a48b4cfffffb0f
 	QUAD $0x41c5894d00000150
 	QUAD $0xff894100000083be
 	QUAD $0x2424894cf631ff31
@@ -14524,16 +14849,16 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x0000015024a48b4c
 	QUAD $0x0000011024b48b4c
 	QUAD $0x0000014024ac8b4c
-	QUAD $0x0000012824848b4c
-	QUAD $0x000000f0249c8b48
-	QUAD $0xc28348fffffb7fe9
-	QUAD $0xfffce4e9d1894854
+	QUAD $0x0000011824848b4c
+	QUAD $0x000000e8249c8b48
+	QUAD $0xc28348fffffb73e9
+	QUAD $0xfffcd8e9d1894854
 	QUAD $0x00015024a48b4cff
 	QUAD $0x0031be41dd894900
-	QUAD $0x00e0249c89440000
-	QUAD $0x010824bc8b440000
-	QUAD $0x0000ec24bc8b0000
-	QUAD $0x0000f8249c894800
+	QUAD $0x00d8249c89440000
+	QUAD $0x010024bc8b440000
+	QUAD $0x0000e424bc8b0000
+	QUAD $0x000108249c894800
 	QUAD $0x6c894c2424894c00
 	QUAD $0x4c102474894c0824
 	QUAD $0x247c894818247c89
@@ -14544,29 +14869,29 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	BYTE $0x24
 	BYTE $0x28
 	CALL ·growOp3(SB)
-	QUAD $0x000000e0249c8b44
-	QUAD $0x000000f8249c8b48
+	QUAD $0x000000d8249c8b44
+	QUAD $0x00000108249c8b48
 	QUAD $0x4c0000013824b48b
-	QUAD $0x4c00000100248c8b
+	QUAD $0x4c000000f8248c8b
 	QUAD $0x4c0000015024a48b
 	QUAD $0x4c0000011024948b
 	QUAD $0x4c0000014024848b
-	QUAD $0xe90000012824ac8b
-	QUAD $0x2494bf0ffffff878
-	QUAD $0x94853941000000b6
+	QUAD $0xe90000011824ac8b
+	QUAD $0x2494bf0ffffff865
+	QUAD $0x94853941000000ae
 	QUAD $0x001b538e0f000000
 	QUAD $0x908d894101488d00
 	QUAD $0x00888d8b49000000
 	QUAD $0xb48b40048d480000
-	QUAD $0x3488400000009c24
+	QUAD $0x3488400000009424
 	QUAD $0x000002c144c766c1
-	QUAD $0x890000011824b48b
-	QUAD $0x00ec24b48b04c174
+	QUAD $0x890000012024b48b
+	QUAD $0x00e424b48b04c174
 	QUAD $0xb48b08c174890000
-	QUAD $0xc17489000000c424
+	QUAD $0xc17489000000bc24
 	QUAD $0xc144c610c154890c
-	QUAD $0x0001202484c7fd01
-	QUAD $0xf886e9ffffffff00
+	QUAD $0x0001282484c7fd01
+	QUAD $0xf873e9ffffffff00
 	QUAD $0x015024a48b4cffff
 	QUAD $0x0138248489480000
 	QUAD $0x4cff31c789490000
@@ -14613,10 +14938,10 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x8948efc283480000
 	QUAD $0xd285480000018096
 	QUAD $0x015024a48b4cc17f
-	QUAD $0x011824bc89480000
+	QUAD $0x012024bc89480000
 	QUAD $0x0148248c89480000
-	QUAD $0x0120248489480000
-	QUAD $0x00c824b489480000
+	QUAD $0x0128248489480000
+	QUAD $0x00c024b489480000
 	BYTE $0x00
 	BYTE $0x00
 	BYTE $0x4c
@@ -14628,18 +14953,18 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 #else
 	CALL ·host_poll(SB)
 #endif
-	QUAD $0x000000c824b48b48
-	QUAD $0x0000012024848b48
+	QUAD $0x000000c024b48b48
+	QUAD $0x0000012824848b48
 	QUAD $0x00000148248c8b48
-	QUAD $0x0000011824bc8b48
+	QUAD $0x0000012024bc8b48
 	QUAD $0x0000015024a48b4c
 	QUAD $0x0000011024bc8b4c
 	QUAD $0x0000014024ac8b4c
 	QUAD $0xa48b4cffffff53e9
 	QUAD $0xdd89490000015024
-	QUAD $0x000000e0249c8944
+	QUAD $0x000000d8249c8944
 	QUAD $0x9c8948fffffffcbf
-	QUAD $0x24894c000000f824
+	QUAD $0x24894c0000010824
 	QUAD $0x894c08246c894c24
 	QUAD $0x18247c894c102474
 	BYTE $0x48
@@ -14648,18 +14973,18 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	BYTE $0x24
 	BYTE $0x20
 	CALL ·vdbeChangeP4Full(SB)
-	QUAD $0x000000e0249c8b44
-	QUAD $0x000000f8249c8b48
+	QUAD $0x000000d8249c8b44
+	QUAD $0x00000108249c8b48
 	QUAD $0x4c0000013824b48b
-	QUAD $0x4c00000100248c8b
+	QUAD $0x4c000000f8248c8b
 	QUAD $0x4c0000015024a48b
 	QUAD $0x4c0000011024948b
 	QUAD $0x4c0000014024848b
-	QUAD $0xe90000012824ac8b
-	QUAD $0x0090838bfffff648
-	QUAD $0xfff611e9c8ff0000
+	QUAD $0xe90000011824ac8b
+	QUAD $0x0090838bfffff635
+	QUAD $0xfff5fee9c8ff0000
 	QUAD $0x0fc9854d0e8b4dff
-	QUAD $0xe0894cfffff7dd84
+	QUAD $0xe0894cfffff7d184
 	QUAD $0x8948fe0000002548
 	QUAD $0x8b48000001382484
 	QUAD $0xdb31450000018080
@@ -14677,7 +15002,7 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0xeb00000f28850f12
 	QUAD $0x00015024a48b4cdb
 	QUAD $0x000148248c894c00
-	QUAD $0x0000a8249c894c00
+	QUAD $0x0000a0249c894c00
 	BYTE $0x00
 	BYTE $0x4c
 	BYTE $0x89
@@ -14689,21 +15014,21 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	CALL ·host_poll(SB)
 #endif
 	LEAQ ·engine_rodata+10377(SB), R15
-	QUAD $0x000000a8249c8b4c
+	QUAD $0x000000a0249c8b4c
 	QUAD $0x00000148248c8b4c
-	QUAD $0x8b0000012024bc8b
-	QUAD $0x8b4c0000011824b4
+	QUAD $0x8b0000012824bc8b
+	QUAD $0x8b4c0000012024b4
 	QUAD $0x8b4c0000015024a4
 	QUAD $0x8b4c0000011024b4
 	QUAD $0x8b4c0000014024ac
-	QUAD $0x8b48000001282484
-	QUAD $0x8b48000000f0249c
+	QUAD $0x8b48000001182484
+	QUAD $0x8b48000000e8249c
 	QUAD $0x8b48000001382484
 	QUAD $0xff61e90000018080
 	QUAD $0x0138248c8b48ffff
 	QUAD $0x0001808189480000
-	QUAD $0x8941fffff6c4e900
-	QUAD $0xfff47ee9db3145f2
+	QUAD $0x8941fffff6b8e900
+	QUAD $0xfff46be9db3145f2
 	QUAD $0x0001372494b60fff
 	QUAD $0x9489811079804100
 	QUAD $0xfe850f0000013824
@@ -14720,11 +15045,11 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	CALL ·sqlite3VdbeCreate(SB)
 	QUAD $0x0000015024a48b4c
 	QUAD $0x0000014024ac8b4c
-	QUAD $0xf0249c8b48c38949
-	QUAD $0x2824848b4c000000
+	QUAD $0xe8249c8b48c38949
+	QUAD $0x1824848b4c000000
 	QUAD $0x1024b48b4c000001
-	QUAD $0x00248c8b4c000001
-	QUAD $0x013824948b000001
+	QUAD $0xf8248c8b4c000001
+	QUAD $0x013824948b000000
 	QUAD $0x000090858b490000
 	QUAD $0xc5440f49c0854800
 	QUAD $0x48000000a0808b48
@@ -14739,9 +15064,9 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x808e8948efc18348
 	QUAD $0xc27fc98548000001
 	QUAD $0x0000015024a48b4c
-	QUAD $0x00000118249c894c
+	QUAD $0x00000120249c894c
 	QUAD $0x0000014824848948
-	QUAD $0x0000012024b48948
+	QUAD $0x0000012824b48948
 	BYTE $0x4c
 	BYTE $0x89
 	BYTE $0x24
@@ -14751,16 +15076,16 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 #else
 	CALL ·host_poll(SB)
 #endif
-	QUAD $0x0000012024b48b48
+	QUAD $0x0000012824b48b48
 	QUAD $0x0000014824848b48
-	QUAD $0x00000118249c8b4c
+	QUAD $0x00000120249c8b4c
 	QUAD $0x4c0000013824948b
-	QUAD $0x4c00000100248c8b
+	QUAD $0x4c000000f8248c8b
 	QUAD $0x4c0000015024a48b
 	QUAD $0x4c0000011024b48b
 	QUAD $0x4c0000014024ac8b
-	QUAD $0x480000012824848b
-	QUAD $0xe9000000f0249c8b
+	QUAD $0x480000011824848b
+	QUAD $0xe9000000e8249c8b
 	QUAD $0x48e0894cffffff45
 	QUAD $0x848948fe00000025
 	QUAD $0x888b480000014824
@@ -14768,7 +15093,7 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x4100000264850f81
 	QUAD $0x0259850f01117980
 	QUAD $0x4c00127980410000
-	QUAD $0x0f000000d0248c89
+	QUAD $0x0f000000c8248c89
 	QUAD $0x588b49000003b985
 	QUAD $0x00000090808b4910
 	QUAD $0xc085487275db8548
@@ -14783,24 +15108,24 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x4824848b48c38948
 	QUAD $0x0180888b48000001
 	QUAD $0x000090808b490000
-	QUAD $0x00012824ac8b4c00
+	QUAD $0x00011824ac8b4c00
 	QUAD $0x00011024948b4c00
-	QUAD $0x00010824bc8b4400
+	QUAD $0x00010024bc8b4400
 	QUAD $0x0000013824b48b00
-	QUAD $0x000000d0248c8b4c
+	QUAD $0x000000c8248c8b4c
 	QUAD $0x48c0440f49c08548
 	QUAD $0x8548000000a0b88b
 	QUAD $0x48000003c0840fff
 	QUAD $0x394cffffffefc0c7
-	QUAD $0x00b824948b10750f
+	QUAD $0x00b024948b10750f
 	QUAD $0x8f840f1857390000
 	QUAD $0x48087f8b48000000
-	QUAD $0x00d8249c8948ff85
+	QUAD $0x00d0249c8948ff85
 	QUAD $0x00000397840f0000
 	QUAD $0xc18348d175c0ff48
 	QUAD $0x8b4cc17fc98548ef
 	QUAD $0x89480000015024a4
-	QUAD $0x894c000000f824bc
+	QUAD $0x894c0000010824bc
 	BYTE $0x24
 	BYTE $0x24
 #ifdef GOOS_windows
@@ -14808,24 +15133,24 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 #else
 	CALL ·host_poll(SB)
 #endif
-	QUAD $0x000000f824bc8b48
-	QUAD $0x000000d8249c8b48
-	QUAD $0x000000d0248c8b4c
+	QUAD $0x0000010824bc8b48
+	QUAD $0x000000d0249c8b48
+	QUAD $0x000000c8248c8b4c
 	QUAD $0x440000013824b48b
-	QUAD $0x4c0000010824bc8b
+	QUAD $0x4c0000010024bc8b
 	QUAD $0x4c0000011024948b
 	QUAD $0x4c0000014024848b
-	QUAD $0x480000012824ac8b
+	QUAD $0x480000011824ac8b
 	QUAD $0x480000014824848b
 	QUAD $0x55e900000180888b
 	QUAD $0x5024a48b4cffffff
 	QUAD $0x0f00398349000001
 	QUAD $0xf389410000025084
 	QUAD $0x3140f6d231008b49
-	QUAD $0xf8249489c2940f20
-	QUAD $0xff3c708b41000000
+	QUAD $0x08249489c2940f20
+	QUAD $0xff3c708b41000001
 	QUAD $0x478b483c708941c6
-	QUAD $0x0000e02484894810
+	QUAD $0x0000d82484894810
 	QUAD $0x3900000090838b00
 	QUAD $0xd08e0f0000009483
 	QUAD $0x7a8dd06348000000
@@ -14833,7 +15158,7 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x8d4800000088bb8b
 	QUAD $0x000031d704c75214
 	QUAD $0x894904d77c894400
-	QUAD $0x000000ec249c8bde
+	QUAD $0x000000e4249c8bde
 	QUAD $0x0cd7748908d75c89
 	QUAD $0x00000010d744c748
 	QUAD $0x00677a80168b4900
@@ -14842,14 +15167,14 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x8d48984800000088
 	QUAD $0x7c80c2348d4c4004
 	QUAD $0x0000ff850f0001c2
-	QUAD $0x0000e024848b4800
+	QUAD $0x0000d824848b4800
 	QUAD $0x89490974c0854800
 	QUAD $0x48fc0146c6411046
 	QUAD $0x8548000000908663
 	QUAD $0x0088968b48177ec0
 	QUAD $0xb48b40048d480000
-	QUAD $0x748966000000f824
-	QUAD $0x010824bc8b44eac2
+	QUAD $0x7489660000010824
+	QUAD $0x010024bc8b44eac2
 	QUAD $0x498b4dde89440000
 	QUAD $0x034c840fc9854d40
 	QUAD $0xc98548c9ff480000
@@ -14858,8 +15183,8 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x0180888948000001
 	QUAD $0x015024a48b4c0000
 	QUAD $0x31be41dd89490000
-	QUAD $0x00ec24bc8b000000
-	QUAD $0x00d8249c89480000
+	QUAD $0x00e424bc8b000000
+	QUAD $0x00d0249c89480000
 	QUAD $0x894c2424894c0000
 	QUAD $0x102474894c08246c
 	QUAD $0x7c894818247c894c
@@ -14871,21 +15196,21 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	BYTE $0x24
 	BYTE $0x28
 	CALL ·growOp3(SB)
-	QUAD $0x000000d824b48b4c
-	QUAD $0x000000d0248c8b4c
+	QUAD $0x000000d024b48b4c
+	QUAD $0x000000c8248c8b4c
 	QUAD $0x00000138249c8b44
 	QUAD $0x0000015024a48b4c
 	QUAD $0x0000011024948b4c
 	QUAD $0x0000014024848b4c
-	QUAD $0x0000012824ac8b4c
+	QUAD $0x0000011824ac8b4c
 	QUAD $0x00000148248c8b48
 	QUAD $0xe900000180898b48
 	QUAD $0x24848b48fffffed1
 	QUAD $0x8088894800000148
 	QUAD $0x5024a48b4c000001
 	QUAD $0x8b4cf58949000001
-	QUAD $0xfcbf000000e024bc
-	QUAD $0xd824b48948ffffff
+	QUAD $0xfcbf000000d824bc
+	QUAD $0xd024b48948ffffff
 	QUAD $0x4c2424894c000000
 	QUAD $0x2474894c08246c89
 	QUAD $0x894818247c894c10
@@ -14893,19 +15218,19 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	BYTE $0x24
 	BYTE $0x20
 	CALL ·vdbeChangeP4Full(SB)
-	QUAD $0x000000d824b48b48
-	QUAD $0x000000d0248c8b4c
+	QUAD $0x000000d024b48b48
+	QUAD $0x000000c8248c8b4c
 	QUAD $0x00000138249c8b44
 	QUAD $0x0000015024a48b4c
 	QUAD $0x0000011024948b4c
 	QUAD $0x0000014024848b4c
-	QUAD $0x0000012824ac8b4c
+	QUAD $0x0000011824ac8b4c
 	QUAD $0x0000014824848b48
 	QUAD $0xe900000180888b48
 	QUAD $0x0090868bfffffe7f
 	QUAD $0xfffe40e9c8ff0000
-	QUAD $0xf82484c7f38941ff
-	QUAD $0xe900000000000000
+	QUAD $0x082484c7f38941ff
+	QUAD $0xe900000000000001
 	QUAD $0x90b88349fffffdb3
 	QUAD $0x0147850f00000000
 	QUAD $0x014824848b480000
@@ -14913,7 +15238,7 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x00015024a48b4c00
 	QUAD $0x00014024ac8b4c00
 	QUAD $0x24bc8b4cce894d00
-	QUAD $0x0824bc8b00000110
+	QUAD $0x0024bc8b00000110
 	QUAD $0x4c2424894c000001
 	QUAD $0x2474894c08246c89
 	QUAD $0x894818247c894c10
@@ -14921,20 +15246,20 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	BYTE $0x24
 	BYTE $0x20
 	CALL ·codeReturningTrigger(SB)
-	QUAD $0x000000d0248c8b4c
-	QUAD $0x0000010824bc8b44
+	QUAD $0x000000c8248c8b4c
+	QUAD $0x0000010024bc8b44
 	QUAD $0x0000015024a48b4c
 	QUAD $0x0000011024948b4c
 	QUAD $0x0000014024848b4c
 	QUAD $0x0000014824848b48
 	QUAD $0x4c00000180888b48
-	QUAD $0xe90000012824ac8b
+	QUAD $0xe90000011824ac8b
 	QUAD $0x249c8948000000dd
-	QUAD $0x24848b48000000d8
+	QUAD $0x24848b48000000d0
 	QUAD $0x8088894800000148
 	QUAD $0x5024a48b4c000001
 	QUAD $0x894dc5894d000001
-	QUAD $0xb824bc8bd7894dce
+	QUAD $0xb024bc8bd7894dce
 	QUAD $0x4c2424894c000000
 	QUAD $0x2474894c08246c89
 	QUAD $0x894818247c894c10
@@ -14942,7 +15267,7 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	BYTE $0x24
 	BYTE $0x20
 	CALL ·codeRowTrigger(SB)
-	QUAD $0x000000d0248c8b4c
+	QUAD $0x000000c8248c8b4c
 	QUAD $0x0000015024a48b4c
 	QUAD $0x0000011024948b4c
 	QUAD $0x0000014024848b4c
@@ -14950,39 +15275,39 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x0180888b48000001
 	QUAD $0x5440c7008b490000
 	QUAD $0x4cff8548ffffffff
-	QUAD $0x440000012824ac8b
-	QUAD $0x8b0000010824bc8b
+	QUAD $0x440000011824ac8b
+	QUAD $0x8b0000010024bc8b
 	QUAD $0x8b480000013824b4
-	QUAD $0x850f000000d8249c
+	QUAD $0x850f000000d0249c
 	QUAD $0xfffd38e9fffffc43
-	QUAD $0x00012824ac8b4cff
+	QUAD $0x00011824ac8b4cff
 	QUAD $0x00014024848b4c00
 	QUAD $0x00011024948b4c00
 	QUAD $0x00015024a48b4c00
-	QUAD $0x00010824bc8b4400
+	QUAD $0x00010024bc8b4400
 	QUAD $0x0000013824b48b00
 	QUAD $0xa48b4cfffffd04e9
 	QUAD $0x8c894c0000015024
-	QUAD $0x24894c000000d024
+	QUAD $0x24894c000000c824
 	BYTE $0x24
 #ifdef GOOS_windows
 	CALL ·host_poll_room(SB)
 #else
 	CALL ·host_poll(SB)
 #endif
-	QUAD $0x000000d0248c8b4c
+	QUAD $0x000000c8248c8b4c
 	QUAD $0x440000013824b48b
-	QUAD $0x4c0000010824bc8b
+	QUAD $0x4c0000010024bc8b
 	QUAD $0x4c0000015024a48b
 	QUAD $0x4c0000011024948b
 	QUAD $0x4c0000014024848b
-	QUAD $0x480000012824ac8b
+	QUAD $0x480000011824ac8b
 	QUAD $0xe90000014824848b
 	QUAD $0x24848b48fffffa31
 	QUAD $0x8088894800000148
-	QUAD $0xffffedf3e9000001
+	QUAD $0xffffede0e9000001
 	QUAD $0x00000148248c8948
-	QUAD $0x0000011824bc8948
+	QUAD $0x0000012024bc8948
 	QUAD $0x0000015024a48b4c
 	QUAD $0x0000014824b48b4c
 	QUAD $0x24894c00000002bf
@@ -14995,7 +15320,7 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	BYTE $0x20
 	CALL ·codeRowTrigger(SB)
 	QUAD $0x00000148248c8b48
-	QUAD $0x0000011824bc8b48
+	QUAD $0x0000012024bc8b48
 	QUAD $0x0000015024a48b4c
 	QUAD $0x0000014024ac8b4c
 	QUAD $0xff5442c700558b49
@@ -15003,7 +15328,7 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x00398348000000ce
 	QUAD $0x8b49000006b7840f
 	QUAD $0x203141f6db31004d
-	QUAD $0x0824bc8b44c3940f
+	QUAD $0x0024bc8b44c3940f
 	QUAD $0xff3c758b41000001
 	QUAD $0x408b4c3c758941c6
 	QUAD $0x3900000090878b10
@@ -15028,23 +15353,23 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x5c896640048d4800
 	QUAD $0x013824848b48eac1
 	QUAD $0x854818408b480000
-	QUAD $0x0000f0249c8b48c0
-	QUAD $0x00012824848b4c00
+	QUAD $0x0000e8249c8b48c0
+	QUAD $0x00011824848b4c00
 	QUAD $0x00011024b48b4c00
-	QUAD $0x000100248c8b4c00
+	QUAD $0x0000f8248c8b4c00
 	QUAD $0x48fffff1df840f00
-	QUAD $0x4900000118248489
+	QUAD $0x4900000120248489
 	QUAD $0x894cfe000000e481
-	QUAD $0x8b4c000000c824a4
+	QUAD $0x8b4c000000c024a4
 	QUAD $0x8b4c0000015024a4
 	QUAD $0x8b4c0000014024ac
 	QUAD $0x8b4c0000011024b4
-	QUAD $0xff310000011824bc
+	QUAD $0xff310000012024bc
 	QUAD $0x246c894c2424894c
 	QUAD $0x894c102474894c08
 	QUAD $0x20247c894818247c
 	CALL ·fkActionTrigger(SB)
-	QUAD $0x0000012024848948
+	QUAD $0x0000012824848948
 	QUAD $0x0002a7840fc08548
 	QUAD $0x00014024848b4800
 	QUAD $0x84894810408b4800
@@ -15065,7 +15390,7 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x848948000000a080
 	QUAD $0xc085480000014824
 	QUAD $0xffffefc0c7487e74
-	QUAD $0x000120248c8b48ff
+	QUAD $0x000128248c8b48ff
 	QUAD $0x00014824948b4800
 	QUAD $0x8b4812750a394800
 	QUAD $0x798300000148248c
@@ -15074,7 +15399,7 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x248c894808498b48
 	QUAD $0x74c9854800000148
 	QUAD $0x8b48bb75c0ff4837
-	QUAD $0x8b48000000c8248c
+	QUAD $0x8b48000000c0248c
 	QUAD $0xc083480000018081
 	QUAD $0x00000180818948ef
 	QUAD $0xa48b4c957fc08548
@@ -15087,7 +15412,7 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 #endif
 	QUAD $0x015024a48b4c82eb
 	QUAD $0x014024ac8b4c0000
-	QUAD $0x012024b48b4c0000
+	QUAD $0x012824b48b4c0000
 	QUAD $0x011024bc8b4c0000
 	QUAD $0x4c00000002bf0000
 	QUAD $0x08246c894c242489
@@ -15104,12 +15429,12 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0xffff5441c7098b48
 	QUAD $0x014824848948ffff
 	QUAD $0x3d840fc085480000
-	QUAD $0x2024848b48000001
+	QUAD $0x2824848b48000001
 	QUAD $0x0f00388348000001
 	QUAD $0x848b480000024b84
 	QUAD $0x008b480000014024
 	QUAD $0x940f203140f6c931
-	QUAD $0x00000120248c89c1
+	QUAD $0x00000128248c89c1
 	QUAD $0x0000014024848b48
 	QUAD $0x3c7089c6ff3c708b
 	QUAD $0x0000014824848b48
@@ -15122,7 +15447,7 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x0090978900000138
 	QUAD $0x000088978b480000
 	QUAD $0xca04c7490c8d4800
-	QUAD $0x0824bc8b00000031
+	QUAD $0x0024bc8b00000031
 	QUAD $0xc704ca7c89000001
 	QUAD $0x890000000008ca44
 	QUAD $0x10ca44c7480cca74
@@ -15142,19 +15467,19 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x7ec0854800000090
 	QUAD $0x000138248c8b481f
 	QUAD $0x00000088898b4800
-	QUAD $0x2024948b40048d48
+	QUAD $0x2824948b40048d48
 	QUAD $0xeac1548966000001
-	QUAD $0x0000011824848b48
+	QUAD $0x0000012024848b48
 	QUAD $0x48c0854818408b48
-	QUAD $0x4c000000f0249c8b
-	QUAD $0x4c0000012824848b
+	QUAD $0x4c000000e8249c8b
+	QUAD $0x4c0000011824848b
 	QUAD $0x4c0000014024ac8b
 	QUAD $0x4c0000011024b48b
 	QUAD $0x4c0000015024a48b
-	QUAD $0x0f00000100248c8b
+	QUAD $0x0f000000f8248c8b
 	QUAD $0x848948ffffee8c84
-	QUAD $0x8c8b480000011824
-	QUAD $0x818b48000000c824
+	QUAD $0x8c8b480000012024
+	QUAD $0x818b48000000c024
 	QUAD $0x48c8ff4800000180
 	QUAD $0x8548000001808189
 	QUAD $0x4cfffffc9a8f0fc0
@@ -15170,7 +15495,7 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0xa48b4cfffffc84e9
 	QUAD $0xac8b4c0000015024
 	QUAD $0x31be410000013824
-	QUAD $0x0824bc8b44000000
+	QUAD $0x0024bc8b44000000
 	QUAD $0x24894cff31000001
 	QUAD $0x894c08246c894c24
 	QUAD $0x18247c894c102474
@@ -15191,27 +15516,27 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x848b48fffffec2e9
 	QUAD $0x90808b0000013824
 	QUAD $0xfe6de9c8ff000000
-	QUAD $0x0001202484c7ffff
+	QUAD $0x0001282484c7ffff
 	QUAD $0xfdc0e90000000000
 	QUAD $0x015024a48b4cffff
 	QUAD $0x31be41fd89490000
-	QUAD $0x1824bc8948000000
+	QUAD $0x2024bc8948000000
 	QUAD $0x249c89ff31000001
 	QUAD $0x2484894c00000148
-	QUAD $0x2424894c00000120
+	QUAD $0x2424894c00000128
 	QUAD $0x74894c08246c894c
 	QUAD $0x4818247c894c1024
 	QUAD $0x2474894820247c89
 	BYTE $0x28
 	CALL ·growOp3(SB)
-	QUAD $0x0000012024848b4c
+	QUAD $0x0000012824848b4c
 	QUAD $0x4800000148249c8b
-	QUAD $0x4c0000011824bc8b
+	QUAD $0x4c0000012024bc8b
 	QUAD $0x4c0000015024a48b
 	QUAD $0xe90000014024ac8b
 	QUAD $0x24a48b4cfffffabe
 	QUAD $0x4dfd894900000150
-	QUAD $0x011824bc8948c789
+	QUAD $0x012024bc8948c789
 	QUAD $0x89fffffffcbf0000
 	QUAD $0x894c00000148249c
 	QUAD $0x4c08246c894c2424
@@ -15224,16 +15549,16 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	BYTE $0x20
 	CALL ·vdbeChangeP4Full(SB)
 	QUAD $0x4800000148249c8b
-	QUAD $0x4c0000011824bc8b
+	QUAD $0x4c0000012024bc8b
 	QUAD $0x4c0000015024a48b
 	QUAD $0xe90000014024ac8b
 	QUAD $0x0090878bfffffa96
 	QUAD $0xfffa5fe9c8ff0000
 	QUAD $0x00000090b88349ff
-	QUAD $0x4cffffe731850f00
+	QUAD $0x4cffffe71e850f00
 	QUAD $0x4d0000015024a48b
 	QUAD $0xd7894dce894dc589
-	QUAD $0x4c0000010824bc8b
+	QUAD $0x4c0000010024bc8b
 	QUAD $0x08246c894c242489
 	QUAD $0x7c894c102474894c
 	BYTE $0x24
@@ -15245,18 +15570,18 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	BYTE $0x20
 	CALL ·codeReturningTrigger(SB)
 	QUAD $0x4c0000013824b48b
-	QUAD $0x4c00000100248c8b
+	QUAD $0x4c000000f8248c8b
 	QUAD $0x4c0000015024a48b
 	QUAD $0x4c0000011024948b
 	QUAD $0x4c0000014024848b
-	QUAD $0xe90000012824ac8b
-	QUAD $0x248c8b48ffffe6c8
+	QUAD $0xe90000011824ac8b
+	QUAD $0x248c8b48ffffe6b5
 	QUAD $0x8081894800000138
-	QUAD $0xffffe845e9000001
-	QUAD $0x0000010824bc8b44
-	QUAD $0xe9db31ffffe6cbe9
+	QUAD $0xffffe839e9000001
+	QUAD $0x0000010024bc8b44
+	QUAD $0xe9db31ffffe6b8e9
 	QUAD $0x249c894cfffff94f
-	QUAD $0x24a48b4c00000118
+	QUAD $0x24a48b4c00000120
 	QUAD $0x4df7894d00000150
 	QUAD $0x2424894cd789ce89
 	QUAD $0x74894c08246c894c
@@ -15266,13 +15591,13 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	BYTE $0x24
 	BYTE $0x20
 	CALL ·codeRowTrigger(SB)
-	QUAD $0x00000118249c8b4c
+	QUAD $0x00000120249c8b4c
 	QUAD $0x4c0000013824948b
-	QUAD $0x4c00000100248c8b
+	QUAD $0x4c000000f8248c8b
 	QUAD $0x4c0000015024a48b
 	QUAD $0x4c0000014024ac8b
-	QUAD $0x480000012824848b
-	QUAD $0x49000000f0249c8b
+	QUAD $0x480000011824848b
+	QUAD $0x49000000e8249c8b
 	QUAD $0xffff5441c7004d8b
 	QUAD $0xeb840fc08548ffff
 	QUAD $0x0f00398349000000
@@ -15288,8 +15613,8 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x8b49000000909389
 	QUAD $0x0c8d480000008893
 	QUAD $0x00000031ca04c749
-	QUAD $0x890000010824bc8b
-	QUAD $0x00ec24bc8b04ca7c
+	QUAD $0x890000010024bc8b
+	QUAD $0x00e424bc8b04ca7c
 	QUAD $0x748908ca7c890000
 	QUAD $0x0010ca44c7480cca
 	QUAD $0x8b49f28944000000
@@ -15309,11 +15634,11 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x8149e3894dffffea
 	QUAD $0x8b8b49fe000000e3
 	QUAD $0x249c894c00000180
-	QUAD $0x1079804100000100
+	QUAD $0x10798041000000f8
 	QUAD $0x4100000507850f81
 	QUAD $0x04fc850f02117980
 	QUAD $0x4c00127980410000
-	QUAD $0x0f00000118248c89
+	QUAD $0x0f00000120248c89
 	QUAD $0x758b4d0000050485
 	QUAD $0x00000090858b4910
 	QUAD $0xc085487175f6854d
@@ -15328,36 +15653,36 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	BYTE $0x24
 	BYTE $0x08
 	CALL ·sqlite3VdbeCreate(SB)
-	QUAD $0x00000100249c8b4c
+	QUAD $0x000000f8249c8b4c
 	QUAD $0x0000015024a48b4c
 	QUAD $0x0000014024ac8b4c
 	QUAD $0x01808b8b49c68949
 	QUAD $0x000090858b490000
-	QUAD $0x0000f024bc8b4c00
-	QUAD $0x00012824848b4c00
+	QUAD $0x0000e824bc8b4c00
+	QUAD $0x00011824848b4c00
 	QUAD $0x0000013824948b00
-	QUAD $0x00000118248c8b4c
+	QUAD $0x00000120248c8b4c
 	QUAD $0xc08548df894903eb
 	QUAD $0xa0808b48c5440f49
 	QUAD $0x9c8bc08548000000
-	QUAD $0xb4894c0000010824
+	QUAD $0xb4894c0000010024
 	QUAD $0xfb840f0000014824
 	QUAD $0xc748d28941000000
 	QUAD $0x08394cffffffefc2
 	QUAD $0x840f185039440a75
 	QUAD $0x08408b4800000197
-	QUAD $0x0000012024848948
+	QUAD $0x0000012824848948
 	QUAD $0x0000cd840fc08548
 	QUAD $0x24bc8b4cc2ff4800
-	QUAD $0x24848b4c000000f0
-	QUAD $0x24ac8b4c00000128
+	QUAD $0x24848b4c000000e8
+	QUAD $0x24ac8b4c00000118
 	QUAD $0x24a48b4c00000140
-	QUAD $0x08249c8b00000150
+	QUAD $0x00249c8b00000150
 	QUAD $0x3824948b44000001
-	QUAD $0x18248c8b4c000001
-	QUAD $0x00249c8b4c000001
-	QUAD $0x4824b48b4c000001
-	QUAD $0x2024848b48000001
+	QUAD $0x20248c8b4c000001
+	QUAD $0xf8249c8b4c000001
+	QUAD $0x4824b48b4c000000
+	QUAD $0x2824848b48000001
 	QUAD $0xc183488875000001
 	QUAD $0xff748f0fc98548ef
 	QUAD $0x015024a48b4cffff
@@ -15372,22 +15697,22 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 #else
 	CALL ·host_poll(SB)
 #endif
-	QUAD $0x0000012024848b48
+	QUAD $0x0000012824848b48
 	QUAD $0x0000014824b48b4c
-	QUAD $0x00000100249c8b4c
-	QUAD $0x00000118248c8b4c
+	QUAD $0x000000f8249c8b4c
+	QUAD $0x00000120248c8b4c
 	QUAD $0x0000013824948b44
-	QUAD $0x4c00000108249c8b
+	QUAD $0x4c00000100249c8b
 	QUAD $0x4c0000015024a48b
 	QUAD $0x4c0000014024ac8b
-	QUAD $0x4c0000012824848b
-	QUAD $0x49000000f024bc8b
+	QUAD $0x4c0000011824848b
+	QUAD $0x49000000e824bc8b
 	QUAD $0x08e9000001808b8b
-	QUAD $0x0024848b48ffffff
-	QUAD $0x0180888948000001
+	QUAD $0xf824848b48ffffff
+	QUAD $0x0180888948000000
 	QUAD $0x015024a48b4c0000
 	QUAD $0x014024ac8b4c0000
-	QUAD $0x011824b48b4c0000
+	QUAD $0x012024b48b4c0000
 	QUAD $0x011024bc8b4c0000
 	QUAD $0x00013824bc8b0000
 	QUAD $0x6c894c2424894c00
@@ -15395,25 +15720,25 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x247c894818247c89
 	BYTE $0x20
 	CALL ·codeRowTrigger(SB)
-	QUAD $0x00000100249c8b4c
-	QUAD $0x00000118248c8b4c
+	QUAD $0x000000f8249c8b4c
+	QUAD $0x00000120248c8b4c
 	QUAD $0x0000013824948b44
 	QUAD $0x0000015024a48b4c
 	QUAD $0x0000014024ac8b4c
 	QUAD $0x49000001808b8b49
 	QUAD $0xffff5442c700558b
 	QUAD $0xbc8b4cc08548ffff
-	QUAD $0x848b4c000000f024
-	QUAD $0x249c8b0000012824
-	QUAD $0x24b48b4c00000108
+	QUAD $0x848b4c000000e824
+	QUAD $0x249c8b0000011824
+	QUAD $0x24b48b4c00000100
 	QUAD $0x00f1840f00000148
 	QUAD $0x840f003983490000
 	QUAD $0x00758b4900000290
 	QUAD $0x940f203146f6d231
-	QUAD $0x00000120249489c2
+	QUAD $0x00000128249489c2
 	QUAD $0x8941c6ff3c758b41
 	QUAD $0x894810408b483c75
-	QUAD $0x8b41000000c82484
+	QUAD $0x8b41000000c02484
 	QUAD $0x8639410000009086
 	QUAD $0x01248e0f00000094
 	QUAD $0x017a8dd063480000
@@ -15421,7 +15746,7 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x8d4800000088be8b
 	QUAD $0x000031d704c75214
 	QUAD $0x249c8b04d75c8900
-	QUAD $0x08d75c89000000ec
+	QUAD $0x08d75c89000000e4
 	QUAD $0xd744c7480cd77489
 	QUAD $0x168b490000000010
 	QUAD $0xc0853a7500677a80
@@ -15429,20 +15754,20 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x4898480000008896
 	QUAD $0x80c2348d4c40048d
 	QUAD $0x014c850f0001c27c
-	QUAD $0x00c824848b480000
+	QUAD $0x00c024848b480000
 	QUAD $0x490974c085480000
 	QUAD $0xfc0146c641104689
 	QUAD $0x0000014824948b48
 	QUAD $0x4800000090826348
 	QUAD $0x88928b48177ec085
 	QUAD $0x8b40048d48000000
-	QUAD $0x89660000012024b4
+	QUAD $0x89660000012824b4
 	QUAD $0x4d40498b4deac274
 	QUAD $0x0000038f840fc985
 	QUAD $0x894cc98548c9ff48
 	QUAD $0xfc6d8f0fd28944fb
 	QUAD $0x015024a48b4cffff
-	QUAD $0x0118248c894c0000
+	QUAD $0x0120248c894c0000
 	BYTE $0x00
 	BYTE $0x00
 	BYTE $0x4c
@@ -15454,19 +15779,19 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 #else
 	CALL ·host_poll(SB)
 #endif
-	QUAD $0x00000100249c8b4c
-	QUAD $0x00000118248c8b4c
+	QUAD $0x000000f8249c8b4c
+	QUAD $0x00000120248c8b4c
 	QUAD $0x4c0000013824948b
 	QUAD $0x4c0000015024a48b
 	QUAD $0x4c0000014024ac8b
-	QUAD $0x480000012824848b
-	QUAD $0x49000000f0249c8b
+	QUAD $0x480000011824848b
+	QUAD $0x49000000e8249c8b
 	QUAD $0x11e9000001808b8b
 	QUAD $0x01808b8949fffffc
 	QUAD $0x015024a48b4c0000
 	QUAD $0x31be41f5894d0000
 	QUAD $0xbc8bdf8941000000
-	QUAD $0x24894c000000ec24
+	QUAD $0x24894c000000e424
 	QUAD $0x894c08246c894c24
 	QUAD $0x18247c894c102474
 	QUAD $0x74894820247c8948
@@ -15474,66 +15799,66 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	BYTE $0x28
 	CALL ·growOp3(SB)
 	QUAD $0x0000014824b48b4c
-	QUAD $0x00000100249c8b4c
-	QUAD $0x00000118248c8b4c
+	QUAD $0x000000f8249c8b4c
+	QUAD $0x00000120248c8b4c
 	QUAD $0x0000013824948b44
 	QUAD $0x0000015024a48b4c
 	QUAD $0x0000014024ac8b4c
-	QUAD $0x0000012824848b4c
-	QUAD $0x000000f024bc8b4c
+	QUAD $0x0000011824848b4c
+	QUAD $0x000000e824bc8b4c
 	QUAD $0xe9000001808b8b49
 	QUAD $0x808b8949fffffe87
 	QUAD $0x5024a48b4c000001
 	QUAD $0x4824ac8b4c000001
-	QUAD $0xc824bc8b4c000001
+	QUAD $0xc024bc8b4c000001
 	QUAD $0xfffffffcbf000000
 	QUAD $0x246c894c2424894c
 	QUAD $0x894c102474894c08
 	QUAD $0x20247c894818247c
 	CALL ·vdbeChangeP4Full(SB)
-	QUAD $0x00000100249c8b4c
-	QUAD $0x00000118248c8b4c
+	QUAD $0x000000f8249c8b4c
+	QUAD $0x00000120248c8b4c
 	QUAD $0x0000013824948b44
 	QUAD $0x0000015024a48b4c
 	QUAD $0x0000014024ac8b4c
-	QUAD $0x0000012824848b4c
-	QUAD $0x000000f024bc8b4c
+	QUAD $0x0000011824848b4c
+	QUAD $0x000000e824bc8b4c
 	QUAD $0xe9000001808b8b49
 	QUAD $0x90868b41fffffe45
 	QUAD $0xfe05e9c8ff000000
 	QUAD $0xdf8949d28941ffff
 	QUAD $0x2484c7fffffe57e9
-	QUAD $0x0000000000000120
+	QUAD $0x0000000000000128
 	QUAD $0xbd8349fffffd74e9
 	QUAD $0x497f750000000090
 	QUAD $0x8b4c000001808b89
 	QUAD $0x8b4c0000015024a4
 	QUAD $0x894d0000014024ac
 	QUAD $0x00011024bc8b4cce
-	QUAD $0x0000010824bc8b00
+	QUAD $0x0000010024bc8b00
 	QUAD $0x246c894c2424894c
 	QUAD $0x894c102474894c08
 	QUAD $0x20247c894818247c
 	CALL ·codeReturningTrigger(SB)
-	QUAD $0x00000100249c8b4c
-	QUAD $0x00000118248c8b4c
+	QUAD $0x000000f8249c8b4c
+	QUAD $0x00000120248c8b4c
 	QUAD $0x0000015024a48b4c
 	QUAD $0x0000014024ac8b4c
 	QUAD $0x4c000001808b8b49
-	QUAD $0x4c000000f024bc8b
-	QUAD $0xeb0000012824848b
-	QUAD $0x0000f024bc8b4c20
-	QUAD $0x00012824848b4c00
+	QUAD $0x4c000000e824bc8b
+	QUAD $0xeb0000011824848b
+	QUAD $0x0000e824bc8b4c20
+	QUAD $0x00011824848b4c00
 	QUAD $0x00014024ac8b4c00
 	QUAD $0x00015024a48b4c00
 	QUAD $0x00013824948b4400
 	QUAD $0x8b4cfffffd91e900
 	QUAD $0x894d0000015024a4
 	QUAD $0x4400000031be41dd
-	QUAD $0x4400000120249489
-	QUAD $0x8b0000010824bc8b
-	QUAD $0x894c000000ec24bc
-	QUAD $0x894c00000118249c
+	QUAD $0x4400000128249489
+	QUAD $0x8b0000010024bc8b
+	QUAD $0x894c000000e424bc
+	QUAD $0x894c00000120249c
 	QUAD $0x4c08246c894c2424
 	QUAD $0x247c894c10247489
 	QUAD $0x894820247c894818
@@ -15541,19 +15866,19 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	BYTE $0x24
 	BYTE $0x28
 	CALL ·growOp3(SB)
-	QUAD $0x0000012024948b44
-	QUAD $0x00000118249c8b4c
+	QUAD $0x0000012824948b44
+	QUAD $0x00000120249c8b4c
 	QUAD $0x4c0000013824948b
-	QUAD $0x4c00000100248c8b
+	QUAD $0x4c000000f8248c8b
 	QUAD $0x4c0000015024a48b
 	QUAD $0x4c0000014024ac8b
-	QUAD $0x480000012824848b
-	QUAD $0xe9000000f0249c8b
+	QUAD $0x480000011824848b
+	QUAD $0xe9000000e8249c8b
 	QUAD $0x24a48b4cfffff901
 	QUAD $0x44dd894d00000150
-	QUAD $0xbf00000120249489
+	QUAD $0xbf00000128249489
 	QUAD $0x249c894cfffffffc
-	QUAD $0x2424894c00000118
+	QUAD $0x2424894c00000120
 	QUAD $0x74894c08246c894c
 	QUAD $0x4818247c894c1024
 	BYTE $0x89
@@ -15561,14 +15886,14 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	BYTE $0x24
 	BYTE $0x20
 	CALL ·vdbeChangeP4Full(SB)
-	QUAD $0x0000012024948b44
-	QUAD $0x00000118249c8b4c
+	QUAD $0x0000012824948b44
+	QUAD $0x00000120249c8b4c
 	QUAD $0x4c0000013824948b
-	QUAD $0x4c00000100248c8b
+	QUAD $0x4c000000f8248c8b
 	QUAD $0x4c0000015024a48b
 	QUAD $0x4c0000014024ac8b
-	QUAD $0x480000012824848b
-	QUAD $0xe9000000f0249c8b
+	QUAD $0x480000011824848b
+	QUAD $0xe9000000e8249c8b
 	QUAD $0x90838b41fffff8c3
 	QUAD $0xf88be9c8ff000000
 	QUAD $0xf7f8e9d23145ffff
@@ -15578,7 +15903,7 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	QUAD $0x4cfffff8ad850f00
 	QUAD $0x4d0000015024a48b
 	QUAD $0x24bc8bce894df789
-	QUAD $0x2424894c00000108
+	QUAD $0x2424894c00000100
 	QUAD $0x74894c08246c894c
 	QUAD $0x4818247c894c1024
 	BYTE $0x89
@@ -15587,22 +15912,22 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	BYTE $0x20
 	CALL ·codeReturningTrigger(SB)
 	QUAD $0x4c0000013824948b
-	QUAD $0x4c00000100248c8b
+	QUAD $0x4c000000f8248c8b
 	QUAD $0x4c0000015024a48b
 	QUAD $0x4c0000014024ac8b
-	QUAD $0x480000012824848b
-	QUAD $0xe9000000f0249c8b
+	QUAD $0x480000011824848b
+	QUAD $0xe9000000e8249c8b
 	BYTE $0x47
 	BYTE $0xf8
 	BYTE $0xff
 	BYTE $0xff
 	LEAQ ·engine_rodata+10112(SB), R15
 	QUAD $0xb60f44ffffe2dde9
-	QUAD $0x8b4c0000009c24b4
+	QUAD $0x8b4c0000009424b4
 	QUAD $0x8b440000015024a4
-	QUAD $0xbc8b0000011824bc
-	QUAD $0x24b48b000000ec24
-	QUAD $0x2424894c000000c4
+	QUAD $0xbc8b0000012024bc
+	QUAD $0x24b48b000000e424
+	QUAD $0x2424894c000000bc
 	QUAD $0x74894c08246c894c
 	QUAD $0x4818247c894c1024
 	QUAD $0x2474894820247c89
@@ -15613,11 +15938,13 @@ TEXT ·sqlite3GenerateRowDelete_block(SB), $352-16
 	BYTE $0x24
 	BYTE $0x30
 	CALL ·addOp4IntSlow(SB)
-	QUAD $0x0000010824bc8b44
+	QUAD $0x0000010024bc8b44
 	QUAD $0x0000011024948b4c
 	QUAD $0x0000014024848b4c
-	QUAD $0x662aebffffe493e9
-	QUAD $0x00000000841f0f2e
+	QUAD $0x0f25ebffffe493e9
+	BYTE $0x1f
+	BYTE $0x44
+	BYTE $0x00
 	BYTE $0x00
 	QUAD $0x0001000100010001
 	QUAD $0x0001000100010001

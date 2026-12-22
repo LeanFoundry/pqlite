@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"errors"
+	"math/rand"
 	"reflect"
+	"runtime"
 	"testing"
 	"time"
 
@@ -166,5 +168,30 @@ func TestSegmentRejectsTruncated(t *testing.T) {
 		if _, err := decodeSegment(enc[:n]); !errors.Is(err, errSegment) {
 			t.Fatalf("%d of %d compressed bytes: err %v", n, len(enc), err)
 		}
+	}
+}
+
+// The compressor keeps one encoder and not one per CPU: each holds a window of 8 MiB, and pqlite's memory limit leaves
+// the Go heap 56 MiB by default, so eight of them make the collector run all the time. The test runs in a process of
+// its own.
+func TestSegmentEncoderMemory(t *testing.T) {
+	if inPQLiteChild(t) {
+		return
+	}
+	runtime.GOMAXPROCS(8)
+	data := make([]byte, 2<<20)
+	rand.New(rand.NewSource(1)).Read(data)
+	var before, after runtime.MemStats
+	runtime.GC()
+	runtime.ReadMemStats(&before)
+	for i := range uint64(16) {
+		if _, err := encodeSegment(segmentHeader{First: i + 1, Last: i + 1}, []segmentEntry{{Index: i + 1, Data: data}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	runtime.GC()
+	runtime.ReadMemStats(&after)
+	if held := (int64(after.HeapAlloc) - int64(before.HeapAlloc)) >> 20; held > 16 {
+		t.Fatalf("the compressor holds %d MiB after 16 segments, want at most 16", held)
 	}
 }
