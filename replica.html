@@ -51,6 +51,7 @@
     <li><a href="#how">How it works</a></li>
     <li><a href="#run">Run a primary and a replica</a></li>
     <li class="sub"><a href="#copies">When a replica copies again</a></li>
+    <li class="sub"><a href="#upgrade">Upgrading from the first release</a></li>
     <li><a href="#reads">Reads and writes on a replica</a></li>
     <li><a href="#promote">Promote a replica</a></li>
     <li><a href="#limits">What to know</a></li>
@@ -80,12 +81,21 @@
       <tr><td><code>_pqlite_changes</code></td><td>The change log: one row for each commit, by index.</td></tr>
       <tr><td><code>_pqlite_slots</code></td><td>For each replica, the highest index it has applied. The primary keeps the log rows after the slowest slot.</td></tr>
       <tr><td><code>_pqlite_stream</code></td><td>The stream id, new each time replication is switched on, and the node's role.</td></tr>
-      <tr><td><code>_pqlite_applied</code></td><td>The highest index applied to the database.</td></tr>
+      <tr><td><code>_pqlite_applied</code></td><td>The highest index applied to the database, when the change log no longer holds it.</td></tr>
     </tbody>
   </table></div>
   <p>A replica first copies the primary's database file (<code>VACUUM INTO</code> on the primary, checked by size and SHA-256), then applies changes in index order, in batches. It acknowledges each batch. The link is asynchronous: a commit on the primary does not wait for the replica.</p>
   <p>The link between the nodes uses TLS with a self-generated certificate, and the peers authenticate with the replication key before any data moves. The PostgreSQL port itself has no TLS.</p>
-  <p>Keeping the log costs a little on each commit. <code>BenchmarkCommit</code> in <code>replication/stream</code>, one 100-byte <code>INSERT</code> per commit through the PostgreSQL port, measured on 2026-12-21 on an AMD Ryzen 7 9700X: on tmpfs, without a disk sync, 46 µs without the log and 66 µs with it. On disk with a sync the two were 2.3 to 2.8 ms and 2.1 ms: the difference is below the noise.</p>
+  <p>Replication adds about 11 µs to each commit. The S3 stream does the same work in the commit.</p>
+  <div class="tablewrap"><table class="ref">
+    <thead><tr><th>One-row insert and commit</th><th>Time</th></tr></thead>
+    <tbody>
+      <tr><td>Replication and S3 stream off</td><td>54 µs</td></tr>
+      <tr><td>Replication on</td><td>65 µs</td></tr>
+    </tbody>
+  </table></div>
+  <p>These times leave out the disk. On a disk that syncs each commit, a commit took 2 to 3 ms, and the extra time was too small to measure.</p>
+  <p>Measured on 2026-12-22 on an AMD Ryzen 7 9700X: one client, 100-byte rows, through the PostgreSQL port, median of 3 runs (<code>BenchmarkCommit</code> in <code>replication/stream</code>).</p>
 </section>
 
 <section id="run" aria-labelledby="run-h">
@@ -117,6 +127,13 @@ pqlite serve -D replica -p 5432 --primary primary.example.com:8301 \
       <tr><td><code>ahead</code></td><td>The replica is ahead of the primary it connected to.</td></tr>
     </tbody>
   </table></div>
+  <h3 id="upgrade">Upgrading from the first release</h3>
+  <p>Existing databases need no conversion.</p>
+  <ul>
+    <li>Upgrade the replicas before the primary. An older replica can refuse the copy of a newer primary with an index mismatch.</li>
+    <li>Restore an S3 stream with a release at least as new as the one that wrote it.</li>
+    <li>To go back to the older release, stop the primary cleanly first. After a crash, start and stop it once with the newer release, or the older one can fail every write with SQLSTATE 23505.</li>
+  </ul>
 </section>
 
 <section id="reads" aria-labelledby="reads-h">
