@@ -18,6 +18,11 @@ code,pre,kbd{font-family:var(--mono);font-size:.9em}
 .top .bar{height:100%;display:flex;align-items:center;gap:1rem;padding:0 1.25rem}
 .brand{display:flex;align-items:center;gap:.55rem;font:600 1.05rem var(--brandfont,var(--mono));color:var(--fg);text-decoration:none}
 .brand svg{flex:none}
+.crumb{display:flex;align-items:center;gap:.6rem;white-space:nowrap}
+.org{color:var(--muted);font:500 .95rem var(--sans);text-decoration:none}
+.org:hover{color:var(--fg)}
+.org::after{content:"/";margin-left:.6rem}
+@media (max-width:1200px){.crumb{flex-direction:column;align-items:flex-start;gap:0}.org{font-size:.78rem;line-height:1.3}.org::after{content:none}}
 .pages{display:flex;gap:.25rem;margin-left:1rem}
 .pages a{font:500 .9rem var(--sans);color:var(--muted);text-decoration:none;padding:.35rem .6rem;border-radius:var(--r)}
 .pages a:hover{color:var(--fg);background:var(--grid)}
