@@ -181,12 +181,7 @@ func applySegments(ctx context.Context, store *pqlite.Store, segs []segmentObjec
 			}
 			return nil
 		}
-		seg, err := readSegment(ctx, o.Objects, g.Key)
-		if err != nil {
-			return err
-		}
-		res.Segments++
-		stopped, err := applyEntries(ctx, store, seg.Entries, &applied, o, res)
+		stopped, err := applySegment(ctx, store, g.Key, &applied, o, res)
 		if err != nil || stopped {
 			return err
 		}
@@ -207,25 +202,56 @@ func segmentAfter(segs []segmentObject, index uint64) (segmentObject, bool) {
 	return best, found
 }
 
-func readSegment(ctx context.Context, objects backup.Objects, key string) (segment, error) {
-	rc, err := objects.Open(ctx, key)
+// applySegment applies the entries of the segment key after *applied. It copies the segment and checks all of it before
+// it applies the first entry, and holds one entry in memory at a time.
+func applySegment(ctx context.Context, store *pqlite.Store, key string, applied *uint64, o RestoreOptions, res *RestoreResult) (stopped bool, err error) {
+	sp := &spool{dir: o.Dir, limit: spoolMemory(store.Server().Setting("pqlite.memory_limit") << 10)}
+	defer sp.close()
+	rc, err := o.Objects.Open(ctx, key)
 	if err != nil {
-		return segment{}, err
+		return false, err
 	}
-	defer rc.Close()
-	data, err := io.ReadAll(rc)
+	_, err = io.Copy(sp, rc)
+	rc.Close()
 	if err != nil {
-		return segment{}, err
+		return false, err
 	}
-	seg, err := decodeSegment(data)
+	if err := eachEntry(sp.reader(), func(segmentEntry) error { return nil }); err != nil {
+		return false, fmt.Errorf("stream: %s: %w", key, err)
+	}
+	res.Segments++
+	sr, closeSegment, err := openSegment(sp.reader())
 	if err != nil {
-		return segment{}, fmt.Errorf("stream: %s: %w", key, err)
+		return false, err
 	}
-	return seg, nil
+	defer closeSegment()
+	return applyEntries(ctx, store, sr.entry, applied, o, res)
 }
 
-// applyEntries applies the entries after *applied in batches and moves *applied. It says whether a bound stopped it.
-func applyEntries(ctx context.Context, store *pqlite.Store, entries []segmentEntry, applied *uint64, o RestoreOptions, res *RestoreResult) (stopped bool, err error) {
+// eachEntry calls f with each entry of the compressed segment in r, and then checks the segment's SHA-256.
+func eachEntry(r io.Reader, f func(segmentEntry) error) error {
+	sr, closeSegment, err := openSegment(r)
+	if err != nil {
+		return err
+	}
+	defer closeSegment()
+	for {
+		e, err := sr.entry()
+		if err == io.EOF {
+			return nil
+		}
+		if err == nil {
+			err = f(e)
+		}
+		if err != nil {
+			return err
+		}
+	}
+}
+
+// applyEntries applies the entries that next returns, up to io.EOF, after *applied in batches and moves *applied. It
+// says whether a bound stopped it.
+func applyEntries(ctx context.Context, store *pqlite.Store, next func() (segmentEntry, error), applied *uint64, o RestoreOptions, res *RestoreResult) (stopped bool, err error) {
 	var a engine.Apply
 	var last uint64
 	var lastAt time.Time
@@ -241,7 +267,17 @@ func applyEntries(ctx context.Context, store *pqlite.Store, entries []segmentEnt
 		}
 		return err
 	}
-	for _, e := range entries {
+	for {
+		e, err := next()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			if a != nil {
+				a.Rollback()
+			}
+			return false, err
+		}
 		if e.Index <= *applied && a == nil {
 			continue
 		}

@@ -78,6 +78,8 @@ type StreamNode struct {
 	wantIndex  uint64
 	// covered are the hour segments whose minute segments are still to delete. Only the uploader uses it.
 	covered []coveredSegments
+	// s3Memory is how many bytes of a segment the uploader keeps in memory (spoolMemory).
+	s3Memory int64
 
 	// The peer link, which a primary serves its replicas on and a replica dials the primary on.
 	link    *peerlink.Link
@@ -274,6 +276,9 @@ func Open(ctx context.Context, cfg Config) (*StreamNode, error) {
 		go s.pruneLoop()
 	}
 	if s.logged && cfg.S3Stream.on() {
+		limit := s.store.Server().Setting("pqlite.memory_limit") << 10
+		s.s3Memory = spoolMemory(limit)
+		s.log.Info("S3 stream: a segment over segment_memory bytes goes through a file on disk", "segment_memory", s.s3Memory, "memory_limit", limit, "dir", filepath.Join(cfg.DataDir, "tmp"))
 		s.wg.Add(1)
 		go s.s3Loop()
 	}

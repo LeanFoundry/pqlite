@@ -3,11 +3,14 @@ package stream
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"database/sql"
 	"errors"
 	"fmt"
 	"io"
 	"log/slog"
+	"math/rand"
+	"os"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -222,7 +225,7 @@ func TestS3StreamResumesFromListing(t *testing.T) {
 	for i := 0; i < 5; i++ {
 		pgExec(t, c, fmt.Sprintf(`INSERT INTO t VALUES (%d)`, i))
 	}
-	rows, _, err := s.readSegmentRows(context.Background(), 0)
+	rows, err := logRows(s, 0)
 	if err != nil || len(rows) != 6 {
 		t.Fatalf("%d rows, %v", len(rows), err)
 	}
@@ -331,7 +334,7 @@ func TestS3StreamExistingKey(t *testing.T) {
 	s := streamS3(t, t.TempDir(), time.Hour, store)
 	c := streamConnect(t, s)
 	pgExec(t, c, `CREATE TABLE t (id int PRIMARY KEY)`, `INSERT INTO t VALUES (1)`)
-	rows, _, err := s.readSegmentRows(ctx, 0)
+	rows, err := logRows(s, 0)
 	if err != nil || len(rows) != 2 {
 		t.Fatalf("%d rows, %v", len(rows), err)
 	}
@@ -796,7 +799,7 @@ func TestS3StreamHourlyMerge(t *testing.T) {
 		if got[i].First != h[0] || got[i].Last != h[1] {
 			t.Fatalf("hour segment %d..%d, want %d..%d", got[i].First, got[i].Last, h[0], h[1])
 		}
-		seg, err := readSegment(ctx, store, got[i].Key)
+		seg, err := readSegment(store, got[i].Key)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -1002,7 +1005,7 @@ func TestS3PassStepsAreIndependent(t *testing.T) {
 	// due for deletion.
 	pgExec(t, c, `INSERT INTO t VALUES (10)`)
 	clock.Advance(2 * time.Hour)
-	rows, _, err := s.readSegmentRows(ctx, s.applied.Load()-1)
+	rows, err := logRows(s, s.applied.Load()-1)
 	if err != nil || len(rows) != 1 {
 		t.Fatalf("%d rows, %v", len(rows), err)
 	}
@@ -1069,7 +1072,7 @@ func TestS3StreamSizeCountsRangesOnce(t *testing.T) {
 	// The slot is behind a segment that is already stored: the pass finds it and moves on without counting it again.
 	c := streamConnect(t, s)
 	pgExec(t, c, `CREATE TABLE t (id int PRIMARY KEY)`)
-	rows, _, err := s.readSegmentRows(ctx, 0)
+	rows, err := logRows(s, 0)
 	if err != nil || len(rows) != 1 {
 		t.Fatalf("%d rows, %v", len(rows), err)
 	}
@@ -1150,4 +1153,191 @@ func TestS3StreamRestartAfterSlotDropped(t *testing.T) {
 	if fmt.Sprint(got) != "[1-2 4-5]" {
 		t.Fatalf("the store holds the segments %v, want [1-2 4-5]", got)
 	}
+}
+
+// logRows are the change log rows after pos as segment entries.
+func logRows(s *StreamNode, pos uint64) (out []segmentEntry, err error) {
+	rows, err := s.DB().Query(`SELECT idx, change FROM _pqlite_changes WHERE idx > ? ORDER BY idx`, int64(pos))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var e segmentEntry
+		if err := rows.Scan(&e.Index, &e.Data); err != nil {
+			return nil, err
+		}
+		if e.Kind, e.At, err = wire.Header(e.Data); err != nil {
+			return nil, err
+		}
+		out = append(out, e)
+	}
+	return out, rows.Err()
+}
+
+// readSegment is the segment at key.
+func readSegment(store backup.Objects, key string) (segment, error) {
+	rc, err := store.Open(context.Background(), key)
+	if err != nil {
+		return segment{}, err
+	}
+	defer rc.Close()
+	data, err := io.ReadAll(rc)
+	if err != nil {
+		return segment{}, err
+	}
+	return decodeSegment(data)
+}
+
+// More rows than s3SegmentLimit go up at once as several segments, each within the limit, and a row over the limit goes
+// alone. The test runs in a process of its own.
+func TestS3StreamSegmentLimit(t *testing.T) {
+	if inPQLiteChild(t) {
+		return
+	}
+	s3SegmentLimit = 10 << 10
+	store := backup.DirObjects(t.TempDir())
+	s := streamS3(t, t.TempDir(), time.Hour, store)
+	c := streamConnect(t, s)
+	pgExec(t, c, `CREATE TABLE t (id int PRIMARY KEY, v text)`)
+	for i, n := range []int{4000, 4000, 4000, 20000, 100} {
+		pgExec(t, c, fmt.Sprintf(`INSERT INTO t VALUES (%d, repeat('x', %d))`, i, n))
+	}
+	if err := s.s3Upload(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	segs := readStoredSegments(t, store)
+	if len(segs) < 3 || segs[len(segs)-1].Last != s.applied.Load() {
+		t.Fatalf("%d segments up to %d, want 3 at least up to %d", len(segs), segs[len(segs)-1].Last, s.applied.Load())
+	}
+	for i, seg := range segs {
+		n := 0
+		for _, e := range seg.Entries {
+			n += len(e.Data)
+		}
+		if n > int(s3SegmentLimit) && len(seg.Entries) > 1 {
+			t.Fatalf("segment %d..%d has %d bytes of rows", seg.First, seg.Last, n)
+		}
+		if i > 0 && seg.First != segs[i-1].Last+1 {
+			t.Fatalf("segment %d..%d follows %d", seg.First, seg.Last, segs[i-1].Last)
+		}
+	}
+}
+
+// The start logs how much of a segment stays in memory, which follows pqlite.memory_limit. The test runs in a process
+// of its own.
+func TestS3StreamLogsMemory(t *testing.T) {
+	if inPQLiteChild(t) {
+		return
+	}
+	for limit, want := range map[string]string{"128MB": "segment_memory=4194304 memory_limit=134217728", "256MB": "segment_memory=8388608 memory_limit=268435456"} {
+		var b bytes.Buffer
+		s := streamS3(t, t.TempDir(), time.Hour, backup.DirObjects(t.TempDir()), func(c *Config) {
+			c.Logger = slog.New(slog.NewTextHandler(&b, nil))
+			c.PQLiteSettings = map[string]string{"pqlite.memory_limit": limit}
+		})
+		s.Close()
+		if !strings.Contains(b.String(), want) {
+			t.Fatalf("memory_limit %s: the log has no %q:\n%s", limit, want, b.String())
+		}
+	}
+}
+
+// peakMemory is the most resident memory that this process has had, in MiB.
+func peakMemory(t *testing.T) int {
+	t.Helper()
+	b, err := os.ReadFile("/proc/self/status")
+	if err != nil {
+		t.Skip("no /proc on this system")
+	}
+	_, after, _ := strings.Cut(string(b), "VmHWM:")
+	var kb int
+	if _, err := fmt.Sscan(after, &kb); err != nil {
+		t.Fatal(err)
+	}
+	return kb >> 10
+}
+
+// The upload, the hourly merge and the restore of 200 MiB of changes take the memory of a few rows, not of the
+// changes, and the restored rows are the ones written. The test runs in a process of its own.
+func TestS3StreamMemory(t *testing.T) {
+	if inPQLiteChild(t) {
+		return
+	}
+	ctx := context.Background()
+	const count, size = 50, 4 << 20
+	clock := &testClock{t: time.Now().UTC()}
+	r := newRestoreRig(t, withClock(clock))
+	r.exec(`CREATE TABLE b (id int PRIMARY KEY, v bytea)`)
+	r.base()
+	c := streamConnect(t, r.s)
+	rnd := rand.New(rand.NewSource(1))
+	data := make([]byte, size)
+	for i := range count {
+		rnd.Read(data)
+		if _, err := c.Exec(ctx, `INSERT INTO b VALUES ($1, $2)`, i, data); err != nil {
+			t.Fatal(err)
+		}
+	}
+	before := peakMemory(t)
+	step := func(name string, err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		peak := peakMemory(t)
+		t.Logf("%s: peak %d MiB, %d before the first step", name, peak, before)
+		if peak > before+100 {
+			t.Fatalf("%s: the peak memory went from %d to %d MiB for %d MiB of changes", name, before, peak, count*size>>20)
+		}
+	}
+	step("upload", r.s.s3Upload(ctx))
+	clock.Advance(2 * time.Hour)
+	step("merge", r.s.s3Merge(ctx))
+	if n := len(segmentsOf(t, r.store, true)); n == 0 {
+		t.Fatal("no hour segment")
+	}
+	dir := t.TempDir()
+	res, err := Restore(ctx, r.options(dir))
+	step("restore", err)
+	if res.Index != r.s.applied.Load() {
+		t.Fatalf("restored to %d, want %d", res.Index, r.s.applied.Load())
+	}
+	db, err := sql.Open("sqlite", nodeutil.SQLiteDSN(filepath.Join(dir, "pqlite.db"), "mode=ro"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	var oid int
+	if err := c.QueryRow(ctx, `SELECT 'b'::regclass::oid::int`).Scan(&oid); err != nil {
+		t.Fatal(err)
+	}
+	all := fmt.Sprintf(`SELECT c1, c2 FROM t%d ORDER BY 1`, oid)
+	if got, want := rowsSum(t, db, all), rowsSum(t, r.s.DB(), all); got != want {
+		t.Fatalf("the restored rows %s are not the ones written, %s", got, want)
+	}
+}
+
+// rowsSum is the number and the SHA-256 of the rows of an (integer, blob) query.
+func rowsSum(t *testing.T, db *sql.DB, query string) string {
+	t.Helper()
+	rows, err := db.Query(query)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	h, n := sha256.New(), 0
+	for ; rows.Next(); n++ {
+		var id int64
+		var v sql.RawBytes
+		if err := rows.Scan(&id, &v); err != nil {
+			t.Fatal(err)
+		}
+		fmt.Fprint(h, id, len(v))
+		h.Write(v)
+	}
+	if err := rows.Err(); err != nil || n == 0 {
+		t.Fatalf("%d rows, %v", n, err)
+	}
+	return fmt.Sprintf("%d %x", n, h.Sum(nil))
 }

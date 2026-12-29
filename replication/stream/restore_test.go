@@ -27,11 +27,11 @@ type restoreRig struct {
 	exec    func(stmts ...string)
 }
 
-func newRestoreRig(t *testing.T) *restoreRig {
+func newRestoreRig(t *testing.T, mutate ...func(*Config)) *restoreRig {
 	t.Helper()
 	root := t.TempDir()
 	r := &restoreRig{t: t, store: backup.DirObjects(root), archive: backups.NewDirArchive(root), root: root}
-	r.s = streamS3(t, t.TempDir(), time.Hour, r.store) // the test uploads when it says
+	r.s = streamS3(t, t.TempDir(), time.Hour, r.store, mutate...) // the test uploads when it says
 	c := streamConnect(t, r.s)
 	r.exec = func(stmts ...string) { t.Helper(); pgExec(t, c, stmts...) }
 	r.exec(`CREATE TABLE t (id int PRIMARY KEY)`)

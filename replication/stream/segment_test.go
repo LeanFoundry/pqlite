@@ -4,11 +4,14 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"errors"
+	"io"
 	"math/rand"
 	"reflect"
 	"runtime"
 	"testing"
 	"time"
+
+	"github.com/klauspost/compress/zstd"
 
 	"github.com/LeanFoundry/pqlite/internal/repl/wire"
 	"github.com/LeanFoundry/pqlite/replication/engine"
@@ -41,6 +44,78 @@ func segmentSample(t *testing.T, first uint64) []segmentEntry {
 		out = append(out, segmentEntry{Index: first + uint64(i), At: at.Add(time.Duration(i) * time.Second), Kind: kinds[i], Data: d})
 	}
 	return out
+}
+
+// segment is a decoded segment.
+type segment struct {
+	segmentHeader
+	Entries []segmentEntry
+}
+
+// marshalSegment is the bytes inside a segment.
+func marshalSegment(h segmentHeader, entries []segmentEntry) ([]byte, error) {
+	var b bytes.Buffer
+	w, err := newSegmentWriter(&b, h)
+	if err != nil {
+		return nil, err
+	}
+	for _, e := range entries {
+		if err := w.add(e); err != nil {
+			return nil, err
+		}
+	}
+	err = w.close()
+	return b.Bytes(), err
+}
+
+// compress compresses raw as writeSegment does.
+func compress(raw []byte) []byte {
+	var b bytes.Buffer
+	enc := zstdEncoders.Get().(*zstd.Encoder)
+	defer zstdEncoders.Put(enc)
+	enc.Reset(&b)
+	enc.Write(raw)
+	enc.Close()
+	return b.Bytes()
+}
+
+func encodeSegment(h segmentHeader, entries []segmentEntry) ([]byte, error) {
+	raw, err := marshalSegment(h, entries)
+	if err != nil {
+		return nil, err
+	}
+	return compress(raw), nil
+}
+
+func decodeSegment(data []byte) (s segment, err error) {
+	r, closeSegment, err := openSegment(bytes.NewReader(data))
+	if err != nil {
+		return s, err
+	}
+	defer closeSegment()
+	return readAll(r)
+}
+
+func unmarshalSegment(raw []byte) (s segment, err error) {
+	r, err := newSegmentReader(bytes.NewReader(raw))
+	if err != nil {
+		return s, err
+	}
+	return readAll(r)
+}
+
+func readAll(r *segmentReader) (segment, error) {
+	s := segment{segmentHeader: r.segmentHeader}
+	for {
+		e, err := r.entry()
+		if err == io.EOF {
+			return s, nil
+		}
+		if err != nil {
+			return segment{}, err
+		}
+		s.Entries = append(s.Entries, e)
+	}
 }
 
 func sampleHeader(entries []segmentEntry) segmentHeader {
@@ -76,6 +151,19 @@ func TestSegmentRoundTrip(t *testing.T) {
 	d, err := wire.Decode(got.Entries[5].Data)
 	if err != nil || d.Change.Kind != engine.Segments || !reflect.DeepEqual(d.Change.Segs[0].Args, []any{"x"}) {
 		t.Fatalf("the Segments change came back as %+v, %v", d.Change, err)
+	}
+	// Segments that were compressed in one go, as before 2026-12-29, decode, and that code decodes the ones of today.
+	raw, err := marshalSegment(h, entries)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e, _ := zstd.NewWriter(nil)
+	if old, err := decodeSegment(e.EncodeAll(raw, nil)); err != nil || !reflect.DeepEqual(old, got) {
+		t.Fatalf("a segment compressed in one go: %+v, %v", old, err)
+	}
+	d2, _ := zstd.NewReader(nil)
+	if b, err := d2.DecodeAll(enc, nil); err != nil || !bytes.Equal(b, raw) {
+		t.Fatalf("decompressing in one go: %v", err)
 	}
 	if _, err := encodeSegment(segmentHeader{First: 1, Last: 9}, entries); err == nil {
 		t.Fatal("a header that does not match the entries was encoded")
@@ -131,11 +219,11 @@ func TestSegmentRejectsFlippedBit(t *testing.T) {
 			t.Errorf("%s: flipped bit at %d: err %v, want an errSegment", name, c.at, err)
 		}
 		// The same bytes, compressed, fail too.
-		if _, err := decodeSegment(zstdEncoder().EncodeAll(bad, nil)); !errors.Is(err, errSegment) {
+		if _, err := decodeSegment(compress(bad)); !errors.Is(err, errSegment) {
 			t.Errorf("%s: compressed: err %v, want an errSegment", name, err)
 		}
 	}
-	enc := zstdEncoder().EncodeAll(raw, nil)
+	enc := compress(raw)
 	for _, at := range []int{0, len(enc) / 2, len(enc) - 1} {
 		bad := bytes.Clone(enc)
 		bad[at] ^= 1
@@ -163,7 +251,7 @@ func TestSegmentRejectsTruncated(t *testing.T) {
 	if _, err := unmarshalSegment(reseal(cut)); !errors.Is(err, errSegment) {
 		t.Fatalf("entries cut in the middle of one with a right SHA-256: %v", err)
 	}
-	enc := zstdEncoder().EncodeAll(raw, nil)
+	enc := compress(raw)
 	for _, n := range []int{0, 1, len(enc) / 2, len(enc) - 1} {
 		if _, err := decodeSegment(enc[:n]); !errors.Is(err, errSegment) {
 			t.Fatalf("%d of %d compressed bytes: err %v", n, len(enc), err)

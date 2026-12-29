@@ -1,7 +1,6 @@
 package stream
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -63,22 +62,21 @@ func (s *StreamNode) mergeHour(ctx context.Context) (done bool, err error) {
 		s.ackSlot(s3HourSlot, from-1)
 		return false, nil
 	}
-	rows, err := s.store.ReadDB().QueryContext(ctx, `SELECT idx, change FROM _pqlite_changes WHERE idx > ? ORDER BY idx`, int64(acked))
+	rows, err := s.store.ReadDB().QueryContext(ctx, `SELECT idx, length(change), substr(change, 1, 10) FROM _pqlite_changes WHERE idx > ? ORDER BY idx`, int64(acked))
 	if err != nil {
 		return false, err
 	}
 	defer rows.Close()
-	var entries []segmentEntry
 	var size int64
 	var hour time.Time
 	var first, last uint64
 	for rows.Next() {
-		var idx int64
-		var data []byte
-		if err := rows.Scan(&idx, &data); err != nil {
+		var idx, n int64
+		var head []byte // what wire.Header reads
+		if err := rows.Scan(&idx, &n, &head); err != nil {
 			return false, err
 		}
-		kind, at, err := wire.Header(data)
+		_, at, err := wire.Header(head)
 		if err != nil {
 			return false, fmt.Errorf("stream: change log row %d: %w", idx, err)
 		}
@@ -94,9 +92,7 @@ func (s *StreamNode) mergeHour(ctx context.Context) (done bool, err error) {
 			return false, fmt.Errorf("stream: change log rows %d and %d follow each other", last, idx)
 		}
 		last = uint64(idx)
-		if size += int64(len(data)); size <= s3HourLimit {
-			entries = append(entries, segmentEntry{Index: last, At: at, Kind: kind, Data: data})
-		}
+		size += n
 	}
 	if err := rows.Err(); err != nil {
 		return false, err
@@ -110,30 +106,18 @@ func (s *StreamNode) mergeHour(ctx context.Context) (done bool, err error) {
 	}
 	if size > s3HourLimit {
 		s.log.Warn("an hour of the change log is too big for an hour segment: its minute segments stay", "hour", hour, "bytes", size)
-	} else if err := s.putHour(ctx, entries); err != nil {
+	} else if err := s.putHour(ctx, first, last); err != nil {
 		return false, err
 	}
 	s.ackSlot(s3HourSlot, last)
 	return false, nil
 }
 
-// putHour puts entries as an hour segment, or reads the one that is there, and schedules the deletion of the minute
+// putHour puts the log rows first..last as an hour segment, or reads the one that is there, and schedules the deletion of the minute
 // segments it covers.
-func (s *StreamNode) putHour(ctx context.Context, entries []segmentEntry) error {
-	first, last := entries[0].Index, entries[len(entries)-1].Index
-	enc, err := encodeSegment(segmentHeader{ClusterID: s.ident.Load().id, Database: s.cfg.Database, First: first, Last: last}, entries)
-	if err != nil {
+func (s *StreamNode) putHour(ctx context.Context, first, last uint64) error {
+	if _, _, err := s.putSegment(ctx, s.segmentKey(first, last, true), first, last); err != nil {
 		return err
-	}
-	key := s.segmentKey(first, last, true)
-	created, err := s.cfg.S3Stream.Objects.PutIfAbsent(ctx, key, bytes.NewReader(enc), int64(len(enc)))
-	if err != nil {
-		return err
-	}
-	if !created {
-		if err := s.checkExisting(ctx, key, entries); err != nil {
-			return err
-		}
 	}
 	s.covered = append(s.covered, coveredSegments{first, last, s.now().Add(s3HourKeep)})
 	return nil

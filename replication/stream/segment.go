@@ -1,12 +1,16 @@
 package stream
 
 import (
+	"bufio"
 	"bytes"
 	"crypto/sha256"
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"hash"
 	"hash/crc32"
+	"io"
+	"math"
 	"sync"
 	"time"
 
@@ -26,8 +30,8 @@ import (
 const (
 	segmentMagic   = "SQRS"
 	segmentVersion = 1
-	// segmentMaxDecoded bounds the memory that decoding one segment takes: the change log is capped at 1 GiB by default.
-	segmentMaxDecoded = 4 << 30
+	// segmentMaxWindow bounds the memory that decompressing a segment takes: the compressor's window is 8 MiB.
+	segmentMaxWindow = 64 << 20
 )
 
 var crcTable = crc32.MakeTable(crc32.Castagnoli)
@@ -51,172 +55,216 @@ type segmentEntry struct {
 	Data  []byte
 }
 
-// segment is a decoded segment.
-type segment struct {
-	segmentHeader
-	Entries []segmentEntry
-}
-
-var (
-	zstdEncoder = sync.OnceValue(func() *zstd.Encoder {
-		// One encoder: by default there is one per CPU, and each keeps a window of 8 MiB.
-		e, err := zstd.NewWriter(nil, zstd.WithEncoderConcurrency(1))
-		if err != nil {
-			panic(err) // only an invalid option fails
-		}
-		return e
-	})
-	zstdDecoder = sync.OnceValue(func() *zstd.Decoder {
-		d, err := zstd.NewReader(nil, zstd.WithDecoderMaxMemory(segmentMaxDecoded))
-		if err != nil {
-			panic(err)
-		}
-		return d
-	})
-)
-
-// encodeSegment returns the compressed segment that holds entries, which must have the consecutive indexes
-// h.First..h.Last.
-func encodeSegment(h segmentHeader, entries []segmentEntry) ([]byte, error) {
-	raw, err := marshalSegment(h, entries)
+// zstdEncoders are the compressors: each holds a window of 8 MiB, so an upload takes one that an earlier one left, and
+// the collector frees those that no one uses.
+var zstdEncoders = sync.Pool{New: func() any {
+	// Concurrency 1: by default there is one encoder per CPU, and each keeps a window.
+	e, err := zstd.NewWriter(nil, zstd.WithEncoderConcurrency(1), zstd.WithLowerEncoderMem(true))
 	if err != nil {
-		return nil, err
+		panic(err) // only an invalid option fails
 	}
-	return zstdEncoder().EncodeAll(raw, nil), nil
+	return e
+}}
+
+// segmentWriter writes the bytes inside a segment to w, one entry at a time.
+type segmentWriter struct {
+	w          io.Writer // the segment and its sum
+	out        io.Writer
+	sum        hash.Hash
+	next, last uint64
 }
 
-// marshalSegment is encodeSegment before the compression.
-func marshalSegment(h segmentHeader, entries []segmentEntry) ([]byte, error) {
-	if len(entries) == 0 || h.First == 0 || h.First != entries[0].Index || h.Last != entries[len(entries)-1].Index {
-		return nil, fmt.Errorf("%w: the header %d..%d does not match its %d entries", errSegment, h.First, h.Last, len(entries))
+// newSegmentWriter writes the header h; the entries h.First..h.Last must follow.
+func newSegmentWriter(out io.Writer, h segmentHeader) (*segmentWriter, error) {
+	if h.First == 0 || h.First > h.Last {
+		return nil, fmt.Errorf("%w: the header has the range %d..%d", errSegment, h.First, h.Last)
 	}
-	size := 64 + len(h.ClusterID) + len(h.Database)
-	for _, e := range entries {
-		size += 21 + len(e.Data)
-	}
-	b := make([]byte, 0, size)
-	b = append(b, segmentMagic...)
-	b = append(b, segmentVersion)
+	w := &segmentWriter{out: out, sum: sha256.New(), next: h.First, last: h.Last}
+	w.w = io.MultiWriter(out, w.sum)
+	b := append([]byte(segmentMagic), segmentVersion)
 	b = binary.AppendUvarint(b, uint64(len(h.ClusterID)))
 	b = append(b, h.ClusterID...)
 	b = binary.AppendUvarint(b, uint64(len(h.Database)))
 	b = append(b, h.Database...)
 	b = binary.BigEndian.AppendUint64(b, h.First)
 	b = binary.BigEndian.AppendUint64(b, h.Last)
-	for i, e := range entries {
-		if e.Index != h.First+uint64(i) {
-			return nil, fmt.Errorf("%w: entry %d where %d is next", errSegment, e.Index, h.First+uint64(i))
-		}
-		if uint64(len(e.Data)) > 1<<32-1 {
-			return nil, fmt.Errorf("%w: entry %d is %d bytes", errSegment, e.Index, len(e.Data))
-		}
-		b = binary.BigEndian.AppendUint64(b, e.Index)
-		b = binary.BigEndian.AppendUint64(b, uint64(e.At.UnixNano()))
-		b = append(b, e.Kind)
-		b = binary.BigEndian.AppendUint32(b, uint32(len(e.Data)))
-		b = binary.BigEndian.AppendUint32(b, crc32.Checksum(e.Data, crcTable))
-		b = append(b, e.Data...)
-	}
-	sum := sha256.Sum256(b)
-	return append(b, sum[:]...), nil
+	_, err := w.w.Write(b)
+	return w, err
 }
 
-// decodeSegment decompresses and checks a segment: the SHA-256, every CRC-32C, and the indexes.
-func decodeSegment(data []byte) (segment, error) {
-	raw, err := zstdDecoder().DecodeAll(data, nil)
-	if err != nil {
-		return segment{}, fmt.Errorf("%w: %v", errSegment, err)
+// add writes the next entry. It does not keep e.Data.
+func (w *segmentWriter) add(e segmentEntry) error {
+	if e.Index != w.next || e.Index > w.last {
+		return fmt.Errorf("%w: entry %d where %d is next, up to %d", errSegment, e.Index, w.next, w.last)
 	}
-	return unmarshalSegment(raw)
+	if uint64(len(e.Data)) > 1<<32-1 {
+		return fmt.Errorf("%w: entry %d is %d bytes", errSegment, e.Index, len(e.Data))
+	}
+	w.next++
+	b := make([]byte, 0, 25)
+	b = binary.BigEndian.AppendUint64(b, e.Index)
+	b = binary.BigEndian.AppendUint64(b, uint64(e.At.UnixNano()))
+	b = append(b, e.Kind)
+	b = binary.BigEndian.AppendUint32(b, uint32(len(e.Data)))
+	b = binary.BigEndian.AppendUint32(b, crc32.Checksum(e.Data, crcTable))
+	if _, err := w.w.Write(b); err != nil {
+		return err
+	}
+	_, err := w.w.Write(e.Data)
+	return err
 }
 
-// unmarshalSegment is decodeSegment after the decompression.
-func unmarshalSegment(raw []byte) (segment, error) {
-	if len(raw) < len(segmentMagic)+1+sha256.Size {
-		return segment{}, fmt.Errorf("%w: %d bytes is too short", errSegment, len(raw))
+// close writes the trailer, once every entry of the header's range is in.
+func (w *segmentWriter) close() error {
+	if w.next != w.last+1 {
+		return fmt.Errorf("%w: the entries end at %d, the header says %d", errSegment, w.next-1, w.last)
 	}
-	body, trailer := raw[:len(raw)-sha256.Size], raw[len(raw)-sha256.Size:]
-	if sum := sha256.Sum256(body); !bytes.Equal(sum[:], trailer) {
-		return segment{}, fmt.Errorf("%w: the SHA-256 does not match", errSegment)
-	}
-	r := &segmentReader{b: body}
-	if string(r.take(len(segmentMagic))) != segmentMagic {
-		return segment{}, fmt.Errorf("%w: bad magic", errSegment)
-	}
-	if v := r.take(1); len(v) == 1 && v[0] != segmentVersion {
-		return segment{}, fmt.Errorf("%w: version %d is not supported", errSegment, v[0])
-	}
-	var s segment
-	s.ClusterID, s.Database = r.str(), r.str()
-	s.First, s.Last = r.u64(), r.u64()
-	for len(r.b) > 0 && r.err == nil {
-		var e segmentEntry
-		e.Index = r.u64()
-		e.At = time.Unix(0, int64(r.u64())).UTC()
-		if k := r.take(1); len(k) == 1 {
-			e.Kind = k[0]
-		}
-		n, sum := r.u32(), r.u32()
-		e.Data = r.take(int(n))
-		if r.err == nil && crc32.Checksum(e.Data, crcTable) != sum {
-			return segment{}, fmt.Errorf("%w: entry %d fails its CRC-32C", errSegment, e.Index)
-		}
-		if r.err == nil && e.Index != s.First+uint64(len(s.Entries)) {
-			return segment{}, fmt.Errorf("%w: entry %d where %d is next", errSegment, e.Index, s.First+uint64(len(s.Entries)))
-		}
-		s.Entries = append(s.Entries, e)
-	}
-	if r.err != nil {
-		return segment{}, r.err
-	}
-	if len(s.Entries) == 0 || s.Entries[len(s.Entries)-1].Index != s.Last {
-		return segment{}, fmt.Errorf("%w: the entries do not end at %d", errSegment, s.Last)
-	}
-	return s, nil
+	_, err := w.out.Write(w.sum.Sum(nil))
+	return err
 }
 
-// segmentReader reads the fields of a segment, and keeps the first error.
+// segmentReader reads the bytes inside a segment, one entry at a time, and keeps the first error.
 type segmentReader struct {
-	b   []byte
-	err error
+	segmentHeader
+	r    *bufio.Reader
+	sum  hash.Hash
+	next uint64 // the index that the next entry must have
+	err  error
 }
 
-func (r *segmentReader) take(n int) []byte {
+// openSegment reads the header of the compressed segment in r. The caller closes the reader.
+func openSegment(r io.Reader) (*segmentReader, func(), error) {
+	zr, err := zstd.NewReader(r, zstd.WithDecoderConcurrency(1), zstd.WithDecoderLowmem(true), zstd.WithDecoderMaxWindow(segmentMaxWindow))
+	if err != nil {
+		return nil, nil, fmt.Errorf("%w: %w", errSegment, err)
+	}
+	sr, err := newSegmentReader(zr)
+	if err != nil {
+		zr.Close()
+		return nil, nil, err
+	}
+	return sr, zr.Close, nil
+}
+
+// newSegmentReader is openSegment after the decompression.
+func newSegmentReader(raw io.Reader) (*segmentReader, error) {
+	r := &segmentReader{r: bufio.NewReader(raw), sum: sha256.New()}
+	magic, v := r.take(uint64(len(segmentMagic))), r.take(1)
+	if r.err == nil && string(magic) != segmentMagic {
+		return nil, fmt.Errorf("%w: bad magic", errSegment)
+	}
+	if r.err == nil && v[0] != segmentVersion {
+		return nil, fmt.Errorf("%w: version %d is not supported", errSegment, v[0])
+	}
+	r.ClusterID, r.Database = r.str(), r.str()
+	r.First, r.Last = r.u64(), r.u64()
+	if r.err == nil && (r.First == 0 || r.First > r.Last) {
+		r.err = fmt.Errorf("%w: the header has the range %d..%d", errSegment, r.First, r.Last)
+	}
+	r.next = r.First
+	return r, r.err
+}
+
+// entry returns the next entry, whose CRC-32C and index are right, and io.EOF after the last one once the SHA-256 of
+// the segment is right too: an entry's other fields are only sure then.
+func (r *segmentReader) entry() (segmentEntry, error) {
+	if r.err != nil {
+		return segmentEntry{}, r.err
+	}
+	if r.next > r.Last {
+		r.err = r.trailer()
+		return segmentEntry{}, r.err
+	}
+	var e segmentEntry
+	e.Index = r.u64()
+	e.At = time.Unix(0, int64(r.u64())).UTC()
+	if k := r.take(1); r.err == nil {
+		e.Kind = k[0]
+	}
+	n, sum := r.u32(), r.u32()
+	if r.err == nil && e.Index != r.next {
+		r.err = fmt.Errorf("%w: entry %d where %d is next", errSegment, e.Index, r.next)
+	}
+	e.Data = r.take(uint64(n))
+	if r.err == nil && crc32.Checksum(e.Data, crcTable) != sum {
+		r.err = fmt.Errorf("%w: entry %d fails its CRC-32C", errSegment, e.Index)
+	}
+	r.next++
+	return e, r.err
+}
+
+// trailer checks the SHA-256 and that nothing follows it, and returns io.EOF when both are right.
+func (r *segmentReader) trailer() error {
+	want := r.sum.Sum(nil)
+	if got := r.take(sha256.Size); r.err != nil {
+		return r.err
+	} else if !bytes.Equal(got, want) {
+		return fmt.Errorf("%w: the SHA-256 does not match", errSegment)
+	}
+	if _, err := r.r.ReadByte(); err == nil {
+		return fmt.Errorf("%w: bytes follow the entries", errSegment)
+	} else if err != io.EOF {
+		return fmt.Errorf("%w: %w", errSegment, err)
+	}
+	return io.EOF
+}
+
+// segmentTakeAtOnce is the most bytes that take allocates on the word of a length field, which may be damaged.
+const segmentTakeAtOnce = 16 << 20
+
+func (r *segmentReader) take(n uint64) []byte {
 	if r.err != nil {
 		return nil
 	}
-	if n < 0 || n > len(r.b) {
+	var out []byte
+	var err error
+	if n <= segmentTakeAtOnce {
+		out = make([]byte, n)
+		_, err = io.ReadFull(r.r, out)
+	} else {
+		var b bytes.Buffer
+		_, err = io.CopyN(&b, r.r, int64(min(n, math.MaxInt64)))
+		out = b.Bytes()
+	}
+	if err == io.EOF || err == io.ErrUnexpectedEOF {
 		r.err = fmt.Errorf("%w: truncated", errSegment)
 		return nil
 	}
-	out := r.b[:n:n]
-	r.b = r.b[n:]
+	if err != nil {
+		r.err = fmt.Errorf("%w: %w", errSegment, err)
+		return nil
+	}
+	r.sum.Write(out)
 	return out
 }
 
 func (r *segmentReader) u64() uint64 {
-	if b := r.take(8); b != nil {
+	if b := r.take(8); r.err == nil {
 		return binary.BigEndian.Uint64(b)
 	}
 	return 0
 }
 
 func (r *segmentReader) u32() uint32 {
-	if b := r.take(4); b != nil {
+	if b := r.take(4); r.err == nil {
 		return binary.BigEndian.Uint32(b)
 	}
 	return 0
 }
 
 func (r *segmentReader) str() string {
-	if r.err != nil {
-		return ""
+	var n uint64
+	for shift := 0; ; shift += 7 {
+		b := r.take(1)
+		if r.err == nil && shift > 56 {
+			r.err = fmt.Errorf("%w: a length is too long", errSegment)
+		}
+		if r.err != nil {
+			return ""
+		}
+		n |= uint64(b[0]&0x7f) << shift
+		if b[0] < 0x80 {
+			return string(r.take(n))
+		}
 	}
-	n, k := binary.Uvarint(r.b)
-	if k <= 0 || n > uint64(len(r.b)-k) {
-		r.err = fmt.Errorf("%w: truncated", errSegment)
-		return ""
-	}
-	r.b = r.b[k:]
-	return string(r.take(int(n)))
 }

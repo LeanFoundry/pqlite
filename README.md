@@ -46,7 +46,7 @@ pqlite serve -D replica -p 5433 --cluster-key-file cluster.key --listen 127.0.0.
 
 ### Changes to S3, and restore
 
-With `--s3`, a primary uploads its new changes as one segment a minute (`--stream-interval`), merges them into one object an hour, and takes a base backup on a schedule (`--backup-schedule`, daily at 00:00 UTC by default). Keys come from `$PQLITE_S3_ACCESS_KEY_ID` and `$PQLITE_S3_SECRET_KEY`.
+With `--s3`, a primary uploads its new changes as one segment a minute (`--stream-interval`), merges them into one object an hour, and takes a base backup on a schedule (`--backup-schedule`, daily at 00:00 UTC by default). An object over 1/32 of `pqlite.memory_limit` (4 MiB for the default 128MB) is built in a temporary file in the data directory, up to 1 GiB. Keys come from `$PQLITE_S3_ACCESS_KEY_ID` and `$PQLITE_S3_SECRET_KEY`.
 
 ```sh
 pqlite serve -D data --s3 s3://bucket/prefix --s3-endpoint https://s3.example.com

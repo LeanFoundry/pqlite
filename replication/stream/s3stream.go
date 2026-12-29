@@ -3,6 +3,7 @@ package stream
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"io"
@@ -10,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/klauspost/compress/zstd"
 	"github.com/prometheus/client_golang/prometheus"
 
 	"github.com/LeanFoundry/pqlite/internal/repl/backup"
@@ -30,8 +32,8 @@ import (
 // s3Slot is the slot of the uploader: it holds the change log rows that are not in a segment in S3 yet.
 const s3Slot = "s3"
 
-// s3SegmentLimit is the most bytes of log rows that one segment takes; more go in the next one, at once. It bounds the
-// memory of an upload to what the log cap allows.
+// s3SegmentLimit is the most bytes of log rows that one segment takes; more go in the next one, at once. It bounds what
+// a failed upload sends again and the disk space of a segment, not memory: see spool.
 var s3SegmentLimit int64 = 256 << 20
 
 // s3BaseEvery is how many bytes of segments after the newest base make a new base worth taking: a restore applies all
@@ -346,60 +348,118 @@ func (s *StreamNode) uploadSegment(ctx context.Context) (more bool, err error) {
 		s.s3Gap(from-1, "the change log went over its cap and dropped the slot")
 		return true, nil
 	}
-	entries, more, err := s.readSegmentRows(ctx, acked)
-	if err != nil || len(entries) == 0 {
+	first, last, more, err := s.nextSegment(ctx, acked)
+	if err != nil || last == 0 {
 		return false, err
 	}
-	if entries[0].Index != acked+1 {
-		s.s3Gap(entries[0].Index-1, fmt.Sprintf("the change log no longer holds rows %d to %d", acked+1, entries[0].Index-1))
+	if first != acked+1 {
+		s.s3Gap(first-1, fmt.Sprintf("the change log no longer holds rows %d to %d", acked+1, first-1))
 		return true, nil
 	}
-	first, last := entries[0].Index, entries[len(entries)-1].Index
-	h := segmentHeader{ClusterID: s.ident.Load().id, Database: s.cfg.Database, First: first, Last: last}
-	enc, err := encodeSegment(h, entries)
+	size, created, err := s.putSegment(ctx, s.segmentKey(first, last, false), first, last)
 	if err != nil {
 		return false, err
 	}
-	key := s.segmentKey(first, last, false)
-	created, err := s.cfg.S3Stream.Objects.PutIfAbsent(ctx, key, bytes.NewReader(enc), int64(len(enc)))
-	if err != nil {
-		return false, err
-	}
-	if created {
-		s.sinceBase += int64(len(enc))
-	} else if err := s.checkExisting(ctx, key, entries); err != nil {
-		// A run that put this segment and did not move the slot, or another uploader: its size was counted when the
-		// segments were listed.
-		return false, err
+	if created { // else its size was counted when the segments were listed
+		s.sinceBase += size
 	}
 	s.ackSlot(s3Slot, last)
 	return more, nil
 }
 
-// checkExisting reads the segment at key and returns nil when it holds entries, and an error when it holds anything else.
-func (s *StreamNode) checkExisting(ctx context.Context, key string, entries []segmentEntry) error {
+// putSegment puts the log rows first..last as the segment key, of size bytes, and says whether it did: a segment that is
+// there already, put by a run that did not move the slot or by another uploader, must hold the same rows. The rows
+// pass through memory one at a time.
+func (s *StreamNode) putSegment(ctx context.Context, key string, first, last uint64) (size int64, created bool, err error) {
+	sp := &spool{dir: s.tmpDir(), limit: s.s3Memory}
+	defer sp.close()
+	if err := s.writeSegment(ctx, sp, first, last); err != nil {
+		return 0, false, err
+	}
+	created, err = s.cfg.S3Stream.Objects.PutIfAbsent(ctx, key, sp.reader(), sp.size)
+	if err == nil && !created {
+		err = s.checkExisting(ctx, key, sp)
+	}
+	return sp.size, created, err
+}
+
+// writeSegment writes the log rows first..last to w as a compressed segment.
+func (s *StreamNode) writeSegment(ctx context.Context, w io.Writer, first, last uint64) error {
+	enc := zstdEncoders.Get().(*zstd.Encoder)
+	enc.Reset(w)
+	defer func() {
+		enc.Reset(nil) // does not keep w
+		zstdEncoders.Put(enc)
+	}()
+	sw, err := newSegmentWriter(enc, segmentHeader{ClusterID: s.ident.Load().id, Database: s.cfg.Database, First: first, Last: last})
+	if err != nil {
+		return err
+	}
+	rows, err := s.store.ReadDB().QueryContext(ctx, `SELECT idx, change FROM _pqlite_changes WHERE idx BETWEEN ? AND ? ORDER BY idx`, int64(first), int64(last))
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var idx int64
+		var data sql.RawBytes // valid until the next row, and not copied
+		if err := rows.Scan(&idx, &data); err != nil {
+			return err
+		}
+		kind, at, err := wire.Header(data)
+		if err != nil {
+			return fmt.Errorf("stream: change log row %d: %w", idx, err)
+		}
+		if err := sw.add(segmentEntry{Index: uint64(idx), At: at, Kind: kind, Data: data}); err != nil {
+			return err
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	if err := sw.close(); err != nil {
+		return err
+	}
+	return enc.Close()
+}
+
+// checkExisting returns nil when the segment at key holds the entries of the segment in sp, and an error when it holds
+// anything else.
+func (s *StreamNode) checkExisting(ctx context.Context, key string, sp *spool) error {
 	rc, err := s.cfg.S3Stream.Objects.Open(ctx, key)
 	if err != nil {
 		return err
 	}
 	defer rc.Close()
-	data, err := io.ReadAll(rc)
-	if err != nil {
-		return err
-	}
-	got, err := decodeSegment(data)
+	got, closeGot, err := openSegment(rc)
 	if err != nil {
 		return fmt.Errorf("stream: %s exists and is not a segment: %w", key, err)
 	}
-	if len(got.Entries) != len(entries) {
-		return fmt.Errorf("stream: %s exists with %d entries, the change log has %d", key, len(got.Entries), len(entries))
+	defer closeGot()
+	want, closeWant, err := openSegment(sp.reader())
+	if err != nil {
+		return err
 	}
-	for i, e := range got.Entries {
-		if e.Index != entries[i].Index || e.Kind != entries[i].Kind || !bytes.Equal(e.Data, entries[i].Data) {
-			return fmt.Errorf("stream: %s exists and differs from the change log at index %d", key, e.Index)
+	defer closeWant()
+	if got.First != want.First || got.Last != want.Last {
+		return fmt.Errorf("stream: %s exists with the rows %d..%d, the change log has %d..%d", key, got.First, got.Last, want.First, want.Last)
+	}
+	for {
+		g, gerr := got.entry()
+		if gerr != nil && gerr != io.EOF {
+			return fmt.Errorf("stream: %s exists and is not a segment: %w", key, gerr)
+		}
+		w, werr := want.entry()
+		if werr == io.EOF {
+			return nil // both: they have the same range
+		}
+		if werr != nil {
+			return werr
+		}
+		if g.Kind != w.Kind || !bytes.Equal(g.Data, w.Data) {
+			return fmt.Errorf("stream: %s exists and differs from the change log at index %d", key, w.Index)
 		}
 	}
-	return nil
 }
 
 // s3Gap moves the slot to after the index that the log still holds, and asks for a new base: the segments in S3 have
@@ -422,35 +482,30 @@ func (s *StreamNode) firstLogIndex(ctx context.Context) (uint64, error) {
 	return uint64(first), nil
 }
 
-// readSegmentRows reads the log rows after pos, up to s3SegmentLimit bytes (one row at least). It says whether it
-// stopped at the limit with rows left.
-func (s *StreamNode) readSegmentRows(ctx context.Context, pos uint64) (out []segmentEntry, more bool, err error) {
-	rows, err := s.store.ReadDB().QueryContext(ctx, `SELECT idx, change FROM _pqlite_changes WHERE idx > ? ORDER BY idx`, int64(pos))
+// nextSegment is the range of the log rows after pos that the next segment takes: up to s3SegmentLimit bytes, one row
+// at least. last is 0 when there is none, and more says that rows are left after it.
+func (s *StreamNode) nextSegment(ctx context.Context, pos uint64) (first, last uint64, more bool, err error) {
+	rows, err := s.store.ReadDB().QueryContext(ctx, `SELECT idx, length(change) FROM _pqlite_changes WHERE idx > ? ORDER BY idx`, int64(pos))
 	if err != nil {
-		return nil, false, err
+		return 0, 0, false, err
 	}
 	defer rows.Close()
 	var size int64
 	for rows.Next() {
-		var idx int64
-		var data []byte
-		if err := rows.Scan(&idx, &data); err != nil {
-			return nil, false, err
+		var idx, n int64
+		if err := rows.Scan(&idx, &n); err != nil {
+			return 0, 0, false, err
 		}
-		if len(out) > 0 && size+int64(len(data)) > s3SegmentLimit {
-			return out, true, nil
+		if size += n; last == 0 {
+			first = uint64(idx)
+		} else if size > s3SegmentLimit {
+			return first, last, true, nil
+		} else if uint64(idx) != last+1 {
+			return 0, 0, false, fmt.Errorf("stream: the change log has index %d after %d", idx, last)
 		}
-		kind, at, err := wire.Header(data)
-		if err != nil {
-			return nil, false, fmt.Errorf("stream: change log row %d: %w", idx, err)
-		}
-		out = append(out, segmentEntry{Index: uint64(idx), At: at, Kind: kind, Data: data})
-		size += int64(len(data))
-		if len(out) > 1 && out[len(out)-1].Index != out[len(out)-2].Index+1 {
-			return nil, false, fmt.Errorf("stream: the change log has index %d after %d", idx, out[len(out)-2].Index)
-		}
+		last = uint64(idx)
 	}
-	return out, false, rows.Err()
+	return first, last, false, rows.Err()
 }
 
 // s3LagSeconds is the age of the oldest change that is not in a segment in S3 yet, 0 when none waits.
