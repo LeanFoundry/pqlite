@@ -262,6 +262,8 @@ func (s *Server) BeginWrite(ctx context.Context) (*Writer, error) {
 		s.sch.Release(l)
 		return nil, err
 	}
+	// The sessions kept for the next capture would record this transaction, the old rows of a DELETE included.
+	conn.DropCapture()
 	bg := context.WithoutCancel(ctx)
 	rollback := func() error {
 		_, err := conn.Exec(bg, "ROLLBACK")

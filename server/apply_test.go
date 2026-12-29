@@ -272,6 +272,30 @@ func TestDeferredFKViolationSkipsCommitHook(t *testing.T) {
 	}
 }
 
+// What BeginWrite's transaction changes is in no capture, so the sessions kept for the next one do not record it: the
+// rows of a large DELETE would fill SQLite's heap and fail the next commit.
+func TestBeginWriteLeavesNoCapture(t *testing.T) {
+	s, c := serve(t, Config{Commit: func(ctx context.Context, segs []Segment, w *Writer) error { return w.Commit() }})
+	query(t, c, "CREATE TABLE big (n int PRIMARY KEY, body text)")
+	for i := 0; i < 60; i++ {
+		query(t, c, fmt.Sprintf("INSERT INTO big VALUES (%d, repeat('x', 1048576))", i))
+	}
+	table := "t" + query(t, c, "SELECT 'big'::regclass::oid")
+	w, err := s.BeginWrite(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.Exec(context.Background(), "DELETE FROM "+table); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Commit(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.Exec(context.Background(), "INSERT INTO big VALUES (100, 'small')").ReadAll(); err != nil {
+		t.Fatalf("a small INSERT after the DELETE: %v", err)
+	}
+}
+
 // CREATE INDEX on an expression of a table that has rows builds the index by calling the expression's pgi function for
 // each row, which needs a function context on the connection: the follower's apply of the segments has one too.
 func TestApplySegmentsExpressionIndexOnRows(t *testing.T) {
