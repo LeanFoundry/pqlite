@@ -26,8 +26,8 @@ type Segment struct {
 // cuts a segment.
 var errCaptureQuery = errors.New("sqlitex: a statement that changes the schema runs through Exec while a capture runs")
 
-// errCaptureLost is the error of EndCapture after a ROLLBACK TO undid part of a segment that was already cut.
-var errCaptureLost = errors.New("sqlitex: ROLLBACK TO undid a schema change that the capture had already recorded")
+// ErrCaptureLost is the error of EndCapture after a ROLLBACK TO undid part of a segment that was already cut.
+var ErrCaptureLost = errors.New("sqlitex: ROLLBACK TO undid a schema change that the capture had already recorded")
 
 // schemaActions are the SQLITE_* actions of the authorizer that change a schema other than temp (sqlite3.h): CREATE
 // and DROP of an index, a table, a trigger, a view and a virtual table, and ALTER TABLE.
@@ -56,7 +56,7 @@ type capture struct {
 	// savepoints are the savepoints open in the transaction, oldest first, with the number of segments cut when each
 	// began.
 	savepoints []savepoint
-	lost       bool // see errCaptureLost
+	lost       bool // see ErrCaptureLost
 }
 
 // sessions are the sessions of a capture: main records the tables that temp leaves, temp, if set, the others.
@@ -107,8 +107,11 @@ func (c *Conn) EndCapture() ([]Segment, error) {
 	ses, ddl := k.ses, len(k.segs) > 0
 	k.ses = sessions{}
 	err := k.cut(c, "", nil, ses)
+	if err != nil {
+		err = c.fail(err)
+	}
 	if k.lost {
-		err = errCaptureLost
+		err = ErrCaptureLost
 	}
 	if err == nil && !ddl {
 		// The next capture reuses the sessions. Not after a schema change, which a ROLLBACK after the hook can

@@ -317,6 +317,29 @@ func TestCommitHookReturnsWithoutCommit(t *testing.T) {
 	}
 }
 
+// A transaction whose changes do not fit SQLite's heap at COMMIT fails with the cause, 53200, and fails alone. The
+// text about savepoints is only for a transaction that lost a recorded schema change.
+func TestCommitCaptureErrors(t *testing.T) {
+	s, _ := openTwoWith(t, Config{Commit: func(ctx context.Context, segs []sqlitex.Segment, w *Writer) error { return w.Commit() }})
+	mustRun(t, s, "CREATE TABLE big (n int PRIMARY KEY, body text)")
+	mustRun(t, s, "BEGIN")
+	for i := 0; i < 40; i++ {
+		mustRun(t, s, fmt.Sprintf("INSERT INTO big VALUES (%d, repeat('x', 1048576))", i))
+	}
+	_, err := run(s, "COMMIT")
+	wantErr(t, err, pgerr.OutOfMemory, "out of memory")
+	mustRun(t, s, "INSERT INTO big VALUES (100, repeat('x', 1048576))")
+	if got := rowsOf(t, s, "SELECT count(*) FROM big"); got[0] != "1" {
+		t.Fatalf("%v rows after the failed COMMIT and one INSERT, want 1", got)
+	}
+
+	for _, q := range []string{"BEGIN", "SAVEPOINT s", "CREATE TABLE gone (a int)", "ROLLBACK TO s"} {
+		mustRun(t, s, q)
+	}
+	_, err = run(s, "COMMIT")
+	wantErr(t, err, pgerr.FeatureNotSupported, "cannot commit a transaction that rolled back to a savepoint set before a schema change it then undid")
+}
+
 // A Commit hook that returns an error after its Commit has committed the transaction: the client gets the error, and
 // the session agrees with the database, where the row is. Its sequence value stays used, as after any commit.
 func TestCommitHookErrorAfterCommit(t *testing.T) {

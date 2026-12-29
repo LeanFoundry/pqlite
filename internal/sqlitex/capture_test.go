@@ -70,16 +70,16 @@ func TestCaptureLostByRollbackTo(t *testing.T) {
 	exec(t, w, "SAVEPOINT s")
 	exec(t, w, "CREATE TABLE b (v)")
 	exec(t, w, "ROLLBACK TO s")
-	if _, err := w.EndCapture(); !errors.Is(err, errCaptureLost) {
-		t.Fatalf("EndCapture after ROLLBACK TO across a cut: %v, want errCaptureLost", err)
+	if _, err := w.EndCapture(); !errors.Is(err, ErrCaptureLost) {
+		t.Fatalf("EndCapture after ROLLBACK TO across a cut: %v, want ErrCaptureLost", err)
 	}
 	if err := w.StartCapture(nil); err != nil {
 		t.Fatal(err)
 	}
 	exec(t, w, "CREATE TABLE c (v)")
 	exec(t, w, "ROLLBACK TO before")
-	if _, err := w.EndCapture(); !errors.Is(err, errCaptureLost) {
-		t.Fatalf("EndCapture after ROLLBACK TO a savepoint older than the capture: %v, want errCaptureLost", err)
+	if _, err := w.EndCapture(); !errors.Is(err, ErrCaptureLost) {
+		t.Fatalf("EndCapture after ROLLBACK TO a savepoint older than the capture: %v, want ErrCaptureLost", err)
 	}
 	exec(t, w, "ROLLBACK")
 }

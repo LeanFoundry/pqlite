@@ -447,7 +447,9 @@ func (s *Session) commitWrite(ctx context.Context) (committed bool, err error) {
 		// transaction.
 		err = commit()
 		committed = err == nil
-	} else if segs, cerr := s.write.Conn.EndCapture(); cerr != nil {
+	} else if segs, cerr := s.write.Conn.EndCapture(); cerr != nil && !errors.Is(cerr, sqlitex.ErrCaptureLost) {
+		err = cerr
+	} else if cerr != nil {
 		err = pgerr.New(pgerr.FeatureNotSupported, "cannot commit a transaction that rolled back to a savepoint set before a schema change it then undid")
 	} else {
 		var notes []wire.Notification
