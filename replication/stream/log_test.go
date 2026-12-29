@@ -2,6 +2,7 @@ package stream
 
 import (
 	"context"
+	"crypto/rand"
 	"database/sql"
 	"fmt"
 	"path/filepath"
@@ -9,8 +10,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
+	"github.com/LeanFoundry/pqlite/internal/repl/backup"
 	"github.com/LeanFoundry/pqlite/internal/repl/nodeutil"
 	"github.com/LeanFoundry/pqlite/internal/repl/wire"
 	"github.com/LeanFoundry/pqlite/replication/engine"
@@ -392,5 +395,44 @@ func TestStreamCloseRecordsIndex(t *testing.T) {
 	var got uint64
 	if err := db.QueryRow(`SELECT applied FROM _pqlite_applied`).Scan(&got); err != nil || got != want {
 		t.Fatalf("_pqlite_applied = %d, %v, after Close; want %d", got, err, want)
+	}
+}
+
+// A transaction whose change is over the size of a log row fails with an error that names the transaction and the
+// limit, and the next one commits. The test runs in a process of its own.
+func TestChangeOverRowLimit(t *testing.T) {
+	if inPQLiteChild(t) {
+		return
+	}
+	s := streamS3(t, t.TempDir(), time.Hour, backup.DirObjects(t.TempDir()))
+	c := streamConnect(t, s)
+	ctx := context.Background()
+	pgExec(t, c, `CREATE TABLE c (n int PRIMARY KEY, body bytea)`)
+	insert := func(n int) error {
+		tx, err := c.Begin(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer tx.Rollback(ctx)
+		for i := 0; i < n; i++ {
+			body := make([]byte, 1<<20)
+			rand.Read(body)
+			if _, err := tx.Exec(ctx, fmt.Sprintf(`INSERT INTO c VALUES (%d, '\x%x')`, i, body), pgx.QueryExecModeSimpleProtocol); err != nil {
+				t.Fatalf("insert %d of %d: %v", i, n, err)
+			}
+		}
+		return tx.Commit(ctx)
+	}
+	err := insert(9)
+	if pe, ok := err.(*pgconn.PgError); !ok || pe.Code != "54000" || !strings.Contains(pe.Message, "transaction is too big") {
+		t.Fatalf("COMMIT of 9 MiB: %v, want 54000 that names the transaction", err)
+	}
+	if err := insert(7); err != nil {
+		t.Fatalf("COMMIT of 7 MiB after it: %v", err)
+	}
+	// An UPDATE takes the old and the new value: 5 MiB each.
+	_, err = c.Exec(ctx, fmt.Sprintf(`UPDATE c SET body = '\x%x' WHERE n < 5`, make([]byte, 1<<20)), pgx.QueryExecModeSimpleProtocol)
+	if pe, ok := err.(*pgconn.PgError); !ok || pe.Code != "54000" || !strings.Contains(pe.Message, "transaction is too big") {
+		t.Fatalf("UPDATE of 5 MiB: %v, want 54000 that names the transaction", err)
 	}
 }

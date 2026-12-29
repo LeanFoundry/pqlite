@@ -53,6 +53,9 @@ func recordIndex(path string) error {
 	return db.Close()
 }
 
+// maxChange is the most bytes of one row of _pqlite_changes: pqlite's limit on a row, 8 MiB, less the row's header.
+const maxChange = 8<<20 - 16
+
 // pruneEvery is how often the primary drops the log rows that no slot needs.
 const pruneEvery = time.Second
 
@@ -184,6 +187,9 @@ func (s *StreamNode) appendChange(ctx context.Context, segs []pqserver.Segment, 
 	data, err := wire.EncodeChange(time.Now(), s.cfg.Database, pqlite.SegmentsChange(segs))
 	if err != nil {
 		return err
+	}
+	if len(data) > maxChange {
+		return pqserver.Errorf("54000", "the transaction is too big: its changes take %d bytes in the change log, maximum size %d", len(data), maxChange)
 	}
 	idx := s.applied.Load() + 1
 	if _, err := w.Exec(ctx, `INSERT INTO _pqlite_changes (idx, change) VALUES (?, ?)`, int64(idx), data); err != nil {
