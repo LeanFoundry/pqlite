@@ -404,6 +404,35 @@ func TestStatementCache(t *testing.T) {
 	}
 }
 
+// Statements that hold large literals do not fill SQLite's heap from the cache: it keeps no more than StmtCacheBytes of
+// SQL, and still keeps the short statements next to a large one.
+func TestStatementCacheBytes(t *testing.T) {
+	c := open(t).db.Writer()
+	exec(t, c, "CREATE TABLE t(a INTEGER, b BLOB)")
+	exec(t, c, "INSERT INTO t VALUES (0, NULL)")
+	literal := strings.Repeat("ab", 1<<20)
+	for i := 1; i <= 40; i++ {
+		exec(t, c, fmt.Sprintf("INSERT INTO t VALUES (%d, x'%s')", i, literal))
+	}
+	if c.stmts["INSERT INTO t VALUES (0, NULL)"] == nil {
+		t.Error("the large statements drove a short one out of the cache")
+	}
+	quarter := strings.Repeat("ab", StmtCacheBytes/8)
+	for i := 41; i <= 50; i++ {
+		exec(t, c, fmt.Sprintf("INSERT INTO t VALUES (%d, x'%s')", i, quarter))
+	}
+	for i := 51; i <= 90; i++ { // the text is short, the argument is not
+		exec(t, c, fmt.Sprintf("INSERT INTO t VALUES (%d, ?)", i), make([]byte, 1<<20))
+	}
+	n := 0
+	for sql := range c.stmts {
+		n += len(sql)
+	}
+	if n > StmtCacheBytes || n != c.stmtBytes || len(c.stmts) < 3 {
+		t.Errorf("the cache holds %d statements of %d bytes, counted as %d; want 3 or more within %d", len(c.stmts), n, c.stmtBytes, StmtCacheBytes)
+	}
+}
+
 func TestCallbacksReachOwnConnection(t *testing.T) {
 	f := open(t)
 	r, _ := f.db.OpenReader()

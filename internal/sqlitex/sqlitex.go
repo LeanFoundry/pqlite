@@ -176,6 +176,7 @@ func (db *DB) connect(s *slot, writer bool) (*Conn, error) {
 func (c *Conn) open() error {
 	s, db := c.slot, c.slot.db
 	c.stmts, c.lru, c.rows = map[string]*stmtEntry{}, list.New(), map[*Rows]struct{}{}
+	c.stmtBytes = 0
 	s.conn = c
 	cn, err := sqlite.NewConnector(fileURI(db.opts.Path), s.opts...)
 	if err != nil {

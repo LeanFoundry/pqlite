@@ -16,6 +16,14 @@ import (
 // StmtCacheSize is the number of prepared statements kept per connection.
 const StmtCacheSize = 32
 
+// StmtCacheBytes is the most bytes of SQL that the statements kept per connection have together; a longer statement is
+// not kept. SQLite holds the text of a statement and its literals in its heap, which all connections share.
+const StmtCacheBytes = 256 << 10
+
+// maxKeptArgs is the most bytes of text and BLOB arguments that a statement goes back to the cache with: it holds them
+// in SQLite's heap until it runs again.
+const maxKeptArgs = 32 << 10
+
 // Conn is one SQLite connection. It is not safe for concurrent use, with one
 // exception: cancelling the context of a running statement is seen by its
 // callbacks from any goroutine.
@@ -60,6 +68,8 @@ type Conn struct {
 
 	stmts map[string]*stmtEntry
 	lru   *list.List // of *stmtEntry, most recently used first
+	// stmtBytes is the length of the SQL of stmts together.
+	stmtBytes int
 
 	// Row sets not yet closed; closeLocked closes them.
 	rows map[*Rows]struct{}
@@ -72,6 +82,7 @@ type stmtEntry struct {
 	cached   bool
 	ddl      bool // the statement changes the schema of main
 	lruEntry *list.Element
+	argBytes int // the text and BLOB arguments of the last run
 }
 
 // errClosed is the error of a call on a connection that is closed, as one is
@@ -135,10 +146,9 @@ func (c *Conn) FailStatement(err error) {
 
 // dropStmts closes the cached statements that no row set is using.
 func (c *Conn) dropStmts() {
-	for sql, e := range c.stmts {
+	for _, e := range c.stmts {
 		if !e.busy {
-			c.lru.Remove(e.lruEntry)
-			delete(c.stmts, sql)
+			c.uncache(e)
 			e.st.Close()
 		}
 	}
@@ -334,8 +344,8 @@ func named(args []driver.Value) []driver.NamedValue {
 }
 
 // prepare returns a statement for sql from the cache. When the cached statement
-// has a row set open, or the cache is full of busy statements, it returns an
-// uncached one that release closes.
+// has a row set open, the cache is full of busy statements, or sql is longer
+// than StmtCacheBytes, it returns an uncached one that release closes.
 func (c *Conn) prepare(ctx context.Context, sql string) (*stmtEntry, error) {
 	e, ok := c.stmts[sql]
 	if ok && !e.busy {
@@ -349,10 +359,10 @@ func (c *Conn) prepare(ctx context.Context, sql string) (*stmtEntry, error) {
 		return nil, err
 	}
 	e = &stmtEntry{sql: sql, st: st, busy: true, ddl: c.prepDDL && !c.prepTemp}
-	if ok {
-		return e, nil // cached copy is in use
+	if ok || len(sql) > StmtCacheBytes {
+		return e, nil // cached copy is in use, or too long to keep
 	}
-	if c.lru.Len() >= StmtCacheSize {
+	for c.lru.Len() >= StmtCacheSize || c.stmtBytes+len(sql) > StmtCacheBytes {
 		victim := c.lru.Back()
 		for victim != nil && victim.Value.(*stmtEntry).busy {
 			victim = victim.Prev()
@@ -360,18 +370,44 @@ func (c *Conn) prepare(ctx context.Context, sql string) (*stmtEntry, error) {
 		if victim == nil {
 			return e, nil // every cached statement is in use
 		}
-		v := c.lru.Remove(victim).(*stmtEntry)
-		delete(c.stmts, v.sql)
+		v := victim.Value.(*stmtEntry)
+		c.uncache(v)
 		v.st.Close()
 	}
 	e.cached = true
 	e.lruEntry = c.lru.PushFront(e)
 	c.stmts[sql] = e
+	c.stmtBytes += len(sql)
 	return e, nil
+}
+
+// uncache takes e out of the cache. The caller closes it.
+func (c *Conn) uncache(e *stmtEntry) {
+	c.lru.Remove(e.lruEntry)
+	delete(c.stmts, e.sql)
+	c.stmtBytes -= len(e.sql)
+	e.cached = false
+}
+
+// argBytes is the length of the text and BLOB values of args together.
+func argBytes(args []driver.Value) int {
+	n := 0
+	for _, a := range args {
+		switch v := a.(type) {
+		case string:
+			n += len(v)
+		case []byte:
+			n += len(v)
+		}
+	}
+	return n
 }
 
 func (c *Conn) release(e *stmtEntry) {
 	e.busy = false
+	if e.argBytes > maxKeptArgs && c.stmts[e.sql] == e {
+		c.uncache(e)
+	}
 	if !e.cached {
 		e.st.Close()
 	}
@@ -405,6 +441,7 @@ func (c *Conn) Exec(ctx context.Context, sql string, args ...driver.Value) (int6
 			return 0, c.fail(err)
 		}
 	}
+	e.argBytes = argBytes(args)
 	res, err := e.st.(driver.StmtExecContext).ExecContext(ctx, named(args))
 	if c.capture != nil {
 		if cerr := c.capture.after(c, e, err == nil); err == nil && cerr != nil {
@@ -453,6 +490,7 @@ func (c *Conn) Query(ctx context.Context, sql string, args ...driver.Value) (*Ro
 		c.end()
 		return nil, err
 	}
+	e.argBytes = argBytes(args)
 	r, err := e.st.(driver.StmtQueryContext).QueryContext(ctx, named(args))
 	if err != nil {
 		err = c.fail(err)
