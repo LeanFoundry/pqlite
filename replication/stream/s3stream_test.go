@@ -27,19 +27,49 @@ import (
 )
 
 // streamS3 is a node with no cluster key that streams to the directory store dir every interval; an interval of 0
-// leaves the stream off. It returns the node and the store.
+// leaves the stream off. With an interval of an hour the test does the uploader's work: the uploader of a primary is
+// held where it starts, so that the two never run at once, and streamS3 does its first pass.
 func streamS3(t *testing.T, dataDir string, interval time.Duration, store backup.Objects, mutate ...func(*Config)) *StreamNode {
 	t.Helper()
 	cfg := Config{DataDir: dataDir, Database: "pg", S3Stream: S3Stream{Objects: store, Interval: interval}}
 	for _, m := range mutate {
 		m(&cfg)
 	}
+	var held *heldUploader
+	if cfg.S3Stream.on() && cfg.S3Stream.Interval == time.Hour && cfg.Primary == "" {
+		held = &heldUploader{Objects: cfg.S3Stream.Objects, held: make(chan struct{})}
+		cfg.S3Stream.Objects = held
+	}
 	s, err := Open(context.Background(), cfg)
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { s.Close() })
+	if held != nil {
+		<-held.held
+		if err := errors.Join(s.s3Resume(s.ctx), s.s3Pass(s.ctx)); err != nil {
+			t.Logf("the first pass: %v", err) // the uploader logs it and goes on too
+		}
+	}
 	return s
+}
+
+// heldUploader is a store whose first List, the first call of an uploader, returns only when the node closes.
+type heldUploader struct {
+	backup.Objects
+	once sync.Once
+	held chan struct{}
+}
+
+func (h *heldUploader) List(ctx context.Context, prefix string) ([]backup.ObjectInfo, error) {
+	first := false
+	h.once.Do(func() { first = true })
+	if first {
+		close(h.held)
+		<-ctx.Done()
+		return nil, ctx.Err()
+	}
+	return h.Objects.List(ctx, prefix)
 }
 
 // With the S3 stream on and no cluster key the node keeps the change log: each commit adds a row, the slot s3 holds
