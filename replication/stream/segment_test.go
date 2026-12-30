@@ -259,9 +259,9 @@ func TestSegmentRejectsTruncated(t *testing.T) {
 	}
 }
 
-// The compressor keeps one encoder and not one per CPU: each holds a window of 8 MiB, and pqlite's memory limit leaves
-// the Go heap 56 MiB by default, so eight of them make the collector run all the time. The test runs in a process of
-// its own.
+// A compressor holds little more than its window of 8 MiB: pqlite's memory limit leaves the Go heap 56 MiB by default.
+// Without the lower memory option it holds 18 MiB. The test uses one compressor, as the pool makes another when the
+// goroutine moves to another CPU, and runs in a process of its own.
 func TestSegmentEncoderMemory(t *testing.T) {
 	if inPQLiteChild(t) {
 		return
@@ -272,13 +272,20 @@ func TestSegmentEncoderMemory(t *testing.T) {
 	var before, after runtime.MemStats
 	runtime.GC()
 	runtime.ReadMemStats(&before)
-	for i := range uint64(16) {
-		if _, err := encodeSegment(segmentHeader{First: i + 1, Last: i + 1}, []segmentEntry{{Index: i + 1, Data: data}}); err != nil {
+	enc := zstdEncoders.Get().(*zstd.Encoder)
+	for range 16 {
+		enc.Reset(io.Discard)
+		if _, err := enc.Write(data); err != nil {
+			t.Fatal(err)
+		}
+		if err := enc.Close(); err != nil {
 			t.Fatal(err)
 		}
 	}
 	runtime.GC()
 	runtime.ReadMemStats(&after)
+	runtime.KeepAlive(enc)
+	runtime.KeepAlive(data)
 	if held := (int64(after.HeapAlloc) - int64(before.HeapAlloc)) >> 20; held > 16 {
 		t.Fatalf("the compressor holds %d MiB after 16 segments, want at most 16", held)
 	}
