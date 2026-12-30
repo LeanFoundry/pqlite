@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+
+	"github.com/LeanFoundry/pqlite/internal/repl/nodeutil"
 )
 
 // BackupStateStore keeps the state of StandaloneBackups across restarts.
@@ -55,13 +57,13 @@ func (f fileBackupState) Save(_ context.Context, state []byte) error {
 }
 
 // SQLiteCapture returns a Capture function for StandaloneBackupConfig that
-// copies db with VACUUM INTO. The destination must not exist.
+// copies the file of db with nodeutil.CopySQLite. The destination must not exist.
 func SQLiteCapture(db *sql.DB) func(ctx context.Context, dst string) error {
 	return func(ctx context.Context, dst string) error {
 		if _, err := os.Lstat(dst); err == nil {
 			return fmt.Errorf("pqlite: capture: %s already exists", dst)
 		}
-		if _, err := db.ExecContext(ctx, `VACUUM INTO ?`, dst); err != nil {
+		if err := nodeutil.CopySQLite(ctx, db, dst); err != nil {
 			return fmt.Errorf("pqlite: capture: %w", err)
 		}
 		return os.Chmod(dst, 0o600)

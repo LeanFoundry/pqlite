@@ -6,6 +6,7 @@ package nodeutil
 import (
 	"context"
 	"crypto/rand"
+	"database/sql"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -17,6 +18,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/LeanFoundry/pqlite/third_party/liustack-sqlite/raw"
 )
 
 var (
@@ -130,6 +133,48 @@ func SleepCtx(ctx context.Context, d time.Duration) error {
 	case <-ctx.Done():
 		return ctx.Err()
 	}
+}
+
+// CopySQLite writes one snapshot of the main database of db, a file, to the new
+// file dst while writes go on. It copies pages: VACUUM INTO builds the indexes
+// again, which fails when one calls a function that only pqlite's own
+// connections have, as an index on lower(x) does. The copy has a rollback
+// journal, so it is whole without a WAL.
+func CopySQLite(ctx context.Context, db *sql.DB, dst string) error {
+	var src string
+	if err := db.QueryRowContext(ctx, `SELECT file FROM pragma_database_list WHERE name = 'main'`).Scan(&src); err != nil {
+		return err
+	}
+	if src == "" {
+		return errors.New("the database has no file")
+	}
+	out, err := sql.Open("sqlite", SQLiteDSN(dst))
+	if err != nil {
+		return err
+	}
+	defer out.Close()
+	conn, err := out.Conn(ctx)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	if err := conn.Raw(func(dc any) error {
+		c, err := raw.FromDriverConn(dc)
+		if err != nil {
+			return err
+		}
+		return c.Restore(src)
+	}); err != nil {
+		return err
+	}
+	var mode string
+	if err := conn.QueryRowContext(ctx, `PRAGMA journal_mode=DELETE`).Scan(&mode); err != nil {
+		return err
+	}
+	if mode != "delete" {
+		return fmt.Errorf("the copy keeps journal mode %s", mode)
+	}
+	return nil
 }
 
 // SQLiteDSN is the file: URI of the database at p with the query parameters.

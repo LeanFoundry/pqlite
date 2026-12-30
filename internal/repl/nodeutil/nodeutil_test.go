@@ -1,6 +1,8 @@
 package nodeutil
 
 import (
+	"context"
+	"database/sql"
 	"os"
 	"path/filepath"
 	"strings"
@@ -74,5 +76,21 @@ func TestShortIDAndSQLiteDSN(t *testing.T) {
 	}
 	if a, b := RandHex(8), RandHex(8); len(a) != 16 || a == b {
 		t.Errorf("RandHex: %q, %q", a, b)
+	}
+}
+
+// A database without a file cannot be copied: the copy would be empty.
+func TestCopySQLiteInMemory(t *testing.T) {
+	db, err := sql.Open("sqlite", ":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	dst := filepath.Join(t.TempDir(), "copy.db")
+	if err := CopySQLite(context.Background(), db, dst); err == nil {
+		t.Fatal("copying a database without a file succeeded")
+	}
+	if _, err := os.Stat(dst); !os.IsNotExist(err) {
+		t.Fatalf("the failed copy left %s: %v", dst, err)
 	}
 }

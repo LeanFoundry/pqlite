@@ -517,7 +517,7 @@ func TestS3StreamPendingBaseRetried(t *testing.T) {
 	}
 }
 
-// A VACUUM INTO copy taken while writes go on holds one snapshot: the index in _pqlite_applied, the last row of the
+// A copy taken while writes go on holds one snapshot: the index in _pqlite_applied, the last row of the
 // change log and the user rows agree, and CopiedIndex reads that index. A file with no log tables is at index 0. The
 // test runs in a process of its own.
 func TestCopiedIndexMatchesLog(t *testing.T) {

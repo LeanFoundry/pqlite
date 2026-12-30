@@ -279,6 +279,54 @@ func TestStageFinalizeVerifyCopy(t *testing.T) {
 	}
 }
 
+// SQLite's own connections do not have the function of an index on lower(v): a
+// copy for a replica and a staged one for a backup hold the index all the same.
+func TestCopyIndexOnExpression(t *testing.T) {
+	ctx := context.Background()
+	st, err := New(server.Config{}).Open(ctx, engine.OpenOptions{Dir: t.TempDir(), Name: "pg"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	c := serve(t, st)
+	if err := c.Exec(ctx, `CREATE TABLE t(v text); CREATE INDEX i ON t(lower(v)); INSERT INTO t VALUES ('Kept')`).Close(); err != nil {
+		t.Fatal(err)
+	}
+	for name, copyTo := range map[string]func(context.Context, string) ([]engine.File, error){
+		"Copy": st.Copy, "StageCopy": st.(engine.CopyStager).StageCopy,
+	} {
+		dir := t.TempDir()
+		if _, err := copyTo(ctx, dir); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		cp, err := New(server.Config{}).Open(ctx, engine.OpenOptions{Dir: dir, Name: "pg"})
+		if err != nil {
+			t.Fatalf("%s: open the copy: %v", name, err)
+		}
+		defer cp.Close()
+		r := serve(t, cp).ExecParams(ctx, `SELECT v FROM t WHERE lower(v) = 'kept' AND to_regclass('i') IS NOT NULL`, nil, nil, nil, nil).Read()
+		if r.Err != nil || len(r.Rows) != 1 || string(r.Rows[0][0]) != "Kept" {
+			t.Fatalf("%s: the copy gives %q, %v, want one row Kept", name, r.Rows, r.Err)
+		}
+	}
+}
+
+// serve listens for clients of st and connects one.
+func serve(t *testing.T, st engine.Store) *pgconn.PgConn {
+	t.Helper()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	go st.(*Store).Server().Serve(ln)
+	c, err := pgconn.Connect(context.Background(), "host=127.0.0.1 user=postgres dbname=postgres sslmode=disable port="+strconv.Itoa(ln.Addr().(*net.TCPAddr).Port))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { c.Close(context.Background()) })
+	return c
+}
+
 // A database whose last writer was a Raft node has its index in _pqlite_meta
 // alone; a store opened on it, as a StreamNode's, goes on from there.
 func TestAppliedFromMeta(t *testing.T) {

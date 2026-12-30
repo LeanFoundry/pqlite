@@ -26,6 +26,7 @@ import (
 	"github.com/LeanFoundry/pqlite/server"
 	"github.com/LeanFoundry/pqlite/third_party/liustack-sqlite"
 
+	"github.com/LeanFoundry/pqlite/internal/repl/nodeutil"
 	"github.com/LeanFoundry/pqlite/replication/engine"
 	sqliteengine "github.com/LeanFoundry/pqlite/replication/engine/sqlite"
 )
@@ -294,7 +295,7 @@ func (s *Store) CheckStatement(context.Context, string) error {
 	return fmt.Errorf("%w: pqlite replicates no statement lists", engine.ErrUnsupported)
 }
 
-// Copy writes a consistent copy with VACUUM INTO while writes continue.
+// Copy writes a consistent copy while writes continue.
 func (s *Store) Copy(ctx context.Context, dir string) ([]engine.File, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, err
@@ -303,7 +304,7 @@ func (s *Store) Copy(ctx context.Context, dir string) ([]engine.File, error) {
 	if err := os.Remove(dst); err != nil && !os.IsNotExist(err) {
 		return nil, err
 	}
-	if _, err := s.rdb.ExecContext(ctx, `VACUUM INTO ?`, dst); err != nil {
+	if err := nodeutil.CopySQLite(ctx, s.rdb, dst); err != nil {
 		os.Remove(dst)
 		return nil, fmt.Errorf("pqlite: copy: %w", err)
 	}
@@ -324,7 +325,7 @@ func (s *Store) StageCopy(ctx context.Context, dir string) ([]engine.File, error
 	if err := os.Remove(dst); err != nil && !os.IsNotExist(err) {
 		return nil, err
 	}
-	if _, err := s.rdb.ExecContext(ctx, `VACUUM INTO ?`, dst); err != nil {
+	if err := nodeutil.CopySQLite(ctx, s.rdb, dst); err != nil {
 		os.Remove(dst)
 		return nil, fmt.Errorf("pqlite: copy: %w", err)
 	}
