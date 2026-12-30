@@ -76,7 +76,7 @@
   <div class="tablewrap"><table class="ref">
     <thead><tr><th>Object</th><th>Holds</th></tr></thead>
     <tbody>
-      <tr><td><code>bk-&lt;id&gt;/</code></td><td>A base: a copy of <code>pqlite.db</code> made with <code>VACUUM INTO</code>, with the history and the change index it holds.</td></tr>
+      <tr><td><code>bk-&lt;id&gt;/</code></td><td>A base: a copy of <code>pqlite.db</code>, page by page, with the history and the change index it holds.</td></tr>
       <tr><td><code>log/pg/&lt;history&gt;/&lt;first&gt;-&lt;last&gt;.seg</code></td><td>The change log from index <code>first</code> to <code>last</code> (20 digits each), compressed with zstd. Every entry has a CRC-32C and the segment a SHA-256. One object per upload, written with <code>If-None-Match</code> so that nothing is overwritten.</td></tr>
       <tr><td><code>log/pg/&lt;history&gt;/&lt;first&gt;-&lt;last&gt;.h.seg</code></td><td>One hour of the log as one object. It is built once the hour has passed; the minute segments it covers are deleted 30 minutes later.</td></tr>
     </tbody>
